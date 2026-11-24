@@ -9,21 +9,16 @@
 //! dibujan su propia interfaz en un lienzo: `egui`, `iced` y `slint` quedan
 //! fuera, y Slint además no implementa accesibilidad.
 //!
-//! * **`windows-reactor`**, elegido: interfaz declarativa sobre WinUI 3, con
-//!   nombres, textos de ayuda, regiones vivas y notificaciones de UI Automation
-//!   ya incorporadas. Mucho menos código que escribir a mano.
-//! * `windows-rs` en crudo sobre controles Win32: APIs estables y control
-//!   total, a cambio de bastante más código y `unsafe`.
-//!
-//! `native-windows-gui` se descartó: ya no tiene mantenimiento (última versión
-//! de 2022) y depende de bibliotecas de 2020.
+//! `native-windows-gui` se descartó por no tener mantenimiento. Queda
+//! `windows-rs` en crudo sobre Win32, con APIs más estables a cambio de bastante
+//! más código y `unsafe`; se eligió Reactor para no reescribir a mano lo que ya
+//! está hecho, aceptando que es una versión preliminar.
 //!
 //! ## De dónde sale la versión de Reactor
 //!
 //! Del repositorio oficial y **fijada a una revisión concreta**, porque la
-//! versión publicada todavía no expone las regiones vivas ni las notificaciones,
-//! que son la vía para anunciar sin mover el foco. Los detalles, en el
-//! `Cargo.toml` de este crate.
+//! versión publicada todavía no expone las regiones vivas ni las notificaciones.
+//! Los detalles, en el `Cargo.toml` de este crate.
 //!
 //! ## Solo Windows
 //!
@@ -32,18 +27,35 @@
 
 #![cfg(windows)]
 
+use std::path::PathBuf;
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
+use ultra_media::{Ffmpeg, MediaSource, Player};
 use windows_reactor::*;
 
-/// Lo que la ventana se dice a sí misma.
+/// Cada cuánto se refresca la posición mientras suena.
 ///
-/// Los mensajes son tipos, no texto: la interfaz se limita a decir qué ha
-/// pasado, y quien decide qué hacer es `update`.
+/// Es el mismo ritmo que usa la aplicación original, y está elegido para que la
+/// línea de tiempo parezca continua sin que el refresco se note en el consumo.
+const TICK: Duration = Duration::from_millis(200);
+
+/// Lo que la ventana se dice a sí misma.
 #[derive(Debug, Clone)]
 enum Message {
+    /// Elegir y abrir un medio.
+    OpenMedia,
+    /// Leer un `.srt`.
+    ImportSrt,
+    /// Escribir un `.srt`.
+    ExportSrt,
+    /// Reproducir o pausar.
+    TogglePlay,
+    /// Marcar el principio de la línea en la posición actual.
+    MarkStart,
+    /// Marcar el final de la línea en la posición actual.
+    MarkEnd,
     /// Añadir una línea nueva.
     NewLine,
     /// Borrar la línea seleccionada.
@@ -52,6 +64,15 @@ enum Message {
     CycleLanguage,
     /// El usuario ha elegido otra línea.
     Select(Option<usize>),
+    /// Refresco de la posición mientras suena.
+    Tick,
+}
+
+/// El medio que está abierto.
+struct LoadedMedia {
+    source: Ffmpeg,
+    /// Existe mientras haya algo que reanudar; al soltarlo se deja de reproducir.
+    player: Option<Player>,
 }
 
 /// El estado de la ventana.
@@ -62,6 +83,11 @@ struct CaptionsWindow {
     status: String,
     /// La política de anuncios: decide qué llega de verdad al lector.
     live: LiveRegion,
+    media: Option<LoadedMedia>,
+    position: Duration,
+    playing: bool,
+    /// El latido que refresca la posición. Al soltarlo, se detiene.
+    ticker: Option<ComponentTimer>,
 }
 
 impl CaptionsWindow {
@@ -71,9 +97,6 @@ impl CaptionsWindow {
     }
 
     /// La etiqueta de una línea para la lista y el lector de pantalla.
-    ///
-    /// Va todo en una sola frase —principio, fin y texto— para que el lector no
-    /// obligue a recorrer columnas.
     fn row_label(&self, caption: &CaptionEntry) -> String {
         self.translator.format(
             "caption-row-label",
@@ -86,39 +109,203 @@ impl CaptionsWindow {
     }
 
     /// Publica un estado y deja que la política decida si se dice.
-    ///
-    /// Es lo que impide que un cambio que se repite —o una ráfaga de cambios—
-    /// acabe ahogando al lector de pantalla.
     fn set_status(&mut self, message: String) {
         self.live.publish(message, Priority::Polite);
         if let Some(announcement) = self.live.take() {
             self.status = announcement.text;
         }
     }
+
+    /// Publica un aviso que interrumpe.
+    fn set_urgent(&mut self, message: String) {
+        self.live.publish(message, Priority::Assertive);
+        if let Some(announcement) = self.live.take() {
+            self.status = announcement.text;
+        }
+    }
+
+    /// Abre un medio y deja lista la reproducción.
+    fn open_media(&mut self, path: PathBuf) {
+        // Se suelta lo anterior antes de abrir lo nuevo: si no, seguiría sonando.
+        self.media = None;
+        self.position = Duration::ZERO;
+        self.playing = false;
+        self.ticker = None;
+
+        match Ffmpeg::open(&path) {
+            Ok(source) => {
+                let name = file_name(&path);
+                let message = self
+                    .translator
+                    .format("status-loaded", &[("file", Arg::Text(&name))]);
+                self.set_status(message);
+                self.media = Some(LoadedMedia {
+                    source,
+                    player: None,
+                });
+            }
+            Err(error) => {
+                let message = self.translator.format(
+                    "error-open-media",
+                    &[("error", Arg::Text(&error.to_string()))],
+                );
+                self.set_urgent(message);
+            }
+        }
+    }
+
+    /// Arranca o detiene la reproducción.
+    fn toggle_play(&mut self, context: &ComponentContext<Self>) {
+        let Some(media) = &mut self.media else {
+            return;
+        };
+
+        if self.playing {
+            if let Some(player) = &mut media.player {
+                // Pausar no tira lo que queda en la cola: al reanudar se sigue
+                // donde estaba, que es lo que espera quien escucha.
+                let _ = player.pause();
+            }
+            self.playing = false;
+            self.ticker = None;
+            return;
+        }
+
+        if media.player.is_none() {
+            match Player::start_on_speaker(&media.source, Duration::ZERO) {
+                Ok(player) => media.player = Some(player),
+                Err(error) => {
+                    let message = self.translator.format(
+                        "error-open-media",
+                        &[("error", Arg::Text(&error.to_string()))],
+                    );
+                    self.set_urgent(message);
+                    return;
+                }
+            }
+        }
+
+        if let Some(player) = &mut media.player {
+            let _ = player.resume();
+        }
+        self.playing = true;
+        self.ticker = Some(context.set_timeout(TICK, Message::Tick));
+    }
+
+    /// Marca un extremo de la línea seleccionada en la posición actual.
+    fn mark(&mut self, start: bool) {
+        if self.captions.is_empty() {
+            self.captions
+                .push(CaptionEntry::new(Duration::ZERO, Duration::ZERO, ""));
+            self.selected = Some(0);
+        }
+
+        let Some(index) = self.selected.filter(|index| *index < self.captions.len()) else {
+            return;
+        };
+
+        let position = self.position;
+        if start {
+            self.captions[index].start = position;
+        } else {
+            self.captions[index].end = position;
+        }
+
+        let time = ultra_core::format_timestamp(position);
+        let id = if start {
+            "status-mark-start"
+        } else {
+            "status-mark-end"
+        };
+        let message = self.translator.format(id, &[("time", Arg::Text(&time))]);
+        self.set_status(message);
+    }
 }
 
 impl Component for CaptionsWindow {
-    type Input = ();
+    /// El fichero con el que se abre la ventana, si se pidió uno.
+    type Input = Option<PathBuf>;
     type Message = Message;
 
-    fn create(_input: &(), _context: &ComponentContext<Self>) -> Self {
+    fn create(input: &Self::Input, _context: &ComponentContext<Self>) -> Self {
         let translator = Translator::new(resolve_language(None));
         let status = translator.text("status-ready");
 
-        Self {
+        let mut window = Self {
             translator,
             captions: Vec::new(),
             selected: None,
             status,
             live: LiveRegion::new(),
+            media: None,
+            position: Duration::ZERO,
+            playing: false,
+            ticker: None,
+        };
+
+        if let Some(path) = input {
+            window.open_media(path.clone());
         }
+
+        window
     }
 
-    fn update(&mut self, message: Message, _context: &ComponentContext<Self>) {
+    fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
+            Message::OpenMedia => {
+                if let Some(path) = pick_media(&self.text("dialog-filter-media")) {
+                    self.open_media(path);
+                }
+            }
+
+            Message::ImportSrt => {
+                let filter = self.text("dialog-filter-srt");
+                if let Some(path) = pick_file(&filter, "srt") {
+                    match ultra_core::import(&path) {
+                        Ok(captions) => {
+                            let count = captions.len();
+                            self.captions = captions;
+                            self.selected = None;
+                            let name = file_name(&path);
+                            let message = self.translator.plural(
+                                "status-imported",
+                                count,
+                                &[("file", Arg::Text(&name))],
+                            );
+                            self.set_status(message);
+                        }
+                        Err(error) => self.report_error(&error.to_string()),
+                    }
+                }
+            }
+
+            Message::ExportSrt => {
+                let filter = self.text("dialog-filter-srt");
+                if let Some(path) = save_file(&filter, "srt", "captions.srt") {
+                    match ultra_core::export(&path, &self.captions) {
+                        Ok(()) => {
+                            let count = self.captions.len();
+                            let name = file_name(&path);
+                            let message = self.translator.plural(
+                                "status-exported",
+                                count,
+                                &[("file", Arg::Text(&name))],
+                            );
+                            self.set_status(message);
+                        }
+                        Err(error) => self.report_error(&error.to_string()),
+                    }
+                }
+            }
+
+            Message::TogglePlay => self.toggle_play(context),
+
+            Message::MarkStart => self.mark(true),
+            Message::MarkEnd => self.mark(false),
+
             Message::NewLine => {
                 self.captions
-                    .push(CaptionEntry::new(Duration::ZERO, Duration::ZERO, ""));
+                    .push(CaptionEntry::new(self.position, self.position, ""));
                 self.selected = Some(self.captions.len() - 1);
                 let status = self.translator.plural(
                     "status-imported",
@@ -129,9 +316,7 @@ impl Component for CaptionsWindow {
             }
 
             Message::DeleteLine => {
-                if let Some(index) = self.selected
-                    && index < self.captions.len()
-                {
+                if let Some(index) = self.selected.filter(|index| *index < self.captions.len()) {
                     self.captions.remove(index);
                     self.selected = if self.captions.is_empty() {
                         None
@@ -150,30 +335,55 @@ impl Component for CaptionsWindow {
             Message::CycleLanguage => {
                 let next = self.translator.language().next();
                 self.translator = Translator::new(next);
-                // El cambio de idioma sí interrumpe: el usuario acaba de pedirlo
-                // y espera oírlo.
                 let announcement = self.translator.format(
                     "language-announce",
                     &[("language", Arg::Text(next.native_name()))],
                 );
-                self.live.publish(announcement.clone(), Priority::Assertive);
-                self.status = announcement;
+                self.set_urgent(announcement);
             }
 
             Message::Select(index) => {
                 self.selected = index;
-                if let Some(caption) = index.and_then(|index| self.captions.get(index)) {
-                    let label = self.row_label(caption);
+                if let Some(label) = index
+                    .and_then(|index| self.captions.get(index))
+                    .map(|caption| self.row_label(caption))
+                {
                     self.set_status(label);
+                }
+            }
+
+            Message::Tick => {
+                let finished = if let Some(media) = &self.media {
+                    if let Some(player) = &media.player {
+                        self.position = player.position();
+                        player.is_finished()
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                };
+
+                if finished {
+                    self.playing = false;
+                    self.ticker = None;
+                    if let Some(media) = &mut self.media {
+                        media.player = None;
+                    }
+                } else {
+                    // Se vuelve a armar: el latido es de uno en uno y no se
+                    // queda ninguno suelto por ahí.
+                    self.ticker = Some(context.set_timeout(TICK, Message::Tick));
                 }
             }
         }
     }
 
-    fn view(&self, _input: &(), context: &mut ViewContext<Self>) -> View {
-        // La clave de cada fila es estable respecto a su contenido, no su
-        // posición: así, al insertar o borrar, las demás conservan su identidad
-        // y el lector de pantalla no pierde el sitio.
+    fn view(&self, _input: &Self::Input, context: &mut ViewContext<Self>) -> View {
+        // El título se declara una sola vez, y `window_frame` ya se ocupa de él:
+        // declararlo también por separado aborta la publicación de la vista.
+        // Cada fila lleva su clave, y no su índice: así, al insertar o borrar,
+        // las demás conservan su identidad y el lector no pierde el sitio.
         let rows: Vec<DataItem> = self
             .captions
             .iter()
@@ -190,7 +400,29 @@ impl Component for CaptionsWindow {
             .on_selection_changed(context.callback(Message::Select))
             .items(rows);
 
-        let toolbar = StackPanel::new()
+        let media_row = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((
+                Button::new()
+                    .automation_name(self.text("toolbar-open-media-help"))
+                    .on_click(context.message(Message::OpenMedia))
+                    .content(self.text("toolbar-open-media")),
+                Button::new()
+                    .automation_name(self.text("play-pause-help"))
+                    .on_click(context.message(Message::TogglePlay))
+                    .content(self.text("play-pause")),
+                Button::new()
+                    .automation_name(self.text("mark-start-help"))
+                    .on_click(context.message(Message::MarkStart))
+                    .content(self.text("mark-start")),
+                Button::new()
+                    .automation_name(self.text("mark-end-help"))
+                    .on_click(context.message(Message::MarkEnd))
+                    .content(self.text("mark-end")),
+            ));
+
+        let edit_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
             .children((
@@ -203,6 +435,14 @@ impl Component for CaptionsWindow {
                     .on_click(context.message(Message::DeleteLine))
                     .content(self.text("toolbar-delete-line")),
                 Button::new()
+                    .automation_name(self.text("toolbar-import-srt-help"))
+                    .on_click(context.message(Message::ImportSrt))
+                    .content(self.text("toolbar-import-srt")),
+                Button::new()
+                    .automation_name(self.text("toolbar-export-srt-help"))
+                    .on_click(context.message(Message::ExportSrt))
+                    .content(self.text("toolbar-export-srt")),
+                Button::new()
                     .automation_name(self.translator.format(
                         "language-switch",
                         &[(
@@ -214,13 +454,17 @@ impl Component for CaptionsWindow {
                     .content(self.translator.language().next().native_name()),
             ));
 
-        // La línea de estado es la región viva: cuando su texto cambia, el
-        // lector lo anuncia sin que nadie tenga que mover el foco. Es la
-        // entrega que `ultra-a11y` deja en manos de la interfaz.
+        // La línea de estado es la región viva: cuando su texto cambia, el lector
+        // lo anuncia sin que nadie tenga que mover el foco. Es la entrega que
+        // `ultra-a11y` deja en manos de la interfaz.
         let content = StackPanel::new().spacing(12.0).children((
             TextBlock::new().text(self.text("app-name")),
-            toolbar,
+            media_row,
+            edit_row,
             list,
+            TextBlock::new()
+                .automation_name(self.text("playback-position"))
+                .text(self.position_text()),
             TextBlock::new()
                 .automation_name(self.text("status-label"))
                 .automation_live_setting(AutomationLiveSetting::Polite)
@@ -231,12 +475,70 @@ impl Component for CaptionsWindow {
     }
 }
 
+impl CaptionsWindow {
+    /// La posición y la duración, como en la barra del original.
+    fn position_text(&self) -> String {
+        let position = ultra_core::format_timestamp(self.position);
+        let duration = self
+            .media
+            .as_ref()
+            .and_then(|media| media.source.info().duration)
+            .map_or_else(|| "--:--:--,---".to_string(), ultra_core::format_timestamp);
+        format!("{position} / {duration}")
+    }
+
+    /// Cuenta un error y lo anuncia de forma que no se pierda.
+    fn report_error(&mut self, detail: &str) {
+        let message = self
+            .translator
+            .format("error-open-media", &[("error", Arg::Text(detail))]);
+        self.set_urgent(message);
+    }
+}
+
+/// El nombre del fichero, para los mensajes de estado.
+fn file_name(path: &std::path::Path) -> String {
+    path.file_name().map_or_else(
+        || path.display().to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    )
+}
+
+/// Pide un fichero para abrir.
+///
+/// Se usa el diálogo del sistema y no uno propio: es el que el usuario conoce, el
+/// que su lector de pantalla ya sabe leer, y el que respeta sus marcadores.
+fn pick_file(filter_name: &str, extension: &str) -> Option<PathBuf> {
+    rfd::FileDialog::new()
+        .add_filter(filter_name, &[extension])
+        .pick_file()
+}
+
+/// Pide dónde guardar.
+fn save_file(filter_name: &str, extension: &str, suggested: &str) -> Option<PathBuf> {
+    rfd::FileDialog::new()
+        .add_filter(filter_name, &[extension])
+        .set_file_name(suggested)
+        .save_file()
+}
+
+/// Pide un medio para abrir, con las extensiones que sabe leer la aplicación.
+fn pick_media(filter_name: &str) -> Option<PathBuf> {
+    const MEDIA: [&str; 6] = ["mp4", "mkv", "mov", "mp3", "wav", "m4a"];
+    rfd::FileDialog::new()
+        .add_filter(filter_name, &MEDIA)
+        .pick_file()
+}
+
 /// Abre la ventana de la aplicación.
+///
+/// `initial` es el fichero con el que se abre, si se pidió uno desde la línea de
+/// órdenes.
 ///
 /// # Errors
 ///
-/// Devuelve el mensaje del sistema si no se puede crear la ventana, que es lo
-/// que ocurre cuando falta el entorno de ejecución de Windows App.
-pub fn run() -> Result<(), String> {
-    App::run_component::<CaptionsWindow>(()).map_err(|error| error.to_string())
+/// Devuelve el mensaje del sistema si no se puede crear la ventana, que es lo que
+/// ocurre cuando falta el entorno de ejecución de Windows App.
+pub fn run(initial: Option<PathBuf>) -> Result<(), String> {
+    App::run_component::<CaptionsWindow>(initial).map_err(|error| error.to_string())
 }

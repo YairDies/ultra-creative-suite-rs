@@ -34,6 +34,7 @@ fn message_ids(source: &str) -> Vec<String> {
 /// que añadir un mensaje con valores obligue a decidirlo a conciencia.
 const NECESITAN_ARGUMENTOS: &[&str] = &[
     "caption-row-label",
+    "error-open-media",
     "language-announce",
     "language-switch",
     "media-audio",

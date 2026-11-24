@@ -24,13 +24,23 @@ Uso:
   ultra-captions [--lang <código>] a11y
   ultra-captions [--lang <código>] lang list
   ultra-captions [--lang <código>] lang show <código>
+  ultra-captions [--lang <código>] --open <archivo de medios>   (abre la ventana)
 
 Opciones:
   --lang <código>   Fuerza el idioma: en, sr o es.
+  --open <archivo>  Abre la ventana con ese medio ya cargado.
 ";
 
 fn main() -> ExitCode {
-    let (language_code, rest) = match split_language(std::env::args().skip(1).collect()) {
+    let (open_path, rest) = match split_open(std::env::args().skip(1).collect()) {
+        Ok(parts) => parts,
+        Err(message) => {
+            eprintln!("{message}");
+            return ExitCode::from(2);
+        }
+    };
+
+    let (language_code, rest) = match split_language(rest) {
         Ok(parts) => parts,
         Err(message) => {
             eprintln!("{message}");
@@ -69,7 +79,7 @@ fn main() -> ExitCode {
             // ayuda en vez de no hacer nada.
             #[cfg(windows)]
             {
-                match ultra_ui_win::run() {
+                match ultra_ui_win::run(open_path.clone()) {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
                         eprintln!("No se pudo abrir la ventana: {error}");
@@ -80,6 +90,13 @@ fn main() -> ExitCode {
 
             #[cfg(target_os = "linux")]
             {
+                // La interfaz de Linux todavía no sabe abrir medios, así que se
+                // dice en vez de ignorar la opción en silencio.
+                if open_path.is_some() {
+                    eprintln!(
+                        "aviso: la interfaz de Linux todavía no abre medios; --open se ignora"
+                    );
+                }
                 match ultra_ui_gtk::run() {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
@@ -96,6 +113,26 @@ fn main() -> ExitCode {
             }
         }
     }
+}
+
+/// Separa la opción `--open` de los argumentos de la orden.
+fn split_open(args: Vec<String>) -> Result<(Option<PathBuf>, Vec<String>), String> {
+    let mut path = None;
+    let mut rest = Vec::new();
+    let mut iter = args.into_iter();
+
+    while let Some(arg) = iter.next() {
+        if arg == "--open" {
+            match iter.next() {
+                Some(value) => path = Some(PathBuf::from(value)),
+                None => return Err("--open necesita la ruta de un fichero".to_string()),
+            }
+        } else {
+            rest.push(arg);
+        }
+    }
+
+    Ok((path, rest))
 }
 
 /// Separa la opción `--lang` de los argumentos de la orden.

@@ -174,6 +174,21 @@ pub struct Player {
 }
 
 impl Player {
+    /// Empieza a reproducir por el altavoz del sistema.
+    ///
+    /// Es la forma cómoda y la única correcta de hacerlo: pregunta al dispositivo
+    /// qué formato quiere y decodifica directamente en ese. Si se decodificara a
+    /// otro ritmo, el audio saldría con el tono cambiado, y es un fallo que se
+    /// oye pero no se ve.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve un error si no hay salida de audio o si el medio no tiene sonido.
+    pub fn start_on_speaker(source: &dyn MediaSource, from: Duration) -> Result<Self, MediaError> {
+        let format = SpeakerSink::preferred_format()?;
+        Self::start(source, from, format, Box::new(SpeakerSink::new()))
+    }
+
     /// Empieza a reproducir un medio desde una posición.
     ///
     /// El decodificador trabaja en su propio hilo: ir rellenando la cola en el
@@ -336,6 +351,33 @@ impl SpeakerSink {
     /// Prepara el altavoz sin abrir todavía el dispositivo.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// El formato que prefiere el dispositivo de salida.
+    ///
+    /// Existe porque decodificar a un ritmo distinto del que reproduce la tarjeta
+    /// cambia el tono del audio: es un fallo que se oye y no se ve. Preguntando
+    /// antes de decodificar, el problema no llega a existir.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve un error si no hay ningún dispositivo de salida.
+    pub fn preferred_format() -> Result<PcmFormat, MediaError> {
+        use cpal::traits::{DeviceTrait, HostTrait};
+
+        let host = cpal::default_host();
+        let device = host
+            .default_output_device()
+            .ok_or(MediaError::NoAudioDevice)?;
+        let supported = device
+            .default_output_config()
+            .map_err(|error| MediaError::AudioOutput(error.to_string()))?;
+        let config: cpal::StreamConfig = supported.into();
+
+        Ok(PcmFormat {
+            sample_rate: config.sample_rate,
+            channels: config.channels,
+        })
     }
 }
 

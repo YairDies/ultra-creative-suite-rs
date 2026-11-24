@@ -28,6 +28,13 @@ windows-reactor = { git = "https://github.com/microsoft/windows-rs", rev = "c614
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }
+ultra-media = { workspace = true }
+
+# Los diálogos de fichero, que son los del sistema: es el que el usuario conoce,
+# el que su lector de pantalla ya sabe leer y el que respeta sus marcadores. La
+# característica `xdg-portal` solo afecta a Linux, donde este crate no se compila;
+# en Windows no compila C.
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
 
 [dependencies]
 

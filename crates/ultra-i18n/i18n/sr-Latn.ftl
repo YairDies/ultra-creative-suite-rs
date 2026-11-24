@@ -39,6 +39,7 @@ status-exported = { $count ->
 error-whisper-not-found = Whisper nije pronađen. Instaliraj ga komandom: pip install openai-whisper (potrebni su Python i ffmpeg).
 error-whisper-start = Whisper nije mogao da se pokrene.
 error-whisper-no-output = Whisper je završio, ali nije napravio .srt fajl.
+error-open-media = Nije moguće otvoriti fajl: { $error }
 
 # ── Traka sa alatkama ────────────────────────────────────────────────────────
 toolbar-open-media = Otvori medij...

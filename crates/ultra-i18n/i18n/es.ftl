@@ -36,6 +36,7 @@ status-exported = { $count ->
 error-whisper-not-found = No se encontró Whisper. Instálalo con: pip install openai-whisper (requiere Python y ffmpeg).
 error-whisper-start = No se pudo iniciar el proceso de Whisper.
 error-whisper-no-output = Whisper terminó pero no generó ningún archivo .srt.
+error-open-media = No se pudo abrir el archivo: { $error }
 
 # ── Barra de herramientas ────────────────────────────────────────────────────
 toolbar-open-media = Abrir medio...
