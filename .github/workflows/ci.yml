@@ -64,7 +64,8 @@ jobs:
           # En Windows no hace falta nada de esto: se apoya en el TLS, el audio y
           # la interfaz del propio sistema.
           sudo apt-get install -y -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
-            ffmpeg libssl-dev pkg-config libgtk-4-dev libasound2-dev
+            ffmpeg libssl-dev pkg-config libgtk-4-dev libasound2-dev \
+            libavformat-dev libavcodec-dev libavutil-dev libswresample-dev
 
       - name: Instalar FFmpeg en Windows
         if: runner.os == 'Windows'
@@ -134,6 +135,14 @@ jobs:
 
       - name: Pruebas
         run: cargo test --workspace --locked
+
+      # La ruta que enlaza FFmpeg en vez de ejecutarlo. No es la de por defecto, así
+      # que sin este paso no se compilaría nunca y sería código sin verificar.
+      # Solo en Linux: en Windows habría que compilar FFmpeg con MSVC, porque el
+      # de MSYS2 es de MinGW y no enlaza con la cadena que usa este flujo.
+      - name: Análisis estático de la ruta enlazada
+        if: runner.os == 'Linux'
+        run: cargo clippy --package ultra-media --features linked --locked -- -D warnings
 
       - name: Compilación
         run: cargo build --workspace --locked

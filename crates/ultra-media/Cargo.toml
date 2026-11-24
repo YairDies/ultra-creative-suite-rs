@@ -8,11 +8,28 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 
+[features]
+# Leer los medios **enlazando** FFmpeg en vez de ejecutarlo.
+#
+# Es la ruta que hace falta para empaquetar: dentro de un Flatpak no existen los
+# programas `ffmpeg` ni `ffprobe`, y el runtime no los trae. Enlazando, la
+# biblioteca va dentro del paquete y el problema desaparece.
+#
+# Todavía **no** es la ruta por defecto: ejecutar funciona en cualquier máquina que
+# tenga FFmpeg instalado, sin necesidad de cabeceras al compilar, y esa ventaja no
+# se tira hasta que la ruta enlazada esté probada y sea la que se usa.
+linked = ["dep:ffmpeg-next"]
+
 [dependencies]
 # La salida de audio. En Windows se apoya en WASAPI y no compila C; en Linux
 # habla con ALSA, así que necesita sus cabeceras de desarrollo, y el flujo de
 # integración continua las instala.
 cpal = "0.18.2"
+
+# Las bibliotecas de FFmpeg, solo con la característica `linked`. Compilar contra
+# ellas necesita las cabeceras y `pkg-config` de desarrollo, que es justo lo que
+# la ruta por defecto evita.
+ffmpeg-next = { version = "9.1.0", optional = true }
 
 # Se desactivan las características por defecto, y en concreto `download_ffmpeg`.
 # Esa característica trae `ureq`, y con él una segunda pila de red y un proveedor
