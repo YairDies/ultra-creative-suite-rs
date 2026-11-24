@@ -60,9 +60,26 @@ el 73. Por el orden, encajan así:
 Y el serbio aparece **dos veces** a propósito —cirílico y latino—; la aplicación ya tiene
 `sr-Latn`, así que la fila del cirílico (`sr-Cyrl`) es una traducción nueva, no un duplicado.
 
-## Qué necesito de ti para seguir
+## Decidido, y por tanto ya no hace falta preguntarlo
 
-1. **Quién traduce.** ¿Personas, una plataforma (Weblate, Crowdin, Transifex) o dejamos el
-   inglés de reserva y traducimos solo los que hagan falta?
-2. **Si aceptas la política de «completo o no aparece»**, que es la que recomiendo.
-3. **Confirmar los tres huecos** de arriba.
+1. **Traduce Google Translate, y el idioma que no esté en Google se cae de la lista.** Se
+   acepta que salgan frases mal formadas: se corrigen con el tiempo y con los usuarios. Y
+   como eso es cierto, cada fichero traducido **lo dice en su cabecera** —que es automática y
+   que se agradecen correcciones—, para que nadie dé por buena una frase rara creyendo que la
+   escribió una persona. El guion **falla en voz alta** si un idioma no se puede traducir: no
+   se deja a medias en silencio, se cae de la lista.
+2. **Donde haya duplicados, se queda el más hablado.** Aplicado a tu lista:
+
+| Se queda | Se cae | Por qué |
+|---|---|---|
+| Chino **simplificado** (简体中文) | Chino tradicional (繁體中文) | Es el que más hablantes tiene |
+| Francés **de Francia** | Francés (Canadá) | Francia tiene muchos más hablantes |
+| Portugués **de Brasil** | Portugués (Portugal) | Brasil tiene muchos más hablantes |
+| Noruego **bokmål** | Noruego nynorsk | Bokmål lo usa la gran mayoría |
+
+Con eso la lista pasa de 85 a **81 idiomas**, más los tres que ya hay.
+
+Un aviso sobre el noruego, porque tu duda era razonable: bokmål y nynorsk **no son variantes
+del mismo idioma, son dos estándares escritos distintos**, con gramática y vocabulario
+propios. Se parecen en la pantalla, pero no son lo mismo. Aplico tu regla y me quedo con
+bokmål; si algún día quieres los dos, es legítimo y solo es una fila más.
