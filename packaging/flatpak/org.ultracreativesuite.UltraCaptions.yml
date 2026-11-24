@@ -75,11 +75,17 @@ modules:
   - name: ultra-captions
     buildsystem: simple
     build-commands:
-      # Sin `--offline`: las dependencias se descargan durante la construcción, que
-      # para un repositorio propio es lo razonable. Publicar en Flathub exigiría
-      # además empaquetar cada crate como fuente y construir sin red; queda anotado
-      # en `docs/empaquetado.md` para el día que interese.
-      - cargo build --release --locked
+      # **Sin red.** Aquí me equivoqué: puse `--offline` pensando que sobraba porque
+      # la construcción tendría red, y es justo al revés. El sandbox de
+      # `flatpak-builder` no tiene red —es la razón de que Flathub exija empaquetar
+      # cada dependencia—, así que las dependencias tienen que estar **dentro** del
+      # manifiesto como fuentes.
+      #
+      # Y no solo las de Linux: el espacio de trabajo resuelve también las de
+      # Windows, e incluye una dependencia **de git** (`windows-reactor`), así que la
+      # lista de fuentes tiene que traerla igual. Se genera con el script de Flathub
+      # a partir del `Cargo.lock`, y está pendiente.
+      - cargo build --release --locked --offline
       - install -Dm755 target/release/ultra-captions /app/bin/ultra-captions
       - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.desktop
         /app/share/applications/org.ultracreativesuite.UltraCaptions.desktop
@@ -92,3 +98,13 @@ modules:
       # directorio limpio, así que el `target/` de desarrollo no entra.
       - type: dir
         path: ../..
+      # Y **todas las dependencias de Rust**, generadas a partir del `Cargo.lock`.
+      #
+      # Hacen falta porque el sandbox de construcción no tiene red. No son solo las
+      # de Linux: el espacio de trabajo resuelve también las de Windows, e incluye
+      # una dependencia **de git** (`windows-reactor`), que viene aquí como sus 27
+      # paquetes. Sin esto, la construcción falla al intentar clonar el repositorio.
+      #
+      # Se regenera con el script de Flathub cuando cambie el `Cargo.lock`:
+      #   python flatpak-cargo-generator.py Cargo.lock -o packaging/flatpak/cargo-sources.json
+      - cargo-sources.json
