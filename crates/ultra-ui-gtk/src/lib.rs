@@ -27,7 +27,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
-use ultra_ai::{SecretStore, build};
+use ultra_ai::build;
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -148,6 +148,11 @@ impl State {
 
 /// Lo que se comparte con los manejadores de eventos.
 type Shared = Rc<RefCell<State>>;
+
+/// El resultado de una transcripción, tal como viaja del hilo de trabajo al de la
+/// interfaz. Se le da nombre porque escrito entero, entre el `Arc`, el `Mutex` y el
+/// `Option`, el tipo se vuelve difícil de leer y de comprobar.
+type Transcription = Result<Vec<CaptionEntry>, String>;
 
 /// Los controles de la ventana.
 #[derive(Clone)]
@@ -540,8 +545,7 @@ fn build_ui(app: &Application) {
             // deja en una caja compartida y un latido lo recoge ya en el hilo de la
             // interfaz, que es el único que puede tocar los controles. La caja es
             // `Arc` y no `Rc` porque cruza de un hilo a otro.
-            let pending: Arc<Mutex<Option<Result<Vec<CaptionEntry>, String>>>> =
-                Arc::new(Mutex::new(None));
+            let pending: Arc<Mutex<Option<Transcription>>> = Arc::new(Mutex::new(None));
             let slot = Arc::clone(&pending);
             std::thread::spawn(move || {
                 let outcome = transcribe(&path);
