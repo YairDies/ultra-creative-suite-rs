@@ -23,8 +23,6 @@
 mod error;
 mod ffmpeg;
 mod info;
-#[cfg(feature = "linked")]
-pub mod linked;
 mod pcm;
 mod playback;
 
