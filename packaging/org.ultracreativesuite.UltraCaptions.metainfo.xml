@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Los metadatos de la aplicación, en el formato que piden Flatpak y los centros de
+  software. Sin este fichero, el paquete se instala pero aparece sin descripción ni
+  capturas, y `flatpak-builder` avisa de que falta.
+
+  Las capturas no están todavía: hacen falta imágenes de la aplicación en marcha, y
+  eso solo se puede hacer en Linux. Se añadirán con la prueba de la Fase 7.
+-->
+<component type="desktop-application">
+  <id>org.ultracreativesuite.UltraCaptions</id>
+
+  <name>Ultra Captions</name>
+  <summary>Edit, time and transcribe subtitles</summary>
+  <summary xml:lang="es">Editar, sincronizar y transcribir subtítulos</summary>
+  <summary xml:lang="sr">Uređivanje, sinhronizacija i transkripcija titlova</summary>
+
+  <description>
+    <p>
+      A subtitle editor built to be used with a screen reader. It opens audio and
+      video files, plays them, and lets you time each caption line with the
+      keyboard while you listen.
+    </p>
+    <p>
+      It can transcribe with Whisper locally, without sending anything anywhere, or
+      through a service you configure: OpenAI, Groq, Mistral, Anthropic, Token
+      Harbor or your own installation. It reads and writes SubRip (.srt) files.
+    </p>
+    <p xml:lang="es">
+      Un editor de subtítulos pensado para usarse con lector de pantalla. Abre
+      archivos de audio y vídeo, los reproduce y permite marcar el tiempo de cada
+      línea con el teclado mientras se escucha.
+    </p>
+    <p xml:lang="es">
+      Transcribe con Whisper en local, sin enviar nada a ningún sitio, o a través
+      del servicio que se configure. Lee y escribe archivos SubRip (.srt).
+    </p>
+  </description>
+
+  <launchable type="desktop-id">org.ultracreativesuite.UltraCaptions.desktop</launchable>
+
+  <url type="homepage">https://github.com/YairDies/ultra-creative-suite-rs</url>
+  <url type="bugtracker">https://github.com/YairDies/ultra-creative-suite-rs/issues</url>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <content_rating type="oars-1.1"/>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>AudioVideoEditing</category>
+    <category>Accessibility</category>
+  </categories>
+
+  <keywords>
+    <keyword>subtitles</keyword>
+    <keyword>captions</keyword>
+    <keyword>transcription</keyword>
+    <keyword>accessibility</keyword>
+  </keywords>
+
+  <releases>
+    <release version="0.1.0" date="2026-11-24">
+      <description>
+        <p>First version: opening media, playback, timing, text editing, SubRip
+        import and export, transcription and provider settings.</p>
+      </description>
+    </release>
+  </releases>
+</component>
