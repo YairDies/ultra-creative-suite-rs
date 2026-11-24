@@ -77,9 +77,58 @@ Y el serbio aparece **dos veces** a propósito —cirílico y latino—; la apli
 | Portugués **de Brasil** | Portugués (Portugal) | Brasil tiene muchos más hablantes |
 | Noruego **bokmål** | Noruego nynorsk | Bokmål lo usa la gran mayoría |
 
-Con eso la lista pasa de 85 a **81 idiomas**, más los tres que ya hay.
+Con eso la lista pasa de 85 a **81 idiomas**. Y de ahí a **76**, porque se quitaron los cinco
+de derecha a izquierda (árabe, hebreo, persa, urdú y uigur): dar la vuelta a la ventana entera
+—en WinUI cambia hasta lo que significa la columna 0 de una rejilla— no compensa por cinco
+idiomas. La lista definitiva está en `scripts/traducir.ps1`, que es quien la usa.
 
 Un aviso sobre el noruego, porque tu duda era razonable: bokmål y nynorsk **no son variantes
 del mismo idioma, son dos estándares escritos distintos**, con gramática y vocabulario
 propios. Se parecen en la pantalla, pero no son lo mismo. Aplico tu regla y me quedo con
 bokmål; si algún día quieres los dos, es legítimo y solo es una fila más.
+
+---
+
+## Paso 2: el registro de idiomas — el plan, ya mirado
+
+El terreno está preparado: la prueba de paridad ya recorre **todo** el directorio, así que
+cualquier `.ftl` que se genere queda vigilado desde el momento en que existe.
+
+Lo que hay que cambiar, y por qué no es trivial:
+
+1. **El enumerado se va.** `Language` es hoy un enumerado de tres variantes
+   (`crates/ultra-i18n/src/lib.rs:43`) con `ALL`, `next()`, `tag()`, `native_name()`,
+   `from_code`, `from_system_locale` y `try_from_system_locale`, y se usa en las dos
+   interfaces además del modelo. Con 79 idiomas no se sostiene: pasa a ser un valor de una
+   tabla.
+   - La migración más llevadera: `Language` se queda como tipo, pero sus variantes pasan a
+     ser **constantes** (`Language::EN`, `Language::ES`, `Language::SR`), de modo que los
+     sitios que hoy escriben `Language::En` pasan a `Language::EN` y el resto del código casi
+     no se entera.
+   - `Language::ALL` desaparece: la lista es la tabla del registro.
+2. **La carga de los mensajes.** Hoy es un `match` con tres `include_str!` (`lib.rs:137`).
+   Con 79 idiomas hay que generarlo —una línea por idioma— y conviene mantenerlo **incrustado
+   en el binario**, no como fichero suelto: el ZIP portátil y el Flatpak esperan un ejecutable
+   que no dependa de ficheros de al lado.
+3. **La tabla y el directorio tienen que coincidir, y eso se prueba.** Es la única forma de
+   que dos listas no se separen: una prueba que recorra el registro y compruebe que **cada
+   idioma del registro tiene su fichero** y que **cada fichero está en el registro**. Sin esa
+   prueba, la duplicación es una trampa.
+4. **El selector.** `ComboBoxText` está **obsoleto desde GTK 4.10**, así que va con `DropDown`
+   y un `StringList`, escuchando `notify::selected`. En Windows, el `ComboBox` de Reactor o una
+   lista. Se enseña el **nombre en su idioma** («Español», «Deutsch»), que es lo que hace
+   Windows, y el nombre accesible lleva los dos.
+5. **Dos pruebas cambian de sentido, y eso es la señal de que funciona.** Las que afirman que
+   `fr-FR`, `de` y `ja-JP` **caen en inglés** pasan a afirmar que devuelven su idioma. Si al
+   añadir el registro esas pruebas siguen pasando, es que el registro no hace nada.
+6. **Para emparejar etiquetas del sistema, `icu_locale`.** Ya está en el árbol (lo usa el
+   formato de números) y hace lo que hoy se hace a mano con `split`: canonicalizar, y `es-MX`
+   → `es`. Menos código propio y menos casos raros.
+
+Orden recomendado: primero el registro y la migración de constantes (con sus pruebas y sin
+tocar la interfaz), después la carga de los mensajes, después el selector, y **al final** la
+traducción masiva — porque hasta que el selector no exista, 76 ficheros nuevos no se pueden
+probar arrancando la aplicación.
+
+El paso 4 de la lista —`Property::KeyShortcuts` en GTK— es independiente de todo esto y se
+puede hacer en cualquier momento.
