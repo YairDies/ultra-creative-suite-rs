@@ -15,14 +15,18 @@ name: Paquete
 on:
   # A mano, desde la interfaz o con `gh workflow run`.
   workflow_dispatch:
-  # Y al publicar una versión.
-  push:
-    tags:
-      - 'v*'
-  # Una vez por semana, para enterarse de que el runtime se ha movido o de que
-  # FFmpeg ya no está donde estaba, antes de que pase el día que haga falta.
-  schedule:
-    - cron: '0 6 * * 1'
+  # Las otras dos formas de dispararlo están **apagadas a propósito**, y se
+  # encenderán cuando la construcción pase:
+  #
+  #   push:
+  #     tags: ['v*']
+  #   schedule:
+  #     - cron: '0 6 * * 1'
+  #
+  # Mientras no funcione, dispararlo solo en cada etiqueta y cada semana es ruido:
+  # una ejecución en rojo que nadie va a mirar porque ya se sabe que falla. Se
+  # encienden el día que pase, y entonces sí avisarán de lo que tienen que avisar
+  # —que el runtime se ha movido o que FFmpeg ya no está donde estaba—.
 
 env:
   CARGO_TERM_COLOR: always
