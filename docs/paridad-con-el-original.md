@@ -160,9 +160,22 @@ manda: sería un control que a veces no hace nada.
 
 ---
 
-## La prueba que sigue necesitando una persona
+## La prueba con lector de pantalla: primera pasada hecha
 
-Que NVDA, JAWS u Orca lean bien lo que ya está: `docs/prueba-manual-accesibilidad.md`.
-Todo lo demás se comprueba sin oídos: el orden del tabulador y los nombres accesibles con
-`scripts/probar-gtk-en-windows.ps1 -AuditarFoco`, y la parte estructural de Windows con
-`scripts/verificar-accesibilidad.ps1`.
+Se hizo con NVDA, siguiendo `docs/prueba-manual-accesibilidad.md`. Resultado:
+
+- **Pasan** los pasos 1 a 4 y 9 a 14, incluido el diálogo «Acerca de» entero: la guía se
+  recorre con las flechas, cada botón dice lo que hace y copiar la cuenta se anuncia.
+- **Fallaban los anuncios** (pasos 5 y 8): la región viva decía «Estado» en vez del
+  mensaje, porque el nombre accesible del control lo sustituía. Arreglado y comprobado
+  leyendo el árbol con UI Automation.
+- **Falla el nombre de las filas de la lista** (paso 7): NVDA dice «elemento de línea 3 de
+  6» y no la línea. **Sin arreglar**: ponerle nombre al contenido no basta, se probó.
+- Los campos de credenciales se anuncian bien: «URL base, edición, en blanco».
+
+De la misma prueba salió un cuarto punto: **los atajos dependen del idioma**
+([`atajos-de-teclado.md`](atajos-de-teclado.md)), porque Windows cambia los aceleradores con
+el idioma del sistema.
+
+Lo que sigue sin poder hacer una máquina: confirmar con NVDA, **JAWS** y **Orca**, que se
+comportan distinto entre sí.
