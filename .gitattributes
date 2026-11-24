@@ -1,0 +1,27 @@
+# Normalización de finales de línea.
+#
+# El repositorio guarda LF y cada sistema escribe lo que le corresponde. Sin
+# esto, un fichero aparece como modificado solo por haberlo abierto en la otra
+# plataforma, y en un proyecto con Windows y Linux a la vez eso es ruido diario.
+* text=auto eol=lf
+
+# Los ficheros de mensajes conservan LF: una diferencia de final de línea
+# contaría como un cambio de traducción sin serlo.
+*.ftl text eol=lf
+
+# Los flujos de trabajo, igual.
+.github/workflows/*.yml text eol=lf
+
+# Los binarios no se tocan nunca.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.zip binary
+*.exe binary
+*.dll binary
+*.pdb binary
+
+# Cargo.lock sí es texto y sí interesa versionarlo: es una aplicación, no una
+# biblioteca, así que la compilación tiene que ser reproducible.
+Cargo.lock text eol=lf

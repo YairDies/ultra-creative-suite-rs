@@ -10,19 +10,26 @@ siete aplicaciones.
 
 ## Estado
 
-**Fase 0** — armazón del proyecto: workspace, núcleo, internacionalización y CI.
+**Fases 0, 1 y 2 terminadas**: el workspace compila en Windows y en Linux, el
+núcleo de subtítulos tiene pruebas de paridad contra la obra original, y la
+aplicación habla inglés, serbio latino y español. Lo siguiente es la Fase 3
+(`ultra-media`).
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 0 | Workspace, licencia, CI en Windows y Linux | En curso |
-| 1 | `ultra-core`: modelo y formato SRT | En curso |
-| 2 | `ultra-i18n`: Fluent + ICU4X (`en-US`, `sr-Latn`, `es`) | En curso |
-| 3 | `ultra-media`: FFmpeg, reproducción, posición y seek | Pendiente |
+| 0 | Workspace, licencia, CI en Windows y Linux | Terminada |
+| 1 | `ultra-core`: modelo y formato SRT | Terminada |
+| 2 | `ultra-i18n`: Fluent + ICU4X (`en-US`, `sr-Latn`, `es`) | Terminada |
+| 3 | `ultra-media`: FFmpeg, reproducción, posición y seek | Siguiente |
 | 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Pendiente |
 | 5 | `ultra-a11y`: UIA en Windows, AT-SPI en Linux | Pendiente |
 | 6 | `ultra-ui-win` (windows-reactor) y `ultra-ui-gtk` (gtk4-rs) | Pendiente |
 | 7 | QA de paridad con la aplicación original | Pendiente |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
+
+Los crates de las fases 3 a 6 ya existen con su documentación y su frontera
+escrita, pero todavía sin código: fijan la forma del workspace y hacen que la
+compilación cruzada se verifique desde el primer commit.
 
 ## Estructura
 
