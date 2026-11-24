@@ -108,6 +108,10 @@ settings-base-url = URL base
 settings-api-key = Clave de API
 settings-model = Modelo
 settings-provider-local-whisper = Whisper local (no necesita clave)
+settings-save = Guardar los ajustes
+settings-hint = Deja la dirección vacía para usar Whisper local.
+status-settings-saved = Ajustes guardados.
+error-missing-key = Un proveedor remoto necesita una clave de API.
 
 # ── Medios (Fase 3) ──────────────────────────────────────────────────────────
 media-info = Información del medio { $file }

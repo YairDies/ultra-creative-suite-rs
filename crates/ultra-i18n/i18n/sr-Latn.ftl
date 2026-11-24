@@ -111,6 +111,10 @@ settings-base-url = Osnovni URL
 settings-api-key = API ključ
 settings-model = Model
 settings-provider-local-whisper = Lokalni Whisper (nije potreban ključ)
+settings-save = Sačuvaj podešavanja
+settings-hint = Ostavi adresu praznu da se koristi lokalni Whisper.
+status-settings-saved = Podešavanja su sačuvana.
+error-missing-key = Udaljeni pružalac zahteva API ključ.
 
 # ── Mediji (Faza 3) ──────────────────────────────────────────────────────────
 media-info = Podaci o mediju za { $file }

@@ -112,6 +112,10 @@ settings-base-url = Base URL
 settings-api-key = API key
 settings-model = Model
 settings-provider-local-whisper = Local Whisper (no key needed)
+settings-save = Save settings
+settings-hint = Leave the address empty to use local Whisper.
+status-settings-saved = Settings saved.
+error-missing-key = A remote provider needs an API key.
 
 # ── Medios (Fase 3) ──────────────────────────────────────────────────────────
 media-info = Media information for { $file }
