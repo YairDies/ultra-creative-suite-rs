@@ -159,7 +159,7 @@ fn build_ui(app: &Application) {
     // Los ajustes se muestran tal como están guardados, para que se vea lo que hay
     // antes de cambiarlo. El fichero solo lleva lo público: la clave no está ahí.
     {
-        let saved = ultra_ai::load().unwrap_or_else(|| {
+        let saved = ultra_ai::load().unwrap_or_else(|_| {
             ultra_ai::ProviderConfig::for_kind(ultra_ai::ProviderKind::LocalWhisper)
         });
         widgets.settings_url.set_text(&saved.base_url);
