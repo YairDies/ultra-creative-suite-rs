@@ -56,7 +56,25 @@ jobs:
 
       - name: Instalar FFmpeg en Windows
         if: runner.os == 'Windows'
-        run: choco install ffmpeg -y --no-progress
+        shell: pwsh
+        run: |
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) {
+            Write-Host "FFmpeg ya está disponible en el PATH"
+            exit 0
+          }
+
+          choco install ffmpeg -y --no-progress
+
+          # Chocolatey deja sus accesos directos en su propia carpeta, y el
+          # entorno de este trabajo ya estaba capturado cuando eso ocurrió: hay
+          # que publicar la carpeta a mano para los pasos siguientes. Buscar el
+          # ejecutable es más fiable que dar por hecha una ruta concreta.
+          $ffmpeg = Get-ChildItem -Path "$env:ProgramData\chocolatey" -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $ffmpeg) { throw "No se encontró ffmpeg después de instalarlo" }
+
+          $ffmpeg.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          Write-Host "Añadido al PATH: $($ffmpeg.DirectoryName)"
 
       - name: Comprobar FFmpeg
         run: |
