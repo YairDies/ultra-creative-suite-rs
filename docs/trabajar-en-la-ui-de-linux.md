@@ -60,6 +60,60 @@ que funcione. Para eso sigue haciendo falta Linux.
 
 ---
 
+## Se puede ejecutar, y conviene hacerlo
+
+```sh
+pwsh -File scripts/probar-gtk-en-windows.ps1 -Medio tono.wav -Captura ventana.png
+```
+
+Abre la interfaz de GTK **desde Windows**, con MSYS2, y guarda una captura de la
+ventana. Con `-Captura` se usa `PrintWindow` con `PW_RENDERFULLCONTENT`, que captura la
+ventana aunque otra esté encima: con una captura de pantalla normal se coge la ventana
+que esté delante, y eso fue lo primero que me pasó.
+
+**Compilar no basta.** Los tres defectos que aparecieron el día que la ejecuté por
+primera vez no se veían en el código:
+
+1. La aplicación **se cerraba** si le pasabas un fichero: GTK interpreta el argumento
+   como una petición de «abrir» y, sin manejador, termina. Rompía la asociación de
+   ficheros.
+2. El aviso de los ajustes se **cortaba** en el borde de la ventana.
+3. La línea de estado **nunca se escribía**: solo se anunciaba al lector, así que quien
+   no use lector de pantalla no veía el estado. La de Windows sí lo mostraba.
+
+### Lo que está comprobado mirándola
+
+| Qué | Resultado |
+|---|---|
+| Abrir un medio | La duración se lee y se muestra: `00:00:03,000` |
+| Abrir un `.srt` al arrancar | Se importa, las tres líneas se dibujan con sus tiempos |
+| Acentos y caracteres del español | Correctos |
+| Serbio: č, ć, š, ž | **Se dibujan bien**, sin cuadros vacíos |
+| Plurales | «Se importaron 3 líneas» / «Uvezeno 3 linije» |
+| Estado | Visible y en el idioma elegido |
+| Idioma guardado | Se respeta al arrancar |
+
+### Lo que **no** está comprobado
+
+- La integración con Linux: AT-SPI, los diálogos por el portal, PipeWire. Aquí se
+  ejecuta con GTK para Windows, que no es lo mismo.
+- La accesibilidad de esa interfaz: GTK no expone backend de accesibilidad en Windows
+  —lo dice él mismo: «Unrecognized accessibility backend win32»—, así que **auditar sus
+  nombres necesita Linux**.
+- Los flujos que piden pulsar botones: sin UI Automation para GTK en Windows, no hay
+  forma de pulsarlos desde aquí. Lo verificado es lo que ocurre **al arrancar**.
+
+### Una trampa: no leer la captura con lupa
+
+En una captura leí `00:00:50 a 00:00:00,02` y creí haber encontrado un defecto de
+formato. Medido, el formato era correcto: `00:00.50` y `00:02.00`. El punto parecía dos
+puntos al tamaño al que se ve.
+
+**Una captura es una prueba, pero leerla a ojo no es medir.** Antes de dar por bueno un
+defecto que solo se ve en una imagen, conviene comprobarlo con una llamada.
+
+---
+
 ## Las trampas, en el orden en que me han costado un ciclo cada una
 
 ### 1. `unwrap_or_else` recibe el error
