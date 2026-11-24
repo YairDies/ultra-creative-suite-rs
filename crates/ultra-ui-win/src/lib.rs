@@ -411,6 +411,32 @@ impl Component for CaptionsWindow {
             .on_selection_changed(context.callback(Message::Select))
             .items(rows);
 
+        // Los atajos cuelgan de un `Border` que envuelve la lista, y el porqué tiene
+        // dos partes. La técnica: en esta versión de Reactor los eventos de teclado
+        // solo los expone `Border`, que es el tipo que invoca el macro que los
+        // genera. La de uso: al rodear **solo la lista**, las teclas actúan donde
+        // se trabaja y no mientras se escribe en la caja de texto, que era el otro
+        // problema que había que evitar. Con el manejador en toda la ventana,
+        // escribir un espacio en un subtítulo pondría en marcha la reproducción.
+        let sender = context.sender();
+
+        let keys = Border::new()
+            .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                match info.key {
+                    VirtualKey::SPACE => sender.send(Message::TogglePlay),
+                    // Los corchetes no tienen constante en la crate; son las
+                    // teclas OEM de la fila de arriba.
+                    VirtualKey(0xDB) => sender.send(Message::MarkStart),
+                    VirtualKey(0xDD) => sender.send(Message::MarkEnd),
+                    VirtualKey::DELETE => sender.send(Message::DeleteLine),
+                    VirtualKey::N if info.modifiers.contains(InputModifiers::CONTROL) => {
+                        sender.send(Message::NewLine)
+                    }
+                    _ => false,
+                }
+            }))
+            .content(list);
+
         let media_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
@@ -496,7 +522,7 @@ impl Component for CaptionsWindow {
             media_row,
             edit_row,
             detail,
-            list,
+            keys,
             TextBlock::new()
                 .automation_name(self.text("playback-position"))
                 .text(self.position_text()),
