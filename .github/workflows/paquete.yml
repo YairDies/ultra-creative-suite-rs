@@ -50,9 +50,14 @@ jobs:
 
       - name: Instalar el runtime y el SDK
         run: |
+          # La extensión de Rust necesita **rama explícita**: sin ella, flatpak
+          # responde «No ref chosen to resolve matches», porque una extensión no se
+          # puede resolver sola sin saber sobre qué SDK se aplica. La rama va atada
+          # a la base del runtime, y por eso está aquí a la vista y no en el
+          # manifiesto, donde se resuelve sola.
           flatpak install --user -y --noninteractive flathub \
             org.gnome.Platform//51 org.gnome.Sdk//51 \
-            org.freedesktop.Sdk.Extension.rust-stable
+            org.freedesktop.Sdk.Extension.rust-stable//26.08
 
       - name: Construir el paquete
         run: |
