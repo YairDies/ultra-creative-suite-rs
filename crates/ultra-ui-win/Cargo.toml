@@ -30,6 +30,9 @@ ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }
 ultra-media = { workspace = true }
 ultra-ai = { workspace = true }
+# El documento y sus operaciones, con lo que esta interfaz y la de Linux hacen
+# exactamente lo mismo y se prueba una sola vez.
+ultra-ui-model = { workspace = true }
 
 # Los diálogos de fichero, que son los del sistema: es el que el usuario conoce,
 # el que su lector de pantalla ya sabe leer y el que respeta sus marcadores. La

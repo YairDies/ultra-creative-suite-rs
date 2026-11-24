@@ -30,11 +30,12 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use ultra_a11y::{LiveRegion, Priority};
+use ultra_a11y::Priority;
 use ultra_ai::{SecretStore, build};
 use ultra_core::CaptionEntry;
-use ultra_i18n::{Arg, Translator, resolve_language};
+use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
+use ultra_ui_model::{Document, Edge};
 use windows_reactor::*;
 
 /// Cada cuánto se refresca la posición mientras suena.
@@ -96,13 +97,25 @@ struct LoadedMedia {
 }
 
 /// El estado de la ventana.
+///
+/// El documento —las líneas, cuál está elegida, los anuncios y los textos— vive en
+/// `ultra-ui-model`, que no depende de ninguna interfaz y por eso se prueba en las
+/// dos plataformas. Aquí queda lo que sí es de esta ventana: la reproducción, lo
+/// que muestra la línea de estado y los campos de los ajustes.
+///
+/// Antes esta lógica estaba escrita aquí y en la interfaz de Linux, y tenerla dos
+/// veces ya dejó pasar un error: transcribir sin medio abierto decía «Listo» en las
+/// dos, y solo se vio al escribir el caso en el otro sitio.
 struct CaptionsWindow {
-    translator: Translator,
-    captions: Vec<CaptionEntry>,
-    selected: Option<usize>,
+    document: Document,
+    /// Lo que muestra la línea de estado, que es la región viva.
     status: String,
-    /// La política de anuncios: decide qué llega de verdad al lector.
-    live: LiveRegion,
+    /// Con qué urgencia hay que decirla.
+    ///
+    /// Windows no entrega el anuncio con su urgencia, como hace `announce` en Linux:
+    /// lo que hace es **declarar** la región viva como educada o como urgente. Por
+    /// eso se guarda aquí y se pone en el control al publicar la vista.
+    status_priority: Priority,
     media: Option<LoadedMedia>,
     position: Duration,
     playing: bool,
@@ -120,36 +133,14 @@ struct CaptionsWindow {
 }
 
 impl CaptionsWindow {
-    /// Un mensaje de la interfaz, en el idioma actual.
-    fn text(&self, id: &str) -> String {
-        self.translator.text(id)
-    }
-
-    /// La etiqueta de una línea para la lista y el lector de pantalla.
-    fn row_label(&self, caption: &CaptionEntry) -> String {
-        self.translator.format(
-            "caption-row-label",
-            &[
-                ("start", Arg::Text(&caption.start_display())),
-                ("end", Arg::Text(&caption.end_display())),
-                ("text", Arg::Text(&caption.text)),
-            ],
-        )
-    }
-
-    /// Publica un estado y deja que la política decida si se dice.
-    fn set_status(&mut self, message: String) {
-        self.live.publish(message, Priority::Polite);
-        if let Some(announcement) = self.live.take() {
-            self.status = announcement.text;
-        }
-    }
-
-    /// Publica un aviso que interrumpe.
-    fn set_urgent(&mut self, message: String) {
-        self.live.publish(message, Priority::Assertive);
-        if let Some(announcement) = self.live.take() {
-            self.status = announcement.text;
+    /// Recoge lo que el documento quiera decir y lo pone en la línea de estado.
+    ///
+    /// La política —cuándo callar, cuándo no y con qué urgencia— vive en el
+    /// documento; aquí solo se guarda el resultado para que la vista lo muestre.
+    fn sync_status(&mut self) {
+        if let Some((text, priority)) = self.document.take_announcement() {
+            self.status = text;
+            self.status_priority = priority;
         }
     }
 
@@ -161,25 +152,20 @@ impl CaptionsWindow {
         self.playing = false;
         self.ticker = None;
 
+        let name = file_name(&path);
+
         match Ffmpeg::open(&path) {
             Ok(source) => {
-                let name = file_name(&path);
-                let message = self
-                    .translator
-                    .format("status-loaded", &[("file", Arg::Text(&name))]);
-                self.set_status(message);
                 self.media = Some(LoadedMedia {
                     path,
                     source,
                     player: None,
                 });
+                self.document.announce_loaded(&name);
             }
             Err(error) => {
-                let message = self.translator.format(
-                    "error-open-media",
-                    &[("error", Arg::Text(&error.to_string()))],
-                );
-                self.set_urgent(message);
+                let detail = error.to_string();
+                self.document.announce_failure("error-open-media", &detail);
             }
         }
     }
@@ -205,11 +191,8 @@ impl CaptionsWindow {
             match Player::start_on_speaker(&media.source, Duration::ZERO) {
                 Ok(player) => media.player = Some(player),
                 Err(error) => {
-                    let message = self.translator.format(
-                        "error-open-media",
-                        &[("error", Arg::Text(&error.to_string()))],
-                    );
-                    self.set_urgent(message);
+                    let detail = error.to_string();
+                    self.document.announce_failure("error-open-media", &detail);
                     return;
                 }
             }
@@ -224,31 +207,8 @@ impl CaptionsWindow {
 
     /// Marca un extremo de la línea seleccionada en la posición actual.
     fn mark(&mut self, start: bool) {
-        if self.captions.is_empty() {
-            self.captions
-                .push(CaptionEntry::new(Duration::ZERO, Duration::ZERO, ""));
-            self.selected = Some(0);
-        }
-
-        let Some(index) = self.selected.filter(|index| *index < self.captions.len()) else {
-            return;
-        };
-
-        let position = self.position;
-        if start {
-            self.captions[index].start = position;
-        } else {
-            self.captions[index].end = position;
-        }
-
-        let time = ultra_core::format_timestamp(position);
-        let id = if start {
-            "status-mark-start"
-        } else {
-            "status-mark-end"
-        };
-        let message = self.translator.format(id, &[("time", Arg::Text(&time))]);
-        self.set_status(message);
+        let edge = if start { Edge::Start } else { Edge::End };
+        self.document.mark(edge, self.position);
     }
 }
 
@@ -258,8 +218,8 @@ impl Component for CaptionsWindow {
     type Message = Message;
 
     fn create(input: &Self::Input, _context: &ComponentContext<Self>) -> Self {
-        let translator = Translator::new(resolve_language(None));
-        let status = translator.text("status-ready");
+        let document = Document::new(resolve_language(None));
+        let status = document.text("status-ready");
 
         // Los ajustes se muestran tal como están guardados, para que el usuario
         // vea lo que hay antes de cambiarlo. Si el fichero estuviera roto, se
@@ -270,11 +230,9 @@ impl Component for CaptionsWindow {
         });
 
         let mut window = Self {
-            translator,
-            captions: Vec::new(),
-            selected: None,
+            document,
             status,
-            live: LiveRegion::new(),
+            status_priority: Priority::Polite,
             media: None,
             position: Duration::ZERO,
             playing: false,
@@ -287,6 +245,7 @@ impl Component for CaptionsWindow {
 
         if let Some(path) = input {
             window.open_media(path.clone());
+            window.sync_status();
         }
 
         window
@@ -295,62 +254,55 @@ impl Component for CaptionsWindow {
     fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
             Message::OpenMedia => {
-                if let Some(path) = pick_media(&self.text("dialog-filter-media")) {
+                let filter = self.document.text("dialog-filter-media");
+                if let Some(path) = pick_media(&filter) {
                     self.open_media(path);
+                    self.sync_status();
                 }
             }
 
             Message::ImportSrt => {
-                let filter = self.text("dialog-filter-srt");
+                let filter = self.document.text("dialog-filter-srt");
                 if let Some(path) = pick_file(&filter, "srt") {
+                    let name = file_name(&path);
                     match ultra_core::import(&path) {
-                        Ok(captions) => {
-                            let count = captions.len();
-                            self.captions = captions;
-                            self.selected = None;
-                            let name = file_name(&path);
-                            let message = self.translator.plural(
-                                "status-imported",
-                                count,
-                                &[("file", Arg::Text(&name))],
-                            );
-                            self.set_status(message);
+                        Ok(captions) => self.document.adopt_import(captions, &name),
+                        Err(error) => {
+                            let detail = error.to_string();
+                            self.document.announce_failure("error-open-media", &detail);
                         }
-                        Err(error) => self.report_error(&error.to_string()),
                     }
+                    self.sync_status();
                 }
             }
 
             Message::ExportSrt => {
-                let filter = self.text("dialog-filter-srt");
+                let filter = self.document.text("dialog-filter-srt");
                 if let Some(path) = save_file(&filter, "srt", "captions.srt") {
-                    match ultra_core::export(&path, &self.captions) {
-                        Ok(()) => {
-                            let count = self.captions.len();
-                            let name = file_name(&path);
-                            let message = self.translator.plural(
-                                "status-exported",
-                                count,
-                                &[("file", Arg::Text(&name))],
-                            );
-                            self.set_status(message);
+                    let name = file_name(&path);
+                    let count = self.document.captions().len();
+                    match self.document.export(&path) {
+                        Ok(()) => self.document.announce_export(count, &name),
+                        Err(error) => {
+                            let detail = error.to_string();
+                            self.document.announce_failure("error-settings", &detail);
                         }
-                        Err(error) => self.report_error(&error.to_string()),
                     }
+                    self.sync_status();
                 }
             }
 
             Message::Transcribe => {
                 let Some(path) = self.media.as_ref().map(|media| media.path.clone()) else {
-                    // Sin medio abierto no hay nada que transcribir, y decirlo es
-                    // mejor que un botón que no hace nada visible. Antes se decía
+                    // Sin medio abierto no hay nada que transcribir. Antes se decía
                     // «listo», que es justo lo contrario de lo que pasa.
-                    let message = self.text("error-no-media");
-                    self.set_urgent(message);
+                    self.document.announce_urgent("error-no-media");
+                    self.sync_status();
                     return;
                 };
 
-                self.set_status(self.text("status-transcribing"));
+                self.document.announce_status("status-transcribing");
+                self.sync_status();
 
                 // Transcribir tarda: Whisper local puede estar minutos con un
                 // fichero largo, y un servicio remoto depende de la red. Si se
@@ -365,83 +317,47 @@ impl Component for CaptionsWindow {
                 self.task = None;
 
                 match outcome {
-                    Ok(captions) => {
-                        let count = captions.len();
-                        self.captions = captions;
-                        self.selected = None;
-                        let message =
-                            self.translator
-                                .plural("status-transcription-done", count, &[]);
-                        self.set_status(message);
-                    }
-                    Err(detail) => {
-                        let message = self.translator.format(
-                            "status-transcription-failed",
-                            &[("error", Arg::Text(&detail))],
-                        );
-                        self.set_urgent(message);
-                    }
+                    Ok(captions) => self.document.adopt_transcription(captions),
+                    Err(detail) => self
+                        .document
+                        .announce_failure("status-transcription-failed", &detail),
                 }
+                self.sync_status();
             }
 
             Message::TogglePlay => self.toggle_play(context),
 
-            Message::MarkStart => self.mark(true),
-            Message::MarkEnd => self.mark(false),
+            Message::MarkStart => {
+                self.mark(true);
+                self.sync_status();
+            }
+            Message::MarkEnd => {
+                self.mark(false);
+                self.sync_status();
+            }
 
             Message::NewLine => {
-                self.captions
-                    .push(CaptionEntry::new(self.position, self.position, ""));
-                self.selected = Some(self.captions.len() - 1);
-                let status = self.translator.plural(
-                    "status-imported",
-                    self.captions.len(),
-                    &[("file", Arg::Text("—"))],
-                );
-                self.set_status(status);
+                self.document.add_line(self.position);
+                self.sync_status();
             }
 
             Message::DeleteLine => {
-                if let Some(index) = self.selected.filter(|index| *index < self.captions.len()) {
-                    self.captions.remove(index);
-                    self.selected = if self.captions.is_empty() {
-                        None
-                    } else {
-                        Some(index.min(self.captions.len() - 1))
-                    };
-                    let status = self.translator.plural(
-                        "status-exported",
-                        self.captions.len(),
-                        &[("file", Arg::Text("—"))],
-                    );
-                    self.set_status(status);
-                }
+                self.document.delete_selected();
+                self.sync_status();
             }
 
             Message::CycleLanguage => {
-                let next = self.translator.language().next();
-                self.translator = Translator::new(next);
-                let announcement = self.translator.format(
-                    "language-announce",
-                    &[("language", Arg::Text(next.native_name()))],
-                );
-                self.set_urgent(announcement);
+                self.document.cycle_language();
+                self.sync_status();
             }
 
             Message::Select(index) => {
-                self.selected = index;
-                if let Some(label) = index
-                    .and_then(|index| self.captions.get(index))
-                    .map(|caption| self.row_label(caption))
-                {
-                    self.set_status(label);
-                }
+                self.document.select(index);
+                self.sync_status();
             }
 
             Message::EditText(text) => {
-                if let Some(index) = self.selected.filter(|index| *index < self.captions.len()) {
-                    self.captions[index].text = text;
-                }
+                self.document.set_text(&text);
             }
 
             Message::EditUrl(text) => self.settings_url = text,
@@ -479,21 +395,24 @@ impl Component for CaptionsWindow {
     fn view(&self, _input: &Self::Input, context: &mut ViewContext<Self>) -> View {
         // El título se declara una sola vez, y `window_frame` ya se ocupa de él:
         // declararlo también por separado aborta la publicación de la vista.
+        // Los textos salen juntos del modelo, en vez de pedirlos de uno en uno: así
+        // el que falte se ve en un sitio, y no en una pantalla a la que nadie miró.
+        let texts = self.document.texts();
+
         // Cada fila lleva su clave, y no su índice: así, al insertar o borrar,
         // las demás conservan su identidad y el lector no pierde el sitio.
         let rows: Vec<DataItem> = self
-            .captions
-            .iter()
+            .document
+            .rows()
+            .into_iter()
             .enumerate()
-            .map(|(index, caption)| {
-                DataItem::new(format!("linea-{index}"), self.row_label(caption))
-            })
+            .map(|(index, label)| DataItem::new(format!("linea-{index}"), label))
             .collect();
 
         let list = ListView::new()
-            .automation_name(self.text("list-captions"))
+            .automation_name(texts.list_captions.clone())
             .selection_mode(ListViewSelectionMode::Single)
-            .selected_index(self.selected)
+            .selected_index(self.document.selected())
             .on_selection_changed(context.callback(Message::Select))
             .items(rows);
 
@@ -528,25 +447,25 @@ impl Component for CaptionsWindow {
             .spacing(8.0)
             .children((
                 Button::new()
-                    .automation_name(self.text("toolbar-open-media-help"))
+                    .automation_name(texts.open_media_help)
                     .on_click(context.message(Message::OpenMedia))
-                    .content(self.text("toolbar-open-media")),
+                    .content(texts.open_media),
                 Button::new()
-                    .automation_name(self.text("toolbar-transcribe-help"))
+                    .automation_name(texts.transcribe_help)
                     .on_click(context.message(Message::Transcribe))
-                    .content(self.text("toolbar-transcribe")),
+                    .content(texts.transcribe),
                 Button::new()
-                    .automation_name(self.text("play-pause-help"))
+                    .automation_name(texts.play_pause_help)
                     .on_click(context.message(Message::TogglePlay))
-                    .content(self.text("play-pause")),
+                    .content(texts.play_pause),
                 Button::new()
-                    .automation_name(self.text("mark-start-help"))
+                    .automation_name(texts.mark_start_help)
                     .on_click(context.message(Message::MarkStart))
-                    .content(self.text("mark-start")),
+                    .content(texts.mark_start),
                 Button::new()
-                    .automation_name(self.text("mark-end-help"))
+                    .automation_name(texts.mark_end_help)
                     .on_click(context.message(Message::MarkEnd))
-                    .content(self.text("mark-end")),
+                    .content(texts.mark_end),
             ));
 
         let edit_row = StackPanel::new()
@@ -554,31 +473,25 @@ impl Component for CaptionsWindow {
             .spacing(8.0)
             .children((
                 Button::new()
-                    .automation_name(self.text("toolbar-new-line-help"))
+                    .automation_name(texts.new_line_help)
                     .on_click(context.message(Message::NewLine))
-                    .content(self.text("toolbar-new-line")),
+                    .content(texts.new_line),
                 Button::new()
-                    .automation_name(self.text("toolbar-delete-line-help"))
+                    .automation_name(texts.delete_line_help)
                     .on_click(context.message(Message::DeleteLine))
-                    .content(self.text("toolbar-delete-line")),
+                    .content(texts.delete_line),
                 Button::new()
-                    .automation_name(self.text("toolbar-import-srt-help"))
+                    .automation_name(texts.import_srt_help)
                     .on_click(context.message(Message::ImportSrt))
-                    .content(self.text("toolbar-import-srt")),
+                    .content(texts.import_srt),
                 Button::new()
-                    .automation_name(self.text("toolbar-export-srt-help"))
+                    .automation_name(texts.export_srt_help)
                     .on_click(context.message(Message::ExportSrt))
-                    .content(self.text("toolbar-export-srt")),
+                    .content(texts.export_srt),
                 Button::new()
-                    .automation_name(self.translator.format(
-                        "language-switch",
-                        &[(
-                            "language",
-                            Arg::Text(self.translator.language().next().native_name()),
-                        )],
-                    ))
+                    .automation_name(texts.language_switch.clone())
                     .on_click(context.message(Message::CycleLanguage))
-                    .content(self.translator.language().next().native_name()),
+                    .content(texts.language.clone()),
             ));
 
         // Los ajustes del proveedor. La dirección vacía significa Whisper local, y se
@@ -588,16 +501,16 @@ impl Component for CaptionsWindow {
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
             .children((
-                TextBlock::new().text(self.text("settings-title")),
+                TextBlock::new().text(texts.settings_title),
                 TextBox::new()
-                    .automation_name(self.text("settings-base-url"))
+                    .automation_name(texts.settings_base_url)
                     .text(self.settings_url.clone())
                     .on_text_changed(
                         context
                             .callback(|text: std::rc::Rc<str>| Message::EditUrl(text.to_string())),
                     ),
                 TextBox::new()
-                    .automation_name(self.text("settings-model"))
+                    .automation_name(texts.settings_model)
                     .text(self.settings_model.clone())
                     .on_text_changed(
                         context.callback(|text: std::rc::Rc<str>| {
@@ -605,34 +518,30 @@ impl Component for CaptionsWindow {
                         }),
                     ),
                 PasswordBox::new()
-                    .automation_name(self.text("settings-api-key"))
+                    .automation_name(texts.settings_api_key)
                     .on_password_changed(
                         context
                             .callback(|text: std::rc::Rc<str>| Message::EditKey(text.to_string())),
                     ),
                 Button::new()
-                    .automation_name(self.text("settings-save"))
+                    .automation_name(texts.settings_save.clone())
                     .on_click(context.message(Message::SaveSettings))
-                    .content(self.text("settings-save")),
-                TextBlock::new().text(self.text("settings-hint")),
+                    .content(texts.settings_save.clone()),
+                TextBlock::new().text(texts.settings_hint),
             ));
 
-        // La caja de texto del panel de detalle permite corregir la línea sin
-        // soltar el teclado. Su foco se sigue para que los atajos callen
-        // mientras se escribe.
-        let line_text = self
-            .selected
-            .and_then(|index| self.captions.get(index))
-            .map(|caption| caption.text.clone())
-            .unwrap_or_default();
+        // La caja de detalle permite corregir la línea sin soltar el teclado. Los
+        // atajos cuelgan de la lista y no de la ventana, así que escribir aquí no
+        // dispara ninguno: no hace falta seguir el foco para silenciarlos.
+        let line_text = self.document.text_of_selected();
 
         let detail = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
             .children((
-                TextBlock::new().text(self.text("detail-text-label")),
+                TextBlock::new().text(texts.detail_label.clone()),
                 TextBox::new()
-                    .automation_name(self.text("detail-text-help"))
+                    .automation_name(texts.detail_help.clone())
                     .text(line_text)
                     .on_text_changed(
                         context
@@ -640,26 +549,32 @@ impl Component for CaptionsWindow {
                     ),
             ));
 
-        // La línea de estado es la región viva: cuando su texto cambia, el lector
-        // lo anuncia sin que nadie tenga que mover el foco. Es la entrega que
-        // `ultra-a11y` deja en manos de la interfaz.
+        // La línea de estado es la región viva: cuando su texto cambia, el lector lo
+        // anuncia sin que nadie tenga que mover el foco. Windows no entrega el
+        // anuncio con su urgencia —eso hace `announce` en Linux—, sino que **declara**
+        // la región como educada o como urgente: por eso la urgencia se pone aquí.
+        let live = match self.status_priority {
+            Priority::Polite => AutomationLiveSetting::Polite,
+            Priority::Assertive => AutomationLiveSetting::Assertive,
+        };
+
         let content = StackPanel::new().spacing(12.0).children((
-            TextBlock::new().text(self.text("app-name")),
+            TextBlock::new().text(texts.app_name.clone()),
             media_row,
             edit_row,
             settings,
             detail,
             keys,
             TextBlock::new()
-                .automation_name(self.text("playback-position"))
+                .automation_name(texts.playback_position.clone())
                 .text(self.position_text()),
             TextBlock::new()
-                .automation_name(self.text("status-label"))
-                .automation_live_setting(AutomationLiveSetting::Polite)
+                .automation_name(texts.status_label.clone())
+                .automation_live_setting(live)
                 .text(self.status.clone()),
         ));
 
-        context.window_frame(self.text("app-name"), content)
+        context.window_frame(texts.app_name.clone(), content)
     }
 }
 
@@ -680,50 +595,43 @@ impl CaptionsWindow {
     /// las claves no van detrás.
     fn save_settings(&mut self) {
         let config = Self::config_from_fields(&self.settings_url, &self.settings_model);
+        let remote = config.kind != ultra_ai::ProviderKind::LocalWhisper;
 
-        if config.kind != ultra_ai::ProviderKind::LocalWhisper {
-            let key = self.settings_key.trim();
-            if key.is_empty() {
-                let message = self.text("error-missing-key");
-                self.set_urgent(message);
-                return;
+        if remote && self.settings_key.trim().is_empty() {
+            self.document.announce_urgent("error-missing-key");
+        } else {
+            // Primero la clave, al almacén del sistema; después lo público, al
+            // fichero. La clave no se escribe nunca en el fichero.
+            let problem = if remote {
+                ultra_ai::SystemStore
+                    .set(&config.account, self.settings_key.trim())
+                    .err()
+                    .map(|error| error.to_string())
+            } else {
+                None
             }
+            .or_else(|| ultra_ai::save(&config).err().map(|error| error.to_string()));
 
-            if let Err(error) = ultra_ai::SystemStore.set(&config.account, key) {
-                self.report_error(&error.to_string());
-                return;
+            match problem {
+                Some(detail) => self.document.announce_failure("error-settings", &detail),
+                None => {
+                    // La clave no se queda en el campo: ya está donde tiene que estar.
+                    self.settings_key.clear();
+                    self.document.announce_settings_saved();
+                }
             }
         }
 
-        match ultra_ai::save(&config) {
-            Ok(()) => {
-                // La clave no se queda en el campo una vez guardada: ya está donde
-                // tiene que estar, y dejarla a la vista no aporta nada.
-                self.settings_key.clear();
-                let message = self.text("status-settings-saved");
-                self.set_status(message);
-            }
-            Err(error) => self.report_error(&error.to_string()),
-        }
+        self.sync_status();
     }
 
-    /// La posición y la duración, como en la barra del original.
+    /// La posición y la duración, tal como las compone el modelo.
     fn position_text(&self) -> String {
-        let position = ultra_core::format_timestamp(self.position);
         let duration = self
             .media
             .as_ref()
-            .and_then(|media| media.source.info().duration)
-            .map_or_else(|| "--:--:--,---".to_string(), ultra_core::format_timestamp);
-        format!("{position} / {duration}")
-    }
-
-    /// Cuenta un error y lo anuncia de forma que no se pierda.
-    fn report_error(&mut self, detail: &str) {
-        let message = self
-            .translator
-            .format("error-open-media", &[("error", Arg::Text(detail))]);
-        self.set_urgent(message);
+            .and_then(|media| media.source.info().duration);
+        self.document.position_text(self.position, duration)
     }
 }
 
