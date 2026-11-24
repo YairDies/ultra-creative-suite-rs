@@ -23,10 +23,24 @@ consultar); lo que se porta se escribe de nuevo en Rust, no se traduce línea a 
 
 ## Lo que falta
 
-### 1. El diálogo «Acerca de» en la interfaz de Windows
+### 1. El diálogo «Acerca de» en la interfaz de Windows — **hecho**
 
-Ya está hecho en GTK (commit `f468c91`): botón, ventana, guía en un `TextView` de solo
-lectura, Escape para cerrar y el foco al empezar en la guía. En Windows falta lo mismo.
+Ya está en las dos interfaces: GTK en `f468c91` y Windows después. La guía se abre con un
+`ContentDialog` controlado, la caja de solo lectura recorre las tres vías y los dos
+enlaces, y «Cerrar» cierra. Lo que queda de este apartado es solo el botón de copiar, que
+es el punto 2.
+
+#### Lo que costó, para no repetirlo
+
+- Los controles de WinUI 3 no son ventanas: **ignoran los `WM_KEYDOWN` en cola**. Por eso
+  el tabulador funciona y el Intro mandado con `PostMessage` no llega nunca. Este diálogo
+  se dio por roto una vuelta entera por eso, y no lo estaba. Para comprobarlo se invoca el
+  botón con el patrón `Invoke` de UI Automation
+  (`GetCurrentPattern(InvokePattern.Pattern)`), que no necesita foco ni teclas.
+- En un `TextBox` de varias líneas, `accepts_return` y `text_wrapping` van **antes** de
+  `text`; al revés se queda con la primera línea (windows-rs #5358).
+- La caja de la guía necesita **altura acotada**: sin ella se come el alto del diálogo y
+  los dos botones de enlace quedan por debajo, fuera de la vista. Se vio al abrirlo.
 
 Lo que se averiguó y no hay que volver a mirar:
 

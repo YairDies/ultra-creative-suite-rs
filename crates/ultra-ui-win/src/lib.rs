@@ -35,7 +35,7 @@ use ultra_ai::{SecretStore, build};
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
-use ultra_ui_model::{Document, Edge};
+use ultra_ui_model::{Document, Edge, support};
 use windows_reactor::*;
 
 /// Cada cuánto se refresca la posición mientras suena.
@@ -77,6 +77,15 @@ enum Message {
     DeleteLine,
     /// Cambiar de idioma.
     CycleLanguage,
+    /// Abrir el diálogo «Acerca de».
+    OpenAbout,
+    /// Se ha cerrado el diálogo «Acerca de», por donde sea.
+    CloseAbout,
+    /// Abrir una dirección de la guía de apoyo en el navegador.
+    ///
+    /// Lleva la dirección en el mensaje porque son constantes: así hay un solo manejador
+    /// para las dos y no hace falta distinguirlas.
+    OpenUrl(&'static str),
     /// El usuario ha elegido otra línea.
     Select(Option<usize>),
     /// Ha cambiado el texto de la línea seleccionada.
@@ -130,6 +139,11 @@ struct CaptionsWindow {
     settings_url: String,
     settings_model: String,
     settings_key: String,
+    /// Si el diálogo «Acerca de» está abierto.
+    ///
+    /// La visibilidad se controla con estado, como todo lo demás en esta interfaz: el
+    /// diálogo vive en el árbol siempre y esto es lo que lo abre y lo cierra.
+    about_open: bool,
 }
 
 impl CaptionsWindow {
@@ -271,6 +285,7 @@ impl Component for CaptionsWindow {
             settings_url: saved.base_url.clone(),
             settings_model: saved.transcription_model.clone(),
             settings_key: String::new(),
+            about_open: false,
         };
 
         if let Some(path) = input {
@@ -377,6 +392,19 @@ impl Component for CaptionsWindow {
             Message::Select(index) => {
                 self.document.select(index);
                 self.sync_status();
+            }
+
+            Message::OpenAbout => self.about_open = true,
+            Message::CloseAbout => self.about_open = false,
+            // Con `explorer.exe` y no con `ShellExecute`, y no es un capricho: es lo que
+            // hace la aplicación original, porque `explorer` entrega el enlace al
+            // navegador a nivel de usuario y eso sigue funcionando cuando el programa
+            // corre como administrador, donde un `ShellExecute` directo puede fallar en
+            // silencio.
+            Message::OpenUrl(url) => {
+                if let Err(error) = std::process::Command::new("explorer").arg(url).spawn() {
+                    eprintln!("no se pudo abrir {url}: {error}");
+                }
             }
 
             Message::EditText(text) => {
@@ -519,6 +547,13 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.language_switch.clone())
                     .on_click(context.message(Message::CycleLanguage))
                     .content(texts.language.clone()),
+                // «Acerca de» va detrás del idioma, como en la aplicación original. Se ve
+                // corto y se anuncia entero: el nombre accesible dice de qué aplicación
+                // es, aunque el botón diga solo «Acerca de».
+                Button::new()
+                    .automation_name(texts.about_window_title.clone())
+                    .on_click(context.message(Message::OpenAbout))
+                    .content(texts.about.clone()),
             ));
 
         // Los ajustes del proveedor. La dirección vacía significa Whisper local, y se
@@ -614,10 +649,62 @@ impl Component for CaptionsWindow {
                 .text(self.status.clone()),
         ));
 
+        // El diálogo «Acerca de», con la guía de apoyo. Vive en el árbol siempre y se abre con
+        // estado, que es como funciona `ContentDialog` en Reactor: no se llama para
+        // abrirlo, se declara.
+        //
+        // La guía va en una caja de texto de **solo lectura**, y no en un `TextBlock`:
+        // así se recorre línea a línea con las flechas y se puede seleccionar y copiar,
+        // que es lo que hace falta para una transferencia. Es lo que hace el original, por
+        // ese mismo motivo.
+        //
+        // `accepts_return` y `text_wrapping` van **antes** de `text`: declarado al revés,
+        // una caja de varias líneas se queda con la primera y pierde el resto
+        // (windows-rs #5358).
+        let guia = TextBox::new()
+            .accepts_return(true)
+            .text_wrapping(TextWrapping::Wrap)
+            .is_read_only(true)
+            // Con altura acotada: sin ella la caja se come el alto del diálogo y los dos
+            // botones de enlace quedan por debajo, fuera de la vista. Se vio al abrirlo.
+            .height(300.0)
+            .text(self.document.support_guide());
+
+        let enlaces = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((
+                Button::new()
+                    .automation_name(texts.support_open_kofi.clone())
+                    .on_click(context.message(Message::OpenUrl(support::KOFI_URL)))
+                    .content(texts.support_open_kofi.clone()),
+                Button::new()
+                    .automation_name(texts.support_open_sponsors.clone())
+                    .on_click(context.message(Message::OpenUrl(support::SPONSORS_URL)))
+                    .content(texts.support_open_sponsors.clone()),
+            ));
+
+        let about = ContentDialog::new()
+            .title(texts.about_window_title.clone())
+            .content(StackPanel::new().spacing(12.0).children((
+                TextBlock::new().text(texts.about_version.clone()),
+                TextBlock::new().text(texts.about_description.clone()),
+                TextBlock::new().text(texts.about_created_by.clone()),
+                TextBlock::new().text(texts.about_copyright.clone()),
+                TextBlock::new().text(texts.about_license.clone()),
+                guia,
+                enlaces,
+            )))
+            .is_open(self.about_open)
+            .close_button_text(texts.close.clone())
+            .default_button(ContentDialogButton::Close)
+            .on_closed(context.callback(|_| Message::CloseAbout));
+
         let content = Grid::new()
             .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
             .row_spacing(12.0)
-            .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)));
+            .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)))
+            .content_dialog(about);
 
         context.window_frame(texts.app_name.clone(), content)
     }
