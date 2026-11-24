@@ -2732,6 +2732,7 @@ dependencies = [
  "gtk4",
  "rfd",
  "ultra-a11y",
+ "ultra-ai",
  "ultra-core",
  "ultra-i18n",
  "ultra-media",

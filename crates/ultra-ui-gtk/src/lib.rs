@@ -19,13 +19,15 @@
 
 use gtk::prelude::*;
 use gtk::{
-    AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, Label, ListBox,
+    AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, Entry, Label, ListBox,
     Orientation, ScrolledWindow, accessible, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
+use ultra_ai::{SecretStore, build};
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -38,6 +40,7 @@ const TICK: Duration = Duration::from_millis(200);
 
 /// El medio que está abierto.
 struct LoadedMedia {
+    path: std::path::PathBuf,
     source: Ffmpeg,
     player: Option<Player>,
 }
@@ -127,6 +130,7 @@ impl State {
                     .format("status-loaded", &[("file", Arg::Text(&name))]);
                 self.publish_status(message);
                 self.media = Some(LoadedMedia {
+                    path,
                     source,
                     player: None,
                 });
@@ -150,14 +154,18 @@ type Shared = Rc<RefCell<State>>;
 struct Widgets {
     header: Label,
     open: Button,
+    transcribe: Button,
     play: Button,
     mark_start: Button,
     mark_end: Button,
     new_line: Button,
     delete_line: Button,
+    import: Button,
     export: Button,
     language: Button,
     list: ListBox,
+    detail_label: Label,
+    line_text: Entry,
     position: Label,
     status: Label,
 }
@@ -181,14 +189,18 @@ fn build_ui(app: &Application) {
     let widgets = Widgets {
         header: Label::new(None),
         open: Button::new(),
+        transcribe: Button::new(),
         play: Button::new(),
         mark_start: Button::new(),
         mark_end: Button::new(),
         new_line: Button::new(),
         delete_line: Button::new(),
+        import: Button::new(),
         export: Button::new(),
         language: Button::new(),
         list: ListBox::new(),
+        detail_label: Label::new(None),
+        line_text: Entry::new(),
         position: Label::new(None),
         status: Label::new(None),
     };
@@ -200,6 +212,7 @@ fn build_ui(app: &Application) {
 
     let media_row = gtk::Box::new(Orientation::Horizontal, 8);
     media_row.append(&widgets.open);
+    media_row.append(&widgets.transcribe);
     media_row.append(&widgets.play);
     media_row.append(&widgets.mark_start);
     media_row.append(&widgets.mark_end);
@@ -207,13 +220,20 @@ fn build_ui(app: &Application) {
     let edit_row = gtk::Box::new(Orientation::Horizontal, 8);
     edit_row.append(&widgets.new_line);
     edit_row.append(&widgets.delete_line);
+    edit_row.append(&widgets.import);
     edit_row.append(&widgets.export);
     edit_row.append(&widgets.language);
+
+    let detail_row = gtk::Box::new(Orientation::Horizontal, 8);
+    detail_row.append(&widgets.detail_label);
+    widgets.line_text.set_hexpand(true);
+    detail_row.append(&widgets.line_text);
 
     let content = gtk::Box::new(Orientation::Vertical, 12);
     content.append(&widgets.header);
     content.append(&media_row);
     content.append(&edit_row);
+    content.append(&detail_row);
     content.append(&scroller);
     content.append(&widgets.position);
     content.append(&widgets.status);
@@ -398,6 +418,179 @@ fn build_ui(app: &Application) {
         });
     }
 
+    // ── Importar ────────────────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.import.clone().connect_clicked(move |_| {
+            let filter = { state.borrow().text("dialog-filter-srt") };
+            let elegido = rfd::FileDialog::new()
+                .add_filter(&filter, &["srt"])
+                .pick_file();
+
+            let Some(path) = elegido else {
+                return;
+            };
+
+            let outcome = ultra_core::import(&path);
+            let name = path.file_name().map_or_else(
+                || path.display().to_string(),
+                |name| name.to_string_lossy().into_owned(),
+            );
+
+            {
+                let mut state = state.borrow_mut();
+                match outcome {
+                    Ok(captions) => {
+                        let count = captions.len();
+                        state.captions = captions;
+                        state.selected = None;
+                        let message = state.translator.plural(
+                            "status-imported",
+                            count,
+                            &[("file", Arg::Text(&name))],
+                        );
+                        state.publish_status(message);
+                    }
+                    Err(error) => {
+                        let message = state.translator.format(
+                            "error-open-media",
+                            &[("error", Arg::Text(&error.to_string()))],
+                        );
+                        state.publish_urgent(message);
+                    }
+                }
+            }
+            after_change(&state, &widgets);
+        });
+    }
+
+    // ── Editar el texto de la línea seleccionada ────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.line_text.clone().connect_changed(move |entry| {
+            let text = entry.text().to_string();
+
+            // Solo se escribe si de verdad cambia. Al refrescar la vista se pone el
+            // texto en el campo, y eso dispara este mismo manejador: comparar antes
+            // evita un ir y venir que no terminaría nunca.
+            let changed = {
+                let mut state = state.borrow_mut();
+                match state.selected.filter(|index| *index < state.captions.len()) {
+                    Some(index) if state.captions[index].text != text => {
+                        state.captions[index].text = text;
+                        true
+                    }
+                    _ => false,
+                }
+            };
+
+            if !changed {
+                return;
+            }
+
+            let (label, selected) = {
+                let state = state.borrow();
+                let label = state
+                    .selected
+                    .and_then(|index| state.captions.get(index))
+                    .map(|caption| state.row_label(caption));
+                (label, state.selected)
+            };
+
+            // Se cambia solo la etiqueta de esa fila, y no se reconstruye la lista
+            // entera: reconstruirla mientras se escribe movería el foco del campo.
+            if let (Some(label), Some(index)) = (label, selected)
+                && let Ok(index) = i32::try_from(index)
+                && let Some(row) = widgets.list.row_at_index(index)
+                && let Some(child) = row.child()
+                && let Some(label_widget) = child.downcast_ref::<Label>()
+            {
+                label_widget.set_text(&label);
+            }
+        });
+    }
+
+    // ── Transcribir ─────────────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.transcribe.clone().connect_clicked(move |_| {
+            let path = {
+                state
+                    .borrow()
+                    .media
+                    .as_ref()
+                    .map(|media| media.path.clone())
+            };
+
+            let Some(path) = path else {
+                let message = { state.borrow().text("status-ready") };
+                state.borrow_mut().publish_urgent(message);
+                announce(&state, &widgets.status);
+                return;
+            };
+
+            let transcribing = { state.borrow().text("status-transcribing") };
+            state.borrow_mut().publish_status(transcribing);
+            announce(&state, &widgets.status);
+
+            // Transcribir bloquea, así que va en su propio hilo. El resultado se
+            // deja en una caja compartida y un latido lo recoge ya en el hilo de la
+            // interfaz, que es el único que puede tocar los controles. La caja es
+            // `Arc` y no `Rc` porque cruza de un hilo a otro.
+            let pending: Arc<Mutex<Option<Result<Vec<CaptionEntry>, String>>>> =
+                Arc::new(Mutex::new(None));
+            let slot = Arc::clone(&pending);
+            std::thread::spawn(move || {
+                let outcome = transcribe(&path);
+                if let Ok(mut slot) = slot.lock() {
+                    *slot = Some(outcome);
+                }
+            });
+
+            let state_for_wait = Rc::clone(&state);
+            let widgets_for_wait = widgets.clone();
+            glib::timeout_add_local(Duration::from_millis(200), move || {
+                let outcome = match pending.lock() {
+                    Ok(mut slot) => slot.take(),
+                    Err(_) => None,
+                };
+
+                let Some(outcome) = outcome else {
+                    return glib::ControlFlow::Continue;
+                };
+
+                {
+                    let mut state = state_for_wait.borrow_mut();
+                    match outcome {
+                        Ok(captions) => {
+                            let count = captions.len();
+                            state.captions = captions;
+                            state.selected = None;
+                            let message =
+                                state
+                                    .translator
+                                    .plural("status-transcription-done", count, &[]);
+                            state.publish_status(message);
+                        }
+                        Err(detail) => {
+                            let message = state.translator.format(
+                                "status-transcription-failed",
+                                &[("error", Arg::Text(&detail))],
+                            );
+                            state.publish_urgent(message);
+                        }
+                    }
+                }
+
+                after_change(&state_for_wait, &widgets_for_wait);
+                glib::ControlFlow::Break
+            });
+        });
+    }
+
     // ── Elegir otra línea ───────────────────────────────────────────────────
     {
         let state = Rc::clone(&state);
@@ -565,9 +758,44 @@ fn mark(state: &Shared, start: bool) {
 /// Refresca todo lo que depende del estado y anuncia lo que toque.
 fn after_change(state: &Shared, widgets: &Widgets) {
     rebuild_rows(state, &widgets.list);
-    let text = state.borrow().position_text();
-    widgets.position.set_text(&text);
+
+    // Todo se lee en un préstamo que se cierra enseguida, y los controles se tocan
+    // después: tocar un control puede disparar su manejador, y ese manejador vuelve
+    // a pedir el estado.
+    let (position, line_text) = {
+        let state = state.borrow();
+        let text = state
+            .selected
+            .and_then(|index| state.captions.get(index))
+            .map(|caption| caption.text.clone())
+            .unwrap_or_default();
+        (state.position_text(), text)
+    };
+
+    widgets.position.set_text(&position);
+
+    // Solo se escribe si cambia: poner el mismo texto dispararía el manejador de
+    // escritura sin que nadie haya escrito nada.
+    if widgets.line_text.text() != line_text.as_str() {
+        widgets.line_text.set_text(&line_text);
+    }
+
     announce(state, &widgets.status);
+}
+
+/// Transcribe un medio con el proveedor configurado.
+///
+/// La configuración se lee del disco en cada intento, y no se guarda en memoria al
+/// arrancar: así, cambiarla surte efecto sin reiniciar. La clave la pone el almacén
+/// del sistema; el fichero solo lleva la dirección, los modelos y la cuenta.
+fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+    let config = ultra_ai::load().map_err(|error| error.to_string())?;
+    let provider =
+        build(config, Arc::new(ultra_ai::SystemStore)).map_err(|error| error.to_string())?;
+
+    provider
+        .transcribe(path, None)
+        .map_err(|error| error.to_string())
 }
 
 /// Deja que el lector de pantalla diga lo que la política haya decidido.
@@ -596,6 +824,11 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
             "toolbar-open-media",
             "toolbar-open-media-help",
         ),
+        (
+            &widgets.transcribe,
+            "toolbar-transcribe",
+            "toolbar-transcribe-help",
+        ),
         (&widgets.play, "play-pause", "play-pause-help"),
         (&widgets.mark_start, "mark-start", "mark-start-help"),
         (&widgets.mark_end, "mark-end", "mark-end-help"),
@@ -608,6 +841,11 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
             &widgets.delete_line,
             "toolbar-delete-line",
             "toolbar-delete-line-help",
+        ),
+        (
+            &widgets.import,
+            "toolbar-import-srt",
+            "toolbar-import-srt-help",
         ),
         (
             &widgets.export,
@@ -633,6 +871,14 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
     widgets
         .language
         .update_property(&[accessible::Property::Label(&switch)]);
+
+    let detail = state.text("detail-text-help");
+    widgets
+        .line_text
+        .update_property(&[accessible::Property::Label(&detail)]);
+    widgets
+        .detail_label
+        .set_text(&state.text("detail-text-label"));
 
     let captions = state.text("list-captions");
     widgets

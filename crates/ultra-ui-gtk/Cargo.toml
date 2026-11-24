@@ -29,6 +29,7 @@ ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }
 ultra-media = { workspace = true }
+ultra-ai = { workspace = true }
 
 # Los diálogos de fichero, que son los del sistema. En Linux se usa el portal del
 # escritorio, que es Rust puro sobre D-Bus: no arrastra cabeceras de C al flujo de
