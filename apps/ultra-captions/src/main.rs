@@ -48,6 +48,18 @@ fn main() -> ExitCode {
         }
     };
 
+    // Un fichero suelto —`ultra-captions video.mp4`— es lo que llega cuando se abre
+    // desde el menú o el gestor de archivos, así que se acepta igual que `--open`.
+    // Solo si existe y no es el nombre de una orden: así, una errata sigue siendo
+    // una errata y no un fichero que no está.
+    let (open_path, rest) = match split_bare_file(rest, open_path) {
+        Ok(parts) => parts,
+        Err(message) => {
+            eprintln!("{message}");
+            return ExitCode::from(2);
+        }
+    };
+
     let explicit = match language_code.as_deref().map(Language::from_code) {
         Some(Some(language)) => Some(language),
         Some(None) => {
@@ -90,14 +102,7 @@ fn main() -> ExitCode {
 
             #[cfg(target_os = "linux")]
             {
-                // La interfaz de Linux todavía no sabe abrir medios, así que se
-                // dice en vez de ignorar la opción en silencio.
-                if open_path.is_some() {
-                    eprintln!(
-                        "aviso: la interfaz de Linux todavía no abre medios; --open se ignora"
-                    );
-                }
-                match ultra_ui_gtk::run() {
+                match ultra_ui_gtk::run(open_path.clone()) {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(error) => {
                         eprintln!("No se pudo abrir la ventana: {error}");
@@ -112,6 +117,37 @@ fn main() -> ExitCode {
                 ExitCode::SUCCESS
             }
         }
+    }
+}
+
+/// Separa un fichero suelto de los argumentos de la orden.
+///
+/// Es lo que permite `ultra-captions video.mp4`. Se acepta **solo si el fichero
+/// existe**: si no, se deja pasar para que salga el aviso de orden desconocida, que
+/// es más útil que decir que falta un fichero que el usuario no pretendía nombrar.
+fn split_bare_file(
+    rest: Vec<String>,
+    already: Option<PathBuf>,
+) -> Result<(Option<PathBuf>, Vec<String>), String> {
+    if already.is_some() || rest.len() != 1 {
+        return Ok((already, rest));
+    }
+
+    let candidato = &rest[0];
+    if candidato.starts_with('-') {
+        return Ok((already, rest));
+    }
+
+    const ORDENES: [&str; 5] = ["srt", "probe", "providers", "a11y", "lang"];
+    if ORDENES.contains(&candidato.as_str()) {
+        return Ok((already, rest));
+    }
+
+    let path = PathBuf::from(candidato);
+    if path.is_file() {
+        Ok((Some(path), Vec::new()))
+    } else {
+        Ok((already, rest))
     }
 }
 

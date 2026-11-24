@@ -4,17 +4,20 @@ Name=Ultra Captions
 Comment=Edit, time and transcribe subtitles
 Comment[es]=Editar, sincronizar y transcribir subtítulos
 Comment[sr]=Uređivanje, sinhronizacija i transkripcija titlova
-Exec=ultra-captions
+Exec=ultra-captions %f
 Icon=org.ultracreativesuite.UltraCaptions
 Terminal=false
 Categories=AudioVideo;AudioVideoEditing;Accessibility;
+# Solo el formato que esta aplicación edita. Reclamar `video/mp4` o `audio/mpeg`
+# la convertiría en candidata a reproductor por defecto de todo, que no es lo suyo:
+# para abrir un vídeo ya está el diálogo de dentro.
+MimeType=application/x-subrip;
 Keywords=subtitles;captions;transcription;accessibility;
 Keywords[es]=subtítulos;subtítulos;transcripción;accesibilidad;
 Keywords[sr]=titlovi;transkripcija;pristupačnost;
 StartupNotify=true
 
-# Sin `%f`, y a propósito: la interfaz de Linux todavía **no acepta un fichero al
-# arrancar**, así que poner aquí un `%f` haría que abrir un subtítulo desde el
-# gestor de archivos no hiciera nada. Se añadirá —junto con `MimeType`— cuando la
-# interfaz sepa abrirlo, que es el paso siguiente. La de Windows sí lo acepta, con
-# `--open`.
+# El `%f` de arriba es lo que hace que abrir un subtítulo desde el gestor de
+# archivos funcione. La aplicación decide por la extensión: un `.srt` se **importa**
+# y cualquier otra cosa se abre como medio, porque el sistema no distingue y ella sí
+# tiene que hacerlo.

@@ -112,14 +112,77 @@ struct Widgets {
 ///
 /// Devuelve un mensaje si no se puede arrancar, que es lo que ocurre cuando no hay
 /// ningún servidor gráfico al que conectarse.
-pub fn run() -> Result<(), String> {
+pub fn run(initial: Option<std::path::PathBuf>) -> Result<(), String> {
     let app = Application::builder().application_id(APP_ID).build();
-    app.connect_activate(build_ui);
+    app.connect_activate(move |app| build_ui(app, initial.clone()));
     app.run();
     Ok(())
 }
 
-fn build_ui(app: &Application) {
+/// Abre lo que venga en la línea de órdenes, decidiendo por la extensión.
+///
+/// Un `.srt` se **importa** y cualquier otra cosa se abre como medio. Es lo que
+/// hace falta para que abrir un subtítulo desde el gestor de archivos funcione: el
+/// sistema no distingue, y la aplicación sí tiene que hacerlo.
+fn open_initial(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
+    let is_subtitles = path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("srt"));
+
+    if is_subtitles {
+        import_from(ui, widgets, path);
+    } else {
+        open_media_from(ui, widgets, path);
+    }
+}
+
+/// Abre un medio y lo deja listo para reproducir.
+fn open_media_from(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
+    let name = file_name(&path);
+
+    match Ffmpeg::open(&path) {
+        Ok(source) => {
+            let mut borrowed = ui.borrow_mut();
+            borrowed.playback.media = Some(LoadedMedia {
+                path,
+                source,
+                player: None,
+            });
+            borrowed.playback.position = Duration::ZERO;
+            borrowed.playback.playing = false;
+            borrowed.document.announce_loaded(&name);
+        }
+        Err(error) => {
+            let detail = error.to_string();
+            ui.borrow_mut()
+                .document
+                .announce_failure("error-open-media", &detail);
+        }
+    }
+
+    after_change(ui, widgets);
+}
+
+/// Lee un `.srt` y sustituye las líneas por las suyas.
+fn import_from(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
+    let name = file_name(&path);
+
+    match ultra_core::import(&path) {
+        Ok(captions) => {
+            ui.borrow_mut().document.adopt_import(captions, &name);
+        }
+        Err(error) => {
+            let detail = error.to_string();
+            ui.borrow_mut()
+                .document
+                .announce_failure("error-open-media", &detail);
+        }
+    }
+
+    after_change(ui, widgets);
+}
+
+fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let ui: Shared = Rc::new(RefCell::new(Ui {
         document: Document::new(resolve_language(None)),
         playback: Playback {
@@ -221,6 +284,12 @@ fn build_ui(app: &Application) {
     refresh_texts(&ui, &widgets);
     after_change(&ui, &widgets);
 
+    // Lo que venga de la línea de órdenes se abre antes de mostrar la ventana, para
+    // que nadie vea una ventana vacía que se llena un instante después.
+    if let Some(path) = initial {
+        open_initial(&ui, &widgets, path);
+    }
+
     // ── Abrir un medio ──────────────────────────────────────────────────────
     {
         let ui = Rc::clone(&ui);
@@ -232,34 +301,9 @@ fn build_ui(app: &Application) {
                 .add_filter(&filter, &MEDIA)
                 .pick_file();
 
-            let Some(path) = elegido else {
-                return;
-            };
-
-            let name = file_name(&path);
-            let opened = Ffmpeg::open(&path);
-
-            match opened {
-                Ok(source) => {
-                    let mut ui = ui.borrow_mut();
-                    ui.playback.media = Some(LoadedMedia {
-                        path,
-                        source,
-                        player: None,
-                    });
-                    ui.playback.position = Duration::ZERO;
-                    ui.playback.playing = false;
-                    ui.document.announce_loaded(&name);
-                }
-                Err(error) => {
-                    let detail = error.to_string();
-                    ui.borrow_mut()
-                        .document
-                        .announce_failure("error-open-media", &detail);
-                }
+            if let Some(path) = elegido {
+                open_media_from(&ui, &widgets, path);
             }
-
-            after_change(&ui, &widgets);
         });
     }
 
@@ -329,21 +373,7 @@ fn build_ui(app: &Application) {
             let Some(path) = elegido else {
                 return;
             };
-
-            let name = file_name(&path);
-            match ultra_core::import(&path) {
-                Ok(captions) => {
-                    ui.borrow_mut().document.adopt_import(captions, &name);
-                }
-                Err(error) => {
-                    let detail = error.to_string();
-                    ui.borrow_mut()
-                        .document
-                        .announce_failure("error-open-media", &detail);
-                }
-            }
-
-            after_change(&ui, &widgets);
+            import_from(&ui, &widgets, path);
         });
     }
 
