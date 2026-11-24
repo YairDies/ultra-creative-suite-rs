@@ -1,0 +1,22 @@
+[package]
+name = "ultra-ui-gtk"
+description = "Interfaz de Linux con GTK4 (gtk4-rs), accesible a través de AT-SPI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Fase 6b. La dependencia irá bajo el objetivo Linux:
+#
+#   [target.'cfg(target_os = "linux")'.dependencies]
+#   gtk4 = "0.9"
+#
+# y el flujo de integración continua tendrá que instalar `libgtk-4-dev` en el
+# mismo commit, porque GTK4 no es una dependencia de Rust pura.
+
+[dependencies]
+
+[lints]
+workspace = true

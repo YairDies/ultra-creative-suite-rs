@@ -1,0 +1,24 @@
+[package]
+name = "ultra-i18n"
+description = "Internacionalización con Fluent (mensajes) e ICU4X (datos locales)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Reparto de responsabilidades, decidido a propósito:
+#   * Fluent gestiona los mensajes: selectores, plurales y referencias.
+#   * ICU4X gestiona los datos locales que Fluent no cubre (números sueltos,
+#     y más adelante fechas y listas).
+# Se usan los componentes concretos de ICU4X y no el meta-crate `icu`, para no
+# arrastrar todos los componentes a la compilación de dos plataformas.
+[dependencies]
+fluent-bundle = "0.16"
+unic-langid = "0.9"
+icu_decimal = "2.4"
+icu_locale = "2.4"
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "ultra-core"
+description = "Núcleo de Ultra Creative Suite: modelo de dominio y formatos, sin dependencias de interfaz."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,59 @@
+# Integración continua de Ultra Creative Suite RS.
+#
+# Se ejecuta en cada push, en cualquier rama, y en cada propuesta de cambio. La
+# matriz cubre Windows y Linux desde el primer commit porque el proyecto tiene
+# dos interfaces y ninguna de las dos puede quedar sin verificar.
+#
+# Nota para fases siguientes: cuando `ultra-media` añada `cpal`, el trabajo de
+# Linux necesitará `libasound2-dev`, y cuando `ultra-ui-gtk` añada GTK4,
+# necesitará `libgtk-4-dev`. Esas instalaciones van en el mismo commit que añade
+# la dependencia, no antes.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  # Sin `RUSTFLAGS: -D warnings`: esa variable alcanza también a las
+  # dependencias de terceros y haría fallar la compilación por avisos ajenos.
+  # Los avisos del proyecto se vigilan con `clippy -D warnings`.
+
+jobs:
+  verificar:
+    name: Verificar en ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Comprobar la herramienta
+        run: |
+          rustc --version
+          cargo --version
+          rustup component add rustfmt clippy
+
+      - name: Cachear la compilación
+        uses: Swatinem/rust-cache@v2
+
+      - name: Formato
+        run: cargo fmt --all --check
+
+      - name: Análisis estático
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Pruebas
+        run: cargo test --workspace --locked
+
+      - name: Compilación
+        run: cargo build --workspace --locked

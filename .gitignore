@@ -1,0 +1,16 @@
+/target
+**/target
+
+# Ficheros de trabajo de Rust
+*.rs.bk
+*.pdb
+
+# Entornos de desarrollo
+.vscode/
+.idea/
+*.user
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,17 @@
+[package]
+name = "ultra-ai"
+description = "Proveedores de transcripción y de conversación configurables por BaseUrl, clave y modelo."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Fase 4. Dependencias previstas: `reqwest` + `serde` para el trait propio de
+# proveedores, y `whisper-rs` detrás de una característica opcional, porque
+# compila C++ y no debe penalizar la compilación de quien no la use.
+[dependencies]
+
+[lints]
+workspace = true

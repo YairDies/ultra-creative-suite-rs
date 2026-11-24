@@ -1,0 +1,24 @@
+[package]
+name = "ultra-ui-win"
+description = "Interfaz de Windows sobre controles nativos WinUI 3 (windows-reactor)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Fase 6a. La dependencia irá bajo el objetivo Windows, de modo que este crate
+# siga compilando (vacío) en Linux y el workspace completo se pueda verificar
+# en las dos plataformas con el mismo comando:
+#
+#   [target.'cfg(windows)'.dependencies]
+#   windows-reactor = "0.101"
+#
+# Aviso registrado en el README: windows-reactor es una versión preliminar y su
+# API pública puede cambiar.
+
+[dependencies]
+
+[lints]
+workspace = true

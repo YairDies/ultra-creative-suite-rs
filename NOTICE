@@ -1,0 +1,22 @@
+Ultra Creative Suite RS
+=======================
+
+Este proyecto es un port a Rust de Ultra Creative Suite, cuyo autor original es
+Demir Ajvazi.
+
+    Obra original:  Ultra Creative Suite (C# / .NET 8 / WPF)
+    Autor original: Demir Ajvazi
+    Repositorio:    https://github.com/demirajvazi10-max/Ultra-Creative-suite
+    Commit base:    c52be5db606b1f00184fa22c2134e6305cf1f15b
+    Licencia:       GNU General Public License v3.0
+
+Toda la deuda intelectual del diseño de producto, la arquitectura de la
+accesibilidad, los flujos de trabajo con lector de pantalla y los textos de la
+interfaz pertenece al autor original.
+
+Este port es una obra derivada y, por tanto, se distribuye bajo la misma
+licencia GNU General Public License v3.0 (véase LICENSE). No es posible
+relicenciarlo.
+
+Se conserva el agradecimiento al trabajo original y a la comunidad de usuarios
+de lectores de pantalla que lo hace posible.

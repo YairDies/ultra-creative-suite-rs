@@ -1,0 +1,18 @@
+[package]
+name = "ultra-media"
+description = "Decodificación, reproducción, duración, posición y búsqueda temporal."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Fase 3. Aquí entrarán `ffmpeg-sidecar` (decodificación) y `cpal`/`rodio`
+# (salida de audio). En Linux, `cpal` necesita las cabeceras de ALSA, y el flujo
+# de integración continua tendrá que instalarlas en el mismo commit que añada
+# esta dependencia.
+[dependencies]
+
+[lints]
+workspace = true

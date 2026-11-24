@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = [
+    "apps/ultra-captions",
+    "crates/ultra-ai",
+    "crates/ultra-a11y",
+    "crates/ultra-core",
+    "crates/ultra-i18n",
+    "crates/ultra-media",
+    "crates/ultra-ui-gtk",
+    "crates/ultra-ui-win",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+authors = ["YairDies"]
+repository = "https://github.com/YairDies/ultra-creative-suite-rs"
+
+[workspace.dependencies]
+ultra-core = { path = "crates/ultra-core" }
+ultra-i18n = { path = "crates/ultra-i18n" }
+# Los demás crates del workspace se añaden aquí en el commit que los use por
+# primera vez: una dependencia de workspace que nadie usa es un aviso, y los
+# avisos son errores en el flujo de integración continua.
+
+# Los avisos se revisan también en local, no solo en CI.
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+all = "warn"

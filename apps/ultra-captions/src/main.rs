@@ -1,0 +1,202 @@
+//! Arnés de línea de órdenes de Ultra Captions.
+//!
+//! Mientras la interfaz todavía no existe (Fases 6a y 6b), este binario sirve
+//! para tres cosas:
+//!
+//! * verificar el comportamiento del núcleo y de la internacionalización;
+//! * comparar la salida con la de la aplicación original, fichero en mano;
+//! * comprobar que la aplicación arranca y elige idioma en Windows y en Linux.
+//!
+//! No es la aplicación: es el andamio sobre el que se montará la interfaz.
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+use ultra_core as core;
+use ultra_i18n::{Arg, Language, Translator, resolve_language};
+
+const USAGE: &str = "\
+Ultra Captions RS
+
+Uso:
+  ultra-captions [--lang <código>] srt roundtrip <entrada.srt> <salida.srt>
+  ultra-captions [--lang <código>] lang list
+  ultra-captions [--lang <código>] lang show <código>
+
+Opciones:
+  --lang <código>   Fuerza el idioma: en, sr o es.
+";
+
+fn main() -> ExitCode {
+    let (language_code, rest) = match split_language(std::env::args().skip(1).collect()) {
+        Ok(parts) => parts,
+        Err(message) => {
+            eprintln!("{message}");
+            return ExitCode::from(2);
+        }
+    };
+
+    let explicit = match language_code.as_deref().map(Language::from_code) {
+        Some(Some(language)) => Some(language),
+        Some(None) => {
+            eprintln!("Idioma desconocido: {language_code:?}. Usa en, sr o es.");
+            return ExitCode::from(2);
+        }
+        None => None,
+    };
+
+    let translator = Translator::new(resolve_language(explicit));
+
+    match rest.split_first() {
+        Some((command, args)) if command == "srt" => run_srt(&translator, args),
+        Some((command, args)) if command == "lang" => run_lang(args),
+        Some((command, _)) if matches!(command.as_str(), "help" | "--help" | "-h") => {
+            print!("{USAGE}");
+            ExitCode::SUCCESS
+        }
+        Some((command, _)) => {
+            eprintln!("Orden desconocida: {command}\n{USAGE}");
+            ExitCode::from(2)
+        }
+        None => {
+            print!("{USAGE}");
+            ExitCode::SUCCESS
+        }
+    }
+}
+
+/// Separa la opción `--lang` de los argumentos de la orden.
+fn split_language(args: Vec<String>) -> Result<(Option<String>, Vec<String>), String> {
+    let mut code = None;
+    let mut rest = Vec::new();
+    let mut iter = args.into_iter();
+
+    while let Some(arg) = iter.next() {
+        if arg == "--lang" {
+            match iter.next() {
+                Some(value) => code = Some(value),
+                None => return Err("--lang necesita un código: en, sr o es".to_string()),
+            }
+        } else {
+            rest.push(arg);
+        }
+    }
+
+    Ok((code, rest))
+}
+
+/// Lee un `.srt` y lo vuelve a escribir, informando de lo que ha leído.
+///
+/// El valor de esta orden es que la salida debe ser idéntica a la entrada: es
+/// la comprobación de paridad más rápida que hay sobre un fichero real.
+fn run_srt(translator: &Translator, args: &[String]) -> ExitCode {
+    let [action, input, output] = args else {
+        eprintln!("{USAGE}");
+        return ExitCode::from(2);
+    };
+    if action != "roundtrip" {
+        eprintln!("Acción desconocida para `srt`: {action}\n{USAGE}");
+        return ExitCode::from(2);
+    }
+
+    let input = PathBuf::from(input);
+    let output = PathBuf::from(output);
+
+    let captions = match core::import(&input) {
+        Ok(captions) => captions,
+        Err(error) => {
+            eprintln!("No se pudo leer {}: {error}", input.display());
+            return ExitCode::FAILURE;
+        }
+    };
+
+    if let Err(error) = core::export(&output, &captions) {
+        eprintln!("No se pudo escribir {}: {error}", output.display());
+        return ExitCode::FAILURE;
+    }
+
+    let name = output.file_name().map_or_else(
+        || output.display().to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+
+    println!(
+        "{}",
+        translator.plural(
+            "status-imported",
+            captions.len(),
+            &[("file", Arg::Text(&name))]
+        )
+    );
+    println!(
+        "{}",
+        translator.plural(
+            "status-exported",
+            captions.len(),
+            &[("file", Arg::Text(&name))]
+        )
+    );
+    ExitCode::SUCCESS
+}
+
+/// Lista los idiomas disponibles o muestra mensajes de ejemplo de uno.
+fn run_lang(args: &[String]) -> ExitCode {
+    match args {
+        [action] if action == "list" => {
+            for language in Language::ALL {
+                let translator = Translator::new(language);
+                // El número lo formatea ICU4X, así que esta línea también
+                // comprueba que la región se aplica de verdad.
+                println!(
+                    "{}\t{}\t{}\t{}",
+                    language.code(),
+                    language.tag(),
+                    language.native_name(),
+                    translator.format_number(1_234_567)
+                );
+            }
+            ExitCode::SUCCESS
+        }
+
+        [action, code] if action == "show" => {
+            let Some(language) = Language::from_code(code) else {
+                eprintln!("Idioma desconocido: {code}. Usa en, sr o es.");
+                return ExitCode::from(2);
+            };
+            let translator = Translator::new(language);
+
+            println!("status-ready      = {}", translator.text("status-ready"));
+            println!(
+                "toolbar-open-media = {}",
+                translator.text("toolbar-open-media")
+            );
+            println!(
+                "status-loaded     = {}",
+                translator.format("status-loaded", &[("file", Arg::Text("entrevista.srt"))])
+            );
+
+            // Los mismos recuentos en los tres idiomas: aquí se ve si el
+            // plural de cada uno está bien puesto.
+            for count in [1_usize, 3, 1234] {
+                println!(
+                    "status-imported (n={count}) = {}",
+                    translator.plural(
+                        "status-imported",
+                        count,
+                        &[("file", Arg::Text("entrevista.srt"))]
+                    )
+                );
+            }
+
+            println!(
+                "format_number(1234567) = {}",
+                translator.format_number(1_234_567)
+            );
+            ExitCode::SUCCESS
+        }
+
+        _ => {
+            eprintln!("{USAGE}");
+            ExitCode::from(2)
+        }
+    }
+}

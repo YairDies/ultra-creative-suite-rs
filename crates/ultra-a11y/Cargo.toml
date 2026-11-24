@@ -1,0 +1,20 @@
+[package]
+name = "ultra-a11y"
+description = "Anuncios, nombres accesibles, foco y detección de lector de pantalla."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Fase 5. Dos backends sobre una misma interfaz:
+#   * Windows: UI Automation (`windows`), incluido `UiaRaiseNotificationEvent`
+#     para los anuncios que no requieren mover el foco.
+#   * Linux: AT-SPI, que es lo que lee Orca.
+# El backend se elige por plataforma, igual que en los crates de interfaz.
+
+[dependencies]
+
+[lints]
+workspace = true
