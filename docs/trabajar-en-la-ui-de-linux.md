@@ -9,27 +9,54 @@ commit que falló.
 
 ---
 
-## Lo primero: no hay compilador local
+## Sí hay compilador local: `scripts/typecheck-gtk.ps1`
 
-`crates/ultra-ui-gtk` solo se compila en Linux, porque necesita las cabeceras de
-GTK4 y `pkg-config`. El único compilador posible es el flujo de integración
-continua.
+Al principio de este documento decía que no lo había. Ya lo hay:
 
-Consecuencia práctica: **todo lo que se pueda sacar de ahí, se saca**. La lógica
-vive en `ultra-ui-model`, que no depende de GTK y se prueba en Windows en
-centésimas. Aquí solo queda cablear controles.
+```sh
+pwsh -File scripts/typecheck-gtk.ps1
+```
 
-### Si se quiere compilar en local
+Tarda alrededor de un minuto y comprueba el código de `ultra-ui-gtk` **desde
+Windows**, contra un GTK4 de verdad. Sustituye a un ciclo de integración continua de
+dos a cuatro minutos.
 
-Hay dos caminos, y ninguno es pequeño:
+### Cómo se monta, una sola vez
 
-- **MSYS2**: `pacman -S mingw-w64-x86_64-gtk4 mingw-w64-x86_64-pkgconf` y usar la
-  cadena de herramientas GNU de Rust. Descarga unos cientos de megas.
-- **gvsbuild**: compila la pila de GTK con MSVC. Tarda bastante y deja el entorno
-  con variables nuevas.
+1. **MSYS2** y su GTK4 (la versión de Windows, 4.24, que además es más nueva que la
+   del CI):
 
-Merece la pena si se va a trabajar en esta interfaz de forma sostenida; no si es una
-tarea de una tarde.
+   ```sh
+   pacman -S --needed mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-gcc
+   ```
+
+2. El objetivo GNU de Rust, porque el GTK de MSYS2 está compilado con MinGW:
+
+   ```sh
+   rustup target add x86_64-pc-windows-gnu
+   ```
+
+Ocupa unos 1,5 GB entre MSYS2 y sus paquetes. Conviene tener más de 3 GB libres: si
+`target/` está crecido, `cargo clean` los devuelve.
+
+### Por qué el guion hace lo que hace
+
+El crate se compila **vacío** fuera de Linux, por dos motivos: una puerta
+`#![cfg(target_os = "linux")]` y unas dependencias declaradas solo para Linux. El
+guion abre los dos temporalmente, comprueba y **deja los ficheros en su sitio**,
+tanto si la comprobación pasa como si no. Se verificó por huella: con un error
+deliberado devuelve 101 y los ficheros quedan idénticos a como estaban.
+
+Tres variables de entorno hacen falta, y las pone el guion:
+
+- `PKG_CONFIG_PATH`, para que se encuentre el `.pc` de GTK4.
+- `PKG_CONFIG_ALLOW_CROSS=1`, porque `pkg-config` se niega a trabajar en compilación
+  cruzada salvo que se le diga que sí. Aquí lo es: la biblioteca es de Windows y el
+  objetivo también.
+- `PATH` con `C:\msys64\ucrt64\bin`, para que se use **su** `pkg-config` y no otro.
+
+Lo que este guion **no** hace es ejecutar la aplicación: comprueba que compila, no
+que funcione. Para eso sigue haciendo falta Linux.
 
 ---
 
