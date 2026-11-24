@@ -8,10 +8,12 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 
-# Fase 3. `cpal`/`rodio` para la salida de audio entrarán aquí; en Linux `cpal`
-# necesita las cabeceras de ALSA, y el flujo de integración continua tendrá que
-# instalarlas en el mismo commit que añada esa dependencia.
 [dependencies]
+# La salida de audio. En Windows se apoya en WASAPI y no compila C; en Linux
+# habla con ALSA, así que necesita sus cabeceras de desarrollo, y el flujo de
+# integración continua las instala.
+cpal = "0.18.2"
+
 # Se desactivan las características por defecto, y en concreto `download_ffmpeg`.
 # Esa característica trae `ureq`, y con él una segunda pila de red y un proveedor
 # criptográfico que compila C. Para leer audio no hace falta ninguna de las dos

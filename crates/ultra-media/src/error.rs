@@ -16,6 +16,10 @@ pub enum MediaError {
     ProbeParse(String),
     /// El fichero no tiene ninguna pista de audio.
     NoAudioStream,
+    /// La máquina no tiene ningún dispositivo de salida de audio.
+    NoAudioDevice,
+    /// El dispositivo de audio rechazó algo.
+    AudioOutput(String),
     /// Falló la decodificación; lleva el mensaje de FFmpeg.
     DecodeFailed(String),
 }
@@ -31,6 +35,8 @@ impl fmt::Display for MediaError {
             Self::ProbeFailed(detail) => write!(f, "no se pudo leer el medio: {detail}"),
             Self::ProbeParse(detail) => write!(f, "respuesta inesperada de ffprobe: {detail}"),
             Self::NoAudioStream => write!(f, "el fichero no tiene pista de audio"),
+            Self::NoAudioDevice => write!(f, "esta máquina no tiene salida de audio"),
+            Self::AudioOutput(detail) => write!(f, "problema con la salida de audio: {detail}"),
             Self::DecodeFailed(detail) => write!(f, "falló la decodificación: {detail}"),
         }
     }
