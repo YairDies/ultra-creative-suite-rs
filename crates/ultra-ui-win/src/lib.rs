@@ -64,6 +64,11 @@ enum Message {
     CycleLanguage,
     /// El usuario ha elegido otra línea.
     Select(Option<usize>),
+    /// Ha cambiado el texto de la línea seleccionada.
+    ///
+    /// Lleva `String` y no `Rc<str>` porque los mensajes tienen que poder viajar
+    /// entre hilos: el temporizador de la posición los envía, y eso exige `Send`.
+    EditText(String),
     /// Refresco de la posición mientras suena.
     Tick,
 }
@@ -352,6 +357,12 @@ impl Component for CaptionsWindow {
                 }
             }
 
+            Message::EditText(text) => {
+                if let Some(index) = self.selected.filter(|index| *index < self.captions.len()) {
+                    self.captions[index].text = text;
+                }
+            }
+
             Message::Tick => {
                 let finished = if let Some(media) = &self.media {
                     if let Some(player) = &media.player {
@@ -454,6 +465,29 @@ impl Component for CaptionsWindow {
                     .content(self.translator.language().next().native_name()),
             ));
 
+        // La caja de texto del panel de detalle permite corregir la línea sin
+        // soltar el teclado. Su foco se sigue para que los atajos callen
+        // mientras se escribe.
+        let line_text = self
+            .selected
+            .and_then(|index| self.captions.get(index))
+            .map(|caption| caption.text.clone())
+            .unwrap_or_default();
+
+        let detail = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((
+                TextBlock::new().text(self.text("detail-text-label")),
+                TextBox::new()
+                    .automation_name(self.text("detail-text-help"))
+                    .text(line_text)
+                    .on_text_changed(
+                        context
+                            .callback(|text: std::rc::Rc<str>| Message::EditText(text.to_string())),
+                    ),
+            ));
+
         // La línea de estado es la región viva: cuando su texto cambia, el lector
         // lo anuncia sin que nadie tenga que mover el foco. Es la entrega que
         // `ultra-a11y` deja en manos de la interfaz.
@@ -461,6 +495,7 @@ impl Component for CaptionsWindow {
             TextBlock::new().text(self.text("app-name")),
             media_row,
             edit_row,
+            detail,
             list,
             TextBlock::new()
                 .automation_name(self.text("playback-position"))
