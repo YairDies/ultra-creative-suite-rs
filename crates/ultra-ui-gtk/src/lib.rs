@@ -403,7 +403,7 @@ fn build_ui(app: &Application) {
             // reconstruirla dispararía el manejador de selección en cada tecla y el
             // lector anunciaría la fila una y otra vez mientras se escribe.
             let (label, selected) = {
-                let mut ui = ui.borrow_mut();
+                let ui = ui.borrow();
                 let selected = ui.document.selected();
                 let label = selected.and_then(|index| ui.document.rows().into_iter().nth(index));
                 (label, selected)
