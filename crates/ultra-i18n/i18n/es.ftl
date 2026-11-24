@@ -94,11 +94,6 @@ about-copyright = © 2026 Demir Ajvazi
 about-license = Licencia: GPL-3.0
 
 # ── Idiomas y temas ──────────────────────────────────────────────────────────
-theme-label = Tema:
-theme-selector = Selector de tema
-theme-light = Clara
-theme-dark = Oscura
-theme-high-contrast = Alto contraste
 language-announce = Idioma: { $language }
 language-switch = Cambiar la interfaz a { $language }
 status-label = Estado

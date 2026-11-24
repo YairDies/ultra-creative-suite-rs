@@ -149,10 +149,14 @@ siguen el tema del sistema sin hacer nada:
   ([guía de Reactor](https://microsoft.github.io/microsoft-ui-reactor/latest/styling/)).
 
 O sea que lo que falta no es «aplicar el tema»: es decidir si hace falta un **selector**
-claro/oscuro/alto contraste que pise al sistema. El original lo tiene; lo que no tiene
-sentido es un selector que no pueda ganar al alto contraste del sistema, así que si se hace,
-el alto contraste debería seguir siendo cosa del sistema. Las cadenas huérfanas se pueden
-usar para eso, o borrarse si se decide que la aplicación siga siempre al sistema.
+claro/oscuro/alto contraste que pise al sistema.
+
+**Decidido: no lo hay.** La aplicación sigue al sistema y punto, y las cadenas huérfanas se
+borraron de los tres idiomas. La razón es de accesibilidad de primer orden: quien tiene
+baja visión o es ciego ya configuró su sistema con el tema, el contraste y las opciones que
+necesita, y una aplicación que los anula le quita el control de su propia experiencia
+visual. Además, en WinUI el selector perdería igual en alto contraste, porque el sistema
+manda: sería un control que a veces no hace nada.
 
 ---
 
