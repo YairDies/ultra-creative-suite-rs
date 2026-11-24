@@ -170,6 +170,36 @@ impl CaptionsWindow {
         }
     }
 
+    /// Abre lo que venga en la línea de órdenes, decidiendo por la extensión.
+    ///
+    /// Un `.srt` se **importa** y cualquier otra cosa se abre como medio. Antes todo
+    /// pasaba por `open_media`, así que abrir un subtítulo desde el gestor de archivos
+    /// lo trataba como si fuera un vídeo: el estado decía «Cargado» y la lista se
+    /// quedaba vacía. La interfaz de GTK ya lo distinguía, y se vio comparando las dos.
+    fn open_initial(&mut self, path: PathBuf) {
+        let is_subtitles = path
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("srt"));
+
+        if is_subtitles {
+            self.import_from(path);
+        } else {
+            self.open_media(path);
+        }
+    }
+
+    /// Lee un `.srt` y deja que el modelo cuente lo que entró.
+    fn import_from(&mut self, path: PathBuf) {
+        let name = file_name(&path);
+        match ultra_core::import(&path) {
+            Ok(captions) => self.document.adopt_import(captions, &name),
+            Err(error) => {
+                let detail = error.to_string();
+                self.document.announce_failure("error-open-media", &detail);
+            }
+        }
+    }
+
     /// Arranca o detiene la reproducción.
     fn toggle_play(&mut self, context: &ComponentContext<Self>) {
         let Some(media) = &mut self.media else {
@@ -244,7 +274,7 @@ impl Component for CaptionsWindow {
         };
 
         if let Some(path) = input {
-            window.open_media(path.clone());
+            window.open_initial(path.to_path_buf());
             window.sync_status();
         }
 
@@ -264,14 +294,7 @@ impl Component for CaptionsWindow {
             Message::ImportSrt => {
                 let filter = self.document.text("dialog-filter-srt");
                 if let Some(path) = pick_file(&filter, "srt") {
-                    let name = file_name(&path);
-                    match ultra_core::import(&path) {
-                        Ok(captions) => self.document.adopt_import(captions, &name),
-                        Err(error) => {
-                            let detail = error.to_string();
-                            self.document.announce_failure("error-open-media", &detail);
-                        }
-                    }
+                    self.import_from(path);
                     self.sync_status();
                 }
             }
@@ -409,6 +432,10 @@ impl Component for CaptionsWindow {
             .map(|(index, label)| DataItem::new(format!("linea-{index}"), label))
             .collect();
 
+        // Cada elemento lleva el texto de la línea como **contenido**, y es lo que el
+        // lector lee: el contenedor de la lista no toma nombre propio —eso es cosa de
+        // WinUI—, pero el texto está expuesto dentro, comprobado con UI Automation. En
+        // GTK hubo que ponerlo a mano porque no se exponía.
         let list = ListView::new()
             .automation_name(texts.list_captions.clone())
             .selection_mode(ListViewSelectionMode::Single)
@@ -503,6 +530,7 @@ impl Component for CaptionsWindow {
             .children((
                 TextBlock::new().text(texts.settings_title),
                 TextBox::new()
+                    .header(texts.settings_base_url.clone())
                     .automation_name(texts.settings_base_url)
                     .text(self.settings_url.clone())
                     .on_text_changed(
@@ -510,6 +538,7 @@ impl Component for CaptionsWindow {
                             .callback(|text: std::rc::Rc<str>| Message::EditUrl(text.to_string())),
                     ),
                 TextBox::new()
+                    .header(texts.settings_model.clone())
                     .automation_name(texts.settings_model)
                     .text(self.settings_model.clone())
                     .on_text_changed(
@@ -518,6 +547,7 @@ impl Component for CaptionsWindow {
                         }),
                     ),
                 PasswordBox::new()
+                    .header(texts.settings_api_key.clone())
                     .automation_name(texts.settings_api_key)
                     .on_password_changed(
                         context
@@ -558,13 +588,23 @@ impl Component for CaptionsWindow {
             Priority::Assertive => AutomationLiveSetting::Assertive,
         };
 
-        let content = StackPanel::new().spacing(12.0).children((
+        // La lista va en una rejilla con fila elástica, y no en la pila con el resto.
+        //
+        // Dentro de un `StackPanel` vertical un hijo se mide con altura infinita, y una
+        // `ListView` virtualizada en esa situación se queda en cero: no se dibuja ni
+        // expone sus elementos. Se comprobó con UI Automation antes de tocar nada
+        // —rectángulo vacío y cero hijos— con tres líneas cargadas y el estado
+        // diciendo «Cargado». Los ejemplos de Reactor le ponen una altura fija; con la
+        // fila elástica ocupa lo que sobra, igual que en la interfaz de GTK, que la mete
+        // en un `ScrolledWindow` con `vexpand`.
+        let arriba = StackPanel::new().spacing(12.0).children((
             TextBlock::new().text(texts.app_name.clone()),
             media_row,
             edit_row,
             settings,
             detail,
-            keys,
+        ));
+        let abajo = StackPanel::new().spacing(12.0).children((
             TextBlock::new()
                 .automation_name(texts.playback_position.clone())
                 .text(self.position_text()),
@@ -573,6 +613,11 @@ impl Component for CaptionsWindow {
                 .automation_live_setting(live)
                 .text(self.status.clone()),
         ));
+
+        let content = Grid::new()
+            .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
+            .row_spacing(12.0)
+            .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)));
 
         context.window_frame(texts.app_name.clone(), content)
     }

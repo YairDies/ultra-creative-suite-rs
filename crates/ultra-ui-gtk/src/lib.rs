@@ -31,8 +31,8 @@
 use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
-    KeyvalTrigger, Label, ListBox, Orientation, ScrolledWindow, Shortcut, ShortcutController,
-    accessible, gdk, glib,
+    KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, ScrolledWindow, Shortcut,
+    ShortcutController, accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -97,8 +97,11 @@ struct Widgets {
     detail_label: Label,
     line_text: Entry,
     settings_title: Label,
+    settings_url_label: Label,
     settings_url: Entry,
+    settings_model_label: Label,
     settings_model: Entry,
+    settings_key_label: Label,
     settings_key: gtk::PasswordEntry,
     settings_save: Button,
     settings_hint: Label,
@@ -224,8 +227,11 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         detail_label: Label::new(None),
         line_text: Entry::new(),
         settings_title: Label::new(None),
+        settings_url_label: Label::new(None),
         settings_url: Entry::new(),
+        settings_model_label: Label::new(None),
         settings_model: Entry::new(),
+        settings_key_label: Label::new(None),
         // La clave va en un campo de clave de verdad: GTK lo expone con el papel
         // accesible que le corresponde, y así el lector lo anuncia como tal.
         settings_key: gtk::PasswordEntry::new(),
@@ -269,13 +275,34 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     widgets.line_text.set_hexpand(true);
     detail_row.append(&widgets.line_text);
 
+    // Cada campo lleva su rótulo **visible**, con el mismo texto que su nombre
+    // accesible.
+    //
+    // Antes había un único «Proveedores de IA» delante de tres cajas vacías: el
+    // nombre accesible estaba puesto —el lector de pantalla lo leía—, pero en la
+    // pantalla no había nada que dijera qué iba en cada caja. Se descubrió
+    // ejecutando la interfaz de GTK desde Windows y mirando la ventana.
+    let url_con_rotulo = campo_con_rotulo(&widgets.settings_url_label, &widgets.settings_url);
+    url_con_rotulo.set_hexpand(true);
     let settings_row = gtk::Box::new(Orientation::Horizontal, 8);
-    settings_row.append(&widgets.settings_title);
-    widgets.settings_url.set_hexpand(true);
-    settings_row.append(&widgets.settings_url);
-    settings_row.append(&widgets.settings_model);
-    settings_row.append(&widgets.settings_key);
+    settings_row.append(&url_con_rotulo);
+    settings_row.append(&campo_con_rotulo(
+        &widgets.settings_model_label,
+        &widgets.settings_model,
+    ));
+    settings_row.append(&campo_con_rotulo(
+        &widgets.settings_key_label,
+        &widgets.settings_key,
+    ));
+    // El botón se alinea con los campos, y no con sus rótulos.
+    widgets.settings_save.set_valign(gtk::Align::End);
     settings_row.append(&widgets.settings_save);
+
+    // El título de la sección va en su propia línea: al lado de los rótulos de los
+    // campos quedaba descolocado.
+    let settings_title_row = gtk::Box::new(Orientation::Horizontal, 8);
+    widgets.settings_title.set_xalign(0.0);
+    settings_title_row.append(&widgets.settings_title);
 
     // El aviso va en su propia línea. En la misma fila que los campos, el texto se
     // salía por el borde derecho y se leía a medias: se vio al mirar la ventana.
@@ -289,6 +316,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     content.append(&media_row);
     content.append(&edit_row);
     content.append(&detail_row);
+    content.append(&settings_title_row);
     content.append(&settings_row);
     content.append(&settings_hint_row);
     content.append(&scroller);
@@ -984,16 +1012,44 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
 
     widgets.settings_title.set_text(&texts.settings_title);
     widgets.settings_save.set_label(&texts.settings_save);
+    // Con nombre explícito, igual que el resto de los botones: si dependiera solo de
+    // la relación con su rótulo, la auditoría no tendría nada que comprobar.
+    widgets
+        .settings_save
+        .update_property(&[accessible::Property::Label(&texts.settings_save)]);
+
+    // El rótulo visible y el nombre accesible de cada campo llevan **la misma**
+    // cadena: es lo que pide WCAG 2.5.3 («label in name») y evita que quien mira la
+    // pantalla y quien usa un lector oigan cosas distintas.
+    widgets
+        .settings_url_label
+        .set_text(&texts.settings_base_url);
     widgets
         .settings_url
         .update_property(&[accessible::Property::Label(&texts.settings_base_url)]);
+    widgets.settings_model_label.set_text(&texts.settings_model);
     widgets
         .settings_model
         .update_property(&[accessible::Property::Label(&texts.settings_model)]);
+    widgets.settings_key_label.set_text(&texts.settings_api_key);
     widgets
         .settings_key
         .update_property(&[accessible::Property::Label(&texts.settings_api_key)]);
     widgets.settings_hint.set_text(&texts.settings_hint);
+}
+
+/// Un campo con su rótulo visible encima.
+///
+/// El rótulo es un widget de verdad —no solo el nombre accesible— porque quien mira
+/// la pantalla también tiene que saber qué va en cada caja. Se une al campo con
+/// `mnemonic_widget`, que es como GTK asocia un rótulo con su campo.
+fn campo_con_rotulo<W: IsA<gtk::Widget>>(rotulo: &Label, campo: &W) -> gtk::Box {
+    rotulo.set_xalign(0.0);
+    rotulo.set_mnemonic_widget(Some(campo));
+    let caja = gtk::Box::new(Orientation::Vertical, 2);
+    caja.append(rotulo);
+    caja.append(campo);
+    caja
 }
 
 /// Vuelve a llenar la lista con las filas indicadas.
@@ -1007,9 +1063,17 @@ fn set_rows(rows: &[String], selected: Option<usize>, list: &ListBox) {
     }
 
     for text in rows {
-        let row = Label::new(Some(text));
-        row.set_halign(gtk::Align::Start);
-        list.append(&row);
+        let etiqueta = Label::new(Some(text));
+        etiqueta.set_halign(gtk::Align::Start);
+
+        // La fila lleva el texto como nombre accesible: GTK no lo deduce del rótulo
+        // que tiene dentro —solo lo hace con los botones—, así que sin esto el lector
+        // anuncia «elemento de lista» y se queda ahí. Se vio en la auditoría del
+        // tabulador, que sacó ocho filas sin nombre.
+        let fila = ListBoxRow::new();
+        fila.set_child(Some(&etiqueta));
+        fila.update_property(&[accessible::Property::Label(text)]);
+        list.append(&fila);
     }
 
     if let Some(index) = selected

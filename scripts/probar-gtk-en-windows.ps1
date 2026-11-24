@@ -7,11 +7,35 @@
 # guion va un paso más: **la ejecuta**.
 #
 # No sustituye a probarla en Linux. La integración con el escritorio —AT-SPI, los
-# diálogos por el portal, PipeWire— es distinta, y la accesibilidad de GTK en Windows
-# **no existe** en esta compilación (lo dice ella misma: «Unrecognized accessibility
-# backend win32»). Lo que sí comprueba es que la capa de widgets arranca de verdad:
-# que la ventana se crea, que los controles se montan y que no hay errores en tiempo
-# de ejecución, que es justo lo que compilar no demuestra.
+# diálogos por el portal, PipeWire— es distinta. Lo que sí comprueba es que la capa de
+# widgets arranca de verdad: que la ventana se crea, que los controles se montan y que
+# no hay errores en tiempo de ejecución, que es justo lo que compilar no demuestra.
+#
+# ## La accesibilidad de GTK en Windows
+#
+# Aquí se dijo primero que «no existe», porque la ventana no salía en el árbol de
+# Automatización de la interfaz (UIA) y GTK se quejaba de un backend «win32» que no
+# reconoce. Mirando GTK por dentro (`GTK_A11Y=help`) la razón es otra y más concreta:
+#
+#   accesskit - Disabled during GTK build      <- es el que habla UIA en Windows
+#   atspi     - Not available on this platform
+#   test      - Use the test accessibility backend
+#
+# Es decir: la compilación de MSYS2 trae AccessKit **desactivado**, así que no hay
+# nadie que publique el árbol y UIA no ve nada. No es un fallo de esta interfaz.
+#
+# Lo que sí se puede hacer desde Windows es pedirle a GTK que **cuente** lo que va
+# haciendo (`-AuditarFoco`): con `GTK_A11Y=test` y `GTK_DEBUG=accessibility`, el
+# backend de prueba escribe en la salida estándar cada cambio de estado accesible, con
+# el papel y las propiedades, incluido el nombre. Como los contextos accesibles se
+# crean **a petición** —al arrancar solo los tienen la ventana y el widget con el
+# foco—, la auditoría pulsa el tabulador: así salen, de paso, el orden de tabulación
+# real y el nombre de cada parada.
+#
+# La clave está en `gtk/gtktestatcontext.c`: `gtk_test_accessible_*` solo funciona
+# dentro del proceso que tiene los widgets, y lo que se imprime es el aviso de
+# `gtk_test_at_context_state_change`. No hay fichero de volcado ni forma de leerlo
+# desde fuera; la única vía externa es esta salida.
 #
 # Se escribió después de comprobarlo a mano, paso por paso.
 #
@@ -27,7 +51,12 @@ param(
     # Un fichero de medios que abrir al arrancar, para ver la interfaz con contenido.
     [string]$Medio = '',
     # Guarda una captura de la ventana en esa ruta.
-    [string]$Captura = ''
+    [string]$Captura = '',
+    # Vuelca lo que GTK cuenta de su árbol accesible y lo recorre con el tabulador.
+    # Ver «La accesibilidad de GTK en Windows», en la cabecera.
+    [switch]$AuditarFoco,
+    # Cuántas veces pulsar el tabulador al auditar.
+    [int]$Tabuladores = 24
 )
 
 $ErrorActionPreference = 'Stop'
@@ -68,6 +97,91 @@ public class CapturaWin32 {
     $bmp.Save($ruta, [System.Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()
     return $ok
+}
+
+# Manda el tabulador **a la ventana**, sin tocar el foco del escritorio.
+#
+# Lo primero fue `SendKeys` con `AppActivate`, y funciona mientras la consola esté
+# delante: Windows no deja quitar el primer plano a quien no lo tiene, esa llamada falla
+# en silencio y el tabulador se va a otra ventana. Pasó, y produjo una tabla con dos
+# filas diciendo «todas las paradas tienen nombre accesible»: un falso verde.
+#
+# Con `PostMessage` el primer plano deja de importar: GTK lleva su propio foco dentro de
+# la ventana y procesa `WM_KEYDOWN` aunque no esté activa. Se comprobó que llega al mismo
+# sitio que `SendKeys` cuando sí había foco: 24 bloques con papel, con las mismas
+# paradas.
+function Enviar-Tabuladores($handle, $cuantas) {
+    if (-not ('TeclasWin32' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public class TeclasWin32 {
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+}
+'@
+    }
+
+    # WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, VK_TAB = 0x09.
+    for ($i = 1; $i -le $cuantas; $i++) {
+        [void][TeclasWin32]::PostMessage($handle, 0x100, [IntPtr]0x09, [IntPtr]0)
+        Start-Sleep -Milliseconds 120
+        [void][TeclasWin32]::PostMessage($handle, 0x101, [IntPtr]0x09, [IntPtr]0)
+        Start-Sleep -Milliseconds 380
+    }
+}
+
+# Añade una parada a la lista, saltándose las que ya estaban.
+#
+# El backend avisa de **cambios**, no de elementos: al pasar por una fila imprime un
+# bloque por cada cambio de estado (elegida, no elegida…), así que la misma parada sale
+# varias veces, y no siempre seguidas. Se colapsa para que la tabla sea el recorrido y
+# no el registro de cambios: lo que se audita es a qué controles se llega y con qué
+# nombre, no cuántas veces cambió su estado.
+function Anadir-Parada($lista, $papel, $nombre, $porRelacion) {
+    foreach ($parada in $lista) {
+        if ($parada.Papel -eq $papel -and $parada.Nombre -eq $nombre -and
+            $parada.PorRelacion -eq $porRelacion) {
+            return
+        }
+    }
+    $lista.Add([pscustomobject]@{ Papel = $papel; Nombre = $nombre; PorRelacion = $porRelacion })
+}
+
+# Saca del volcado de GTK la lista de paradas, con su papel y su nombre accesible.
+#
+# Cada bloque empieza por «*** Accessible state changed for accessible "Tipo", with
+# role "papel" (n):» y dentro lleva `properties = { label: ..., }` y, si el nombre sale
+# del rótulo que el control tiene dentro, `relations = { labelledby: ... }`. Los bloques
+# salen en el orden en que GTK crea cada contexto accesible, que al auditar es el orden
+# en que el tabulador va llegando a cada control.
+#
+# Las dos formas de tener nombre cuentan: un botón creado con `set_label` no lleva la
+# propiedad `label`, sino la relación con su rótulo, y lo que anuncia el lector es esa
+# relación. Contarlas por separado fue lo que hizo falta para no dar por bueno un
+# «sin nombre» que sí tenía nombre.
+function Analizar-Volcado($ruta) {
+    $paradas = New-Object System.Collections.Generic.List[object]
+    $papel = $null
+    $nombre = ''
+    $porRelacion = $false
+
+    foreach ($linea in Get-Content $ruta) {
+        if ($linea -match 'with role “(?<papel>[^”]+)”') {
+            if ($papel) { Anadir-Parada $paradas $papel $nombre $porRelacion }
+            $papel = $Matches['papel']
+            $nombre = ''
+            $porRelacion = $false
+            continue
+        }
+        if ($linea -match '^\s+label: (?<nombre>.*),$') {
+            $nombre = $Matches['nombre']
+        } elseif ($linea -match 'labelledby') {
+            $porRelacion = $true
+        }
+    }
+    if ($papel) { Anadir-Parada $paradas $papel $nombre $porRelacion }
+
+    return $paradas
 }
 
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -151,12 +265,23 @@ try {
         $exe = Join-Path $raiz 'target/x86_64-pc-windows-gnu/debug/ultra-captions.exe'
         $exe = Join-Path $raiz 'target/x86_64-pc-windows-gnu/debug/ultra-captions.exe'
         Write-Host 'Ejecutando la interfaz de GTK...' -ForegroundColor Cyan
+        $errGtk = Join-Path $env:TEMP 'gtk-run-err.txt'
+        $parametros = @{
+            PassThru              = $true
+            RedirectStandardError = $errGtk
+        }
+        if ($AuditarFoco) {
+            # GTK no deja el volcado en ningún fichero: lo imprime, así que hay que
+            # recoger la salida estándar (no la de error: se comprobó).
+            $env:GTK_A11Y = 'test'
+            $env:GTK_DEBUG = 'accessibility'
+            $parametros.RedirectStandardOutput = (Join-Path $env:TEMP 'gtk-run-out.txt')
+        }
+
         $proc = if ($Medio) {
-            Start-Process -FilePath $exe -ArgumentList "`"$Medio`"" -PassThru `
-                -RedirectStandardError (Join-Path $env:TEMP 'gtk-run-err.txt')
+            Start-Process -FilePath $exe -ArgumentList "`"$Medio`"" @parametros
         } else {
-            Start-Process -FilePath $exe -PassThru `
-                -RedirectStandardError (Join-Path $env:TEMP 'gtk-run-err.txt')
+            Start-Process -FilePath $exe @parametros
         }
         # Se le da tiempo a montar la ventana y, si hay medio, a leerlo y decodificar
         # la cabecera: es lo que tarda un fichero real.
@@ -164,7 +289,7 @@ try {
 
         if ($proc.HasExited) {
             Write-Host "Se cerró al arrancar (código $($proc.ExitCode))." -ForegroundColor Red
-            Get-Content (Join-Path $env:TEMP 'gtk-run-err.txt') | Select-Object -First 10
+            Get-Content $errGtk | Select-Object -First 10
             exit 1
         }
 
@@ -180,10 +305,52 @@ try {
             }
         }
 
+        if ($AuditarFoco) {
+            $ventana.Refresh()
+            Write-Host "Recorriendo el tabulador ($Tabuladores paradas)..." -ForegroundColor Cyan
+            Enviar-Tabuladores $ventana.MainWindowHandle $Tabuladores
+            Start-Sleep -Milliseconds 900
+
+            $volcado = Join-Path $env:TEMP 'gtk-run-out.txt'
+            $paradas = @(Analizar-Volcado $volcado)
+            $tabla = $paradas | Select-Object Papel, @{
+                N = 'Nombre'
+                E = {
+                    if ($_.Nombre) { $_.Nombre }
+                    elseif ($_.PorRelacion) { '(por su rótulo)' }
+                    else { '(SIN NOMBRE)' }
+                }
+            }
+            Write-Host ''
+            Write-Host "  Paradas: $($paradas.Count)" -ForegroundColor Green
+            ($tabla | Format-Table -AutoSize | Out-String).TrimEnd() | Write-Host
+
+            # Un control al que se llega con el tabulador y no tiene nombre accesible es
+            # un control que un lector anuncia como «botón» y nada más.
+            $sinNombre = @($paradas | Where-Object {
+                [string]::IsNullOrWhiteSpace($_.Nombre) -and -not $_.PorRelacion
+            })
+            if ($sinNombre.Count -gt 0) {
+                Write-Host "  Sin nombre accesible: $($sinNombre.Count)" -ForegroundColor Red
+                ($sinNombre | Format-Table -AutoSize | Out-String).TrimEnd() | Write-Host
+            } else {
+                Write-Host '  Todas las paradas tienen nombre accesible.' -ForegroundColor Green
+            }
+
+            # Dos paradas son la ventana y el primer control: no se ha recorrido nada, y
+            # decir «todas tienen nombre» con eso sería un falso verde.
+            if ($paradas.Count -lt 5) {
+                Write-Host '  Aviso: se recorrieron muy pocas paradas. Revisa el volcado' -ForegroundColor Yellow
+                Write-Host '  antes de fiarte de la tabla.' -ForegroundColor Yellow
+            }
+            Write-Host "  Volcado completo en $volcado" -ForegroundColor DarkGray
+        }
+
         Write-Host '  La aplicación está en marcha.' -ForegroundColor Green
         Write-Host ''
-        Write-Host 'Recuerda lo que esto NO prueba: la integración con Linux ni la' -ForegroundColor Yellow
-        Write-Host 'accesibilidad, que en Windows no existe para GTK.' -ForegroundColor Yellow
+        Write-Host 'Recuerda lo que esto NO prueba: la integración con Linux (AT-SPI,' -ForegroundColor Yellow
+        Write-Host 'los diálogos por el portal, PipeWire), que es donde se comporta' -ForegroundColor Yellow
+        Write-Host 'distinto. La accesibilidad sí se puede mirar aquí, con -AuditarFoco.' -ForegroundColor Yellow
 
         # Se deja abierta a propósito: lo útil es poder mirarla. Con `-SinEspera` se
         # cierra sola, que es como se prueba el propio guion.

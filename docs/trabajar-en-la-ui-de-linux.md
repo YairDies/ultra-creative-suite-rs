@@ -71,8 +71,7 @@ ventana. Con `-Captura` se usa `PrintWindow` con `PW_RENDERFULLCONTENT`, que cap
 ventana aunque otra esté encima: con una captura de pantalla normal se coge la ventana
 que esté delante, y eso fue lo primero que me pasó.
 
-**Compilar no basta.** Los tres defectos que aparecieron el día que la ejecuté por
-primera vez no se veían en el código:
+**Compilar no basta.** Ninguno de estos defectos se veía en el código:
 
 1. La aplicación **se cerraba** si le pasabas un fichero: GTK interpreta el argumento
    como una petición de «abrir» y, sin manejador, termina. Rompía la asociación de
@@ -80,6 +79,24 @@ primera vez no se veían en el código:
 2. El aviso de los ajustes se **cortaba** en el borde de la ventana.
 3. La línea de estado **nunca se escribía**: solo se anunciaba al lector, así que quien
    no use lector de pantalla no veía el estado. La de Windows sí lo mostraba.
+4. Los tres campos de los proveedores de IA salían como **tres cajas vacías**. El nombre
+   accesible estaba puesto —el lector lo leía—, pero en la pantalla no había nada que
+   dijera qué iba en cada una. La de Windows tenía el mismo defecto, con el mismo
+   origen: nombre accesible sin rótulo visible.
+5. Las filas de la lista salían **sin nombre accesible**. GTK deduce el nombre de un
+   botón a partir del rótulo que lleva dentro, pero no lo hace con las filas de una
+   lista, así que el lector anunciaba «elemento de lista» y se quedaba ahí.
+
+Y abriendo **las dos** interfaces con el mismo fichero salieron otros dos, esta vez de la
+de Windows, que solo se ven comparando:
+
+6. La lista de subtítulos **no se dibujaba**. Dentro de un `StackPanel` vertical un hijo
+   se mide con altura infinita, y una `ListView` virtualizada en esa situación se queda en
+   cero: rectángulo vacío en UI Automation y ni un elemento. Ahora va en una rejilla con
+   fila elástica, que es lo que ocupa el hueco.
+7. Abrir un `.srt` desde la línea de órdenes lo trataba como un **medio**: el estado
+   decía «Cargado» y la lista quedaba vacía. La de GTK ya distinguía por la extensión;
+   ahora las dos lo hacen igual.
 
 ### Lo que está comprobado mirándola
 
@@ -97,11 +114,67 @@ primera vez no se veían en el código:
 
 - La integración con Linux: AT-SPI, los diálogos por el portal, PipeWire. Aquí se
   ejecuta con GTK para Windows, que no es lo mismo.
-- La accesibilidad de esa interfaz: GTK no expone backend de accesibilidad en Windows
-  —lo dice él mismo: «Unrecognized accessibility backend win32»—, así que **auditar sus
-  nombres necesita Linux**.
-- Los flujos que piden pulsar botones: sin UI Automation para GTK en Windows, no hay
-  forma de pulsarlos desde aquí. Lo verificado es lo que ocurre **al arrancar**.
+- Que el lector de pantalla lo diga bien —entonación, momento, orden de los anuncios—.
+  Eso es la Fase 7, con NVDA, JAWS u Orca delante. Lo estructural sí se comprueba aquí:
+  ver «La accesibilidad, desde Windows», más abajo.
+- Leer el árbol accesible y pulsar un control **por su nombre**: eso pide UI Automation,
+  y esta compilación de GTK no la alimenta. El tabulador sí se puede mover desde aquí,
+  así que a los controles se llega con el teclado.
+
+---
+
+## La accesibilidad, desde Windows: `-AuditarFoco`
+
+```sh
+pwsh -File scripts/probar-gtk-en-windows.ps1 -Medio tono.wav -AuditarFoco -Tabuladores 20
+```
+
+Saca una tabla con cada parada del tabulador, su papel accesible y su nombre. Es lo que
+se pudo hacer después de entender **por qué** la ventana no aparecía en UI Automation.
+
+### El diagnóstico que hubo que corregir
+
+Aquí decía que la accesibilidad de GTK «no existe» en Windows, porque la ventana no salía
+en el árbol de UI Automation y GTK se quejaba de un backend `win32` que no reconoce. Eso
+era el síntoma, no la causa. Preguntándole a GTK (`GTK_A11Y=help`):
+
+```
+atspi     - Not available on this platform
+accesskit - Disabled during GTK build      <- es el que habla UIA en Windows
+test      - Use the test accessibility backend
+```
+
+AccessKit existe en GTK desde 4.18 y es justo lo que publica el árbol en Windows, pero
+**la compilación de MSYS2 lo trae desactivado**. No es un fallo de esta interfaz ni algo
+que se arregle desde el código: haría falta recompilar GTK con `-Daccesskit=enabled`.
+
+### Cómo se saca el árbol sin AccessKit
+
+El backend `test` no escribe ningún fichero ni habla con nadie: son funciones que se
+llaman **dentro del proceso** que tiene los widgets (`gtk_test_accessible_has_role` y
+compañía, en `gtk/gtktestatcontext.c`). Desde fuera no hay árbol que leer.
+
+Lo que sí hace es **contarlo**: con `GTK_DEBUG=accessibility`, cada cambio de estado
+accesible se imprime con el papel y las propiedades, nombre incluido. De ahí el guion.
+
+Tres cosas que costaron un intento cada una:
+
+- La salida va a **stdout**, no a stderr. Se probó con un fichero de volcado inventado
+  (`GTK_A11Y_TEST_FILE`) que no existe en ninguna parte; no apareció nada, y con razón.
+- Los contextos accesibles se crean **a petición**: al arrancar solo lo tienen la ventana
+  y el widget con el foco. Sin pulsar el tabulador salen dos paradas y no veinte. Por eso
+  el guion tabula: además de crear los contextos, deja ver el **orden de tabulación**,
+  que era otra de las cosas que se daban por buenas sin mirar.
+- Las teclas se mandan **a la ventana**, con `PostMessage`. Con `SendKeys` y `AppActivate`
+  funciona mientras la consola esté delante; en segundo plano Windows no deja quitar el
+  primer plano, la llamada falla **en silencio** y la auditoría salía con dos paradas
+  diciendo que todo estaba bien. Un falso verde, que es peor que un fallo. GTK lleva su
+  propio foco dentro de la ventana y procesa `WM_KEYDOWN` esté activa o no.
+
+Un aviso sobre la tabla: un control puede tener nombre por **dos** vías, la propiedad
+`label` o la relación con el rótulo que lleva dentro (`labelledby`). Los botones hechos
+con `set_label` usan la segunda, y contarla como «sin nombre» dio un falso positivo que
+hubo que corregir en el propio guion. Donde pone `(por su rótulo)` es eso.
 
 ### Una trampa: no leer la captura con lupa
 

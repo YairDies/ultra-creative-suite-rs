@@ -50,7 +50,7 @@ incorrecto: eso es precisamente el dato que hace falta.
 | # | Paso | Qué debería oírse | ¿Correcto? | Qué se oyó |
 |---|---|---|---|---|
 | 1 | Abrir la aplicación | El título de la ventana, «Ultra Captions» | | |
-| 2 | Recorrer con `Tab` | Cabecera, «Add new caption line», «Delete selected caption line», «Switch the interface to Srpski», la lista «Caption lines» y «Status», en ese orden | | |
+| 2 | Recorrer con `Tab` | Cada control con su nombre, en el orden de la lista de abajo; ninguno se queda en «botón» a secas | | |
 | 3 | Pulsar el botón de idioma | Anuncia el cambio: «Language: Srpski» (o «Jezik: English» si estabas en serbio) | | |
 | 4 | Volver a recorrer con `Tab` | Los nombres de los botones siguen siendo correctos tras el cambio de idioma | | |
 | 5 | Pulsar «Nueva línea» | **Se anuncia solo**, sin mover el foco: algo como «Imported 1 line from —» | | |
@@ -58,6 +58,40 @@ incorrecto: eso es precisamente el dato que hace falta.
 | 7 | Bajar con la flecha a la lista | Cada fila se lee entera: «00:00.00 a 00:00.00: » con el texto | | |
 | 8 | Pulsar «Borrar línea» | Se anuncia el recuento nuevo | | |
 | 9 | Intentar usar todo **sin ratón** | Todo lo anterior se alcanza solo con teclado | | |
+
+### El orden del tabulador, medido
+
+Se midió con `scripts/probar-gtk-en-windows.ps1 -AuditarFoco`, que saca el papel y el
+nombre de cada parada. En la interfaz de GTK, con el idioma en español, el orden es:
+
+1. Abrir un archivo de medios
+2. Transcribir el medio con Whisper
+3. Reproducir o pausar
+4. Marcar el inicio en la posición actual de reproducción
+5. Marcar el fin en la posición actual de reproducción
+6. Añadir una nueva línea de subtítulo
+7. Borrar la línea de subtítulo seleccionada
+8. Importar un archivo SRT
+9. Exportar un archivo SRT
+10. Cambiar la interfaz a English
+11. El campo de texto de la línea seleccionada
+12. URL base
+13. Modelo
+14. Clave de API
+15. Guardar los ajustes
+16. Las líneas de subtítulo, una por una
+
+La posición y el estado **no** están en la lista, y es a propósito: no se alcanzan con el
+tabulador, se anuncian. Si el lector los anunciara al ir pasando, sería porque se están
+anunciando dos veces.
+
+### Lo que hay que mirar, además de escuchar
+
+| Qué | Por qué |
+|---|---|
+| Los tres campos de los proveedores de IA llevan **rótulo visible** encima | Antes eran tres cajas vacías: se oía el nombre, pero en la pantalla no había nada que dijera qué iba en cada una. Ver `docs/trabajar-en-la-ui-de-linux.md` |
+| Las filas de la lista **se leen enteras** al llegar a ellas | Una fila sin nombre se anuncia como «elemento de lista» y ahí se queda |
+| Se oye **el mismo texto que se ve** en los ajustes | El nombre accesible y el rótulo visible tienen que coincidir (WCAG 2.5.3) |
 
 ### Las tres preguntas que de verdad importan
 
