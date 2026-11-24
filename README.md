@@ -49,6 +49,36 @@ repositorio se movió. La revisión fijada trae `automation_name`,
 `automation_help_text`, `automation_full_description`, `automation_live_setting`
 y `ElementRef::request_notification`, que es más de lo que había en la 0.100.
 
+### Configurar un proveedor de IA
+
+Todavía **no hay pantalla de ajustes**, así que hoy se configura editando un
+fichero. Es el paso siguiente, y mientras tanto queda documentado aquí para que la
+función se pueda usar.
+
+El fichero es `%LOCALAPPDATA%\UltraCaptions\providers.json` en Windows y
+`$XDG_CONFIG_HOME/UltraCaptions/providers.json` en Linux:
+
+```json
+{
+  "kind": "open-ai-compatible",
+  "base_url": "https://api.groq.com/openai/v1",
+  "transcription_model": "whisper-large-v3",
+  "chat_model": "llama-3.1-70b",
+  "account": "groq",
+  "timeout_seconds": 600
+}
+```
+
+Los valores de `kind` son `open-ai-compatible`, `anthropic` y `local-whisper`. La
+dirección base es lo que distingue a cada servicio: la de Groq, la de Mistral, la
+de Token Harbor o la de una instalación propia. **Sin fichero se usa Whisper
+local**, que es el estado de la primera vez y no pide nada.
+
+La **clave no va en ese fichero**, ni cifrada: se guarda en el almacén de
+credenciales del sistema, bajo el nombre de la cuenta (`account`). Así, copiar la
+carpeta de configuración no se lleva las claves. Añadir la clave desde la línea de
+órdenes todavía no está implementado; es parte de la pantalla de ajustes.
+
 ### La prueba que necesita una persona
 
 El guion está en [`docs/prueba-manual-accesibilidad.md`](docs/prueba-manual-accesibilidad.md):
