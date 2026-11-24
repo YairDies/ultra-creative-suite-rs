@@ -3648,7 +3648,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\collections\" \"cargo/vendor/windows-collections\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/collections\" \"cargo/vendor/windows-collections\""
         ]
     },
     {
@@ -3679,7 +3679,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\core\" \"cargo/vendor/windows-core\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/core\" \"cargo/vendor/windows-core\""
         ]
     },
     {
@@ -3710,7 +3710,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\future\" \"cargo/vendor/windows-future\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/future\" \"cargo/vendor/windows-future\""
         ]
     },
     {
@@ -3767,7 +3767,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\link\" \"cargo/vendor/windows-link\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/link\" \"cargo/vendor/windows-link\""
         ]
     },
     {
@@ -3811,7 +3811,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\reactor\" \"cargo/vendor/windows-reactor\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/reactor\" \"cargo/vendor/windows-reactor\""
         ]
     },
     {
@@ -3829,7 +3829,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\reference\" \"cargo/vendor/windows-reference\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/reference\" \"cargo/vendor/windows-reference\""
         ]
     },
     {
@@ -3860,7 +3860,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\result\" \"cargo/vendor/windows-result\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/result\" \"cargo/vendor/windows-result\""
         ]
     },
     {
@@ -3891,7 +3891,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\strings\" \"cargo/vendor/windows-strings\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/strings\" \"cargo/vendor/windows-strings\""
         ]
     },
     {
@@ -3935,7 +3935,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\threading\" \"cargo/vendor/windows-threading\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/threading\" \"cargo/vendor/windows-threading\""
         ]
     },
     {
@@ -3953,7 +3953,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\time\" \"cargo/vendor/windows-time\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/time\" \"cargo/vendor/windows-time\""
         ]
     },
     {
@@ -3971,7 +3971,7 @@
     {
         "type": "shell",
         "commands": [
-            "cp -r --reflink=auto \"flatpak-cargo/git\\windows-rs-c614bab\\crates\\libs\\window\" \"cargo/vendor/windows-window\""
+            "cp -r --reflink=auto \"flatpak-cargo/git/windows-rs-c614bab/crates/libs/window\" \"cargo/vendor/windows-window\""
         ]
     },
     {
