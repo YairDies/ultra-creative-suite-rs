@@ -10,12 +10,13 @@ siete aplicaciones.
 
 ## Estado
 
-**Fases 0 a 4 terminadas**: el workspace compila en Windows y en Linux, el
+**Fases 0 a 5 terminadas**: el workspace compila en Windows y en Linux, el
 núcleo de subtítulos tiene pruebas de paridad contra la obra original, la
 aplicación habla inglés, serbio latino y español, lee un medio con FFmpeg
-(duración, formato de audio y si lleva vídeo) y sabe hablar con proveedores de
-IA configurables por dirección, clave y modelo. Lo siguiente es la Fase 5
-(`ultra-a11y`), que es la que hace que NVDA, JAWS y Orca lean la aplicación.
+(duración, formato de audio y si lleva vídeo), sabe hablar con proveedores de IA
+configurables por dirección, clave y modelo, y ya pregunta al sistema si hay un
+lector de pantalla y si hace falta alto contraste. Lo siguiente es la Fase 6: las
+dos interfaces.
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -24,16 +25,17 @@ IA configurables por dirección, clave y modelo. Lo siguiente es la Fase 5
 | 2 | `ultra-i18n`: Fluent + ICU4X (`en-US`, `sr-Latn`, `es`) | Terminada |
 | 3 | `ultra-media`: duración, decodificación y búsqueda con FFmpeg | Terminada |
 | 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Terminada |
-| 5 | `ultra-a11y`: UIA en Windows, AT-SPI en Linux | Siguiente |
-| 6 | `ultra-ui-win` (windows-reactor) y `ultra-ui-gtk` (gtk4-rs) | Pendiente |
+| 5 | `ultra-a11y`: anuncios, detección de lector y temas | Terminada |
+| 6 | `ultra-ui-win` (windows-reactor) y `ultra-ui-gtk` (gtk4-rs) | Siguiente |
 | 7 | QA de paridad con la aplicación original | Pendiente |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
 
-Quedan dos cosas para el paso siguiente dentro de sus fases: la salida de audio
-(`cpal`/`rodio`), que es lo único que le falta a `ultra-media` una vez que la
-decodificación ya entrega muestras, y la interfaz de ajustes de proveedores. Los
-crates de las fases 5 y 6 existen con su documentación y su frontera escritas,
-pero todavía sin código.
+De la Fase 5 falta la parte que no puede vivir en esta crate: la **entrega** del
+anuncio la hace la interfaz, porque en Windows se hace con la región viva del
+propio elemento y en Linux con la de AT-SPI, y el elemento solo lo conoce quien
+creó la ventana. Aquí queda el contrato y la política. Queda también pendiente,
+dentro de su fase, la salida de audio (`cpal`/`rodio`), que es lo único que le
+falta a `ultra-media` una vez que la decodificación ya entrega muestras.
 
 ## Estructura
 
@@ -70,6 +72,7 @@ la interfaz todavía no existe:
 cargo run -p ultra-captions -- srt roundtrip entrada.srt salida.srt
 cargo run -p ultra-captions -- probe entrevista.mp4
 cargo run -p ultra-captions -- providers
+cargo run -p ultra-captions -- a11y
 cargo run -p ultra-captions -- lang list
 cargo run -p ultra-captions -- lang show es
 ```
@@ -118,6 +121,13 @@ es lo que hace la integración continua.
   certificación propia, justo el caso de un servicio autoalojado; y en Windows no
   compila nada de C, mientras que el proveedor criptográfico de `rustls` sí lo
   hace. El precio es que en Linux hace falta OpenSSL, que ya está en el sistema.
+- **Anuncios que no ahogan**: la posición de reproducción cambia cinco veces por
+  segundo, así que anunciar cada cambio haría que el lector no terminara una
+  frase. `ultra-a11y` separa los anuncios *educados*, de los que solo se conserva
+  el último, de los *urgentes*, que se acumulan en orden porque interrumpir es
+  justo lo que se les pide. Tampoco repite un mensaje idéntico al anterior: un
+  estado que no cambia no tiene nada que contar. La entrega al lector la hace la
+  interfaz, que es quien posee el árbol de accesibilidad de la ventana.
 - **Interfaz**: `native-windows-gui` queda descartado por no tener
   mantenimiento; se usa `windows-reactor` sobre controles nativos WinUI 3.
 

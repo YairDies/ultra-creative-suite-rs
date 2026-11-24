@@ -21,6 +21,7 @@ Uso:
   ultra-captions [--lang <código>] srt roundtrip <entrada.srt> <salida.srt>
   ultra-captions [--lang <código>] probe <archivo de medios>
   ultra-captions [--lang <código>] providers
+  ultra-captions [--lang <código>] a11y
   ultra-captions [--lang <código>] lang list
   ultra-captions [--lang <código>] lang show <código>
 
@@ -52,6 +53,7 @@ fn main() -> ExitCode {
         Some((command, args)) if command == "srt" => run_srt(&translator, args),
         Some((command, args)) if command == "probe" => run_probe(&translator, args),
         Some((command, _)) if command == "providers" => run_providers(),
+        Some((command, _)) if command == "a11y" => run_a11y(),
         Some((command, args)) if command == "lang" => run_lang(args),
         Some((command, _)) if matches!(command.as_str(), "help" | "--help" | "-h") => {
             print!("{USAGE}");
@@ -245,6 +247,21 @@ fn run_providers() -> ExitCode {
         "whisper local disponible: {}",
         ultra_ai::whisper_available()
     );
+    ExitCode::SUCCESS
+}
+
+/// Muestra lo que el sistema dice sobre accesibilidad.
+///
+/// Es un diagnóstico: sirve para comprobar de un vistazo si la aplicación
+/// detecta el lector de pantalla y el alto contraste, que es lo que decide con
+/// qué modo hay que arrancar.
+fn run_a11y() -> ExitCode {
+    println!(
+        "lector de pantalla: {}",
+        ultra_a11y::screen_reader_running()
+    );
+    println!("alto contraste: {}", ultra_a11y::high_contrast());
+    println!("tema del sistema: {}", ultra_a11y::preferred_theme().code());
     ExitCode::SUCCESS
 }
 

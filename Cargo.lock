@@ -1857,6 +1857,10 @@ dependencies = [
 [[package]]
 name = "ultra-a11y"
 version = "0.1.0"
+dependencies = [
+ "windows-sys",
+ "zbus",
+]
 
 [[package]]
 name = "ultra-ai"
@@ -1873,6 +1877,7 @@ dependencies = [
 name = "ultra-captions"
 version = "0.1.0"
 dependencies = [
+ "ultra-a11y",
  "ultra-ai",
  "ultra-core",
  "ultra-i18n",

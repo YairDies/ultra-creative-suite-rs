@@ -24,6 +24,7 @@ ultra-core = { path = "crates/ultra-core" }
 ultra-i18n = { path = "crates/ultra-i18n" }
 ultra-media = { path = "crates/ultra-media" }
 ultra-ai = { path = "crates/ultra-ai" }
+ultra-a11y = { path = "crates/ultra-a11y" }
 # Los demás crates del workspace se añaden aquí en el commit que los use por
 # primera vez: una dependencia de workspace que nadie usa es un aviso, y los
 # avisos son errores en el flujo de integración continua.

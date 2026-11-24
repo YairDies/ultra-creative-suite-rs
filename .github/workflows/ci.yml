@@ -134,3 +134,4 @@ jobs:
           ffmpeg -y -v error -f lavfi -i sine=frequency=440:duration=1 -ar 48000 -ac 2 target/tono-de-prueba.wav
           cargo run --quiet --locked -p ultra-captions -- --lang es probe target/tono-de-prueba.wav
           cargo run --quiet --locked -p ultra-captions -- providers
+          cargo run --quiet --locked -p ultra-captions -- a11y
