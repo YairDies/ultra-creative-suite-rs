@@ -121,6 +121,7 @@ status-line-count = { $count ->
 }
 error-missing-key = Udaljeni pružalac zahteva API ključ.
 error-settings = Nije moguće sačuvati podešavanja: { $error }
+error-no-media = Nijedan medijski fajl nije otvoren.
 
 # ── Mediji (Faza 3) ──────────────────────────────────────────────────────────
 media-info = Podaci o mediju za { $file }

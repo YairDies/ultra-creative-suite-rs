@@ -2736,6 +2736,7 @@ dependencies = [
  "ultra-core",
  "ultra-i18n",
  "ultra-media",
+ "ultra-ui-model",
 ]
 
 [[package]]

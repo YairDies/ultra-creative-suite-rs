@@ -121,6 +121,7 @@ status-line-count = { $count ->
 }
 error-missing-key = A remote provider needs an API key.
 error-settings = Could not save the settings: { $error }
+error-no-media = No media file is open.
 
 # ── Medios (Fase 3) ──────────────────────────────────────────────────────────
 media-info = Media information for { $file }

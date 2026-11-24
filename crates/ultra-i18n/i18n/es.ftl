@@ -117,6 +117,7 @@ status-line-count = { $count ->
 }
 error-missing-key = Un proveedor remoto necesita una clave de API.
 error-settings = No se pudieron guardar los ajustes: { $error }
+error-no-media = No hay ningún archivo de medios abierto.
 
 # ── Medios (Fase 3) ──────────────────────────────────────────────────────────
 media-info = Información del medio { $file }

@@ -27,9 +27,7 @@ ultra-media = { path = "crates/ultra-media" }
 ultra-ai = { path = "crates/ultra-ai" }
 ultra-a11y = { path = "crates/ultra-a11y" }
 ultra-ui-win = { path = "crates/ultra-ui-win" }
-# `ultra-ui-model` no se declara aquí todavía: una dependencia de workspace que
-# nadie usa es un aviso, y los avisos son errores en el flujo de integración
-# continua. Entrará cuando una interfaz dependa de ella.
+ultra-ui-model = { path = "crates/ultra-ui-model" }
 ultra-ui-gtk = { path = "crates/ultra-ui-gtk" }
 # Todos los crates del workspace están ya en uso, así que no queda ninguno
 # declarado sin usar: una dependencia de workspace que nadie usa es un aviso, y

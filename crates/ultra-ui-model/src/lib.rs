@@ -185,6 +185,18 @@ impl Document {
         self.live.publish(message, Priority::Polite);
     }
 
+    /// Anuncia un estado sin valores, de forma que se oiga.
+    pub fn announce_status(&mut self, id: &str) {
+        let message = self.text(id);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Anuncia un estado sin valores que interrumpe.
+    pub fn announce_urgent(&mut self, id: &str) {
+        let message = self.text(id);
+        self.live.publish(message, Priority::Assertive);
+    }
+
     /// Anuncia un fallo, de forma que no se pierda.
     pub fn announce_failure(&mut self, id: &str, detail: &str) {
         let message = self.translator.format(id, &[("error", Arg::Text(detail))]);
