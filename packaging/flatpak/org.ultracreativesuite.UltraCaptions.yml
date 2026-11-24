@@ -45,8 +45,12 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:
-    # Cargo necesita escribir donde el sandbox de construcción deja hacerlo.
-    CARGO_HOME: /run/build/ultra-captions/cargo-home
+    # La carpeta se llama **`cargo`, y no `cargo-home`**, porque el generador de
+    # fuentes escribe su `config.toml` ahí dentro. Con otro nombre, cargo no lee esa
+    # configuración y no encuentra las dependencias empaquetadas: el error que daba
+    # era que no podía cargar la fuente de `windows-reactor`, y la causa estaba en
+    # este nombre.
+    CARGO_HOME: /run/build/ultra-captions/cargo
 
 modules:
   # ── FFmpeg, que la aplicación ejecuta ────────────────────────────────────────
