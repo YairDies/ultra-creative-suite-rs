@@ -1,0 +1,94 @@
+# Manifiesto del paquete Flatpak.
+#
+# Se construye con:
+#   flatpak-builder --user --install --force-clean build-dir packaging/flatpak/org.ultracreativesuite.UltraCaptions.yml
+#
+# ## Lo que trae y por qué
+#
+# La aplicación **no enlaza FFmpeg, lo ejecuta**, y dentro del sandbox no existen
+# esos programas. El runtime de GNOME trae las bibliotecas de FFmpeg pero no los
+# ejecutables, así que aquí se empaqueta una compilación estática.
+#
+# Se probó antes la otra vía —enlazar— y resultó ser mucho más cara de lo que
+# parecía: no es cambiar `ffprobe` por una biblioteca, es reescribir también la
+# decodificación a PCM con libavcodec y libswresample, con la capa de medios entera
+# en juego. Está explicado en `docs/empaquetado.md`.
+id: org.ultracreativesuite.UltraCaptions
+runtime: org.gnome.Platform
+# 51 y no 48: la 48 está al final de su vida desde abril de 2026. Comprobado en la
+# API de Flathub, que además marca esta como `is_eol: false`.
+runtime-version: '51'
+sdk: org.gnome.Sdk
+# Sin rama a propósito: Flatpak la resuelve contra la base del runtime, y así no hay
+# que adivinar a qué versión de freedesktop corresponde cada GNOME. Trae Rust 1.98,
+# por encima del 1.95 que pide el proyecto.
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: ultra-captions
+
+finish-args:
+  # Red, para los proveedores de transcripción que no son locales.
+  - --share=network
+  # Ventana y dibujo.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Sonido, para poder escuchar mientras se marcan los tiempos.
+  - --socket=pulseaudio
+  # Los ficheros de medios: se abren por su ruta, así que el sandbox tiene que
+  # dejar verlos. Se piden las carpetas donde de verdad están, y no el disco entero.
+  - --filesystem=xdg-videos
+  - --filesystem=xdg-music
+  - --filesystem=xdg-download
+  - --filesystem=xdg-documents
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    # Cargo necesita escribir donde el sandbox de construcción deja hacerlo.
+    CARGO_HOME: /run/build/ultra-captions/cargo-home
+
+modules:
+  # ── FFmpeg, que la aplicación ejecuta ────────────────────────────────────────
+  - name: ffmpeg
+    buildsystem: simple
+    build-commands:
+      # Se busca en lugar de dar por hecho la estructura del tar: el nombre del
+      # directorio de dentro cambia entre compilaciones, y un `strip-components` fijo
+      # se rompería en silencio.
+      - mkdir -p /app/bin
+      - install -Dm755 "$(find . -type f -name ffmpeg | head -1)" /app/bin/ffmpeg
+      - install -Dm755 "$(find . -type f -name ffprobe | head -1)" /app/bin/ffprobe
+    sources:
+      # Compilación **estática**, para que no dependa de bibliotecas del sistema.
+      #
+      # Va fijada a una **etiqueta con fecha** y no a `latest`: la URL de `latest`
+      # no cambia pero su contenido sí, así que una huella fijada sobre ella dejaría
+      # de coincidir en cuanto publicaran otra, y el paquete dejaría de construirse
+      # sin que nadie hubiera tocado nada. Es el mismo motivo por el que
+      # `windows-reactor` está fijado a una revisión y no a `master`.
+      - type: archive
+        url: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-24-12-41/ffmpeg-N-129267-g9ec5cf1aac-linux64-gpl.tar.xz
+        sha256: 17030ca1c9c7e40bfaecb46a1c57292704a3ac8b853a62ee117b3a4b10c518e1
+
+  # ── La aplicación ───────────────────────────────────────────────────────────
+  - name: ultra-captions
+    buildsystem: simple
+    build-commands:
+      # Sin `--offline`: las dependencias se descargan durante la construcción, que
+      # para un repositorio propio es lo razonable. Publicar en Flathub exigiría
+      # además empaquetar cada crate como fuente y construir sin red; queda anotado
+      # en `docs/empaquetado.md` para el día que interese.
+      - cargo build --release --locked
+      - install -Dm755 target/release/ultra-captions /app/bin/ultra-captions
+      - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.desktop
+        /app/share/applications/org.ultracreativesuite.UltraCaptions.desktop
+      - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.metainfo.xml
+        /app/share/metainfo/org.ultracreativesuite.UltraCaptions.metainfo.xml
+      - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.png
+        /app/share/icons/hicolor/1024x1024/apps/org.ultracreativesuite.UltraCaptions.png
+    sources:
+      # El repositorio entero. `flatpak-builder` copia los ficheros versionados a un
+      # directorio limpio, así que el `target/` de desarrollo no entra.
+      - type: dir
+        path: ../..

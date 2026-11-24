@@ -1,0 +1,83 @@
+# Construye el paquete Flatpak.
+#
+# ## Por qué es un flujo aparte
+#
+# El flujo de cada commit tarda minutos. Este descarga el runtime de GNOME, el SDK,
+# la extensión de Rust y una compilación estática de FFmpeg: son gigabytes y un
+# rato largo. Meterlo en el bucle normal castigaría cada cambio de una línea, así que
+# vive aparte y se dispara cuando se quiere —a mano, o al etiquetar una versión—.
+#
+# Lo que **sí** cubre el flujo normal: que el código compile y pase sus pruebas en
+# las dos plataformas. Esto cubre otra cosa distinta: que el paquete se pueda
+# construir.
+name: Paquete
+
+on:
+  # A mano, desde la interfaz o con `gh workflow run`.
+  workflow_dispatch:
+  # Y al publicar una versión.
+  push:
+    tags:
+      - 'v*'
+  # Una vez por semana, para enterarse de que el runtime se ha movido o de que
+  # FFmpeg ya no está donde estaba, antes de que pase el día que haga falta.
+  schedule:
+    - cron: '0 6 * * 1'
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  flatpak:
+    name: Flatpak
+    runs-on: ubuntu-latest
+    # Una construcción en frío tarda; si se pasa de aquí, algo va mal y prefiero
+    # que falle a que se quede colgado como aquel `apt` que me comió una ejecución.
+    timeout-minutes: 60
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Flatpak
+        run: |
+          sudo apt-get update -y -o Acquire::Retries=3
+          sudo apt-get install -y flatpak flatpak-builder elfutils
+
+      - name: Añadir Flathub
+        run: |
+          flatpak remote-add --user --if-not-exists flathub \
+            https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Instalar el runtime y el SDK
+        run: |
+          flatpak install --user -y --noninteractive flathub \
+            org.gnome.Platform//51 org.gnome.Sdk//51 \
+            org.freedesktop.Sdk.Extension.rust-stable
+
+      - name: Construir el paquete
+        run: |
+          flatpak-builder --user --force-clean --repo=repo build-dir \
+            packaging/flatpak/org.ultracreativesuite.UltraCaptions.yml
+
+      - name: Generar el fichero instalable
+        run: |
+          flatpak build-bundle repo ultra-captions.flatpak \
+            org.ultracreativesuite.UltraCaptions
+
+      - name: Guardar el paquete
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-captions-flatpak
+          path: ultra-captions.flatpak
+          # Un paquete con FFmpeg dentro pesa; se guarda un mes, que es lo que tarda
+          # en caducar un artefacto de todas formas.
+          retention-days: 30
+
+      # Que construya no basta: hay que comprobar que dentro está lo que se
+      # empaquetó. Se instala el paquete y se ejecuta su FFmpeg, que es la pieza que
+      # el sandbox no trae y por la que existe todo esto.
+      - name: Comprobar que el paquete lleva su FFmpeg
+        run: |
+          flatpak install --user -y --noninteractive ./ultra-captions.flatpak
+          flatpak run --command=ffmpeg org.ultracreativesuite.UltraCaptions -version | head -1
+          flatpak run --command=ffprobe org.ultracreativesuite.UltraCaptions -version | head -1
