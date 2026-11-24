@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Ultra Captions
+Comment=Edit, time and transcribe subtitles
+Comment[es]=Editar, sincronizar y transcribir subtítulos
+Comment[sr]=Uređivanje, sinhronizacija i transkripcija titlova
+Exec=ultra-captions
+Icon=org.ultracreativesuite.UltraCaptions
+Terminal=false
+Categories=AudioVideo;AudioVideoEditing;Accessibility;
+Keywords=subtitles;captions;transcription;accessibility;
+Keywords[es]=subtítulos;subtítulos;transcripción;accesibilidad;
+Keywords[sr]=titlovi;transkripcija;pristupačnost;
+StartupNotify=true
+
+# Sin `%f`, y a propósito: la interfaz de Linux todavía **no acepta un fichero al
+# arrancar**, así que poner aquí un `%f` haría que abrir un subtítulo desde el
+# gestor de archivos no hiciera nada. Se añadirá —junto con `MimeType`— cuando la
+# interfaz sepa abrirlo, que es el paso siguiente. La de Windows sí lo acepta, con
+# `--open`.
