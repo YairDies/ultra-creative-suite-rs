@@ -2739,6 +2739,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultra-ui-model"
+version = "0.1.0"
+dependencies = [
+ "ultra-a11y",
+ "ultra-core",
+ "ultra-i18n",
+]
+
+[[package]]
 name = "ultra-ui-win"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,21 @@
+[package]
+name = "ultra-ui-model"
+description = "El estado de la aplicación y sus operaciones, sin depender de ninguna interfaz."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# Este crate **no depende de ninguna interfaz gráfica**, y eso es lo que lo hace
+# útil: se compila y se prueba en las dos plataformas, también en Windows, donde
+# GTK no puede compilarse. La lógica de la aplicación se verifica en segundos, y en
+# cada interfaz solo queda el cableado de los controles.
+[dependencies]
+ultra-core = { workspace = true }
+ultra-i18n = { workspace = true }
+ultra-a11y = { workspace = true }
+
+[lints]
+workspace = true

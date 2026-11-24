@@ -115,6 +115,10 @@ settings-provider-local-whisper = Local Whisper (no key needed)
 settings-save = Save settings
 settings-hint = Leave the address empty to use local Whisper.
 status-settings-saved = Settings saved.
+status-line-count = { $count ->
+    [one] { $count_text } caption line
+   *[other] { $count_text } caption lines
+}
 error-missing-key = A remote provider needs an API key.
 error-settings = Could not save the settings: { $error }
 

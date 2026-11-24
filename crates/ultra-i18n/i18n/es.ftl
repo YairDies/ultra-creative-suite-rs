@@ -111,6 +111,10 @@ settings-provider-local-whisper = Whisper local (no necesita clave)
 settings-save = Guardar los ajustes
 settings-hint = Deja la dirección vacía para usar Whisper local.
 status-settings-saved = Ajustes guardados.
+status-line-count = { $count ->
+    [one] { $count_text } línea de subtítulo
+   *[other] { $count_text } líneas de subtítulo
+}
 error-missing-key = Un proveedor remoto necesita una clave de API.
 error-settings = No se pudieron guardar los ajustes: { $error }
 

@@ -114,6 +114,11 @@ settings-provider-local-whisper = Lokalni Whisper (nije potreban ključ)
 settings-save = Sačuvaj podešavanja
 settings-hint = Ostavi adresu praznu da se koristi lokalni Whisper.
 status-settings-saved = Podešavanja su sačuvana.
+status-line-count = { $count ->
+    [one] { $count_text } linija titla
+    [few] { $count_text } linije titla
+   *[other] { $count_text } linija titla
+}
 error-missing-key = Udaljeni pružalac zahteva API ključ.
 error-settings = Nije moguće sačuvati podešavanja: { $error }
 

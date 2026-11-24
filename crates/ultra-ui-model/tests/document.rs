@@ -1,0 +1,241 @@
+//! Pruebas del estado de la aplicación.
+//!
+//! Estas pruebas son la razón de que este crate exista: antes, comprobar cómo se
+//! marca un tiempo o qué se anuncia al borrar una línea exigía compilar GTK, y en
+//! Windows eso no se puede. Aquí se comprueba en segundos, en las dos plataformas.
+
+use std::time::Duration;
+use ultra_core::CaptionEntry;
+use ultra_i18n::Language;
+use ultra_ui_model::{Document, Edge};
+
+fn documento() -> Document {
+    Document::new(Language::En)
+}
+
+/// Lo último que se dijo al lector, si hay algo.
+fn anuncio(document: &mut Document) -> Option<String> {
+    document.take_announcement().map(|(text, _)| text)
+}
+
+#[test]
+fn empieza_vacio_y_sin_nada_que_decir() {
+    let mut document = documento();
+
+    assert!(document.captions().is_empty());
+    assert_eq!(document.selected(), None);
+    assert!(document.rows().is_empty());
+    assert_eq!(anuncio(&mut document), None);
+}
+
+#[test]
+fn añadir_una_linea_la_elige_y_la_cuenta() {
+    let mut document = documento();
+    document.add_line(Duration::from_secs(2));
+
+    assert_eq!(document.captions().len(), 1);
+    assert_eq!(document.selected(), Some(0));
+
+    let cola = &document.captions()[0];
+    assert_eq!(cola.start, Duration::from_secs(2));
+    assert_eq!(cola.end, Duration::from_secs(2));
+
+    let dicho = anuncio(&mut document).expect("debería anunciarse");
+    assert!(dicho.contains('1'), "debería contar una línea: {dicho}");
+}
+
+#[test]
+fn borrar_la_ultima_deja_de_haber_seleccion() {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+
+    assert!(document.delete_selected());
+    assert!(document.captions().is_empty());
+    assert_eq!(document.selected(), None);
+}
+
+#[test]
+fn borrar_sin_seleccion_no_hace_nada_y_lo_dice() {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    document.select(None);
+
+    assert!(!document.delete_selected(), "no había nada que borrar");
+    assert_eq!(document.captions().len(), 1, "no debió borrarse nada");
+}
+
+#[test]
+fn borrar_una_del_medio_deja_la_seleccion_en_su_sitio() {
+    let mut document = documento();
+    for segundo in 0..3 {
+        document.add_line(Duration::from_secs(segundo));
+    }
+    document.select(Some(1));
+
+    assert!(document.delete_selected());
+
+    // Quedan dos, y la selección no puede apuntar fuera.
+    assert_eq!(document.captions().len(), 2);
+    assert_eq!(document.selected(), Some(1));
+}
+
+#[test]
+fn marcar_sin_lineas_crea_una() {
+    // Es lo que hace el original: marcar un tiempo justo al empezar tiene que
+    // servir para algo, no quedarse en nada.
+    let mut document = documento();
+    document.mark(Edge::Start, Duration::from_millis(1500));
+
+    assert_eq!(document.captions().len(), 1);
+    assert_eq!(document.selected(), Some(0));
+    assert_eq!(document.captions()[0].start, Duration::from_millis(1500));
+}
+
+#[test]
+fn marcar_principio_y_final() {
+    let mut document = documento();
+    document.mark(Edge::Start, Duration::from_secs(1));
+    document.mark(Edge::End, Duration::from_secs(3));
+
+    let cola = &document.captions()[0];
+    assert_eq!(cola.start, Duration::from_secs(1));
+    assert_eq!(cola.end, Duration::from_secs(3));
+
+    let dicho = anuncio(&mut document).expect("debería anunciarse");
+    assert!(
+        dicho.contains("00:00:03"),
+        "el anuncio debería llevar el tiempo: {dicho}"
+    );
+}
+
+#[test]
+fn escribir_el_texto_solo_cambia_si_cambia() {
+    // La interfaz pone el texto en la caja al refrescar, y eso dispara el mismo
+    // manejador: si devolviera «cambió» siempre, se anunciaría sin parar.
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+
+    assert!(document.set_text("Hola"), "la primera vez sí cambia");
+    assert!(
+        !document.set_text("Hola"),
+        "repetir lo mismo no cambia nada"
+    );
+
+    assert_eq!(document.text_of_selected(), "Hola");
+    assert_eq!(document.captions()[0].text, "Hola");
+}
+
+#[test]
+fn escribir_sin_linea_elegida_no_hace_nada() {
+    let mut document = documento();
+    assert!(!document.set_text("Hola"));
+    assert!(document.captions().is_empty());
+}
+
+#[test]
+fn elegir_una_linea_la_anuncia() {
+    let mut document = documento();
+    document.add_line(Duration::from_secs(5));
+    document.set_text("Primera");
+    let _ = document.take_announcement();
+
+    document.select(Some(0));
+
+    let dicho = anuncio(&mut document).expect("debería anunciar la línea");
+    assert!(dicho.contains("Primera"), "debería leer el texto: {dicho}");
+}
+
+#[test]
+fn cambiar_de_idioma_anuncia_el_nuevo() {
+    let mut document = documento();
+    let antes = document.texts().app_name;
+
+    document.cycle_language();
+
+    let dicho = anuncio(&mut document).expect("debería anunciar el cambio");
+    assert!(!dicho.is_empty());
+    // El nombre de la aplicación no cambia con el idioma; los demás textos sí.
+    assert_eq!(document.texts().app_name, antes);
+}
+
+#[test]
+fn los_textos_no_dejan_huecos_sin_rellenar() {
+    // Un hueco sin rellenar se anuncia tal cual —«{$language}»— y suena a error de
+    // programación, porque lo es. Se mira en los tres idiomas.
+    for language in [Language::En, Language::Sr, Language::Es] {
+        let document = Document::new(language);
+        let texts = document.texts();
+
+        for (nombre, valor) in [
+            ("app_name", &texts.app_name),
+            ("open_media", &texts.open_media),
+            ("transcribe", &texts.transcribe),
+            ("play_pause", &texts.play_pause),
+            ("mark_start", &texts.mark_start),
+            ("mark_end", &texts.mark_end),
+            ("language", &texts.language),
+            ("list_captions", &texts.list_captions),
+            ("status_label", &texts.status_label),
+            ("settings_save", &texts.settings_save),
+        ] {
+            assert!(
+                !valor.contains("{ $"),
+                "«{nombre}» quedó sin rellenar en {language:?}: {valor}"
+            );
+            assert!(!valor.is_empty(), "«{nombre}» está vacío en {language:?}");
+        }
+    }
+}
+
+#[test]
+fn la_posicion_se_muestra_con_la_duracion_o_sin_ella() {
+    let document = documento();
+
+    let con = document.position_text(Duration::from_millis(500), Some(Duration::from_secs(2)));
+    assert_eq!(con, "00:00:00,500 / 00:00:02,000");
+
+    // Sin duración no se inventa un cero, que parecería un fichero vacío.
+    let sin = document.position_text(Duration::ZERO, None);
+    assert!(sin.ends_with("--:--:--,---"), "salió: {sin}");
+}
+
+#[test]
+fn importar_sustituye_las_lineas_y_las_cuenta() {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+
+    let nuevas = vec![
+        CaptionEntry::new(Duration::ZERO, Duration::from_secs(1), "Una"),
+        CaptionEntry::new(Duration::from_secs(1), Duration::from_secs(2), "Otra"),
+    ];
+    document.adopt_import(nuevas, "cosa.srt");
+
+    assert_eq!(document.captions().len(), 2);
+    assert_eq!(document.selected(), None, "no se elige ninguna al importar");
+
+    let dicho = anuncio(&mut document).expect("debería anunciarse");
+    assert!(
+        dicho.contains("cosa.srt"),
+        "debería nombrar el fichero: {dicho}"
+    );
+}
+
+#[test]
+fn lo_que_se_exporta_es_lo_que_hay() {
+    // Se comprueba el recorrido completo con un fichero de verdad, que es donde
+    // aparecen los fallos de verdad.
+    let mut document = documento();
+    document.add_line(Duration::from_secs(1));
+    document.mark(Edge::End, Duration::from_secs(3));
+    document.set_text("Hola");
+
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("modelo-export");
+    let _ = std::fs::remove_file(&dir);
+    document.export(&dir).expect("debería escribirse");
+
+    let leidas = ultra_core::import(&dir).expect("debería leerse");
+    assert_eq!(leidas.len(), 1);
+    assert_eq!(leidas[0].text, "Hola");
+    assert_eq!(leidas[0].start, Duration::from_secs(1));
+    assert_eq!(leidas[0].end, Duration::from_secs(3));
+}

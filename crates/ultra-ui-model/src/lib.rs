@@ -1,0 +1,377 @@
+//! # ultra-ui-model
+//!
+//! El estado de la aplicación y sus operaciones, **sin ninguna interfaz**.
+//!
+//! ## Por qué existe
+//!
+//! Mientras la lógica vivía dentro de las interfaces, había que compilar cada una
+//! para comprobarla. La de Windows se puede compilar aquí; la de Linux no, porque
+//! GTK necesita sus cabeceras, así que cada error costaba un ciclo de integración
+//! continua —minutos— en vez de un segundo.
+//!
+//! Eso dejó de ser un coste aceptable. Lo que había detrás, mirándolo bien, es que
+//! **casi toda la lógica no tiene nada que ver con los controles**: qué líneas hay,
+//! cuál está elegida, qué extremo se marca, qué se dice al lector. Nada de eso
+//! necesita un widget.
+//!
+//! Así que vive aquí, y las interfaces se quedan con lo suyo: crear controles,
+//! ponerles el texto que dice [`Texts`] y entregar el anuncio que devuelve
+//! [`Document::take_announcement`].
+//!
+//! ## El patrón
+//!
+//! Es el de siempre —modelo, vista como función del modelo, efectos como datos—,
+//! que es lo que hace que la parte con ramas y casos límite se pueda probar sin
+//! abrir una ventana.
+
+use std::path::Path;
+use std::time::Duration;
+use ultra_a11y::{LiveRegion, Priority};
+use ultra_core::CaptionEntry;
+use ultra_i18n::{Arg, Language, Translator};
+
+/// Qué extremo de una línea se está marcando.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Edge {
+    /// El principio.
+    Start,
+    /// El final.
+    End,
+}
+
+/// Los textos que la interfaz pone en sus controles.
+///
+/// Se devuelven juntos, en una sola estructura, en vez de que cada interfaz pida
+/// los suyos: así el texto que falta se ve aquí, y no en una pantalla a la que
+/// nadie miró.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Texts {
+    pub app_name: String,
+    pub open_media: String,
+    pub open_media_help: String,
+    pub transcribe: String,
+    pub transcribe_help: String,
+    pub play_pause: String,
+    pub play_pause_help: String,
+    pub mark_start: String,
+    pub mark_start_help: String,
+    pub mark_end: String,
+    pub mark_end_help: String,
+    pub new_line: String,
+    pub new_line_help: String,
+    pub delete_line: String,
+    pub delete_line_help: String,
+    pub import_srt: String,
+    pub import_srt_help: String,
+    pub export_srt: String,
+    pub export_srt_help: String,
+    pub language: String,
+    /// El nombre accesible del botón, que dice a qué idioma cambia.
+    pub language_switch: String,
+    pub list_captions: String,
+    pub playback_position: String,
+    pub status_label: String,
+    pub detail_label: String,
+    pub detail_help: String,
+    pub settings_title: String,
+    pub settings_base_url: String,
+    pub settings_model: String,
+    pub settings_api_key: String,
+    pub settings_save: String,
+    pub settings_hint: String,
+}
+
+/// El estado de la aplicación.
+pub struct Document {
+    translator: Translator,
+    captions: Vec<CaptionEntry>,
+    selected: Option<usize>,
+    /// La política de anuncios: decide qué llega de verdad al lector.
+    live: LiveRegion,
+}
+
+impl Document {
+    /// Un documento vacío en el idioma indicado.
+    pub fn new(language: Language) -> Self {
+        Self {
+            translator: Translator::new(language),
+            captions: Vec::new(),
+            selected: None,
+            live: LiveRegion::new(),
+        }
+    }
+
+    /// El traductor, para lo que la interfaz necesite componer.
+    pub fn translator(&self) -> &Translator {
+        &self.translator
+    }
+
+    /// Un mensaje de la interfaz en el idioma actual.
+    pub fn text(&self, id: &str) -> String {
+        self.translator.text(id)
+    }
+
+    /// Las líneas que hay.
+    pub fn captions(&self) -> &[CaptionEntry] {
+        &self.captions
+    }
+
+    /// Cuál está elegida.
+    pub fn selected(&self) -> Option<usize> {
+        self.selected
+    }
+
+    /// Las etiquetas de las filas, para la lista.
+    pub fn rows(&self) -> Vec<String> {
+        self.captions
+            .iter()
+            .map(|caption| self.row_label(caption))
+            .collect()
+    }
+
+    /// El texto de la línea elegida, para la caja de edición.
+    pub fn text_of_selected(&self) -> String {
+        self.selected
+            .and_then(|index| self.captions.get(index))
+            .map(|caption| caption.text.clone())
+            .unwrap_or_default()
+    }
+
+    /// La etiqueta de una línea, con sus tiempos y su texto.
+    fn row_label(&self, caption: &CaptionEntry) -> String {
+        self.translator.format(
+            "caption-row-label",
+            &[
+                ("start", Arg::Text(&caption.start_display())),
+                ("end", Arg::Text(&caption.end_display())),
+                ("text", Arg::Text(&caption.text)),
+            ],
+        )
+    }
+
+    /// La posición y la duración, como en la barra del original.
+    pub fn position_text(&self, position: Duration, duration: Option<Duration>) -> String {
+        let position = ultra_core::format_timestamp(position);
+        let duration =
+            duration.map_or_else(|| "--:--:--,---".to_string(), ultra_core::format_timestamp);
+        format!("{position} / {duration}")
+    }
+
+    /// Lo que el lector tiene que decir, si hay algo.
+    ///
+    /// Devuelve el texto y su urgencia porque la entrega es cosa de la interfaz:
+    /// aquí se decide **qué** se dice, no **cómo** se entrega.
+    pub fn take_announcement(&mut self) -> Option<(String, Priority)> {
+        self.live
+            .take()
+            .map(|announcement| (announcement.text, announcement.priority))
+    }
+
+    /// Anuncia el cambio de idioma.
+    pub fn announce_language(&mut self) {
+        let language = self.translator.language();
+        let message = self.translator.format(
+            "language-announce",
+            &[("language", Arg::Text(language.native_name()))],
+        );
+        self.live.publish(message, Priority::Assertive);
+    }
+
+    /// Anuncia que se abrió un medio.
+    pub fn announce_loaded(&mut self, file_name: &str) {
+        let message = self
+            .translator
+            .format("status-loaded", &[("file", Arg::Text(file_name))]);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Anuncia un fallo, de forma que no se pierda.
+    pub fn announce_failure(&mut self, id: &str, detail: &str) {
+        let message = self.translator.format(id, &[("error", Arg::Text(detail))]);
+        self.live.publish(message, Priority::Assertive);
+    }
+
+    /// Anuncia el resultado de una transcripción.
+    pub fn adopt_transcription(&mut self, captions: Vec<CaptionEntry>) {
+        let count = captions.len();
+        self.captions = captions;
+        self.selected = None;
+        let message = self
+            .translator
+            .plural("status-transcription-done", count, &[]);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Anuncia que un `.srt` se leyó.
+    pub fn adopt_import(&mut self, captions: Vec<CaptionEntry>, file_name: &str) {
+        let count = captions.len();
+        self.captions = captions;
+        self.selected = None;
+        let message =
+            self.translator
+                .plural("status-imported", count, &[("file", Arg::Text(file_name))]);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Anuncia que un `.srt` se escribió.
+    pub fn announce_export(&mut self, count: usize, file_name: &str) {
+        let message =
+            self.translator
+                .plural("status-exported", count, &[("file", Arg::Text(file_name))]);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Anuncia los ajustes guardados.
+    pub fn announce_settings_saved(&mut self) {
+        let message = self.text("status-settings-saved");
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Elige una línea y anuncia cuál es.
+    pub fn select(&mut self, index: Option<usize>) {
+        self.selected = index;
+        if let Some(label) = index
+            .and_then(|index| self.captions.get(index))
+            .map(|caption| self.row_label(caption))
+        {
+            self.live.publish(label, Priority::Polite);
+        }
+    }
+
+    /// Añade una línea vacía en la posición indicada y la elige.
+    pub fn add_line(&mut self, at: Duration) {
+        self.captions.push(CaptionEntry::new(at, at, String::new()));
+        self.selected = Some(self.captions.len() - 1);
+        let count = self.captions.len();
+        let message = self.translator.plural("status-line-count", count, &[]);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Borra la línea elegida y anuncia cuántas quedan.
+    pub fn delete_selected(&mut self) -> bool {
+        let Some(index) = self.selected.filter(|index| *index < self.captions.len()) else {
+            return false;
+        };
+
+        self.captions.remove(index);
+        self.selected = if self.captions.is_empty() {
+            None
+        } else {
+            Some(index.min(self.captions.len() - 1))
+        };
+
+        let count = self.captions.len();
+        let message = self.translator.plural("status-line-count", count, &[]);
+        self.live.publish(message, Priority::Polite);
+        true
+    }
+
+    /// Marca un extremo de la línea elegida en la posición indicada.
+    ///
+    /// Si no hay ninguna línea, se crea: es lo que hace el original, y evita que
+    /// marcar un tiempo justo al empezar no haga nada.
+    pub fn mark(&mut self, edge: Edge, at: Duration) {
+        if self.captions.is_empty() {
+            self.captions.push(CaptionEntry::new(at, at, String::new()));
+            self.selected = Some(0);
+        }
+
+        let Some(index) = self.selected.filter(|index| *index < self.captions.len()) else {
+            return;
+        };
+
+        match edge {
+            Edge::Start => self.captions[index].start = at,
+            Edge::End => self.captions[index].end = at,
+        }
+
+        let time = ultra_core::format_timestamp(at);
+        let id = match edge {
+            Edge::Start => "status-mark-start",
+            Edge::End => "status-mark-end",
+        };
+        let message = self.translator.format(id, &[("time", Arg::Text(&time))]);
+        self.live.publish(message, Priority::Polite);
+    }
+
+    /// Escribe el texto de la línea elegida.
+    ///
+    /// Devuelve si cambió algo. La interfaz lo usa para no anunciar nada cuando la
+    /// caja de texto repite lo que ya había, que es lo que pasa al refrescarla.
+    pub fn set_text(&mut self, text: &str) -> bool {
+        let Some(index) = self.selected.filter(|index| *index < self.captions.len()) else {
+            return false;
+        };
+
+        if self.captions[index].text == text {
+            return false;
+        }
+
+        self.captions[index].text = text.to_string();
+        true
+    }
+
+    /// Cambia al idioma siguiente y lo anuncia.
+    pub fn cycle_language(&mut self) {
+        let next = self.translator.language().next();
+        self.translator = Translator::new(next);
+        self.announce_language();
+    }
+
+    /// Escribe las líneas en un `.srt`.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el error del sistema de ficheros tal cual: la interfaz decide cómo
+    /// contarlo.
+    pub fn export(&self, path: &Path) -> std::io::Result<()> {
+        ultra_core::export(path, &self.captions)
+    }
+
+    /// Los textos de todos los controles en el idioma actual.
+    ///
+    /// El botón de idioma muestra el idioma **al que cambiará**, escrito en ese
+    /// idioma, que es la convención de la aplicación original.
+    pub fn texts(&self) -> Texts {
+        let next = self.translator.language().next();
+        let switch = self.translator.format(
+            "language-switch",
+            &[("language", Arg::Text(next.native_name()))],
+        );
+
+        Texts {
+            app_name: self.text("app-name"),
+            open_media: self.text("toolbar-open-media"),
+            open_media_help: self.text("toolbar-open-media-help"),
+            transcribe: self.text("toolbar-transcribe"),
+            transcribe_help: self.text("toolbar-transcribe-help"),
+            play_pause: self.text("play-pause"),
+            play_pause_help: self.text("play-pause-help"),
+            mark_start: self.text("mark-start"),
+            mark_start_help: self.text("mark-start-help"),
+            mark_end: self.text("mark-end"),
+            mark_end_help: self.text("mark-end-help"),
+            new_line: self.text("toolbar-new-line"),
+            new_line_help: self.text("toolbar-new-line-help"),
+            delete_line: self.text("toolbar-delete-line"),
+            delete_line_help: self.text("toolbar-delete-line-help"),
+            import_srt: self.text("toolbar-import-srt"),
+            import_srt_help: self.text("toolbar-import-srt-help"),
+            export_srt: self.text("toolbar-export-srt"),
+            export_srt_help: self.text("toolbar-export-srt-help"),
+            language: next.native_name().to_string(),
+            language_switch: switch,
+            list_captions: self.text("list-captions"),
+            playback_position: self.text("playback-position"),
+            status_label: self.text("status-label"),
+            detail_label: self.text("detail-text-label"),
+            detail_help: self.text("detail-text-help"),
+            settings_title: self.text("settings-title"),
+            settings_base_url: self.text("settings-base-url"),
+            settings_model: self.text("settings-model"),
+            settings_api_key: self.text("settings-api-key"),
+            settings_save: self.text("settings-save"),
+            settings_hint: self.text("settings-hint"),
+        }
+    }
+}

@@ -36,6 +36,7 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "caption-row-label",
     "error-open-media",
     "error-settings",
+    "status-line-count",
     "language-announce",
     "language-switch",
     "media-audio",
