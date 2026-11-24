@@ -30,8 +30,9 @@
 
 use gtk::prelude::*;
 use gtk::{
-    AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, Entry, Label, ListBox,
-    Orientation, ScrolledWindow, accessible, glib,
+    AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
+    KeyvalTrigger, Label, ListBox, Orientation, ScrolledWindow, Shortcut, ShortcutController,
+    accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -573,7 +574,116 @@ fn build_ui(app: &Application) {
         });
     }
 
+    // Los atajos van en el contenedor de la lista, no en la ventana: así no actúan
+    // mientras se escribe en la caja de texto, donde un espacio separa palabras.
+    add_shortcuts(&ui, &widgets, scroller.upcast_ref());
+
     window.present();
+}
+
+/// Un atajo: una tecla, sus modificadores y lo que hace.
+fn shortcut<F>(key: gdk::Key, modifiers: gdk::ModifierType, action: F) -> Shortcut
+where
+    F: Fn() + 'static,
+{
+    let trigger = KeyvalTrigger::new(key, modifiers);
+    let callback = CallbackAction::new(move |_, _| {
+        action();
+        // Se para aquí: un atajo atendido no debe seguir hacia el control, o el
+        // espacio acabaría haciendo dos cosas.
+        glib::Propagation::Stop
+    });
+
+    Shortcut::builder()
+        .trigger(&trigger)
+        .action(&callback)
+        .build()
+}
+
+/// Pone los atajos en el contenedor de la lista.
+///
+/// Van ahí y no en la ventana por lo mismo que en Windows: mientras se escribe en
+/// la caja de texto, un espacio tiene que separar palabras y no poner en marcha la
+/// reproducción. Con el ámbito `Managed` los atajos solo actúan cuando el foco está
+/// dentro de este contenedor, que es donde se trabaja.
+fn add_shortcuts(ui: &Shared, widgets: &Widgets, container: &gtk::Widget) {
+    let controller = ShortcutController::new();
+    controller.set_scope(gtk::ShortcutScope::Managed);
+
+    // Espacio: reproducir o pausar.
+    {
+        let ui = Rc::clone(ui);
+        let widgets = widgets.clone();
+        controller.add_shortcut(shortcut(
+            gdk::Key::space,
+            gdk::ModifierType::empty(),
+            move || {
+                toggle_play(&ui);
+                after_change(&ui, &widgets);
+                start_tick(&ui, &widgets);
+            },
+        ));
+    }
+
+    // Corchetes: marcar el principio y el final en la posición actual.
+    {
+        let ui = Rc::clone(ui);
+        let widgets = widgets.clone();
+        controller.add_shortcut(shortcut(
+            gdk::Key::bracketleft,
+            gdk::ModifierType::empty(),
+            move || {
+                let position = { ui.borrow().playback.position };
+                ui.borrow_mut().document.mark(Edge::Start, position);
+                after_change(&ui, &widgets);
+            },
+        ));
+    }
+    {
+        let ui = Rc::clone(ui);
+        let widgets = widgets.clone();
+        controller.add_shortcut(shortcut(
+            gdk::Key::bracketright,
+            gdk::ModifierType::empty(),
+            move || {
+                let position = { ui.borrow().playback.position };
+                ui.borrow_mut().document.mark(Edge::End, position);
+                after_change(&ui, &widgets);
+            },
+        ));
+    }
+
+    // Suprimir: borrar la línea elegida.
+    {
+        let ui = Rc::clone(ui);
+        let widgets = widgets.clone();
+        controller.add_shortcut(shortcut(
+            gdk::Key::Delete,
+            gdk::ModifierType::empty(),
+            move || {
+                if ui.borrow_mut().document.delete_selected() {
+                    after_change(&ui, &widgets);
+                }
+            },
+        ));
+    }
+
+    // Control+N: una línea nueva.
+    {
+        let ui = Rc::clone(ui);
+        let widgets = widgets.clone();
+        controller.add_shortcut(shortcut(
+            gdk::Key::n,
+            gdk::ModifierType::CONTROL_MASK,
+            move || {
+                let position = { ui.borrow().playback.position };
+                ui.borrow_mut().document.add_line(position);
+                after_change(&ui, &widgets);
+            },
+        ));
+    }
+
+    container.add_controller(controller);
 }
 
 /// El nombre del fichero, para los mensajes de estado.
