@@ -41,6 +41,7 @@ mod local;
 mod openai;
 mod provider;
 mod secrets;
+mod settings;
 
 pub use anthropic::{AnthropicProvider, parse_messages_response};
 pub use chat::{ChatMessage, Role};
@@ -50,3 +51,4 @@ pub use local::{LocalWhisperProvider, find_whisper, whisper_available};
 pub use openai::{OpenAiProvider, parse_chat_response, parse_transcription_response};
 pub use provider::{AiProvider, build};
 pub use secrets::{MemoryStore, SecretStore, SystemStore};
+pub use settings::{SETTINGS_FILE, load, load_from, save, save_to, settings_path};

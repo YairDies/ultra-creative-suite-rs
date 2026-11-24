@@ -31,7 +31,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
-use ultra_ai::{MemoryStore, ProviderConfig, ProviderKind, build};
+use ultra_ai::build;
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -615,20 +615,16 @@ impl CaptionsWindow {
     }
 }
 
-/// Transcribe un medio con el proveedor disponible.
+/// Transcribe un medio con el proveedor configurado.
 ///
-/// De momento se usa **Whisper local**, que es lo que hacía la obra original y no
-/// necesita ni clave ni configuración. Los proveedores remotos ya están
-/// implementados y probados en `ultra-ai`, pero conectarlos a la interfaz pide una
-/// pantalla de ajustes donde poner dirección, clave y modelo; hasta que exista,
-/// ofrecer un botón que fallara por falta de configuración sería peor que no
-/// ofrecerlo.
+/// La configuración se lee del disco en cada transcripción, y no se guarda en
+/// memoria al arrancar: así, cambiarla surte efecto sin reiniciar, que es lo que
+/// espera quien acaba de escribirla. La clave la pone el almacén del sistema; el
+/// fichero solo lleva la dirección, los modelos y la cuenta.
 fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
-    let provider = build(
-        ProviderConfig::for_kind(ProviderKind::LocalWhisper),
-        Arc::new(MemoryStore::new()),
-    )
-    .map_err(|error| error.to_string())?;
+    let config = ultra_ai::load().map_err(|error| error.to_string())?;
+    let provider =
+        build(config, Arc::new(ultra_ai::SystemStore)).map_err(|error| error.to_string())?;
 
     provider
         .transcribe(path, None)

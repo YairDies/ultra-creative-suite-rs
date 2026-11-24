@@ -16,7 +16,8 @@ pub const SERVICE: &str = "UltraCaptions";
 pub const DEFAULT_TIMEOUT_SECONDS: u64 = 600;
 
 /// Qué proveedor se está usando.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum ProviderKind {
     /// Un servicio compatible con la API de OpenAI: cubre OpenAI, Groq,
     /// Mistral, Token Harbor y cualquier otro que hable el mismo protocolo.
@@ -77,7 +78,7 @@ impl ProviderKind {
 }
 
 /// Ajustes completos de un proveedor.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ProviderConfig {
     /// Qué proveedor es.
     pub kind: ProviderKind,
