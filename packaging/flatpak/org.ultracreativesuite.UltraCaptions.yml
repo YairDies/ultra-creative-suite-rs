@@ -95,8 +95,19 @@ modules:
         /app/share/applications/org.ultracreativesuite.UltraCaptions.desktop
       - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.metainfo.xml
         /app/share/metainfo/org.ultracreativesuite.UltraCaptions.metainfo.xml
+      # Los iconos, en varios tamaños. Con uno solo de 1024, appstreamcli falla con
+      # `icon-not-found`: busca tamaños concretos, y el más grande no está entre
+      # ellos. Se instalan los cuatro y así lo encuentra mire donde mire.
       - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.png
         /app/share/icons/hicolor/1024x1024/apps/org.ultracreativesuite.UltraCaptions.png
+      - install -Dm644 packaging/icons/org.ultracreativesuite.UltraCaptions-64.png
+        /app/share/icons/hicolor/64x64/apps/org.ultracreativesuite.UltraCaptions.png
+      - install -Dm644 packaging/icons/org.ultracreativesuite.UltraCaptions-128.png
+        /app/share/icons/hicolor/128x128/apps/org.ultracreativesuite.UltraCaptions.png
+      - install -Dm644 packaging/icons/org.ultracreativesuite.UltraCaptions-256.png
+        /app/share/icons/hicolor/256x256/apps/org.ultracreativesuite.UltraCaptions.png
+      - install -Dm644 packaging/icons/org.ultracreativesuite.UltraCaptions-512.png
+        /app/share/icons/hicolor/512x512/apps/org.ultracreativesuite.UltraCaptions.png
     sources:
       # El repositorio entero. `flatpak-builder` copia los ficheros versionados a un
       # directorio limpio, así que el `target/` de desarrollo no entra.
