@@ -27,7 +27,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
-use ultra_ai::build;
+use ultra_ai::{SecretStore, build};
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
 use ultra_media::{Ffmpeg, MediaSource, Player};
