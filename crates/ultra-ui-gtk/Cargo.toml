@@ -8,13 +8,20 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 
-# Fase 6b. La dependencia irá bajo el objetivo Linux:
+# Todo va bajo el objetivo Linux para que en Windows este crate se compile vacío.
 #
-#   [target.'cfg(target_os = "linux")'.dependencies]
-#   gtk4 = "0.9"
-#
-# y el flujo de integración continua tendrá que instalar `libgtk-4-dev` en el
-# mismo commit, porque GTK4 no es una dependencia de Rust pura.
+# GTK4 no es una dependencia de Rust pura: necesita sus cabeceras y `pkg-config`
+# en el momento de compilar, así que el flujo de integración continua instala
+# `libgtk-4-dev`. Consecuencia a tener presente: esta interfaz **solo se puede
+# verificar en Linux**, y en una máquina Windows no hay forma de comprobarla
+# antes de subirla.
+[target.'cfg(target_os = "linux")'.dependencies]
+# La crate se llama `gtk4` pero se importa como `gtk`, que es la convención del
+# propio proyecto gtk-rs y lo que aparece en toda su documentación.
+gtk = { package = "gtk4", version = "0.11.5" }
+ultra-core = { workspace = true }
+ultra-i18n = { workspace = true }
+ultra-a11y = { workspace = true }
 
 [dependencies]
 

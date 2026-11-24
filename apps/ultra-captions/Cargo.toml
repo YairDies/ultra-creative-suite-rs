@@ -24,5 +24,8 @@ ultra-a11y = { workspace = true }
 [target."cfg(windows)".dependencies]
 ultra-ui-win = { workspace = true }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+ultra-ui-gtk = { workspace = true }
+
 [lints]
 workspace = true

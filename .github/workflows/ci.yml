@@ -52,10 +52,12 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -y
-          # FFmpeg, para leer medios; y las cabeceras de OpenSSL con pkg-config,
-          # que es lo que usa `native-tls` en Linux. En Windows no hace falta
-          # nada de esto, porque se apoya en el TLS del propio sistema.
-          sudo apt-get install -y ffmpeg libssl-dev pkg-config
+          # FFmpeg, para leer medios; las cabeceras de OpenSSL con pkg-config,
+          # que es lo que usa `native-tls` en Linux; y GTK4 con sus cabeceras,
+          # que es lo que necesita la interfaz de Linux y no es una dependencia
+          # de Rust pura. En Windows no hace falta nada de esto: se apoya en el
+          # TLS del propio sistema y su interfaz es WinUI 3.
+          sudo apt-get install -y ffmpeg libssl-dev pkg-config libgtk-4-dev
 
       - name: Instalar FFmpeg en Windows
         if: runner.os == 'Windows'

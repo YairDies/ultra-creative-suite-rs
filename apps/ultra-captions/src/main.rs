@@ -78,7 +78,18 @@ fn main() -> ExitCode {
                 }
             }
 
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
+            {
+                match ultra_ui_gtk::run() {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("No se pudo abrir la ventana: {error}");
+                        ExitCode::FAILURE
+                    }
+                }
+            }
+
+            #[cfg(not(any(windows, target_os = "linux")))]
             {
                 print!("{USAGE}");
                 ExitCode::SUCCESS
