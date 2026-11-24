@@ -6,9 +6,44 @@
 
 use ultra_i18n::{Arg, Language, Translator};
 
-const EN: &str = include_str!("../i18n/en-US.ftl");
-const SR: &str = include_str!("../i18n/sr-Latn.ftl");
-const ES: &str = include_str!("../i18n/es.ftl");
+// Los ficheros de idioma se leen **del directorio**, y no con `include_str!`: la lista
+// crece —hay decenas de traducciones en camino— y una lista escrita a mano se queda vieja
+// sin que nadie se entere. Así, un `.ftl` nuevo entra en las comprobaciones por el simple
+// hecho de existir.
+
+/// Todos los ficheros de idioma que hay, por código, leídos del directorio.
+fn ficheros() -> Vec<(String, String)> {
+    let carpeta = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n");
+    let mut ficheros: Vec<(String, String)> = std::fs::read_dir(&carpeta)
+        .expect("debería poder leerse el directorio de idiomas")
+        .filter_map(Result::ok)
+        .filter(|entrada| entrada.path().extension().is_some_and(|e| e == "ftl"))
+        .map(|entrada| {
+            let codigo = entrada
+                .path()
+                .file_stem()
+                .expect("un fichero tiene nombre")
+                .to_string_lossy()
+                .to_string();
+            let texto =
+                std::fs::read_to_string(entrada.path()).expect("debería poder leerse el fichero");
+            (codigo, texto)
+        })
+        .collect();
+
+    ficheros.sort();
+    assert!(!ficheros.is_empty(), "no hay ningún fichero de idioma");
+    ficheros
+}
+
+/// El texto del inglés, que es la referencia: todo mensaje nace ahí.
+fn ingles() -> String {
+    ficheros()
+        .into_iter()
+        .find(|(codigo, _)| codigo == "en-US")
+        .expect("falta el fichero inglés")
+        .1
+}
 
 // ── El idioma del sistema ───────────────────────────────────────────────────
 
@@ -146,7 +181,7 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
 fn los_mensajes_con_valores_estan_declarados_como_tales() {
     let english = Translator::new(Language::En);
 
-    for id in message_ids(EN) {
+    for id in message_ids(&ingles()) {
         let rendered = english.text(&id);
         let tiene_hueco = rendered.contains("{$");
         let declarado = NECESITAN_ARGUMENTOS.contains(&id.as_str());
@@ -162,42 +197,36 @@ fn los_mensajes_con_valores_estan_declarados_como_tales() {
 }
 
 #[test]
-fn los_tres_idiomas_tienen_exactamente_los_mismos_mensajes() {
-    let english = message_ids(EN);
-    let serbian = message_ids(SR);
-    let spanish = message_ids(ES);
+fn todos_los_idiomas_tienen_exactamente_los_mismos_mensajes() {
+    // Se recorre **todo** el directorio. Con una lista de tres idiomas escrita a mano, los
+    // otros setenta y tres que vienen entrarían sin que nadie los mirara.
+    let ficheros = ficheros();
+    let english = message_ids(&ingles());
 
     // El inglés es la referencia: un mensaje nuevo se añade aquí primero.
     assert!(!english.is_empty(), "el fichero inglés no tiene mensajes");
+    assert!(ficheros.len() > 1, "solo hay un fichero de idioma");
 
-    let mut missing_in_serbian: Vec<&String> =
-        english.iter().filter(|id| !serbian.contains(id)).collect();
-    let mut missing_in_spanish: Vec<&String> =
-        english.iter().filter(|id| !spanish.contains(id)).collect();
+    for (codigo, texto) in &ficheros {
+        if codigo == "en-US" {
+            continue;
+        }
 
-    missing_in_serbian.sort();
-    missing_in_spanish.sort();
+        let suyos = message_ids(texto);
 
-    assert!(
-        missing_in_serbian.is_empty(),
-        "faltan en serbio: {missing_in_serbian:?}"
-    );
-    assert!(
-        missing_in_spanish.is_empty(),
-        "faltan en español: {missing_in_spanish:?}"
-    );
+        let mut faltan: Vec<&String> = english.iter().filter(|id| !suyos.contains(id)).collect();
+        faltan.sort();
+        assert!(faltan.is_empty(), "faltan en {codigo}: {faltan:?}");
 
-    // Y al revés: un identificador que solo exista en una traducción es un
-    // mensaje muerto o un nombre mal escrito.
-    let unknown_in_source: Vec<&String> = serbian
-        .iter()
-        .chain(spanish.iter())
-        .filter(|id| !english.contains(id))
-        .collect();
-    assert!(
-        unknown_in_source.is_empty(),
-        "identificadores que no existen en inglés: {unknown_in_source:?}"
-    );
+        // Y al revés: un identificador que solo exista en una traducción es un mensaje
+        // muerto o un nombre mal escrito.
+        let mut sobran: Vec<&String> = suyos.iter().filter(|id| !english.contains(id)).collect();
+        sobran.sort();
+        assert!(
+            sobran.is_empty(),
+            "identificadores que no existen en inglés, en {codigo}: {sobran:?}"
+        );
+    }
 }
 
 #[test]
