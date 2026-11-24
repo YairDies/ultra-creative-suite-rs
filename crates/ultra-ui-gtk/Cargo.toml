@@ -18,7 +18,13 @@ repository.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 # La crate se llama `gtk4` pero se importa como `gtk`, que es la convención del
 # propio proyecto gtk-rs y lo que aparece en toda su documentación.
-gtk = { package = "gtk4", version = "0.11.5" }
+#
+# `v4_14` no es un adorno: gtk-rs esconde las APIs de accesibilidad detrás de
+# características de versión de GTK, porque solo existen desde cierta versión.
+# `update_property` (los nombres accesibles) necesita la 4.10 y `announce` (el
+# anuncio al lector sin mover el foco) la 4.14. Sin esta característica, esos
+# métodos simplemente no existen y el código no compila.
+gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }
