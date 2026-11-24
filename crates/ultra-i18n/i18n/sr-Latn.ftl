@@ -115,6 +115,7 @@ settings-save = Sačuvaj podešavanja
 settings-hint = Ostavi adresu praznu da se koristi lokalni Whisper.
 status-settings-saved = Podešavanja su sačuvana.
 error-missing-key = Udaljeni pružalac zahteva API ključ.
+error-settings = Nije moguće sačuvati podešavanja: { $error }
 
 # ── Mediji (Faza 3) ──────────────────────────────────────────────────────────
 media-info = Podaci o mediju za { $file }

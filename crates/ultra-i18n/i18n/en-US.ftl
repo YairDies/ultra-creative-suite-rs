@@ -116,6 +116,7 @@ settings-save = Save settings
 settings-hint = Leave the address empty to use local Whisper.
 status-settings-saved = Settings saved.
 error-missing-key = A remote provider needs an API key.
+error-settings = Could not save the settings: { $error }
 
 # ── Medios (Fase 3) ──────────────────────────────────────────────────────────
 media-info = Media information for { $file }

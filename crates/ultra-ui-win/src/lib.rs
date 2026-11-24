@@ -665,25 +665,11 @@ impl Component for CaptionsWindow {
 impl CaptionsWindow {
     /// Compone la configuración del proveedor a partir de lo que hay en los campos.
     ///
-    /// Se separa del guardado para poder probarlo: la decisión de si el proveedor
-    /// es local o remoto, y qué se le pone en cada campo, es donde están los
-    /// errores, no en escribir el fichero.
+    /// La lógica vive en `ultra-ai` para que las dos interfaces hagan exactamente lo
+    /// mismo y se pruebe una sola vez, en las dos plataformas. Aquí solo se deja el
+    /// nombre porque las pruebas de esta interfaz lo llaman así.
     fn config_from_fields(url: &str, model: &str) -> ultra_ai::ProviderConfig {
-        // Sin dirección se usa Whisper local, que no pide nada. Así no hay un modo
-        // que elegir, ni se puede elegir mal.
-        let kind = if url.trim().is_empty() {
-            ultra_ai::ProviderKind::LocalWhisper
-        } else {
-            ultra_ai::ProviderKind::OpenAiCompatible
-        };
-
-        let mut config = ultra_ai::ProviderConfig::for_kind(kind);
-        config.base_url = url.trim().to_string();
-        config.transcription_model = model.trim().to_string();
-        // Esta aplicación todavía no conversa; el campo se rellena con el mismo
-        // modelo para que los ajustes sean válidos sin pedir un dato que no se usa.
-        config.chat_model = model.trim().to_string();
-        config
+        ultra_ai::ProviderConfig::from_fields(url, model)
     }
 
     /// Guarda los ajustes: lo público en el fichero, la clave en el almacén.

@@ -101,6 +101,30 @@ impl Default for ProviderConfig {
 }
 
 impl ProviderConfig {
+    /// Compone una configuración a partir de una dirección y un modelo.
+    ///
+    /// Es lo que hay detrás de la pantalla de ajustes, y vive aquí y no en cada
+    /// interfaz para que las dos hagan exactamente lo mismo y se pruebe una sola
+    /// vez, en las dos plataformas.
+    ///
+    /// **Sin dirección se usa Whisper local**, que no pide nada: así no hay un modo
+    /// que elegir, ni se puede elegir mal.
+    pub fn from_fields(url: &str, model: &str) -> Self {
+        let kind = if url.trim().is_empty() {
+            ProviderKind::LocalWhisper
+        } else {
+            ProviderKind::OpenAiCompatible
+        };
+
+        let mut config = Self::for_kind(kind);
+        config.base_url = url.trim().to_string();
+        config.transcription_model = model.trim().to_string();
+        // Esta aplicación todavía no conversa; el campo se rellena con el mismo
+        // modelo para que los ajustes sean válidos sin pedir un dato que no se usa.
+        config.chat_model = model.trim().to_string();
+        config
+    }
+
     /// Los ajustes por defecto de un proveedor.
     ///
     /// Se dan la dirección y la cuenta, que son datos estables y públicos, pero

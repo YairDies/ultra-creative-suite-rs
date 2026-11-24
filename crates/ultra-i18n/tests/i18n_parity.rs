@@ -35,6 +35,7 @@ fn message_ids(source: &str) -> Vec<String> {
 const NECESITAN_ARGUMENTOS: &[&str] = &[
     "caption-row-label",
     "error-open-media",
+    "error-settings",
     "language-announce",
     "language-switch",
     "media-audio",

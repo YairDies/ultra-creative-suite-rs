@@ -101,6 +101,54 @@ fn la_ruta_termina_en_el_nombre_del_fichero() {
     );
 }
 
+// ── Lo que sale de los campos de la pantalla de ajustes ─────────────────────
+
+#[test]
+fn sin_direccion_se_usa_whisper_local() {
+    // Y los ajustes son válidos sin rellenar nada más: es el estado de la primera
+    // vez, y no puede exigir nada a quien no ha configurado nada.
+    let config = ProviderConfig::from_fields("", "");
+
+    assert_eq!(config.kind, ProviderKind::LocalWhisper);
+    assert!(config.base_url.is_empty());
+    assert!(
+        config.problems().is_empty(),
+        "unos ajustes locales no deberían tener avisos: {:?}",
+        config.problems()
+    );
+}
+
+#[test]
+fn con_direccion_se_usa_un_proveedor_remoto() {
+    let config = ProviderConfig::from_fields("https://api.mistral.ai/v1", "voxtral-mini-latest");
+
+    assert_eq!(config.kind, ProviderKind::OpenAiCompatible);
+    assert_eq!(config.base_url, "https://api.mistral.ai/v1");
+    assert_eq!(config.transcription_model, "voxtral-mini-latest");
+    assert_eq!(config.chat_model, "voxtral-mini-latest");
+    assert!(config.problems().is_empty(), "{:?}", config.problems());
+}
+
+#[test]
+fn los_espacios_de_mas_no_cuentan() {
+    // Pegar una cadena con un espacio delante no debe convertir en remoto un
+    // proveedor local, ni dejar un modelo con espacios alrededor.
+    let config = ProviderConfig::from_fields("   ", "  ");
+    assert_eq!(config.kind, ProviderKind::LocalWhisper);
+    assert!(config.base_url.is_empty());
+
+    let config = ProviderConfig::from_fields("  https://x/v1  ", "  modelo  ");
+    assert_eq!(config.base_url, "https://x/v1");
+    assert_eq!(config.transcription_model, "modelo");
+}
+
+#[test]
+fn una_direccion_sin_modelo_avisa() {
+    // Se detecta antes de guardar, y no después al transcribir.
+    let config = ProviderConfig::from_fields("https://x/v1", "");
+    assert!(!config.problems().is_empty());
+}
+
 #[test]
 fn el_almacen_del_sistema_no_se_usa_en_estas_pruebas() {
     // Recordatorio explícito: la configuración no toca el almacén de claves. Si

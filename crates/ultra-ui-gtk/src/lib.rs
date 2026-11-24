@@ -171,6 +171,11 @@ struct Widgets {
     list: ListBox,
     detail_label: Label,
     line_text: Entry,
+    settings_title: Label,
+    settings_url: Entry,
+    settings_model: Entry,
+    settings_key: gtk::PasswordEntry,
+    settings_save: Button,
     position: Label,
     status: Label,
 }
@@ -206,6 +211,13 @@ fn build_ui(app: &Application) {
         list: ListBox::new(),
         detail_label: Label::new(None),
         line_text: Entry::new(),
+        settings_title: Label::new(None),
+        settings_url: Entry::new(),
+        settings_model: Entry::new(),
+        // La clave va en un campo de clave de verdad: GTK lo expone con el papel
+        // accesible que le corresponde, y así el lector lo anuncia como tal.
+        settings_key: gtk::PasswordEntry::new(),
+        settings_save: Button::new(),
         position: Label::new(None),
         status: Label::new(None),
     };
@@ -234,11 +246,30 @@ fn build_ui(app: &Application) {
     widgets.line_text.set_hexpand(true);
     detail_row.append(&widgets.line_text);
 
+    // Los ajustes se muestran tal como están guardados, para que se vea lo que hay
+    // antes de cambiarlo. El fichero solo lleva lo público: la clave no está ahí.
+    {
+        let saved = ultra_ai::load().unwrap_or_else(|_| {
+            ultra_ai::ProviderConfig::for_kind(ultra_ai::ProviderKind::LocalWhisper)
+        });
+        widgets.settings_url.set_text(&saved.base_url);
+        widgets.settings_model.set_text(&saved.transcription_model);
+    }
+
+    let settings_row = gtk::Box::new(Orientation::Horizontal, 8);
+    settings_row.append(&widgets.settings_title);
+    widgets.settings_url.set_hexpand(true);
+    settings_row.append(&widgets.settings_url);
+    settings_row.append(&widgets.settings_model);
+    settings_row.append(&widgets.settings_key);
+    settings_row.append(&widgets.settings_save);
+
     let content = gtk::Box::new(Orientation::Vertical, 12);
     content.append(&widgets.header);
     content.append(&media_row);
     content.append(&edit_row);
     content.append(&detail_row);
+    content.append(&settings_row);
     content.append(&scroller);
     content.append(&widgets.position);
     content.append(&widgets.status);
@@ -595,6 +626,62 @@ fn build_ui(app: &Application) {
         });
     }
 
+    // ── Guardar los ajustes ─────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.settings_save.clone().connect_clicked(move |_| {
+            // Los valores se leen de los campos y no del estado: así no queda ningún
+            // préstamo abierto mientras se decide y se guarda.
+            let url = widgets.settings_url.text().to_string();
+            let model = widgets.settings_model.text().to_string();
+            let key = widgets.settings_key.text().to_string();
+            let config = ultra_ai::ProviderConfig::from_fields(&url, &model);
+            let remote = config.kind != ultra_ai::ProviderKind::LocalWhisper;
+
+            if remote && key.trim().is_empty() {
+                let message = { state.borrow().text("error-missing-key") };
+                state.borrow_mut().publish_urgent(message);
+                announce(&state, &widgets.status);
+                return;
+            }
+
+            // Primero la clave, al almacén del sistema; después lo público, al
+            // fichero. La clave no se escribe nunca en el fichero.
+            let problem = if remote {
+                ultra_ai::SystemStore
+                    .set(&config.account, key.trim())
+                    .err()
+                    .map(|error| error.to_string())
+            } else {
+                None
+            }
+            .or_else(|| ultra_ai::save(&config).err().map(|error| error.to_string()));
+
+            {
+                let mut state = state.borrow_mut();
+                match problem {
+                    Some(detail) => {
+                        let message = state
+                            .translator
+                            .format("error-settings", &[("error", Arg::Text(&detail))]);
+                        state.publish_urgent(message);
+                    }
+                    None => {
+                        let message = state.text("status-settings-saved");
+                        state.publish_status(message);
+                    }
+                }
+            }
+
+            if problem.is_none() {
+                // La clave no se queda en el campo: ya está donde tiene que estar.
+                widgets.settings_key.set_text("");
+            }
+            announce(&state, &widgets.status);
+        });
+    }
+
     // ── Elegir otra línea ───────────────────────────────────────────────────
     {
         let state = Rc::clone(&state);
@@ -883,6 +970,29 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
     widgets
         .detail_label
         .set_text(&state.text("detail-text-label"));
+
+    // Los ajustes: el título, el nombre de cada campo y el aviso de que dejar la
+    // dirección vacía usa Whisper local. Sin ese aviso, la regla no se adivina.
+    widgets
+        .settings_title
+        .set_text(&state.text("settings-title"));
+    widgets
+        .settings_save
+        .set_label(&state.text("settings-save"));
+    let url_label = state.text("settings-base-url");
+    widgets
+        .settings_url
+        .update_property(&[accessible::Property::Label(&url_label)]);
+    let model_label = state.text("settings-model");
+    widgets
+        .settings_model
+        .update_property(&[accessible::Property::Label(&model_label)]);
+    let key_label = state.text("settings-api-key");
+    widgets
+        .settings_key
+        .update_property(&[accessible::Property::Label(&key_label)]);
+    let hint = state.text("settings-hint");
+    widgets.settings_url.set_tooltip_text(Some(&hint));
 
     let captions = state.text("list-captions");
     widgets

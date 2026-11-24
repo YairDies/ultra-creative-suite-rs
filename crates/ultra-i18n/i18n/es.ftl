@@ -112,6 +112,7 @@ settings-save = Guardar los ajustes
 settings-hint = Deja la dirección vacía para usar Whisper local.
 status-settings-saved = Ajustes guardados.
 error-missing-key = Un proveedor remoto necesita una clave de API.
+error-settings = No se pudieron guardar los ajustes: { $error }
 
 # ── Medios (Fase 3) ──────────────────────────────────────────────────────────
 media-info = Información del medio { $file }
