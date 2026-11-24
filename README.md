@@ -28,7 +28,7 @@ Fase 7, la prueba de paridad con lectores de pantalla de verdad.
 | 5 | `ultra-a11y`: anuncios, detección de lector y temas | Terminada |
 | 6a | `ultra-ui-win`: ventana, lista, atajos y nombres accesibles | Terminada |
 | 6b | `ultra-ui-gtk`: la misma aplicación en Linux | Terminada |
-| 7 | QA de paridad con la aplicación original | Pendiente |
+| 7 | QA de paridad y prueba con lectores de pantalla | **En curso** |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
 
 ### Decisión tomada: de dónde sale Reactor
@@ -48,6 +48,14 @@ mañana, y actualizar es un acto con su commit, no algo que ocurre porque el
 repositorio se movió. La revisión fijada trae `automation_name`,
 `automation_help_text`, `automation_full_description`, `automation_live_setting`
 y `ElementRef::request_notification`, que es más de lo que había en la 0.100.
+
+### La prueba que necesita una persona
+
+El guion está en [`docs/prueba-manual-accesibilidad.md`](docs/prueba-manual-accesibilidad.md):
+qué abrir, qué pulsar, qué debería oírse y dónde anotar lo que se oyó. Son quince
+minutos por plataforma y es lo único que cierra la accesibilidad: un agente puede
+comprobar que los nombres son correctos y que la política hace lo que dice, pero
+no puede oír un lector de pantalla.
 
 ### Anuncios: qué está conectado y qué está comprobado
 
