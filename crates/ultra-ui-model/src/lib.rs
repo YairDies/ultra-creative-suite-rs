@@ -79,6 +79,21 @@ pub struct Texts {
     pub settings_api_key: String,
     pub settings_save: String,
     pub settings_hint: String,
+    pub about: String,
+    pub about_window_title: String,
+    pub about_close: String,
+    /// La palabra corta del botón. El nombre accesible es `about_close`, que dice de qué
+    /// diálogo se trata; el rótulo visible es corto, que es lo que se lee de un vistazo.
+    pub close: String,
+    pub about_created_by: String,
+    pub about_version: String,
+    pub about_description: String,
+    pub about_copyright: String,
+    pub about_license: String,
+    pub support_title: String,
+    pub support_open_kofi: String,
+    pub support_open_sponsors: String,
+    pub support_copy_account: String,
 }
 
 /// El estado de la aplicación.
@@ -239,6 +254,42 @@ impl Document {
         self.live.publish(message, Priority::Polite);
     }
 
+    /// La guía de apoyo, ya compuesta, con los párrafos separados por una línea en
+    /// blanco.
+    ///
+    /// Se compone aquí y no en cada interfaz para que las dos enseñen exactamente lo
+    /// mismo: es la misma razón por la que los textos viven en este crate.
+    pub fn support_guide(&self) -> String {
+        let app = self.text("app-name");
+        let intro = self
+            .translator
+            .format("support-intro", &[("app", Arg::Text(&app))]);
+
+        [
+            intro,
+            self.text("support-kofi"),
+            self.text("support-sponsors"),
+            self.text("support-bank"),
+            self.text("support-thanks"),
+        ]
+        .into_iter()
+        .filter(|paragraph| !paragraph.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join("\n\n")
+    }
+
+    /// Anuncia que el número de cuenta quedó en el portapapeles.
+    ///
+    /// El número se enseña con guiones, pero lo que se copia va sin ellos: es lo que
+    /// se pega en una aplicación bancaria sin que se queje.
+    pub fn announce_account_copied(&mut self) {
+        let message = self.translator.format(
+            "status-account-copied",
+            &[("account", Arg::Text(support::BANK_ACCOUNT))],
+        );
+        self.live.publish(message, Priority::Polite);
+    }
+
     /// Elige una línea y anuncia cuál es.
     pub fn select(&mut self, index: Option<usize>) {
         self.selected = index;
@@ -384,6 +435,45 @@ impl Document {
             settings_api_key: self.text("settings-api-key"),
             settings_save: self.text("settings-save"),
             settings_hint: self.text("settings-hint"),
+            about: self.text("about"),
+            about_window_title: self.text("about-window-title"),
+            about_close: self.text("about-close"),
+            close: self.text("close"),
+            about_created_by: self.text("about-created-by"),
+            about_version: self.text("about-version"),
+            about_description: self.text("about-description"),
+            about_copyright: self.text("about-copyright"),
+            about_license: self.text("about-license"),
+            support_title: self.text("support-title"),
+            support_open_kofi: self.text("support-open-kofi"),
+            support_open_sponsors: self.text("support-open-sponsors"),
+            support_copy_account: self.text("support-copy-account"),
         }
     }
+}
+
+/// Los datos del apoyo al proyecto, que no dependen del idioma.
+///
+/// Viven aquí, y no en cada interfaz, para que las dos abran exactamente la misma
+/// dirección y copien exactamente el mismo número: una dirección mal copiada es un
+/// enlace roto, y un número mal copiado es una transferencia que no llega.
+pub mod support {
+    /// Tarjeta, sin cuenta y sin PayPal: lo más fácil desde fuera de Serbia.
+    pub const KOFI_URL: &str = "https://ko-fi.com/ultracreativesuite";
+
+    /// Mensual o de una sola vez, con tarjeta normal.
+    pub const SPONSORS_URL: &str = "https://github.com/sponsors/demirajvazi10-max";
+
+    /// El número tal como se enseña, con guiones.
+    pub const BANK_ACCOUNT: &str = "265-0000006185877-28";
+
+    /// El número tal como se copia: **solo dígitos**, que es lo que una aplicación
+    /// bancaria acepta sin protestar.
+    pub const BANK_ACCOUNT_DIGITS: &str = "265000000618587728";
+
+    /// Quien recibe la transferencia.
+    pub const BANK_RECIPIENT: &str = "Demir Ajvazi";
+
+    /// El banco.
+    pub const BANK_NAME: &str = "Raiffeisen banka";
 }

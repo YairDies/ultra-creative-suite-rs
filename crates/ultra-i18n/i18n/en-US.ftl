@@ -90,8 +90,12 @@ dialog-filter-all = All files
 about = About
 about-window-title = About Ultra Captions
 about-close = Close about dialog
+close = Close
 about-created-by = Created by Demir Ajvazi
 about-version = Version 0.1 (early skeleton)
+about-description = An accessible subtitle and caption editor: automatic transcription with Whisper and timing set from the keyboard. Part of the Ultra family of accessible programs.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licence: GPL-3.0
 
 # ── Idiomas y temas ──────────────────────────────────────────────────────────
 theme-label = Theme:
@@ -105,6 +109,24 @@ status-label = Status
 
 # ── Apoyo al proyecto ────────────────────────────────────────────────────────
 support-title = How to support this project
+support-open-kofi = Open Ko-fi
+support-open-sponsors = Open GitHub Sponsors
+support-copy-account = Copy bank account number
+support-intro = { $app } is free and will stay free. If it helps you and you would like to support its development, here are three ways. Your support goes to the whole Ultra family of apps, not just this one.
+support-kofi = 1. BY CARD ON KO-FI (no account needed — easiest)
+    https://ko-fi.com/ultracreativesuite
+    Press "Open Ko-fi", type an amount, press "Donate" and pay with your card (Visa or Mastercard, credit or debit) or PayPal. You don't need an account.
+support-sponsors = 2. GITHUB SPONSORS (monthly or one-time)
+    https://github.com/sponsors/demirajvazi10-max
+    For people who have a GitHub account (or want one — it's free). Paid with an ordinary payment card, no PayPal needed. Press "Open GitHub Sponsors", sign in, choose a monthly amount or a one-time payment, enter your card details and confirm (your bank may ask you to confirm in its app or with an SMS code). Monthly support can be cancelled at any time in your GitHub settings (Settings > Billing and licensing).
+support-bank = 3. BANK TRANSFER FROM SERBIA
+    Recipient: Demir Ajvazi
+    Account: 265-0000006185877-28
+    Bank: Raiffeisen banka
+    Purpose: Donation for Ultra apps
+    Meant for domestic transfers; international (SWIFT) transfers usually cost more in fees than a small donation is worth, so from abroad Ko-fi is the better choice.
+support-thanks = You can also help for free: tell others about the app, report problems, or give the project a star on GitHub. Thank you!
+status-account-copied = Account number copied: { $account }
 
 # ── Proveedores de IA (Fase 4) ───────────────────────────────────────────────
 settings-title = AI providers

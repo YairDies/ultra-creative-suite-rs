@@ -125,6 +125,7 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "caption-row-label",
     "error-open-media",
     "error-settings",
+    "status-account-copied",
     "status-line-count",
     "language-announce",
     "language-switch",
@@ -138,6 +139,7 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "status-mark-start",
     "status-transcription-done",
     "status-transcription-failed",
+    "support-intro",
 ];
 
 #[test]

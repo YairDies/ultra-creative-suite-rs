@@ -32,7 +32,7 @@ use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
     KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, ScrolledWindow, Shortcut,
-    ShortcutController, accessible, gdk, glib,
+    ShortcutController, TextView, accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -43,7 +43,7 @@ use ultra_ai::{SecretStore, build};
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
-use ultra_ui_model::{Document, Edge, Texts};
+use ultra_ui_model::{Document, Edge, Texts, support};
 
 /// Identificador de la aplicación, con la convención de nombre invertido.
 const APP_ID: &str = "org.ultracreativesuite.UltraCaptions";
@@ -93,6 +93,7 @@ struct Widgets {
     import: Button,
     export: Button,
     language: Button,
+    about: Button,
     list: ListBox,
     detail_label: Label,
     line_text: Entry,
@@ -223,6 +224,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         import: Button::new(),
         export: Button::new(),
         language: Button::new(),
+        about: Button::new(),
         list: ListBox::new(),
         detail_label: Label::new(None),
         line_text: Entry::new(),
@@ -269,6 +271,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     edit_row.append(&widgets.import);
     edit_row.append(&widgets.export);
     edit_row.append(&widgets.language);
+    edit_row.append(&widgets.about);
 
     let detail_row = gtk::Box::new(Orientation::Horizontal, 8);
     detail_row.append(&widgets.detail_label);
@@ -332,6 +335,20 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         .build();
 
     refresh_texts(&ui, &widgets);
+
+    // «Acerca de» abre un diálogo que necesita la ventana como padre, así que se conecta
+    // aquí y no con los otros botones. La referencia a la ventana se guarda **débil**:
+    // fuerte quedaría un ciclo (ventana → contenido → botón → cierre → ventana) y ni la
+    // ventana ni nada de lo que cuelga se liberaría nunca.
+    {
+        let ui = Rc::clone(&ui);
+        let debil = window.downgrade();
+        widgets.about.clone().connect_clicked(move |_| {
+            if let Some(ventana) = debil.upgrade() {
+                show_about(&ui, &ventana);
+            }
+        });
+    }
 
     // La línea de estado se rellena al arrancar. Sin esto la ventana abría con el
     // hueco vacío, mientras la de Windows decía «Listo»: se vio al mirar la ventana.
@@ -665,6 +682,156 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     window.present();
 }
 
+/// Abre una dirección en el navegador del sistema.
+///
+/// La dirección tiene que ser `'static` porque el lanzador es asíncrono: se queda con
+/// el cierre y con lo que el cierre captura. Las dos direcciones son constantes, así que
+/// no cuesta nada.
+fn open_url(parent: &gtk::Window, url: &'static str) {
+    gtk::UriLauncher::new(url).launch(
+        Some(parent),
+        None::<&gtk::gio::Cancellable>,
+        move |result| {
+            if let Err(error) = result {
+                // Sin ventana propia para decirlo: queda en la salida de errores, que es
+                // donde se mira cuando algo no se abre.
+                eprintln!("no se pudo abrir {url}: {error}");
+            }
+        },
+    );
+}
+
+/// Abre el diálogo «Acerca de», con la guía de apoyo dentro.
+///
+/// La guía va en un `TextView` de solo lectura, y no en un `Label`, por la misma razón
+/// por la que en la interfaz de Windows es una caja de texto: el lector la recorre línea
+/// a línea con las flechas y se puede seleccionar y copiar, que es lo que hace falta para
+/// una transferencia bancaria. Un `Label` largo se lee peor y no se puede copiar.
+fn show_about(ui: &Shared, parent: &ApplicationWindow) {
+    let (texts, guide) = {
+        let ui = ui.borrow();
+        (ui.document.texts(), ui.document.support_guide())
+    };
+
+    let window = gtk::Window::builder()
+        .title(&texts.about_window_title)
+        .transient_for(parent)
+        .modal(true)
+        .default_width(680)
+        .default_height(600)
+        .build();
+    window.update_property(&[accessible::Property::Label(&texts.about_window_title)]);
+
+    let content = gtk::Box::new(Orientation::Vertical, 12);
+    content.set_margin_top(24);
+    content.set_margin_bottom(24);
+    content.set_margin_start(24);
+    content.set_margin_end(24);
+
+    let name = Label::new(Some(&texts.app_name));
+    name.set_xalign(0.0);
+    name.add_css_class("title-3");
+    content.append(&name);
+
+    // Los datos de la aplicación, uno por línea, en el orden en que se leen.
+    for linea in [
+        texts.about_version.as_str(),
+        texts.about_description.as_str(),
+        texts.about_created_by.as_str(),
+        texts.about_copyright.as_str(),
+        texts.about_license.as_str(),
+    ] {
+        let label = Label::new(Some(linea));
+        label.set_xalign(0.0);
+        label.set_wrap(true);
+        content.append(&label);
+    }
+
+    let text_view = TextView::new();
+    text_view.set_editable(false);
+    text_view.set_cursor_visible(true);
+    text_view.set_wrap_mode(gtk::WrapMode::Word);
+    text_view.set_left_margin(8);
+    text_view.set_right_margin(8);
+    text_view.set_top_margin(8);
+    text_view.set_bottom_margin(8);
+    text_view.buffer().set_text(&guide);
+    text_view.update_property(&[accessible::Property::Label(&texts.support_title)]);
+
+    let scroller = ScrolledWindow::builder()
+        .child(&text_view)
+        .vexpand(true)
+        .build();
+    scroller.set_has_frame(true);
+    content.append(&scroller);
+
+    let buttons = gtk::Box::new(Orientation::Horizontal, 8);
+    buttons.set_halign(gtk::Align::End);
+    let kofi = Button::with_label(&texts.support_open_kofi);
+    let sponsors = Button::with_label(&texts.support_open_sponsors);
+    let copy = Button::with_label(&texts.support_copy_account);
+    let close = Button::with_label(&texts.close);
+    // Se ve «Cerrar» y se anuncia «Cerrar el diálogo Acerca de».
+    close.update_property(&[accessible::Property::Label(&texts.about_close)]);
+    buttons.append(&kofi);
+    buttons.append(&sponsors);
+    buttons.append(&copy);
+    buttons.append(&close);
+    content.append(&buttons);
+
+    // Aquí se dice qué pasó al copiar, y se dice sin mover el foco. Se anuncia como el
+    // resto de la interfaz: `announce()` es lo que habla, y no hace falta marcar la
+    // etiqueta como región viva —la crate no expone esa propiedad, y la interfaz entera
+    // va por el mismo camino—.
+    let status = Label::new(None);
+    status.set_xalign(0.0);
+    status.set_wrap(true);
+    content.append(&status);
+
+    window.set_child(Some(&content));
+
+    {
+        let window = window.clone();
+        kofi.clone()
+            .connect_clicked(move |_| open_url(&window, support::KOFI_URL));
+    }
+    {
+        let window = window.clone();
+        sponsors
+            .clone()
+            .connect_clicked(move |_| open_url(&window, support::SPONSORS_URL));
+    }
+    {
+        let ui = Rc::clone(ui);
+        let status = status.clone();
+        let boton = copy.clone();
+        copy.clone().connect_clicked(move |_| {
+            // Sin guiones: es lo que se pega en una aplicación bancaria sin que se queje.
+            boton.clipboard().set_text(support::BANK_ACCOUNT_DIGITS);
+            ui.borrow_mut().document.announce_account_copied();
+            announce(&ui, &status);
+        });
+    }
+    {
+        let window = window.clone();
+        close.clone().connect_clicked(move |_| window.close());
+    }
+
+    // Escape cierra, como en cualquier diálogo: el controlador va en la ventana para que
+    // valga esté donde esté el foco.
+    let controller = ShortcutController::new();
+    controller.add_shortcut(shortcut(gdk::Key::Escape, gdk::ModifierType::empty(), {
+        let window = window.clone();
+        move || window.close()
+    }));
+    window.add_controller(controller);
+
+    window.present();
+
+    // El foco empieza en la guía, que es lo que se viene a leer.
+    text_view.grab_focus();
+}
+
 /// Un atajo: una tecla, sus modificadores y lo que hace.
 fn shortcut<F>(key: gdk::Key, modifiers: gdk::ModifierType, action: F) -> Shortcut
 where
@@ -994,6 +1161,13 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     widgets
         .language
         .update_property(&[accessible::Property::Label(&texts.language_switch)]);
+
+    // «Acerca de» se ve corto y se anuncia entero: el nombre accesible dice de qué
+    // aplicación es, que es lo que hace falta oír al llegar con el tabulador.
+    widgets.about.set_label(&texts.about);
+    widgets
+        .about
+        .update_property(&[accessible::Property::Label(&texts.about_window_title)]);
 
     widgets
         .list

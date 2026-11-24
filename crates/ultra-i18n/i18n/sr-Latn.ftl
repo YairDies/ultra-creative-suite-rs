@@ -89,8 +89,12 @@ dialog-filter-all = Svi fajlovi
 about = O programu
 about-window-title = O programu Ultra Captions
 about-close = Zatvori prozor O programu
+close = Zatvori
 about-created-by = Autor: Demir Ajvazi
 about-version = Verzija 0.1 (rana osnovna verzija)
+about-description = Pristupačan uređivač titlova: automatska transkripcija pomoću Whisper-a i podešavanje vremena tastaturom. Deo Ultra porodice pristupačnih programa.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licenca: GPL-3.0
 
 # ── Jezici i teme ────────────────────────────────────────────────────────────
 theme-label = Tema:
@@ -104,6 +108,24 @@ status-label = Stanje
 
 # ── Podrška projektu ─────────────────────────────────────────────────────────
 support-title = Kako podržati projekat
+support-open-kofi = Otvori Ko-fi
+support-open-sponsors = Otvori GitHub Sponsors
+support-copy-account = Kopiraj broj računa
+support-intro = { $app } je besplatan i takav će i ostati. Ako ti pomaže i želiš da podržiš razvoj, evo tri načina. Podrška ide celoj Ultra porodici programa, ne samo ovom.
+support-kofi = 1. KARTICOM PREKO KO-FI (bez naloga)
+    https://ko-fi.com/ultracreativesuite
+    Pritisni "Otvori Ko-fi", upiši iznos, pritisni "Donate" i plati karticom (Visa ili Mastercard, kreditna ili debitna) ili PayPal-om. Nalog ti ne treba.
+support-sponsors = 2. GITHUB SPONSORS (mesečno ili jednokratno)
+    https://github.com/sponsors/demirajvazi10-max
+    Za one koji imaju GitHub nalog (ili žele da ga naprave — besplatno je). Plaća se običnom platnom karticom, PayPal ne treba. Pritisni "Otvori GitHub Sponsors", prijavi se, izaberi mesečni iznos ili jednokratnu uplatu, upiši podatke sa kartice i potvrdi (banka će možda tražiti potvrdu u aplikaciji ili SMS kodom). Mesečna podrška se otkazuje kad god hoćeš u GitHub podešavanjima (Settings > Billing and licensing).
+support-bank = 3. IZ SRBIJE — UPLATA NA TEKUĆI RAČUN
+    Primalac: Demir Ajvazi
+    Račun: 265-0000006185877-28
+    Banka: Raiffeisen banka
+    Svrha uplate: Donacija za Ultra programe
+    Uplati iz mobilnog ili elektronskog bankarstva, kao bilo koji račun. Dugme "Kopiraj broj računa" ispod stavlja broj u međuspremnik, pa ga samo nalepiš. Ne treba nikakav nalog ni kartica za internet.
+support-thanks = Možeš da pomogneš i besplatno: preporuči program drugima, prijavi problem ili daj projektu zvezdicu na GitHub-u. Hvala!
+status-account-copied = Broj računa je kopiran: { $account }
 
 # ── Pružaoci veštačke inteligencije (Faza 4) ─────────────────────────────────
 settings-title = Pružaoci veštačke inteligencije

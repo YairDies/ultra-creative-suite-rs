@@ -86,8 +86,12 @@ dialog-filter-all = Todos los archivos
 about = Acerca de
 about-window-title = Acerca de Ultra Captions
 about-close = Cerrar el diálogo Acerca de
+close = Cerrar
 about-created-by = Creado por Demir Ajvazi
 about-version = Versión 0.1 (esqueleto inicial)
+about-description = Un editor accesible de subtítulos: transcripción automática con Whisper y tiempos ajustados con el teclado. Forma parte de la familia Ultra de programas accesibles.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licencia: GPL-3.0
 
 # ── Idiomas y temas ──────────────────────────────────────────────────────────
 theme-label = Tema:
@@ -101,6 +105,24 @@ status-label = Estado
 
 # ── Apoyo al proyecto ────────────────────────────────────────────────────────
 support-title = Cómo apoyar este proyecto
+support-open-kofi = Abrir Ko-fi
+support-open-sponsors = Abrir GitHub Sponsors
+support-copy-account = Copiar el número de cuenta
+support-intro = { $app } es gratis y seguirá siéndolo. Si te ayuda y quieres apoyar su desarrollo, hay tres maneras. El apoyo va a toda la familia Ultra de programas, no solo a este.
+support-kofi = 1. CON TARJETA EN KO-FI (sin cuenta)
+    https://ko-fi.com/ultracreativesuite
+    Pulsa «Abrir Ko-fi», escribe un importe, pulsa «Donate» y paga con tarjeta (Visa o Mastercard, de crédito o débito) o con PayPal. No hace falta cuenta.
+support-sponsors = 2. GITHUB SPONSORS (mensual o una sola vez)
+    https://github.com/sponsors/demirajvazi10-max
+    Para quien tiene cuenta de GitHub (o quiere crearla: es gratis). Se paga con una tarjeta normal, sin PayPal. Pulsa «Abrir GitHub Sponsors», entra, elige un importe mensual o un pago único, escribe los datos de la tarjeta y confirma (puede que tu banco te pida confirmarlo en su aplicación o con un código por SMS). El apoyo mensual se cancela cuando quieras en los ajustes de GitHub (Settings > Billing and licensing).
+support-bank = 3. TRANSFERENCIA DESDE SERBIA
+    Beneficiario: Demir Ajvazi
+    Cuenta: 265-0000006185877-28
+    Banco: Raiffeisen banka
+    Concepto: Donacija za Ultra programe
+    Es para transferencias nacionales; las internacionales (SWIFT) suelen costar más en comisiones de lo que vale una donación pequeña, así que desde fuera de Serbia es mejor Ko-fi.
+support-thanks = También puedes ayudar gratis: habla del programa a otros, informa de problemas o dale una estrella al proyecto en GitHub. ¡Gracias!
+status-account-copied = Número de cuenta copiado: { $account }
 
 # ── Proveedores de IA (Fase 4) ───────────────────────────────────────────────
 settings-title = Proveedores de IA

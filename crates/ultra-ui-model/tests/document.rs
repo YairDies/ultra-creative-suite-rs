@@ -239,3 +239,103 @@ fn lo_que_se_exporta_es_lo_que_hay() {
     assert_eq!(leidas[0].start, Duration::from_secs(1));
     assert_eq!(leidas[0].end, Duration::from_secs(3));
 }
+
+/// La guía de apoyo sale entera, con los datos de verdad y en los tres idiomas.
+#[test]
+fn la_guia_de_apoyo_lleva_las_direcciones_y_la_cuenta() {
+    for language in Language::ALL {
+        let guia = Document::new(language).support_guide();
+
+        assert!(
+            guia.contains(ultra_ui_model::support::KOFI_URL),
+            "{language:?}: falta la dirección de Ko-fi"
+        );
+        assert!(
+            guia.contains(ultra_ui_model::support::SPONSORS_URL),
+            "{language:?}: falta la de GitHub Sponsors"
+        );
+        assert!(
+            guia.contains(ultra_ui_model::support::BANK_ACCOUNT),
+            "{language:?}: falta el número de cuenta"
+        );
+        assert!(
+            guia.contains(ultra_ui_model::support::BANK_RECIPIENT),
+            "{language:?}: falta el beneficiario"
+        );
+
+        // Dos direcciones, ni una más ni una menos: la guía tiene tres vías y solo dos
+        // llevan enlace.
+        assert_eq!(
+            guia.matches("https://").count(),
+            2,
+            "{language:?}: se esperaban dos direcciones"
+        );
+        // Y los párrafos van separados, que es lo que los hace legibles con un lector.
+        assert!(
+            guia.contains("\n\n"),
+            "{language:?}: los párrafos no están separados"
+        );
+    }
+}
+
+/// Ningún hueco sin rellenar: un hueco a la vista acaba en la boca de un lector.
+#[test]
+fn la_guia_de_apoyo_no_deja_huecos() {
+    for language in Language::ALL {
+        let guia = Document::new(language).support_guide();
+
+        assert!(!guia.contains("{$"), "{language:?}: hueco sin rellenar");
+        assert!(!guia.contains('{'), "{language:?}: llave suelta");
+    }
+}
+
+/// La guía empieza nombrando la aplicación y cambia con el idioma.
+#[test]
+fn la_guia_de_apoyo_esta_en_el_idioma_elegido() {
+    let ingles = Document::new(Language::En).support_guide();
+    let serbio = Document::new(Language::Sr).support_guide();
+    let espanol = Document::new(Language::Es).support_guide();
+
+    assert!(
+        ingles.starts_with("Ultra Captions"),
+        "no empieza por el nombre de la aplicación"
+    );
+    assert_ne!(ingles, serbio, "el serbio y el inglés dan el mismo texto");
+    assert_ne!(ingles, espanol, "el español y el inglés dan el mismo texto");
+    assert!(
+        serbio.contains("besplatan"),
+        "el texto serbio no parece serbio"
+    );
+}
+
+/// Al copiar la cuenta se anuncia, y se anuncia con el número tal como se enseña.
+#[test]
+fn copiar_la_cuenta_se_anuncia() {
+    let mut document = documento();
+    let _ = anuncio(&mut document);
+
+    document.announce_account_copied();
+    let dicho = anuncio(&mut document).expect("debería anunciarse");
+
+    assert!(
+        dicho.contains(ultra_ui_model::support::BANK_ACCOUNT),
+        "el anuncio no lleva el número: {dicho}"
+    );
+}
+
+/// El número que se copia es el mismo que se enseña, sin guiones.
+#[test]
+fn la_cuenta_copiada_es_la_misma_sin_guiones() {
+    let con_guiones = ultra_ui_model::support::BANK_ACCOUNT;
+    let sin_guiones = ultra_ui_model::support::BANK_ACCOUNT_DIGITS;
+
+    assert_eq!(
+        con_guiones.replace('-', ""),
+        sin_guiones,
+        "el número que se copia no coincide con el que se enseña"
+    );
+    assert!(
+        sin_guiones.chars().all(|digito| digito.is_ascii_digit()),
+        "el número que se copia no es solo dígitos"
+    );
+}
