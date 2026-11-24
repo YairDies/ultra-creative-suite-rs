@@ -54,6 +54,29 @@ Lo que se averiguó y no hay que volver a mirar:
   a nivel de usuario aunque la aplicación corra como administrador. En Rust es
   `std::process::Command::new("explorer").arg(url)`, sin dependencias.
 
+#### Ya se intentó una vez, y esto es lo que pasó
+
+Se escribió entero —estado, mensajes, botón, diálogo con la guía en una caja de solo
+lectura y los dos botones de enlace— y **compila** (`cargo check -p ultra-ui-win` limpio).
+No se quedó, porque no se pudo comprobar que el diálogo se abra: al pulsar Intro sobre el
+botón desde fuera, la ventana se quedó igual.
+
+Lo que sí se comprobó, y sirve para la próxima:
+
+- El botón **está y recibe el foco**: se ve en la captura y lo dice UI Automation
+  (`Button : Acerca de Ultra Captions`). El tabulador llega; lo que no llegó fue el Intro.
+- Ese Intro se mandó con `PostMessage(WM_KEYDOWN, VK_RETURN)` al HWND principal, que es
+  como se tabula con éxito en la interfaz de GTK. En WinUI el tabulador pasa por el
+  gestor de foco y funciona, pero **Intro puede no recorrer el mismo camino**. Antes de
+  dar el diálogo por roto, hay que probar una pulsación de verdad (o `SendInput`, que
+  inyecta la tecla en la cola de entrada como si la hubiera pulsado alguien).
+- Lo otro que puede estar mal es el montaje: el diálogo se cuelga de la vista raíz con
+  `content_dialog()` y se abre con `is_open(true)`. Si el Intro sí llegó, entonces el
+  problema está ahí.
+- Y conviene saber que `TextBox::is_read_only` **sí existe** en nuestra revisión, y que
+  `accepts_return` y `text_wrapping` tienen que ir **antes** de `text`: al revés, una caja
+  de varias líneas se queda con la primera y pierde el resto (windows-rs #5358).
+
 ### 2. El botón de copiar el número de cuenta
 
 En GTK se copia con el portapapeles de GTK, sin dependencias. En Windows hace falta la
