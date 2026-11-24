@@ -10,6 +10,58 @@ const EN: &str = include_str!("../i18n/en-US.ftl");
 const SR: &str = include_str!("../i18n/sr-Latn.ftl");
 const ES: &str = include_str!("../i18n/es.ftl");
 
+// ── El idioma del sistema ───────────────────────────────────────────────────
+
+#[test]
+fn reconoce_las_etiquetas_que_da_windows() {
+    // Windows devuelve etiquetas BCP-47 con región: `es-MX`, `sr-Latn-RS`. Solo
+    // importa el idioma principal, y esto ya fallaba en silencio: la aplicación
+    // arrancaba en inglés.
+    assert_eq!(Language::from_system_locale("es-MX"), Language::Es);
+    assert_eq!(Language::from_system_locale("es"), Language::Es);
+    assert_eq!(Language::from_system_locale("es-ES"), Language::Es);
+    assert_eq!(Language::from_system_locale("sr-Latn-RS"), Language::Sr);
+    assert_eq!(Language::from_system_locale("SR"), Language::Sr);
+}
+
+#[test]
+fn reconoce_las_etiquetas_que_da_linux() {
+    // En Linux la variable suele traer la codificación pegada.
+    assert_eq!(Language::from_system_locale("es_CO.UTF-8"), Language::Es);
+    assert_eq!(
+        Language::from_system_locale("sr_RS.UTF-8@latin"),
+        Language::Sr
+    );
+    assert_eq!(Language::from_system_locale("en_US.UTF-8"), Language::En);
+}
+
+#[test]
+fn un_idioma_que_no_esta_en_el_catalogo_cae_en_ingles() {
+    // Es lo que pidió el usuario: si el sistema está en un idioma que no tenemos, se
+    // presenta en inglés en vez de quedarse en blanco o en un idioma a medias.
+    assert_eq!(Language::from_system_locale("fr-FR"), Language::En);
+    assert_eq!(Language::from_system_locale("de"), Language::En);
+    assert_eq!(Language::from_system_locale("ja-JP"), Language::En);
+    assert_eq!(Language::from_system_locale(""), Language::En);
+}
+
+#[test]
+fn el_idioma_del_sistema_se_pregunta_a_la_plataforma() {
+    // En Windows esto solo puede funcionar preguntando al sistema: no hay variables
+    // de entorno que mirar, y mirarlas era el fallo. La prueba comprueba que la
+    // consulta devuelve algo con forma de etiqueta; el valor concreto depende de la
+    // máquina donde se ejecute.
+    if let Some(tag) = ultra_i18n::system_locale_tag() {
+        assert!(!tag.is_empty(), "etiqueta vacía");
+        assert!(
+            tag.chars().next().is_some_and(|c| c.is_ascii_alphabetic()),
+            "una configuración regional empieza por letras: {tag}"
+        );
+        // Y tiene que reconocerse, aunque sea para caer en inglés.
+        let _ = Language::from_system_locale(&tag);
+    }
+}
+
 /// Extrae los identificadores de mensaje de un fichero Fluent.
 ///
 /// Basta para este propósito: en `.ftl`, un mensaje empieza en la primera

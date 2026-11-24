@@ -2714,6 +2714,7 @@ dependencies = [
  "icu_decimal",
  "icu_locale",
  "unic-langid",
+ "windows-sys",
 ]
 
 [[package]]

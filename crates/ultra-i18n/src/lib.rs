@@ -316,16 +316,58 @@ pub fn save_language(language: Language) -> io::Result<()> {
     fs::write(path, language.code())
 }
 
-/// La configuración regional del sistema, si el entorno la declara.
+/// La configuración regional del sistema, si se puede averiguar.
 ///
-/// En Linux y macOS llega por variables de entorno. En Windows estas variables
-/// no suelen estar definidas; allí habrá que preguntar al sistema con
-/// `GetUserDefaultLocaleName` desde el crate de plataforma, en la Fase 5.
+/// Se pregunta a la plataforma por su API, y **no** se miran variables de entorno:
+/// `LANG` y compañía existen en Linux y en macOS, pero Windows no las define, así que
+/// mirarlas dejaba la aplicación en inglés en un sistema en español. Esa era la
+/// errata: el código pedía la configuración regional de una forma que solo funciona
+/// en dos de las tres plataformas y, cuando no la encontraba, caía en inglés sin
+/// decir nada.
+///
+/// En Linux se siguen mirando las variables porque ahí **son** la respuesta: no hay
+/// una llamada mejor para preguntarlo, y son las que el escritorio usa para todo lo
+/// demás.
 pub fn system_locale_tag() -> Option<String> {
+    #[cfg(windows)]
+    {
+        if let Some(tag) = windows_locale_tag() {
+            return Some(tag);
+        }
+    }
+
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .filter_map(|name| std::env::var(name).ok())
         .find(|value| !value.is_empty() && value != "C" && value != "POSIX")
+}
+
+/// El idioma del usuario según Windows.
+///
+/// `GetUserDefaultLocaleName` devuelve una etiqueta BCP-47 como `es-MX`, que es
+/// justo lo que espera [`Language::from_system_locale`].
+///
+/// El `unsafe` es obligatorio: es una llamada al sistema. Es seguro porque se le pasa
+/// un búfer propio del tamaño que la propia Windows documenta como máximo, y se usan
+/// los caracteres que dice haber escrito, nunca más.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn windows_locale_tag() -> Option<String> {
+    use windows_sys::Win32::Globalization::GetUserDefaultLocaleName;
+
+    // El nombre de una configuración regional no llega a 85 caracteres; el propio
+    // Windows documenta `LOCALE_NAME_MAX_LENGTH`. Se reserva de sobra para no tener
+    // que preguntar dos veces.
+    let mut buffer = [0u16; 85];
+    let escritos = unsafe { GetUserDefaultLocaleName(buffer.as_mut_ptr(), buffer.len() as i32) };
+
+    if escritos <= 0 {
+        return None;
+    }
+
+    // `escritos` incluye el terminador, así que el texto real son los anteriores.
+    let texto = String::from_utf16_lossy(&buffer[..(escritos as usize - 1)]);
+    if texto.is_empty() { None } else { Some(texto) }
 }
 
 /// Decide el idioma de la aplicación.

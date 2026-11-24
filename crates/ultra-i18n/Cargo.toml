@@ -20,5 +20,11 @@ unic-langid = "0.9"
 icu_decimal = "2.4"
 icu_locale = "2.4"
 
+# Para preguntarle a Windows su idioma. Las variables de entorno `LANG` y compañía
+# existen en Linux y en macOS, pero **Windows no las define**, así que sin esto la
+# aplicación arrancaba siempre en inglés aunque el sistema estuviera en otro idioma.
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Globalization"] }
+
 [lints]
 workspace = true
