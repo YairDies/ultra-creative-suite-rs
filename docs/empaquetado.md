@@ -1,19 +1,20 @@
 # Empaquetado (Fase 8)
 
-Estado: **empezada**. Están el icono y el fichero de escritorio, que hacen falta en
-cualquier formato. El manifiesto de Flatpak **no está**, y el motivo está explicado
-abajo: hay una decisión que tomar antes.
-
----
+Estado: **el paquete de Linux se construye y está verificado**, y en Windows hay un
+paquete portable verificado. Queda el MSIX, que no depende de mí: necesita el SDK de
+Windows y un certificado de firma. Está explicado abajo.
 
 ## Lo que ya está
 
 | Pieza | Para qué sirve |
 |---|---|
-| `packaging/org.ultracreativesuite.UltraCaptions.png` | El icono, 1024×1024, del tamaño mayor que pide Flatpak |
-| `packaging/org.ultracreativesuite.UltraCaptions.desktop` | La entrada del menú, con nombre y comentario en los tres idiomas |
+| `packaging/flatpak/…yml` + `cargo-sources.json` | El paquete de Linux: **construido y verificado** |
+| `scripts/paquete-windows.ps1` | El paquete portable de Windows, con su FFmpeg dentro |
+| `packaging/…png` y `packaging/icons/` | El icono en los tamaños que piden AppStream y Flatpak |
+| `packaging/…desktop` | La entrada del menú, con nombre y comentario en los tres idiomas, y asociación de `.srt` |
+| `packaging/…metainfo.xml` | Los metadatos de AppStream: descripción, licencia y categorías |
 
-Los dos sirven igual para Flatpak, para un `.deb` y para un AppImage.
+Los tres últimos sirven igual para Flatpak, para un `.deb` y para un AppImage.
 
 ## El problema de fondo: FFmpeg
 
@@ -40,6 +41,44 @@ con sus dependencias, y un tiempo de compilación que se mide en decenas de minu
 | **Compilar FFmpeg en el manifiesto** | Manifiesto largo y compilación de decenas de minutos | Nada, si sale; es lo que hacen los demás |
 | **Enlazar FFmpeg en `ultra-media`** | Reescribir **leer y decodificar** contra libav, no solo leer (ver el apéndice) | Ata la aplicación a la versión del sistema, y en Windows obliga a vcpkg o a cambiar de cadena de herramientas |
 | **No empaquetar** | Nada | La aplicación se queda sin forma de instalarse |
+
+## Estado por plataforma
+
+| | Linux | Windows |
+|---|---|---|
+| Icono, entrada de menú, metadatos | ✅ | — |
+| Paquete | ✅ **Flatpak, construido y verificado** | ✅ **ZIP portable, construido y verificado** |
+| Falta | — | MSIX, y no depende de mí (ver abajo) |
+
+### Windows: por qué un ZIP y no un MSIX
+
+Un MSIX es la forma oficial de distribuir en Windows, y no está descartado. Le faltan
+dos cosas, y **ninguna la puedo resolver yo**:
+
+1. **El SDK de Windows**, unos dos gigas, para `makeappx` y `signtool`. Comprobado en
+   esta máquina: el directorio de los Kits existe, pero las herramientas no están.
+2. **Un certificado de firma.** Un MSIX sin firmar no se puede instalar sin
+   intervención manual, así que tampoco se puede verificar de extremo a extremo.
+
+Lo que sí se puede, y está hecho: el paquete portable
+(`scripts/paquete-windows.ps1`), con el ejecutable y **su propio FFmpeg al lado**, que
+es justo donde la aplicación lo busca.
+
+Verificado de la forma que importa: se lanza el ejecutable del paquete con un `PATH`
+**sin ningún ffmpeg** y abre el medio igual, luego está usando el suyo. Esa es la
+razón de ser del paquete.
+
+### Lo que necesita el MSIX el día que se haga
+
+Para no volver a investigarlo. Un MSIX de esta aplicación —escritorio con Windows App
+SDK— necesita:
+
+- `<Application ... uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">`.
+- `<TargetDeviceFamily Name="Windows.Desktop" ...>`.
+- La capacidad `runFullTrust`.
+- Y una **dependencia del paquete del entorno de ejecución**: en esta máquina hay
+  instaladas la 1.5 y la 1.6 (`Microsoft.WindowsAppRuntime.1.6`, 6000.519.329.0), que
+  es la versión que habría que declarar.
 
 ## Apéndice: la API de `ffmpeg-next` 9.1, ya comprobada
 
@@ -84,17 +123,18 @@ otra mitad de `ultra-media` y la que hoy tiene 16 pruebas pasando.
 
 ## Lo que se puede verificar dónde
 
-- **Flatpak**: se construye en el CI de Linux. Yo puedo comprobar el código de GTK
-  en local desde que está MSYS2, pero **Flatpak no está en Windows**: del manifiesto
-  solo puedo ver que la construcción pasa, no que la aplicación arranque dentro.
-- **MSIX**: necesita el SDK de Windows y **firmar con un certificado**. Sin
-  certificado se puede generar el paquete, pero no instalarlo sin intervención.
-- **Un ZIP portable** con el ejecutable, el icono y el `.desktop`: es lo único que
-  puedo verificar entero aquí, pero no es «una aplicación instalada».
+- **Flatpak**: se construye en el flujo `Paquete`. Comprueba que construye, y además
+  **instala el paquete y ejecuta su FFmpeg**, que es lo único que demuestra que la
+  pieza problemática está dentro y funciona. Lo que no puede comprobar es que la
+  ventana se abra: no hay servidor gráfico en el CI.
+- **Windows portable**: se verifica entero aquí, **ejecutándolo**. Es lo que se hizo.
+- **MSIX**: sin certificado no hay forma de instalarlo, así que no hay forma de
+  verificarlo. Es el motivo de que no esté hecho.
 
-## Lo que falta, además
+## Lo que queda
 
-- El lanzador de Linux **todavía no acepta un fichero al arrancar** (el de Windows
-  sí, con `--open`). Sin eso, abrir un subtítulo desde el gestor de archivos no
-  hace nada, y el `.desktop` no puede llevar `%f`.
-- Falta un `metainfo.xml` de AppStream, que Flatpak pide para publicar.
+- **El MSIX**, que espera al SDK y a un certificado (arriba, con lo que necesita).
+- **Cambiar `--locked` por fuentes fijadas en el propio manifiesto**, si algún día se
+  quiere publicar en Flathub. Hoy las dependencias están empaquetadas y la
+  construcción es reproducible, pero el `Cargo.lock` podría cambiar sin que el
+  manifiesto se entere.

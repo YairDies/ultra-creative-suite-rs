@@ -1,6 +1,14 @@
 /target
 **/target
 
+# Lo que producen los guiones de empaquetado. Son cientos de megas y se regeneran con
+# `scripts/paquete-windows.ps1`; lo que se versiona es el guion, no el resultado.
+/dist
+# Los directorios de trabajo de flatpak-builder, si se construye en local.
+/build-dir
+/repo
+*.flatpak
+
 # Ficheros de trabajo de Rust
 *.rs.bk
 *.pdb
