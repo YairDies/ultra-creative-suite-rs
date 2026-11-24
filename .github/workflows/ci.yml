@@ -50,15 +50,21 @@ jobs:
 
       - name: Instalar lo que necesita Linux
         if: runner.os == 'Linux'
+        # Un paso que se cuelga no puede consumir la ejecución entera: si apt se
+        # atasca, es mejor fallar en diez minutos y reintentar que esperar horas.
+        timeout-minutes: 10
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update -y
+          sudo apt-get update -y -o Acquire::Retries=3 -o Acquire::http::Timeout=30
           # FFmpeg, para leer medios; las cabeceras de OpenSSL con pkg-config,
           # que es lo que usa `native-tls` en Linux; GTK4 con sus cabeceras, que
           # es lo que necesita la interfaz de Linux y no es una dependencia de
           # Rust pura; y ALSA, que es lo que usa `cpal` para la salida de audio.
           # En Windows no hace falta nada de esto: se apoya en el TLS, el audio y
           # la interfaz del propio sistema.
-          sudo apt-get install -y ffmpeg libssl-dev pkg-config libgtk-4-dev libasound2-dev
+          sudo apt-get install -y -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+            ffmpeg libssl-dev pkg-config libgtk-4-dev libasound2-dev
 
       - name: Instalar FFmpeg en Windows
         if: runner.os == 'Windows'
