@@ -38,6 +38,9 @@ pub const LANGUAGE_FILE: &str = "language.txt";
 /// Carpeta de datos de la aplicación dentro del perfil del usuario.
 pub const APP_FOLDER: &str = "UltraCaptions";
 
+/// Los idiomas que la aplicación ofrece, en una tabla y con la lista en un solo fichero.
+pub mod locales;
+
 /// Los idiomas que ofrece la aplicación.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Language {

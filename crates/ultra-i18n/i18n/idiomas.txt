@@ -1,0 +1,83 @@
+# Los idiomas que la aplicación ofrece, en un solo sitio.
+# Lo leen el guion de traducción (scripts/traducir.ps1) y la aplicación, para que no
+# haya dos listas que se separen. Una línea por idioma:
+#
+#   código nuestro | código del traductor | nombre en inglés | nombre en su idioma
+#
+# No hay idiomas de derecha a izquierda: se quitaron a propósito.
+en-US|en|English|English
+es|es|Spanish|Español
+sr-Latn|sr-Latn|Serbian (Latin)|Srpski (latinica)
+af|af|Afrikaans|Afrikaans
+sq|sq|Albanian|Shqip
+am|am|Amharic|አማርኛ
+hy|hy|Armenian|Հայերեն
+as|as|Assamese|অসমীয়া
+az|az|Azerbaijani|Azərbaycan
+bn|bn|Bangla|বাংলা
+eu|eu|Basque|Euskara
+be|be|Belarusian|Беларуская
+bs|bs|Bosnian|Bosanski
+bg|bg|Bulgarian|Български
+ca|ca|Catalan|Català
+chr|chr|Cherokee|ᏣᎳᎩ
+zh-CN|zh-CN|Chinese (Simplified)|简体中文
+hr|hr|Croatian|Hrvatski
+cs|cs|Czech|Čeština
+da|da|Danish|Dansk
+nl|nl|Dutch|Nederlands
+et|et|Estonian|Eesti
+fil|fil|Filipino|Filipino
+fi|fi|Finnish|Suomi
+fr|fr|French (France)|Français (France)
+gl|gl|Galician|Galego
+ka|ka|Georgian|ქართული
+de|de|German|Deutsch
+el|el|Greek|Ελληνικά
+gu|gu|Gujarati|ગુજરાતી
+hi|hi|Hindi|हिन्दी
+hu|hu|Hungarian|Magyar
+is|is|Icelandic|Íslenska
+id|id|Indonesian|Bahasa Indonesia
+ga|ga|Irish|Gaeilge
+it|it|Italian|Italiano
+ja|ja|Japanese|日本語
+kn|kn|Kannada|ಕನ್ನಡ
+kk|kk|Kazakh|Қазақ тілі
+km|km|Khmer|ខ្មែរ
+kok|kok|Konkani|कोंकणी
+ko|ko|Korean|한국어
+lo|lo|Lao|ລາວ
+lv|lv|Latvian|Latviešu
+lt|lt|Lithuanian|Lietuvių
+lb|lb|Luxembourgish|Lëtzebuergesch
+mk|mk|Macedonian|Македонски
+ms|ms|Malay|Bahasa Melayu
+ml|ml|Malayalam|മലയാളം
+mt|mt|Maltese|Malti
+mi|mi|Maori|Māori
+mr|mr|Marathi|मराठी
+ne|ne|Nepali|नेपाली
+nb|no|Norwegian Bokmål|Norsk bokmål
+or|or|Odia|ଓଡ଼ିଆ
+pl|pl|Polish|Polski
+pt-BR|pt|Portuguese (Brazil)|Português (Brasil)
+pa|pa|Punjabi|ਪੰਜਾਬੀ
+qu|qu|Quechua|Runasimi
+ro|ro|Romanian|Română
+ru|ru|Russian|Русский
+gd|gd|Scottish Gaelic|Gàidhlig
+sr-Cyrl|sr|Serbian (Cyrillic)|Српски (ћирилица)
+sk|sk|Slovak|Slovenčina
+sl|sl|Slovenian|Slovenščina
+sw|sw|Swahili|Kiswahili
+sv|sv|Swedish|Svenska
+ta|ta|Tamil|தமிழ்
+tt|tt|Tatar|Татар
+te|te|Telugu|తెలుగు
+th|th|Thai|ไทย
+tr|tr|Turkish|Türkçe
+uk|uk|Ukrainian|Українська
+uz|uz|Uzbek|Oʻzbek
+vi|vi|Vietnamese|Tiếng Việt
+cy|cy|Welsh|Cymraeg
