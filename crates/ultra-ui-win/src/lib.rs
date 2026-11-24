@@ -659,8 +659,13 @@ impl Component for CaptionsWindow {
             TextBlock::new()
                 .automation_name(texts.playback_position.clone())
                 .text(self.position_text()),
+            // **Sin** `automation_name`, y esto es lo importante de toda la línea: en
+            // WinUI el nombre automático de un `TextBlock` es su propio texto, y ponerle
+            // uno lo **sustituye**. Con «Estado» puesto, la región viva anunciaba el
+            // nombre en cada cambio, así que NVDA decía «Estado» y nunca el mensaje: en
+            // la prueba de la fase 7, pulsar «Nueva línea» o «Borrar línea» decía
+            // «Estado» y nada más, pasara lo que pasara.
             TextBlock::new()
-                .automation_name(texts.status_label.clone())
                 .automation_live_setting(live)
                 .text(self.status.clone()),
         ));
