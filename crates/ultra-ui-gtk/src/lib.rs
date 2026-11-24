@@ -464,6 +464,10 @@ fn build_ui(app: &Application) {
             }
             .or_else(|| ultra_ai::save(&config).err().map(|error| error.to_string()));
 
+            // Se mira antes de consumirlo: el `match` de abajo se queda con el
+            // detalle, así que después ya no se puede preguntar si había problema.
+            let saved = problem.is_none();
+
             {
                 let mut ui = ui.borrow_mut();
                 match problem {
@@ -472,7 +476,7 @@ fn build_ui(app: &Application) {
                 }
             }
 
-            if problem.is_none() {
+            if saved {
                 // La clave no se queda en el campo: ya está donde tiene que estar.
                 widgets.settings_key.set_text("");
             }
