@@ -108,3 +108,12 @@ settings-base-url = Osnovni URL
 settings-api-key = API ključ
 settings-model = Model
 settings-provider-local-whisper = Lokalni Whisper (nije potreban ključ)
+
+# ── Mediji (Faza 3) ──────────────────────────────────────────────────────────
+media-info = Podaci o mediju za { $file }
+media-duration = Trajanje: { $duration }
+media-no-duration = Trajanje: nepoznato
+media-audio = Zvuk: { $channels } kanala na { $rate } Hz
+media-no-audio = Nema zvučne trake
+media-has-video = Video traka: postoji
+media-no-video = Video traka: ne postoji

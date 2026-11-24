@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
+ultra-media = { workspace = true }
 
 [lints]
 workspace = true

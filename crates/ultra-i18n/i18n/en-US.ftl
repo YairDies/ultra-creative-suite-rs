@@ -109,3 +109,12 @@ settings-base-url = Base URL
 settings-api-key = API key
 settings-model = Model
 settings-provider-local-whisper = Local Whisper (no key needed)
+
+# ── Medios (Fase 3) ──────────────────────────────────────────────────────────
+media-info = Media information for { $file }
+media-duration = Duration: { $duration }
+media-no-duration = Duration: unknown
+media-audio = Audio: { $channels } channels at { $rate } Hz
+media-no-audio = No audio track
+media-has-video = Video track: present
+media-no-video = Video track: absent

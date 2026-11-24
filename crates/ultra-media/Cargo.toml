@@ -8,11 +8,25 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 
-# Fase 3. Aquí entrarán `ffmpeg-sidecar` (decodificación) y `cpal`/`rodio`
-# (salida de audio). En Linux, `cpal` necesita las cabeceras de ALSA, y el flujo
-# de integración continua tendrá que instalarlas en el mismo commit que añada
-# esta dependencia.
+# Fase 3. `cpal`/`rodio` para la salida de audio entrarán aquí; en Linux `cpal`
+# necesita las cabeceras de ALSA, y el flujo de integración continua tendrá que
+# instalarlas en el mismo commit que añada esa dependencia.
 [dependencies]
+# Se desactivan las características por defecto, y en concreto `download_ffmpeg`.
+# Esa característica trae `ureq` y con él `ring`, que compila C y por tanto exige
+# un compilador de C en cada plataforma y en cada máquina: en una de las de
+# desarrollo `cl.exe` ni siquiera arranca (error D8050 de MSVC). Para leer audio
+# no hace falta.
+#
+# La descarga automática del binario de FFmpeg, que la aplicación original sí
+# tiene, se implementará más adelante con el mismo cliente HTTP que use la capa
+# de proveedores de IA: dos pilas de red distintas en el mismo programa son un
+# mal negocio.
+ffmpeg-sidecar = { version = "2.7.0", default-features = false }
+
+# Para leer la respuesta JSON de ffprobe. Es la misma biblioteca que necesitará
+# la capa de proveedores, así que no es una dependencia nueva por capricho.
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

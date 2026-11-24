@@ -4,8 +4,12 @@
 # matriz cubre Windows y Linux desde el primer commit porque el proyecto tiene
 # dos interfaces y ninguna de las dos puede quedar sin verificar.
 #
+# `ULTRA_REQUIRE_FFMPEG=1` convierte en fallo la omisión de las pruebas que
+# necesitan FFmpeg. Sin eso, un entorno sin FFmpeg daría la suite por buena
+# habiendo ejecutado la mitad de las pruebas.
+#
 # Nota para fases siguientes: cuando `ultra-media` añada `cpal`, el trabajo de
-# Linux necesitará `libasound2-dev`, y cuando `ultra-ui-gtk` añada GTK4,
+# Linux necesitará `libasound2-dev`; cuando `ultra-ui-gtk` añada GTK4,
 # necesitará `libgtk-4-dev`. Esas instalaciones van en el mismo commit que añade
 # la dependencia, no antes.
 
@@ -18,6 +22,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  ULTRA_REQUIRE_FFMPEG: "1"
   # Sin `RUSTFLAGS: -D warnings`: esa variable alcanza también a las
   # dependencias de terceros y haría fallar la compilación por avisos ajenos.
   # Los avisos del proyecto se vigilan con `clippy -D warnings`.
@@ -43,6 +48,21 @@ jobs:
           cargo --version
           rustup component add rustfmt clippy
 
+      - name: Instalar FFmpeg en Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+
+      - name: Instalar FFmpeg en Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Comprobar FFmpeg
+        run: |
+          ffmpeg -version
+          ffprobe -version
+
       - name: Cachear la compilación
         uses: Swatinem/rust-cache@v2
 
@@ -57,3 +77,8 @@ jobs:
 
       - name: Compilación
         run: cargo build --workspace --locked
+
+      - name: Comprobación de extremo a extremo
+        run: |
+          ffmpeg -y -v error -f lavfi -i sine=frequency=440:duration=1 -ar 48000 -ac 2 target/tono-de-prueba.wav
+          cargo run --quiet --locked -p ultra-captions -- --lang es probe target/tono-de-prueba.wav

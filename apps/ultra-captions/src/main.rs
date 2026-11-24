@@ -9,7 +9,7 @@
 //!
 //! No es la aplicación: es el andamio sobre el que se montará la interfaz.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use ultra_core as core;
 use ultra_i18n::{Arg, Language, Translator, resolve_language};
@@ -19,6 +19,7 @@ Ultra Captions RS
 
 Uso:
   ultra-captions [--lang <código>] srt roundtrip <entrada.srt> <salida.srt>
+  ultra-captions [--lang <código>] probe <archivo de medios>
   ultra-captions [--lang <código>] lang list
   ultra-captions [--lang <código>] lang show <código>
 
@@ -48,6 +49,7 @@ fn main() -> ExitCode {
 
     match rest.split_first() {
         Some((command, args)) if command == "srt" => run_srt(&translator, args),
+        Some((command, args)) if command == "probe" => run_probe(&translator, args),
         Some((command, args)) if command == "lang" => run_lang(args),
         Some((command, _)) if matches!(command.as_str(), "help" | "--help" | "-h") => {
             print!("{USAGE}");
@@ -114,10 +116,7 @@ fn run_srt(translator: &Translator, args: &[String]) -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    let name = output.file_name().map_or_else(
-        || output.display().to_string(),
-        |n| n.to_string_lossy().into_owned(),
-    );
+    let name = file_name_of(&output);
 
     println!(
         "{}",
@@ -135,6 +134,80 @@ fn run_srt(translator: &Translator, args: &[String]) -> ExitCode {
             &[("file", Arg::Text(&name))]
         )
     );
+    ExitCode::SUCCESS
+}
+
+/// El nombre del fichero, para los mensajes de estado.
+fn file_name_of(path: &Path) -> String {
+    path.file_name().map_or_else(
+        || path.display().to_string(),
+        |name| name.to_string_lossy().into_owned(),
+    )
+}
+
+/// Lee un medio y muestra lo que la aplicación necesita saber de él.
+///
+/// Es la comprobación de que la capa de medios funciona de extremo a extremo:
+/// duración para situar la línea de tiempo, formato de audio y si hay vídeo.
+fn run_probe(translator: &Translator, args: &[String]) -> ExitCode {
+    let [path] = args else {
+        eprintln!("{USAGE}");
+        return ExitCode::from(2);
+    };
+
+    let path = PathBuf::from(path);
+    let info = match ultra_media::probe(&path) {
+        Ok(info) => info,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    println!(
+        "{}",
+        translator.format("media-info", &[("file", Arg::Text(&file_name_of(&path)))])
+    );
+
+    match info.duration {
+        Some(duration) => println!(
+            "{}",
+            translator.format(
+                "media-duration",
+                &[("duration", Arg::Text(&core::format_timestamp(duration)))]
+            )
+        ),
+        None => println!("{}", translator.text("media-no-duration")),
+    }
+
+    match info.audio {
+        Some(audio) => {
+            // Los números los escribe ICU4X, igual que en el resto del programa.
+            let channels = translator.format_number(i64::from(audio.channels));
+            let rate = translator.format_number(i64::from(audio.sample_rate));
+            println!(
+                "{}",
+                translator.format(
+                    "media-audio",
+                    &[
+                        ("channels", Arg::Text(&channels)),
+                        ("rate", Arg::Text(&rate)),
+                    ]
+                )
+            );
+        }
+        None => println!("{}", translator.text("media-no-audio")),
+    }
+
+    println!(
+        "{}",
+        translator.text(if info.has_video {
+            "media-has-video"
+        } else {
+            "media-no-video"
+        })
+    );
+
     ExitCode::SUCCESS
 }
 
