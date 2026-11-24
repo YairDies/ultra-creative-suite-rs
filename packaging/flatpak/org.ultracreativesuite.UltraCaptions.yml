@@ -95,11 +95,16 @@ modules:
         /app/share/applications/org.ultracreativesuite.UltraCaptions.desktop
       - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.metainfo.xml
         /app/share/metainfo/org.ultracreativesuite.UltraCaptions.metainfo.xml
-      # Los iconos, en varios tamaños. Con uno solo de 1024, appstreamcli falla con
-      # `icon-not-found`: busca tamaños concretos, y el más grande no está entre
-      # ellos. Se instalan los cuatro y así lo encuentra mire donde mire.
-      - install -Dm644 packaging/org.ultracreativesuite.UltraCaptions.png
-        /app/share/icons/hicolor/1024x1024/apps/org.ultracreativesuite.UltraCaptions.png
+      # Los iconos, en varios tamaños.
+      #
+      # Dos límites que costaron una ejecución cada uno:
+      #  - AppStream busca **tamaños concretos**, así que con uno solo de 1024 falla
+      #    con `icon-not-found`.
+      #  - Y Flatpak **rechaza cualquier icono mayor de 512**: «Image too large
+      #    (1024x1024). Max. size 512x512».
+      #
+      # Por eso se instalan del 64 al 512, y el original de 1024 se queda en el
+      # repositorio como fuente del que salen los demás, sin entrar en el paquete.
       - install -Dm644 packaging/icons/org.ultracreativesuite.UltraCaptions-64.png
         /app/share/icons/hicolor/64x64/apps/org.ultracreativesuite.UltraCaptions.png
       - install -Dm644 packaging/icons/org.ultracreativesuite.UltraCaptions-128.png
