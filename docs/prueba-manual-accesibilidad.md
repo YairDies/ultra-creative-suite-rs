@@ -58,6 +58,11 @@ incorrecto: eso es precisamente el dato que hace falta.
 | 7 | Bajar con la flecha a la lista | Cada fila se lee entera: «00:00.00 a 00:00.00: » con el texto | | |
 | 8 | Pulsar «Borrar línea» | Se anuncia el recuento nuevo | | |
 | 9 | Intentar usar todo **sin ratón** | Todo lo anterior se alcanza solo con teclado | | |
+| 10 | Abrir **Acerca de** (último botón de la barra, detrás del de idioma) | Se anuncia el diálogo por su nombre, «Acerca de Ultra Captions» | | |
+| 11 | Dentro, bajar con las flechas por la guía | Se recorre **línea a línea** y se lee entera: la introducción, las tres vías —Ko-fi, GitHub Sponsors y transferencia— con su dirección y el número de cuenta, y el cierre | | |
+| 12 | Tabular dentro del diálogo | Cada botón dice qué hace: «Abrir Ko-fi», «Abrir GitHub Sponsors», «Copiar el número de cuenta» y «Cerrar» | | |
+| 13 | Pulsar **Copiar el número de cuenta** | Se anuncia sin mover el foco: «Número de cuenta copiado: 265-0000006185877-28». Al pegarlo en otro sitio tiene que salir **sin guiones** | | |
+| 14 | Cerrar el diálogo con `Escape` | Se cierra y el foco vuelve a donde estaba, sin quedarse dentro | | |
 
 ### El orden del tabulador, medido
 

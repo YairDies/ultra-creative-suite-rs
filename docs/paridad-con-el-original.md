@@ -66,13 +66,21 @@ Lo que sí se comprobó, y sirve para la próxima:
 - El botón **está y recibe el foco**: se ve en la captura y lo dice UI Automation
   (`Button : Acerca de Ultra Captions`). El tabulador llega; lo que no llegó fue el Intro.
 - Ese Intro se mandó con `PostMessage(WM_KEYDOWN, VK_RETURN)` al HWND principal, que es
-  como se tabula con éxito en la interfaz de GTK. En WinUI el tabulador pasa por el
-  gestor de foco y funciona, pero **Intro puede no recorrer el mismo camino**. Antes de
-  dar el diálogo por roto, hay que probar una pulsación de verdad (o `SendInput`, que
-  inyecta la tecla en la cola de entrada como si la hubiera pulsado alguien).
-- Lo otro que puede estar mal es el montaje: el diálogo se cuelga de la vista raíz con
-  `content_dialog()` y se abre con `is_open(true)`. Si el Intro sí llegó, entonces el
-  problema está ahí.
+  como se tabula con éxito en la interfaz de GTK. **Y ahí está el error, ya explicado**:
+  los controles de WinUI 3 no son ventanas, así que **ignoran `WM_KEYDOWN` en cola**; el
+  tabulador funcionó porque lo atiende el gestor de foco, no el control. No es que el
+  Intro llegara y el diálogo no se abriera: el Intro no llegó nunca. Ver
+  [la respuesta de Microsoft sobre WinUI 3 y `PostMessage`](https://learn.microsoft.com/en-us/answers/questions/5559327/in-winui3-desktop-application-postmessage-of-wm-ke)
+  y [«You can't simulate keyboard input with PostMessage»](https://devblogs.microsoft.com/oldnewthing/20250319-00/?p=110979%2F).
+- Así que lo primero **no** es dudar del montaje. Para comprobarlo hay dos caminos, y el
+  bueno es el primero:
+  1. **UI Automation**, que es el método preferido: buscar el botón por su nombre y
+     invocarlo con el patrón `Invoke`. Sin foco, sin teclas y sin depender de qué ventana
+     esté delante. `scripts/verificar-accesibilidad.ps1` ya recorre el árbol así, y de
+     hecho encuentra el botón (`Button : Acerca de Ultra Captions`), o sea que solo falta
+     invocarlo.
+  2. `SendInput`, que inyecta la tecla a nivel del sistema pero va a la ventana que esté
+     delante, así que exige traerla al frente (y quitársela a quien la tenga).
 - Y conviene saber que `TextBox::is_read_only` **sí existe** en nuestra revisión, y que
   `accepts_return` y `text_wrapping` tienen que ir **antes** de `text`: al revés, una caja
   de varias líneas se queda con la primera y pierde el resto (windows-rs #5358).
