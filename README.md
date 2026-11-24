@@ -112,6 +112,12 @@ sencillamente no existen.
 También queda pendiente, dentro de su fase, la salida de audio
 (`cpal`/`rodio`), que es lo único que le falta a `ultra-media`.
 
+## Lo que falta para la paridad
+
+Lo que ya está portado y lo que queda —con lo que se averiguó de cómo hacerlo, para no
+volver a investigarlo— está en
+[`docs/paridad-con-el-original.md`](docs/paridad-con-el-original.md).
+
 ## Estructura
 
 ```
