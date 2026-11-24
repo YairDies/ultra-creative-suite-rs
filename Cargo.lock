@@ -2741,6 +2741,7 @@ version = "0.1.0"
 dependencies = [
  "rfd",
  "ultra-a11y",
+ "ultra-ai",
  "ultra-core",
  "ultra-i18n",
  "ultra-media",

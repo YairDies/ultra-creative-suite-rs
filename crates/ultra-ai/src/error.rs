@@ -14,6 +14,13 @@ pub enum AiError {
     Storage(String),
     /// El proveedor no ofrece esta operación.
     Unsupported(String),
+    /// Falta una herramienta que el proveedor necesita para trabajar.
+    ///
+    /// Va aparte de [`Self::Unsupported`] porque no es lo mismo: el proveedor sí
+    /// sabe hacerlo, solo que no encuentra con qué. Decir «no ofrece esto» cuando
+    /// el problema es que falta instalar algo manda al usuario a buscar donde no
+    /// está el problema.
+    ToolMissing(String),
     /// No se pudo llegar al servicio.
     Network(String),
     /// El servicio respondió con un error; lleva su código y su mensaje.
@@ -34,6 +41,9 @@ impl fmt::Display for AiError {
             ),
             Self::Storage(detail) => write!(f, "no se pudo usar el almacén de claves: {detail}"),
             Self::Unsupported(detail) => write!(f, "el proveedor no ofrece esto: {detail}"),
+            // El detalle ya dice qué falta y cómo instalarlo, así que no se le
+            // añade ningún prefijo que lo alargue sin aclararlo.
+            Self::ToolMissing(detail) => write!(f, "{detail}"),
             Self::Network(detail) => write!(f, "no se pudo contactar con el servicio: {detail}"),
             Self::Http { status, body } => {
                 write!(f, "el servicio respondió {status}: {body}")

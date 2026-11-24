@@ -29,6 +29,7 @@ ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }
 ultra-media = { workspace = true }
+ultra-ai = { workspace = true }
 
 # Los diálogos de fichero, que son los del sistema: es el que el usuario conoce,
 # el que su lector de pantalla ya sabe leer y el que respeta sus marcadores. La

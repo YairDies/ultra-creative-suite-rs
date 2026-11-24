@@ -28,8 +28,10 @@
 #![cfg(windows)]
 
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
+use ultra_ai::{MemoryStore, ProviderConfig, ProviderKind, build};
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -50,6 +52,10 @@ enum Message {
     ImportSrt,
     /// Escribir un `.srt`.
     ExportSrt,
+    /// Transcribir el medio con el proveedor configurado.
+    Transcribe,
+    /// La transcripción ha terminado, bien o mal.
+    Transcribed(Result<Vec<CaptionEntry>, String>),
     /// Reproducir o pausar.
     TogglePlay,
     /// Marcar el principio de la línea en la posición actual.
@@ -75,6 +81,7 @@ enum Message {
 
 /// El medio que está abierto.
 struct LoadedMedia {
+    path: PathBuf,
     source: Ffmpeg,
     /// Existe mientras haya algo que reanudar; al soltarlo se deja de reproducir.
     player: Option<Player>,
@@ -93,6 +100,8 @@ struct CaptionsWindow {
     playing: bool,
     /// El latido que refresca la posición. Al soltarlo, se detiene.
     ticker: Option<ComponentTimer>,
+    /// La transcripción en curso, si la hay. Al soltarla, se cancela.
+    task: Option<ComponentTask>,
 }
 
 impl CaptionsWindow {
@@ -145,6 +154,7 @@ impl CaptionsWindow {
                     .format("status-loaded", &[("file", Arg::Text(&name))]);
                 self.set_status(message);
                 self.media = Some(LoadedMedia {
+                    path,
                     source,
                     player: None,
                 });
@@ -246,6 +256,7 @@ impl Component for CaptionsWindow {
             position: Duration::ZERO,
             playing: false,
             ticker: None,
+            task: None,
         };
 
         if let Some(path) = input {
@@ -299,6 +310,49 @@ impl Component for CaptionsWindow {
                             self.set_status(message);
                         }
                         Err(error) => self.report_error(&error.to_string()),
+                    }
+                }
+            }
+
+            Message::Transcribe => {
+                let Some(path) = self.media.as_ref().map(|media| media.path.clone()) else {
+                    // Sin medio abierto no hay nada que transcribir, y decirlo es
+                    // mejor que un botón que no hace nada.
+                    let message = self.text("status-ready");
+                    self.set_urgent(message);
+                    return;
+                };
+
+                self.set_status(self.text("status-transcribing"));
+
+                // Transcribir tarda: Whisper local puede estar minutos con un
+                // fichero largo, y un servicio remoto depende de la red. Si se
+                // hiciera en el hilo de la interfaz, la ventana se quedaría
+                // congelada y el lector de pantalla sin poder decir nada.
+                self.task = Some(
+                    context.spawn_background(move |_| Message::Transcribed(transcribe(&path))),
+                );
+            }
+
+            Message::Transcribed(outcome) => {
+                self.task = None;
+
+                match outcome {
+                    Ok(captions) => {
+                        let count = captions.len();
+                        self.captions = captions;
+                        self.selected = None;
+                        let message =
+                            self.translator
+                                .plural("status-transcription-done", count, &[]);
+                        self.set_status(message);
+                    }
+                    Err(detail) => {
+                        let message = self.translator.format(
+                            "status-transcription-failed",
+                            &[("error", Arg::Text(&detail))],
+                        );
+                        self.set_urgent(message);
                     }
                 }
             }
@@ -446,6 +500,10 @@ impl Component for CaptionsWindow {
                     .on_click(context.message(Message::OpenMedia))
                     .content(self.text("toolbar-open-media")),
                 Button::new()
+                    .automation_name(self.text("toolbar-transcribe-help"))
+                    .on_click(context.message(Message::Transcribe))
+                    .content(self.text("toolbar-transcribe")),
+                Button::new()
                     .automation_name(self.text("play-pause-help"))
                     .on_click(context.message(Message::TogglePlay))
                     .content(self.text("play-pause")),
@@ -555,6 +613,26 @@ impl CaptionsWindow {
             .format("error-open-media", &[("error", Arg::Text(detail))]);
         self.set_urgent(message);
     }
+}
+
+/// Transcribe un medio con el proveedor disponible.
+///
+/// De momento se usa **Whisper local**, que es lo que hacía la obra original y no
+/// necesita ni clave ni configuración. Los proveedores remotos ya están
+/// implementados y probados en `ultra-ai`, pero conectarlos a la interfaz pide una
+/// pantalla de ajustes donde poner dirección, clave y modelo; hasta que exista,
+/// ofrecer un botón que fallara por falta de configuración sería peor que no
+/// ofrecerlo.
+fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+    let provider = build(
+        ProviderConfig::for_kind(ProviderKind::LocalWhisper),
+        Arc::new(MemoryStore::new()),
+    )
+    .map_err(|error| error.to_string())?;
+
+    provider
+        .transcribe(path, None)
+        .map_err(|error| error.to_string())
 }
 
 /// El nombre del fichero, para los mensajes de estado.

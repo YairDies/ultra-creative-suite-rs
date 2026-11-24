@@ -108,7 +108,7 @@ impl LocalWhisperProvider {
         let srt_path = work_dir.join(format!("{stem}.srt"));
 
         if !srt_path.exists() {
-            return Err(AiError::Unsupported(
+            return Err(AiError::ToolMissing(
                 "Whisper terminó pero no generó ningún fichero .srt".to_string(),
             ));
         }
@@ -130,7 +130,7 @@ impl AiProvider for LocalWhisperProvider {
         language: Option<&str>,
     ) -> Result<Vec<CaptionEntry>, AiError> {
         let whisper = find_whisper().ok_or_else(|| {
-            AiError::Unsupported(
+            AiError::ToolMissing(
                 "no se encontró Whisper. Instálalo con: pip install openai-whisper \
                  (necesita Python y ffmpeg)"
                     .to_string(),

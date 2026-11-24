@@ -62,6 +62,14 @@ impl ProviderKind {
         !matches!(self, ProviderKind::Anthropic)
     }
 
+    /// Si este proveedor sabe conversar.
+    ///
+    /// Whisper solo transcribe: exigirle un modelo de conversación daría un aviso
+    /// que no se puede resolver de ninguna manera.
+    pub fn can_chat(self) -> bool {
+        !matches!(self, ProviderKind::LocalWhisper)
+    }
+
     /// Si este proveedor necesita una clave.
     pub fn needs_key(self) -> bool {
         !matches!(self, ProviderKind::LocalWhisper)
@@ -141,7 +149,7 @@ impl ProviderConfig {
         {
             problems.push("falta el modelo de transcripción".to_string());
         }
-        if self.chat_model.trim().is_empty() {
+        if self.kind.can_chat() && self.chat_model.trim().is_empty() {
             problems.push("falta el modelo de conversación".to_string());
         }
         if self.timeout_seconds == 0 {

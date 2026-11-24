@@ -591,7 +591,10 @@ fn el_proveedor_local_avisa_si_no_hay_whisper_instalado() {
         .expect_err("sin Whisper no se puede transcribir");
 
     match error {
-        AiError::Unsupported(detail) => {
+        // Falta la herramienta, que no es lo mismo que el proveedor no sepa
+        // hacerlo: el mensaje tiene que llevar a instalarla, no a cambiar de
+        // proveedor.
+        AiError::ToolMissing(detail) => {
             assert!(detail.contains("Whisper"), "mensaje: {detail}");
             assert!(detail.contains("install"), "mensaje: {detail}");
         }
