@@ -36,13 +36,51 @@ con sus dependencias, y un tiempo de compilación que se mide en decenas de minu
 
 | Opción | Coste | Dónde falla |
 |---|---|---|
-| **Compilar FFmpeg en el manifiesto** | Manifiesto largo y compilación de decenas de minutos en cada construcción limpia | Nada, si sale; es lo que hacen los demás |
-| **Usar la extensión `ffmpeg-full` del runtime** | Manifiesto corto | Da bibliotecas, **no los programas**: habría que cambiar `ultra-media` para enlazar en vez de ejecutar, y eso es reescribir la capa de medios |
-| **Cambiar `ultra-media` para enlazar FFmpeg** | Bytes de sobra y sin subprocesos | Ataría la aplicación a la versión de FFmpeg del sistema, y perdería la ventaja de que hoy funciona con el FFmpeg que el usuario ya tenga |
+| **Empaquetar un FFmpeg estático en el manifiesto** | Manifiesto con una descarga; **cero código tocado** | Flathub no quiere binarios opacos, pero para un repositorio propio es perfectamente válido |
+| **Compilar FFmpeg en el manifiesto** | Manifiesto largo y compilación de decenas de minutos | Nada, si sale; es lo que hacen los demás |
+| **Enlazar FFmpeg en `ultra-media`** | Reescribir **leer y decodificar** contra libav, no solo leer (ver el apéndice) | Ata la aplicación a la versión del sistema, y en Windows obliga a vcpkg o a cambiar de cadena de herramientas |
 | **No empaquetar** | Nada | La aplicación se queda sin forma de instalarse |
 
-La tercera opción no es descabellada, pero es un cambio de arquitectura de la capa
-que hoy tiene 16 pruebas pasando, y no se hace a la ligera.
+## Apéndice: la API de `ffmpeg-next` 9.1, ya comprobada
+
+Escrito para no repetir el trabajo. Son firmas leídas del código de la crate, no de
+la documentación ni de memoria —la primera vez las escribí de memoria y no compiló—.
+
+```rust
+// Abrir un fichero. Acepta `&Path`, y es `P: AsRef<Path>`.
+let context = ffmpeg_next::format::input(&path)?;
+
+// Duración del contenedor, en microsegundos (AV_TIME_BASE). Puede ser 0 o
+// negativa: significa que el contenedor no la declara, no que esté mal.
+let micros: i64 = context.duration();
+
+// Las pistas. `disposition()` existe en `Stream`, y es lo que marca una portada
+// incrustada: sin mirarlo, un `.mp3` con carátula parece un vídeo.
+for stream in context.streams() {
+    let medio = stream.parameters().medium();   // media::Type::{Audio, Video, ...}
+    let portada = stream.disposition()
+        .contains(ffmpeg_next::format::stream::Disposition::ATTACHED_PIC);
+}
+```
+
+Para el formato de audio, el camino es abrir el decodificador **solo para
+preguntar**, sin decodificar nada:
+
+```rust
+let contexto = ffmpeg_next::codec::context::Context::from_parameters(parameters)?;
+let decodificador = contexto.decoder().audio()?;
+let ritmo = decodificador.rate();
+let canales = decodificador.channels();
+```
+
+Dos cosas que **no** existen donde yo las busqué: `sample_rate()` y `channels()` no
+están en `codec::Parameters` (están en el decodificador de audio), y hay dos
+ficheros con nombre `stream`, uno en `format/` y otro en `format/context/`, con
+cosas distintas dentro.
+
+Y lo que de verdad cuesta: leer es solo la mitad. Para **reproducir** hay que
+reimplementar la decodificación a PCM con `libavcodec` y `libswresample`, que es la
+otra mitad de `ultra-media` y la que hoy tiene 16 pruebas pasando.
 
 ## Lo que se puede verificar dónde
 
