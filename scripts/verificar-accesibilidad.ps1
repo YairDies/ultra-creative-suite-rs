@@ -2,17 +2,21 @@
 #
 # ## Qué comprueba y qué no
 #
-# Comprueba lo que se puede comprobar sin oídos: que cada control que se puede usar
-# tenga nombre, que se pueda alcanzar con el teclado, que las piezas esperadas estén,
-# y que ningún nombre sea un identificador de mensaje sin traducir o un hueco sin
+# Comprueba lo que se puede comprobar sin oídos y sin teclado: que cada control que se
+# puede usar tenga nombre, que las piezas esperadas estén, que estén habilitadas, y
+# que ningún nombre sea un identificador de mensaje sin traducir o un hueco sin
 # rellenar.
 #
-# **No comprueba lo importante**: si el lector de pantalla dice lo que debe, con la
-# entonación y el momento adecuados. Eso solo se sabe con NVDA, JAWS u Orca delante, y
-# es la Fase 7.
+# **No comprueba** dos cosas, y las dos son importantes:
 #
-# Sirve para lo de después: cuando esa prueba manual pase, esto vigila que no se
-# rompa. Un nombre que desaparece no rompe nada visible, solo se oye mal.
+#  - Si el lector de pantalla dice lo que debe, con la entonación y el momento
+#    adecuados. Eso solo se sabe con NVDA, JAWS u Orca delante.
+#  - Si el tabulador recorre los controles. Se intentó con `IsKeyboardFocusable` y
+#    **no sirve**: hay casos documentados de controles alcanzables con Tab para los
+#    que esa propiedad informa `false`, y en esta interfaz leerla se cuelga. Una
+#    comprobación que avisa de fallos que no existen es peor que ninguna.
+#
+# Las dos cosas son la Fase 7. Esto sirve para lo de después: vigilar que no se rompa.
 #
 # Uso:
 #   pwsh -File scripts/verificar-accesibilidad.ps1
@@ -37,23 +41,22 @@ if (-not (Test-Path $ruta)) {
     exit 2
 }
 
-# Los controles que la ventana tiene que exponer. Los nombres son los del idioma
-# inglés, que es el que usa la aplicación cuando el sistema no dice otra cosa.
-$esperados = @(
-    'Open media file',
-    'Transcribe media with Whisper',
-    'Play or pause playback',
-    'Mark start time at current playback position',
-    'Mark end time at current playback position',
-    'Add new caption line',
-    'Delete selected caption line',
-    'Import SRT file',
-    'Export SRT file',
-    'Caption lines',
-    'Playback position',
-    'Status',
-    'Caption text for selected line'
-)
+# Lo que la ventana tiene que exponer, **por tipo** y como **mínimo**.
+#
+# Dos decisiones, y las dos vienen de haberse equivocado antes:
+#
+#  1. Se cuenta por tipo y no por el texto del nombre. Los nombres están en el idioma
+#     del sistema y la aplicación los elige sola, así que una lista de nombres en
+#     inglés falla en cuanto el sistema no está en inglés: el fallo sería del guion.
+#  2. Se pide un **mínimo** y no un número exacto. UI Automation cuenta también los
+#     botones del propio Windows (minimizar, maximizar, cerrar) y los internos de la
+#     lista, que no son nuestros y cambian con la versión. Con mínimos, que un control
+#     nuestro desaparezca sigue fallando; que Windows añada un botón interno, no.
+$minimo = @{
+    'Button' = 10  # abrir, transcribir, reproducir, marcar dos, nueva, borrar, importar, exportar, idioma
+    'List'   = 1   # las líneas de subtítulo
+    'Edit'   = 4   # el texto de la línea elegida y los tres campos de los ajustes
+}
 
 # Tipos de control que el usuario puede usar y que por tanto **tienen que** tener
 # nombre. Un `Pane` o un `Text` decorativo no lo necesitan.
@@ -114,12 +117,24 @@ try {
     $fallos = New-Object System.Collections.ArrayList
     $nombres = @($elementos | ForEach-Object { $_.Current.Name } | Where-Object { $_ })
 
-    # ── 1. Los controles esperados están ────────────────────────────────────────
-    $ausentes = @($esperados | Where-Object { $nombres -notcontains $_ })
-    if ($ausentes.Count -gt 0) {
-        [void]$fallos.Add("faltan $($ausentes.Count) controles esperados: $($ausentes -join ', ')")
+    # ── 1. Las piezas esperadas están, contadas por tipo ────────────────────────
+    $porTipo = @{}
+    foreach ($tipo in $minimo.Keys) {
+        $porTipo[$tipo] = @($elementos | Where-Object {
+            $_.Current.ControlType.ProgrammaticName -eq "ControlType.$tipo"
+        }).Count
     }
-    Escribir "controles esperados presentes: $($esperados.Count - $ausentes.Count) de $($esperados.Count)" ($ausentes.Count -eq 0)
+
+    $descuadres = @()
+    foreach ($tipo in $minimo.Keys) {
+        if ($porTipo[$tipo] -lt $minimo[$tipo]) {
+            $descuadres += "$tipo`: $($porTipo[$tipo]) de al menos $($minimo[$tipo])"
+        }
+    }
+    if ($descuadres.Count -gt 0) {
+        [void]$fallos.Add("faltan controles: $($descuadres -join '; ')")
+    }
+    Escribir "piezas por tipo: $(($minimo.Keys | ForEach-Object { "$_=$($porTipo[$_])" }) -join ', ')" ($descuadres.Count -eq 0)
 
     # ── 2. Todo control usable tiene nombre ─────────────────────────────────────
     $sinNombre = @($elementos | Where-Object {
@@ -131,17 +146,27 @@ try {
     }
     Escribir "controles usables con nombre: sin huecos" ($sinNombre.Count -eq 0)
 
-    # ── 3. Se alcanzan con el teclado ───────────────────────────────────────────
-    $sinTeclado = @($elementos | Where-Object {
+    # ── 3. Los controles usables están habilitados ──────────────────────────────
+    #
+    # Aquí **no** se comprueba `IsKeyboardFocusable`, y conviene dejar dicho por qué,
+    # porque es lo primero que uno intenta.
+    #
+    # Esa propiedad **no es fiable**: hay casos documentados de controles que se
+    # alcanzan con Tab y se activan con espacio mientras ella informa `false`. Y en
+    # esta interfaz, además, leerla se queda colgada. Una comprobación que avisa de
+    # fallos que no existen es peor que ninguna: enseña a ignorar los avisos.
+    #
+    # Comprobar de verdad el recorrido del tabulador necesita enviar teclas de verdad
+    # y ver por dónde pasa el foco, y eso pide una sesión con foco de entrada real.
+    # Queda para la prueba manual de la Fase 7, que es donde toca.
+    $deshabilitados = @($elementos | Where-Object {
         $tipo = $_.Current.ControlType.ProgrammaticName -replace 'ControlType\.', ''
-        ($interactivos -contains $tipo) -and
-        $_.Current.IsEnabled -and
-        (-not $_.GetCurrentPropertyValue([System.Windows.Automation.AutomationElement]::IsKeyboardFocusableProperty))
+        ($interactivos -contains $tipo) -and (-not $_.Current.IsEnabled)
     })
-    if ($sinTeclado.Count -gt 0) {
-        [void]$fallos.Add("$($sinTeclado.Count) controles usables que no aceptan el foco de teclado")
+    if ($deshabilitados.Count -gt 0) {
+        [void]$fallos.Add("$($deshabilitados.Count) controles usables deshabilitados")
     }
-    Escribir "controles usables alcanzables con teclado: sin huecos" ($sinTeclado.Count -eq 0)
+    Escribir 'controles usables habilitados: sin huecos' ($deshabilitados.Count -eq 0)
 
     # ── 4. Ningún nombre es un identificador sin traducir ───────────────────────
     # Un identificador de mensaje es minúsculas con guiones y sin espacios. Si el
