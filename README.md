@@ -10,13 +10,13 @@ siete aplicaciones.
 
 ## Estado
 
-**Fases 0 a 5 terminadas**: el workspace compila en Windows y en Linux, el
-núcleo de subtítulos tiene pruebas de paridad contra la obra original, la
-aplicación habla inglés, serbio latino y español, lee un medio con FFmpeg
-(duración, formato de audio y si lleva vídeo), sabe hablar con proveedores de IA
-configurables por dirección, clave y modelo, y ya pregunta al sistema si hay un
-lector de pantalla y si hace falta alto contraste. Lo siguiente es la Fase 6: las
-dos interfaces.
+**Fases 0 a 5 terminadas, y la interfaz de Windows en marcha.** El workspace
+compila en Windows y en Linux, el núcleo de subtítulos tiene pruebas de paridad
+contra la obra original, la aplicación habla inglés, serbio latino y español, lee
+un medio con FFmpeg, sabe hablar con proveedores de IA configurables por
+dirección, clave y modelo, pregunta al sistema si hay un lector de pantalla, y
+**abre una ventana WinUI 3 con controles nativos** que ya expone nombres de
+accesibilidad. Falta la interfaz de Linux y cerrar la entrega de anuncios.
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -26,16 +26,31 @@ dos interfaces.
 | 3 | `ultra-media`: duración, decodificación y búsqueda con FFmpeg | Terminada |
 | 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Terminada |
 | 5 | `ultra-a11y`: anuncios, detección de lector y temas | Terminada |
-| 6 | `ultra-ui-win` (windows-reactor) y `ultra-ui-gtk` (gtk4-rs) | Siguiente |
+| 6a | `ultra-ui-win`: ventana, lista, atajos y nombres accesibles | En marcha |
+| 6b | `ultra-ui-gtk`: la misma aplicación en Linux | Pendiente |
 | 7 | QA de paridad con la aplicación original | Pendiente |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
 
-De la Fase 5 falta la parte que no puede vivir en esta crate: la **entrega** del
-anuncio la hace la interfaz, porque en Windows se hace con la región viva del
-propio elemento y en Linux con la de AT-SPI, y el elemento solo lo conoce quien
-creó la ventana. Aquí queda el contrato y la política. Queda también pendiente,
-dentro de su fase, la salida de audio (`cpal`/`rodio`), que es lo único que le
-falta a `ultra-media` una vez que la decodificación ya entrega muestras.
+### Decisión pendiente: cómo se anuncian los mensajes
+
+La versión estable de `windows-reactor` (0.100) **no** expone las notificaciones
+de UI Automation, que son la vía para anunciar sin mover el foco. La interfaz ya
+lleva la política de anuncios de `ultra-a11y` —qué se dice y qué no— pero la
+entrega está sin conectar, y hay tres caminos:
+
+1. **Seguir en la 0.100** y dejar los anuncios para más adelante, o resolverlos
+   por otra vía sobre la ventana.
+2. **`windows-reactor-pre` 0.108**, que sí trae `AutomationNotification` y
+   `ElementRef::request_notification`, pero lo publica una cuenta **no afiliada
+   a Microsoft** que reempaqueta un commit concreto.
+3. **Dependencia de git sobre `microsoft/windows-rs`**, que trae la función
+   directamente del repositorio oficial, a cambio de no tener versiones.
+
+Es una decisión de equilibrio entre estabilidad, cadena de suministro y la
+función que da sentido al proyecto, así que no la toma el agente por su cuenta.
+
+También queda pendiente, dentro de su fase, la salida de audio
+(`cpal`/`rodio`), que es lo único que le falta a `ultra-media`.
 
 ## Estructura
 

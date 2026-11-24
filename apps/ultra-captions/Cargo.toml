@@ -19,5 +19,10 @@ ultra-media = { workspace = true }
 ultra-ai = { workspace = true }
 ultra-a11y = { workspace = true }
 
+# La interfaz se elige por plataforma, y por eso cada una va en su objetivo: así
+# en Linux no se compila nada de WinUI, ni al revés.
+[target."cfg(windows)".dependencies]
+ultra-ui-win = { workspace = true }
+
 [lints]
 workspace = true

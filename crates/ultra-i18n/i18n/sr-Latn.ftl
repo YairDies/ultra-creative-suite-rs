@@ -98,6 +98,8 @@ theme-light = Svetla
 theme-dark = Tamna
 theme-high-contrast = Visok kontrast
 language-announce = Jezik: { $language }
+language-switch = Prebaci interfejs na { $language }
+status-label = Stanje
 
 # ── Podrška projektu ─────────────────────────────────────────────────────────
 support-title = Kako podržati projekat

@@ -8,15 +8,21 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 
-# Fase 6a. La dependencia irá bajo el objetivo Windows, de modo que este crate
-# siga compilando (vacío) en Linux y el workspace completo se pueda verificar
-# en las dos plataformas con el mismo comando:
+# Todo va bajo el objetivo Windows para que en Linux este crate se compile vacío
+# y el mismo `cargo build` valga en las dos plataformas.
 #
-#   [target.'cfg(windows)'.dependencies]
-#   windows-reactor = "0.101"
+# `windows-reactor` es una versión preliminar y su API pública puede cambiar; por
+# eso la interfaz se apoya en pocos controles y en las APIs que la propia crate
+# documenta como estables para construir vistas.
 #
-# Aviso registrado en el README: windows-reactor es una versión preliminar y su
-# API pública puede cambiar.
+# Nota: la versión estable (0.100) **no** expone todavía las notificaciones de UI
+# Automation, que son la vía para anunciar sin mover el foco. Es una decisión
+# pendiente y está anotada en el README.
+[target."cfg(windows)".dependencies]
+windows-reactor = "0.100.0"
+ultra-core = { workspace = true }
+ultra-i18n = { workspace = true }
+ultra-a11y = { workspace = true }
 
 [dependencies]
 

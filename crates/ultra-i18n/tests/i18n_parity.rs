@@ -25,6 +25,48 @@ fn message_ids(source: &str) -> Vec<String> {
         .collect()
 }
 
+/// Mensajes que llevan valores dentro y por tanto **no** se pueden pedir sin
+/// argumentos.
+///
+/// Pedirlos con `text()` no falla: devuelve el mensaje con el hueco a la vista,
+/// tal cual, y eso acaba en la boca de un lector de pantalla. Pasó de verdad:
+/// el botón de idioma anunciaba «Language: {$language}». Esta lista existe para
+/// que añadir un mensaje con valores obligue a decidirlo a conciencia.
+const NECESITAN_ARGUMENTOS: &[&str] = &[
+    "caption-row-label",
+    "language-announce",
+    "language-switch",
+    "media-audio",
+    "media-duration",
+    "media-info",
+    "status-exported",
+    "status-imported",
+    "status-loaded",
+    "status-mark-end",
+    "status-mark-start",
+    "status-transcription-done",
+    "status-transcription-failed",
+];
+
+#[test]
+fn los_mensajes_con_valores_estan_declarados_como_tales() {
+    let english = Translator::new(Language::En);
+
+    for id in message_ids(EN) {
+        let rendered = english.text(&id);
+        let tiene_hueco = rendered.contains("{$");
+        let declarado = NECESITAN_ARGUMENTOS.contains(&id.as_str());
+
+        assert_eq!(
+            tiene_hueco,
+            declarado,
+            "el mensaje «{id}» {} valores dentro y {} en la lista de los que los necesitan",
+            if tiene_hueco { "lleva" } else { "no lleva" },
+            if declarado { "sí está" } else { "no está" },
+        );
+    }
+}
+
 #[test]
 fn los_tres_idiomas_tienen_exactamente_los_mismos_mensajes() {
     let english = message_ids(EN);

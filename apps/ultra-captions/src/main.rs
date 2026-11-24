@@ -64,8 +64,25 @@ fn main() -> ExitCode {
             ExitCode::from(2)
         }
         None => {
-            print!("{USAGE}");
-            ExitCode::SUCCESS
+            // Sin orden que ejecutar, la aplicación hace lo que se espera de
+            // ella: abrir su ventana. Donde todavía no hay interfaz, muestra la
+            // ayuda en vez de no hacer nada.
+            #[cfg(windows)]
+            {
+                match ultra_ui_win::run() {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => {
+                        eprintln!("No se pudo abrir la ventana: {error}");
+                        ExitCode::FAILURE
+                    }
+                }
+            }
+
+            #[cfg(not(windows))]
+            {
+                print!("{USAGE}");
+                ExitCode::SUCCESS
+            }
         }
     }
 }

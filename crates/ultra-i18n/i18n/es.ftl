@@ -95,6 +95,8 @@ theme-light = Clara
 theme-dark = Oscura
 theme-high-contrast = Alto contraste
 language-announce = Idioma: { $language }
+language-switch = Cambiar la interfaz a { $language }
+status-label = Estado
 
 # ── Apoyo al proyecto ────────────────────────────────────────────────────────
 support-title = Cómo apoyar este proyecto
