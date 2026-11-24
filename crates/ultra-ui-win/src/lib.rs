@@ -10,14 +10,20 @@
 //! fuera, y Slint además no implementa accesibilidad.
 //!
 //! * **`windows-reactor`**, elegido: interfaz declarativa sobre WinUI 3, con
-//!   nombres de accesibilidad, atajos y notificaciones de UI Automation ya
-//!   incorporadas. Mucho menos código que escribir a mano.
-//!   Aviso: es una versión preliminar, su API pública puede cambiar.
+//!   nombres, textos de ayuda, regiones vivas y notificaciones de UI Automation
+//!   ya incorporadas. Mucho menos código que escribir a mano.
 //! * `windows-rs` en crudo sobre controles Win32: APIs estables y control
 //!   total, a cambio de bastante más código y `unsafe`.
 //!
 //! `native-windows-gui` se descartó: ya no tiene mantenimiento (última versión
 //! de 2022) y depende de bibliotecas de 2020.
+//!
+//! ## De dónde sale la versión de Reactor
+//!
+//! Del repositorio oficial y **fijada a una revisión concreta**, porque la
+//! versión publicada todavía no expone las regiones vivas ni las notificaciones,
+//! que son la vía para anunciar sin mover el foco. Los detalles, en el
+//! `Cargo.toml` de este crate.
 //!
 //! ## Solo Windows
 //!
@@ -38,7 +44,7 @@ use windows_reactor::*;
 /// pasado, y quien decide qué hacer es `update`.
 #[derive(Debug, Clone)]
 enum Message {
-    /// Añadir una línea en la posición actual.
+    /// Añadir una línea nueva.
     NewLine,
     /// Borrar la línea seleccionada.
     DeleteLine,
@@ -54,7 +60,7 @@ struct CaptionsWindow {
     captions: Vec<CaptionEntry>,
     selected: Option<usize>,
     status: String,
-    /// Lo que está pendiente de anunciarse, con la política de `ultra-a11y`.
+    /// La política de anuncios: decide qué llega de verdad al lector.
     live: LiveRegion,
 }
 
@@ -79,10 +85,15 @@ impl CaptionsWindow {
         )
     }
 
-    /// Publica un mensaje de estado, que se anunciará cuando toque.
+    /// Publica un estado y deja que la política decida si se dice.
+    ///
+    /// Es lo que impide que un cambio que se repite —o una ráfaga de cambios—
+    /// acabe ahogando al lector de pantalla.
     fn set_status(&mut self, message: String) {
-        self.live.publish(message.clone(), Priority::Polite);
-        self.status = message;
+        self.live.publish(message, Priority::Polite);
+        if let Some(announcement) = self.live.take() {
+            self.status = announcement.text;
+        }
     }
 }
 
@@ -139,17 +150,18 @@ impl Component for CaptionsWindow {
             Message::CycleLanguage => {
                 let next = self.translator.language().next();
                 self.translator = Translator::new(next);
+                // El cambio de idioma sí interrumpe: el usuario acaba de pedirlo
+                // y espera oírlo.
                 let announcement = self.translator.format(
                     "language-announce",
                     &[("language", Arg::Text(next.native_name()))],
                 );
+                self.live.publish(announcement.clone(), Priority::Assertive);
                 self.status = announcement;
             }
 
             Message::Select(index) => {
                 self.selected = index;
-                // Al cambiar de línea se dice cuál es, que es lo que espera
-                // quien no ve la lista.
                 if let Some(caption) = index.and_then(|index| self.captions.get(index)) {
                     let label = self.row_label(caption);
                     self.set_status(label);
@@ -159,22 +171,15 @@ impl Component for CaptionsWindow {
     }
 
     fn view(&self, _input: &(), context: &mut ViewContext<Self>) -> View {
-        context.window_title(self.text("app-name"));
-
-        // Cada fila lleva su clave, y no su índice: si se inserta o se borra una
-        // línea, las demás conservan su identidad y la lista no se reconstruye
-        // entera. Para el lector de pantalla eso es la diferencia entre seguir
-        // donde estaba y perder el sitio.
-        let rows: Vec<(String, View)> = self
+        // La clave de cada fila es estable respecto a su contenido, no su
+        // posición: así, al insertar o borrar, las demás conservan su identidad
+        // y el lector de pantalla no pierde el sitio.
+        let rows: Vec<DataItem> = self
             .captions
             .iter()
             .enumerate()
             .map(|(index, caption)| {
-                let label = self.row_label(caption);
-                let item = ListViewItem::new()
-                    .automation_name(label.clone())
-                    .content(TextBlock::new().text(label));
-                (format!("linea-{index}"), item)
+                DataItem::new(format!("linea-{index}"), self.row_label(caption))
             })
             .collect();
 
@@ -183,7 +188,7 @@ impl Component for CaptionsWindow {
             .selection_mode(ListViewSelectionMode::Single)
             .selected_index(self.selected)
             .on_selection_changed(context.callback(Message::Select))
-            .collection_slot(ListViewSlot::Items, rows);
+            .items(rows);
 
         let toolbar = StackPanel::new()
             .orientation(Orientation::Horizontal)
@@ -209,14 +214,20 @@ impl Component for CaptionsWindow {
                     .content(self.translator.language().next().native_name()),
             ));
 
-        StackPanel::new().spacing(12.0).children((
+        // La línea de estado es la región viva: cuando su texto cambia, el
+        // lector lo anuncia sin que nadie tenga que mover el foco. Es la
+        // entrega que `ultra-a11y` deja en manos de la interfaz.
+        let content = StackPanel::new().spacing(12.0).children((
             TextBlock::new().text(self.text("app-name")),
             toolbar,
             list,
             TextBlock::new()
                 .automation_name(self.text("status-label"))
+                .automation_live_setting(AutomationLiveSetting::Polite)
                 .text(self.status.clone()),
-        ))
+        ));
+
+        context.window_frame(self.text("app-name"), content)
     }
 }
 

@@ -11,15 +11,20 @@ repository.workspace = true
 # Todo va bajo el objetivo Windows para que en Linux este crate se compile vacío
 # y el mismo `cargo build` valga en las dos plataformas.
 #
-# `windows-reactor` es una versión preliminar y su API pública puede cambiar; por
-# eso la interfaz se apoya en pocos controles y en las APIs que la propia crate
-# documenta como estables para construir vistas.
+# Reactor se toma del repositorio **oficial** y no de su publicación en crates.io
+# (0.100) ni de un reempaquetado de terceros, porque la versión publicada todavía
+# no expone las notificaciones de UI Automation, que son la vía para anunciar sin
+# mover el foco: es la función que da sentido a este proyecto.
 #
-# Nota: la versión estable (0.100) **no** expone todavía las notificaciones de UI
-# Automation, que son la vía para anunciar sin mover el foco. Es una decisión
-# pendiente y está anotada en el README.
+# Va **fijado a una revisión concreta**, y no a `master`: así una compilación de
+# hoy se reproduce mañana, y actualizar es un acto deliberado con su commit, no
+# algo que ocurre porque el repositorio se movió. Reactor es preliminar y su API
+# puede cambiar entre revisiones, así que ese momento conviene elegirlo.
+#
+# Para actualizar: cambiar la revisión y comprobar que `ultra-ui-win` sigue
+# compilando y que el árbol de accesibilidad sigue diciendo lo que debe.
 [target."cfg(windows)".dependencies]
-windows-reactor = "0.100.0"
+windows-reactor = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }

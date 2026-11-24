@@ -26,28 +26,41 @@ accesibilidad. Falta la interfaz de Linux y cerrar la entrega de anuncios.
 | 3 | `ultra-media`: duración, decodificación y búsqueda con FFmpeg | Terminada |
 | 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Terminada |
 | 5 | `ultra-a11y`: anuncios, detección de lector y temas | Terminada |
-| 6a | `ultra-ui-win`: ventana, lista, atajos y nombres accesibles | En marcha |
+| 6a | `ultra-ui-win`: ventana, lista, atajos y nombres accesibles | Terminada |
 | 6b | `ultra-ui-gtk`: la misma aplicación en Linux | Pendiente |
 | 7 | QA de paridad con la aplicación original | Pendiente |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
 
-### Decisión pendiente: cómo se anuncian los mensajes
+### Decisión tomada: de dónde sale Reactor
 
-La versión estable de `windows-reactor` (0.100) **no** expone las notificaciones
-de UI Automation, que son la vía para anunciar sin mover el foco. La interfaz ya
-lleva la política de anuncios de `ultra-a11y` —qué se dice y qué no— pero la
-entrega está sin conectar, y hay tres caminos:
+La versión publicada de `windows-reactor` (0.100) **no** expone las
+notificaciones ni las regiones vivas de UI Automation, que son la vía para
+anunciar sin mover el foco. Se descartó apoyarse en un reempaquetado de terceros
+y se toma la crate del **repositorio oficial**, **fijada a una revisión
+concreta**:
 
-1. **Seguir en la 0.100** y dejar los anuncios para más adelante, o resolverlos
-   por otra vía sobre la ventana.
-2. **`windows-reactor-pre` 0.108**, que sí trae `AutomationNotification` y
-   `ElementRef::request_notification`, pero lo publica una cuenta **no afiliada
-   a Microsoft** que reempaqueta un commit concreto.
-3. **Dependencia de git sobre `microsoft/windows-rs`**, que trae la función
-   directamente del repositorio oficial, a cambio de no tener versiones.
+```
+windows-reactor = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab..." }
+```
 
-Es una decisión de equilibrio entre estabilidad, cadena de suministro y la
-función que da sentido al proyecto, así que no la toma el agente por su cuenta.
+Fijarla y no seguir `master` es deliberado: una compilación de hoy se reproduce
+mañana, y actualizar es un acto con su commit, no algo que ocurre porque el
+repositorio se movió. La revisión fijada trae `automation_name`,
+`automation_help_text`, `automation_full_description`, `automation_live_setting`
+y `ElementRef::request_notification`, que es más de lo que había en la 0.100.
+
+### Lo que todavía no está verificado
+
+La línea de estado está declarada como **región viva educada**, de modo que al
+cambiar su texto el lector lo anuncie sin mover el foco, y la política de
+`ultra-a11y` decide qué llega hasta ahí.
+
+Pero **no doy por bueno que eso funcione**: al comprobarlo con UI Automation, la
+consulta de esa propiedad devuelve «propiedad no admitida» en *todos* los
+elementos, incluidos los botones de la barra de título, así que la consulta no
+sirve para verificarlo. La comprobación de verdad es con un lector delante —
+NVDA y JAWS—, y esa es la prueba manual que ya está prevista para la Fase 7.
+Hasta entonces, esto es «declarado y compilado», no «verificado».
 
 También queda pendiente, dentro de su fase, la salida de audio
 (`cpal`/`rodio`), que es lo único que le falta a `ultra-media`.
