@@ -23,10 +23,52 @@
 param(
     # No espera a que pulses una tecla: arranca, comprueba que la ventana está y
     # cierra. Sirve para encadenarlo o para probar el propio guion.
-    [switch]$SinEspera
+    [switch]$SinEspera,
+    # Un fichero de medios que abrir al arrancar, para ver la interfaz con contenido.
+    [string]$Medio = '',
+    # Guarda una captura de la ventana en esa ruta.
+    [string]$Captura = ''
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Captura una ventana **aunque esté tapada por otras**.
+#
+# `CopyFromScreen` copia lo que se ve en esas coordenadas, así que si otra ventana
+# está encima se captura la otra —que es exactamente lo que pasó la primera vez—.
+# `PrintWindow` con `PW_RENDERFULLCONTENT` pide a la ventana que se dibuje a sí misma
+# en un contexto aparte, y funciona incluso tapada.
+function Capturar-Ventana($handle, $ruta) {
+    Add-Type -AssemblyName System.Drawing
+    if (-not ('CapturaWin32' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public class CapturaWin32 {
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+}
+'@
+    }
+
+    $r = New-Object CapturaWin32+RECT
+    [void][CapturaWin32]::GetWindowRect($handle, [ref]$r)
+    $ancho = $r.Right - $r.Left
+    $alto = $r.Bottom - $r.Top
+    if ($ancho -le 0 -or $alto -le 0) { return $false }
+
+    $bmp = New-Object System.Drawing.Bitmap($ancho, $alto)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $dc = $g.GetHdc()
+    # El 2 es `PW_RENDERFULLCONTENT`.
+    $ok = [CapturaWin32]::PrintWindow($handle, $dc, 2)
+    $g.ReleaseHdc($dc)
+    $g.Dispose()
+    $bmp.Save($ruta, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    return $ok
+}
 
 $raiz = Split-Path -Parent $PSScriptRoot
 $msys = 'C:\msys64'
@@ -107,9 +149,17 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'No compiló.' }
 
         $exe = Join-Path $raiz 'target/x86_64-pc-windows-gnu/debug/ultra-captions.exe'
+        $exe = Join-Path $raiz 'target/x86_64-pc-windows-gnu/debug/ultra-captions.exe'
         Write-Host 'Ejecutando la interfaz de GTK...' -ForegroundColor Cyan
-        $proc = Start-Process -FilePath $exe -PassThru `
-            -RedirectStandardError (Join-Path $env:TEMP 'gtk-run-err.txt')
+        $proc = if ($Medio) {
+            Start-Process -FilePath $exe -ArgumentList "`"$Medio`"" -PassThru `
+                -RedirectStandardError (Join-Path $env:TEMP 'gtk-run-err.txt')
+        } else {
+            Start-Process -FilePath $exe -PassThru `
+                -RedirectStandardError (Join-Path $env:TEMP 'gtk-run-err.txt')
+        }
+        # Se le da tiempo a montar la ventana y, si hay medio, a leerlo y decodificar
+        # la cabecera: es lo que tarda un fichero real.
         Start-Sleep -Seconds 10
 
         if ($proc.HasExited) {
@@ -120,7 +170,17 @@ try {
 
         $ventana = Get-Process -Id $proc.Id
         Write-Host "  Ventana: '$($ventana.MainWindowTitle)'" -ForegroundColor Green
-        Write-Host '  La aplicación está en marcha. Ciérrala cuando quieras.' -ForegroundColor Green
+
+        if ($Captura) {
+            $ventana.Refresh()
+            if (Capturar-Ventana $ventana.MainWindowHandle $Captura) {
+                Write-Host "  Captura guardada en $Captura" -ForegroundColor Green
+            } else {
+                Write-Host '  La ventana no se pudo capturar.' -ForegroundColor Yellow
+            }
+        }
+
+        Write-Host '  La aplicación está en marcha.' -ForegroundColor Green
         Write-Host ''
         Write-Host 'Recuerda lo que esto NO prueba: la integración con Linux ni la' -ForegroundColor Yellow
         Write-Host 'accesibilidad, que en Windows no existe para GTK.' -ForegroundColor Yellow

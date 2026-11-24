@@ -115,7 +115,22 @@ struct Widgets {
 pub fn run(initial: Option<std::path::PathBuf>) -> Result<(), String> {
     let app = Application::builder().application_id(APP_ID).build();
     app.connect_activate(move |app| build_ui(app, initial.clone()));
-    app.run();
+
+    // `run_with_args` con una lista **vacía**, y esto no es un detalle.
+    //
+    // GTK lee los argumentos de la línea de órdenes él mismo, y si le llega un
+    // fichero lo interpreta como una petición de «abrir» a la aplicación. Como este
+    // programa no registra ese manejador, GTK se queja y **se cierra**:
+    //
+    //   GLib-GIO-CRITICAL **: This application can not open files.
+    //
+    // Se descubrió ejecutándola desde Windows con un fichero. En Linux pasaba lo
+    // mismo, y afecta justo al caso que hace falta para la asociación de ficheros:
+    // abrir un `.srt` desde el gestor de archivos con el `%f` del menú.
+    //
+    // La ruta ya la hemos leído nosotros, así que GTK no necesita verla: se le pasa
+    // una lista vacía y se abre la que venga en `initial`.
+    app.run_with_args::<&str>(&[]);
     Ok(())
 }
 
@@ -261,7 +276,13 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     settings_row.append(&widgets.settings_model);
     settings_row.append(&widgets.settings_key);
     settings_row.append(&widgets.settings_save);
-    settings_row.append(&widgets.settings_hint);
+
+    // El aviso va en su propia línea. En la misma fila que los campos, el texto se
+    // salía por el borde derecho y se leía a medias: se vio al mirar la ventana.
+    let settings_hint_row = gtk::Box::new(Orientation::Horizontal, 8);
+    widgets.settings_hint.set_xalign(0.0);
+    widgets.settings_hint.set_wrap(true);
+    settings_hint_row.append(&widgets.settings_hint);
 
     let content = gtk::Box::new(Orientation::Vertical, 12);
     content.append(&widgets.header);
@@ -269,6 +290,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     content.append(&edit_row);
     content.append(&detail_row);
     content.append(&settings_row);
+    content.append(&settings_hint_row);
     content.append(&scroller);
     content.append(&widgets.position);
     content.append(&widgets.status);
@@ -282,6 +304,10 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         .build();
 
     refresh_texts(&ui, &widgets);
+
+    // La línea de estado se rellena al arrancar. Sin esto la ventana abría con el
+    // hueco vacío, mientras la de Windows decía «Listo»: se vio al mirar la ventana.
+    ui.borrow_mut().document.announce_status("status-ready");
     after_change(&ui, &widgets);
 
     // Lo que venga de la línea de órdenes se abre antes de mostrar la ventana, para
@@ -877,11 +903,17 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
 }
 
 /// Deja que el lector de pantalla diga lo que la política haya decidido.
+///
+/// Y además lo deja **escrito** en la etiqueta. Sin eso, el estado solo lo oía el
+/// lector y en la ventana no aparecía nada: la de Windows sí lo mostraba, así que las
+/// dos interfaces no decían lo mismo. Se vio al mirar la ventana, no leyendo el código.
 fn announce(ui: &Shared, widget: &Label) {
     let announcement = { ui.borrow_mut().document.take_announcement() };
     let Some((text, priority)) = announcement else {
         return;
     };
+
+    widget.set_text(&text);
 
     let priority = match priority {
         Priority::Polite => AccessibleAnnouncementPriority::Medium,
