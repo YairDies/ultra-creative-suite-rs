@@ -2730,9 +2730,11 @@ name = "ultra-ui-gtk"
 version = "0.1.0"
 dependencies = [
  "gtk4",
+ "rfd",
  "ultra-a11y",
  "ultra-core",
  "ultra-i18n",
+ "ultra-media",
 ]
 
 [[package]]

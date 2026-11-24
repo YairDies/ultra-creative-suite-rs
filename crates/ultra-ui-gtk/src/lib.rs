@@ -2,25 +2,16 @@
 //!
 //! Interfaz de Linux con GTK4.
 //!
-//! ## Por qué GTK4
-//!
 //! GTK4 es la opción madura en Linux y su accesibilidad va por AT-SPI, que es lo
-//! que lee Orca. Se usa GTK4 y no GTK3 por dos motivos: la accesibilidad está
-//! integrada en el propio juego de herramientas y el ciclo de vida de GTK3 está
-//! terminado.
+//! que lee Orca. Se usa GTK4 y no GTK3 porque la accesibilidad está integrada en el
+//! propio juego de herramientas y el ciclo de vida de GTK3 está terminado.
 //!
-//! Los controles son los de siempre —`Button`, `ListBox`, `Label`—, y GTK saca
-//! el nombre accesible de la propia etiqueta visible, así que no hay que
+//! GTK saca el nombre accesible de la propia etiqueta visible, así que no hay que
 //! inventarlo: solo se pone a mano donde no hay texto que leer.
 //!
-//! ## Lo que esta interfaz sí hace y la de Windows todavía no
-//!
-//! GTK expone `announce`, que es el anuncio por AT-SPI: decir algo al lector sin
-//! mover el foco. Es el equivalente exacto de las notificaciones de UI Automation
-//! y aquí **sí** se entrega, así que la política de `ultra-a11y` llega hasta el
-//! final y se puede decir que está conectada, no solo declarada.
-//!
-//! ## Solo Linux
+//! Y expone `announce`, el anuncio por AT-SPI: decir algo al lector sin mover el
+//! foco. Es el equivalente de las notificaciones de UI Automation y aquí **sí** se
+//! entrega, así que la política de `ultra-a11y` llega hasta el final.
 //!
 //! Este crate compila vacío fuera de Linux.
 
@@ -29,7 +20,7 @@
 use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, Label, ListBox,
-    Orientation, ScrolledWindow, accessible,
+    Orientation, ScrolledWindow, accessible, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -37,9 +28,19 @@ use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
 use ultra_core::CaptionEntry;
 use ultra_i18n::{Arg, Translator, resolve_language};
+use ultra_media::{Ffmpeg, MediaSource, Player};
 
 /// Identificador de la aplicación, con la convención de nombre invertido.
 const APP_ID: &str = "org.ultracreativesuite.UltraCaptions";
+
+/// Cada cuánto se refresca la posición mientras suena.
+const TICK: Duration = Duration::from_millis(200);
+
+/// El medio que está abierto.
+struct LoadedMedia {
+    source: Ffmpeg,
+    player: Option<Player>,
+}
 
 /// El estado de la ventana.
 struct State {
@@ -48,6 +49,11 @@ struct State {
     selected: Option<usize>,
     /// La política de anuncios: decide qué llega de verdad al lector.
     live: LiveRegion,
+    media: Option<LoadedMedia>,
+    position: Duration,
+    playing: bool,
+    /// El latido que refresca la posición. Al quitarlo, se detiene.
+    ticker: Option<glib::SourceId>,
 }
 
 impl State {
@@ -57,18 +63,18 @@ impl State {
             captions: Vec::new(),
             selected: None,
             live: LiveRegion::new(),
+            media: None,
+            position: Duration::ZERO,
+            playing: false,
+            ticker: None,
         }
     }
 
-    /// Un mensaje de la interfaz, en el idioma actual.
     fn text(&self, id: &str) -> String {
         self.translator.text(id)
     }
 
     /// La etiqueta de una línea para la lista y el lector de pantalla.
-    ///
-    /// Va todo en una sola frase —principio, fin y texto— para que el lector no
-    /// obligue a recorrer columnas.
     fn row_label(&self, caption: &CaptionEntry) -> String {
         self.translator.format(
             "caption-row-label",
@@ -80,21 +86,59 @@ impl State {
         )
     }
 
-    /// Publica un estado y deja que la política decida si se dice.
     fn publish_status(&mut self, message: String) {
         self.live.publish(message, Priority::Polite);
     }
 
-    /// Publica un aviso que interrumpe.
     fn publish_urgent(&mut self, message: String) {
         self.live.publish(message, Priority::Assertive);
     }
 
-    /// Lo que la política ha decidido que hay que decir, si hay algo.
     fn take_announcement(&mut self) -> Option<(String, Priority)> {
         self.live
             .take()
             .map(|announcement| (announcement.text, announcement.priority))
+    }
+
+    fn position_text(&self) -> String {
+        let position = ultra_core::format_timestamp(self.position);
+        let duration = self
+            .media
+            .as_ref()
+            .and_then(|media| media.source.info().duration)
+            .map_or_else(|| "--:--:--,---".to_string(), ultra_core::format_timestamp);
+        format!("{position} / {duration}")
+    }
+
+    /// Abre un medio y deja lista la reproducción.
+    fn open_media(&mut self, path: std::path::PathBuf) {
+        self.media = None;
+        self.position = Duration::ZERO;
+        self.playing = false;
+
+        match Ffmpeg::open(&path) {
+            Ok(source) => {
+                let name = path.file_name().map_or_else(
+                    || path.display().to_string(),
+                    |name| name.to_string_lossy().into_owned(),
+                );
+                let message = self
+                    .translator
+                    .format("status-loaded", &[("file", Arg::Text(&name))]);
+                self.publish_status(message);
+                self.media = Some(LoadedMedia {
+                    source,
+                    player: None,
+                });
+            }
+            Err(error) => {
+                let message = self.translator.format(
+                    "error-open-media",
+                    &[("error", Arg::Text(&error.to_string()))],
+                );
+                self.publish_urgent(message);
+            }
+        }
     }
 }
 
@@ -102,17 +146,19 @@ impl State {
 type Shared = Rc<RefCell<State>>;
 
 /// Los controles de la ventana.
-///
-/// Es `Clone` porque los objetos de GTK son contadores de referencias: clonarlos
-/// es copiar un puntero, que es justo lo que hace falta para moverlos dentro de
-/// los manejadores de eventos.
 #[derive(Clone)]
 struct Widgets {
     header: Label,
+    open: Button,
+    play: Button,
+    mark_start: Button,
+    mark_end: Button,
     new_line: Button,
     delete_line: Button,
+    export: Button,
     language: Button,
     list: ListBox,
+    position: Label,
     status: Label,
 }
 
@@ -120,13 +166,11 @@ struct Widgets {
 ///
 /// # Errors
 ///
-/// Devuelve un mensaje si no se puede arrancar, que es lo que ocurre cuando no
-/// hay ningún servidor gráfico al que conectarse.
+/// Devuelve un mensaje si no se puede arrancar, que es lo que ocurre cuando no hay
+/// ningún servidor gráfico al que conectarse.
 pub fn run() -> Result<(), String> {
     let app = Application::builder().application_id(APP_ID).build();
     app.connect_activate(build_ui);
-    // `run` devuelve el código de salida del bucle de la interfaz, que aquí no
-    // es un error de la aplicación.
     app.run();
     Ok(())
 }
@@ -136,52 +180,113 @@ fn build_ui(app: &Application) {
 
     let widgets = Widgets {
         header: Label::new(None),
+        open: Button::new(),
+        play: Button::new(),
+        mark_start: Button::new(),
+        mark_end: Button::new(),
         new_line: Button::new(),
         delete_line: Button::new(),
+        export: Button::new(),
         language: Button::new(),
         list: ListBox::new(),
+        position: Label::new(None),
         status: Label::new(None),
     };
 
-    // La lista va dentro de un contenedor con barra, que es lo que permite
-    // recorrerla con el teclado aunque tenga muchas líneas.
     let scroller = ScrolledWindow::builder()
         .child(&widgets.list)
         .vexpand(true)
         .build();
 
-    let toolbar = gtk::Box::new(Orientation::Horizontal, 8);
-    toolbar.append(&widgets.new_line);
-    toolbar.append(&widgets.delete_line);
-    toolbar.append(&widgets.language);
+    let media_row = gtk::Box::new(Orientation::Horizontal, 8);
+    media_row.append(&widgets.open);
+    media_row.append(&widgets.play);
+    media_row.append(&widgets.mark_start);
+    media_row.append(&widgets.mark_end);
+
+    let edit_row = gtk::Box::new(Orientation::Horizontal, 8);
+    edit_row.append(&widgets.new_line);
+    edit_row.append(&widgets.delete_line);
+    edit_row.append(&widgets.export);
+    edit_row.append(&widgets.language);
 
     let content = gtk::Box::new(Orientation::Vertical, 12);
     content.append(&widgets.header);
-    content.append(&toolbar);
+    content.append(&media_row);
+    content.append(&edit_row);
     content.append(&scroller);
+    content.append(&widgets.position);
     content.append(&widgets.status);
 
     let window = ApplicationWindow::builder()
         .application(app)
         .title("Ultra Captions")
-        .default_width(720)
-        .default_height(520)
+        .default_width(760)
+        .default_height(560)
         .child(&content)
         .build();
 
     refresh_texts(&state, &widgets);
     rebuild_rows(&state, &widgets.list);
 
-    // ── Añadir una línea ────────────────────────────────────────────────────
+    // ── Abrir un medio ──────────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.open.clone().connect_clicked(move |_| {
+            let filter = state.borrow().text("dialog-filter-media");
+            const MEDIA: [&str; 6] = ["mp4", "mkv", "mov", "mp3", "wav", "m4a"];
+            let elegido = rfd::FileDialog::new()
+                .add_filter(&filter, &MEDIA)
+                .pick_file();
+
+            if let Some(path) = elegido {
+                state.borrow_mut().open_media(path);
+                after_change(&state, &widgets);
+            }
+        });
+    }
+
+    // ── Reproducir o pausar ─────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.play.clone().connect_clicked(move |_| {
+            toggle_play(&state);
+            after_change(&state, &widgets);
+            start_tick(&state, &widgets);
+        });
+    }
+
+    // ── Marcar tiempos ──────────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.mark_start.clone().connect_clicked(move |_| {
+            mark(&state, true);
+            after_change(&state, &widgets);
+        });
+    }
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.mark_end.clone().connect_clicked(move |_| {
+            mark(&state, false);
+            after_change(&state, &widgets);
+        });
+    }
+
+    // ── Añadir y borrar líneas ──────────────────────────────────────────────
     {
         let state = Rc::clone(&state);
         let widgets = widgets.clone();
         widgets.new_line.clone().connect_clicked(move |_| {
             {
                 let mut state = state.borrow_mut();
+                let position = state.position;
                 state
                     .captions
-                    .push(CaptionEntry::new(Duration::ZERO, Duration::ZERO, ""));
+                    .push(CaptionEntry::new(position, position, ""));
                 state.selected = Some(state.captions.len() - 1);
                 let message = state.translator.plural(
                     "status-imported",
@@ -193,8 +298,6 @@ fn build_ui(app: &Application) {
             after_change(&state, &widgets);
         });
     }
-
-    // ── Borrar la línea seleccionada ────────────────────────────────────────
     {
         let state = Rc::clone(&state);
         let widgets = widgets.clone();
@@ -220,8 +323,55 @@ fn build_ui(app: &Application) {
                     None => false,
                 }
             };
-
             if did_change {
+                after_change(&state, &widgets);
+            }
+        });
+    }
+
+    // ── Exportar ────────────────────────────────────────────────────────────
+    {
+        let state = Rc::clone(&state);
+        let widgets = widgets.clone();
+        widgets.export.clone().connect_clicked(move |_| {
+            let filter = state.borrow().text("dialog-filter-srt");
+            let destino = rfd::FileDialog::new()
+                .add_filter(&filter, &["srt"])
+                .set_file_name("captions.srt")
+                .save_file();
+
+            if let Some(path) = destino {
+                let (captions, name) = {
+                    let state = state.borrow();
+                    let name = path.file_name().map_or_else(
+                        || path.display().to_string(),
+                        |name| name.to_string_lossy().into_owned(),
+                    );
+                    (state.captions.clone(), name)
+                };
+
+                let outcome = ultra_core::export(&path, &captions);
+                {
+                    let mut state = state.borrow_mut();
+                    match outcome {
+                        Ok(()) => {
+                            let count = captions.len();
+                            let message = state.translator.plural(
+                                "status-exported",
+                                count,
+                                &[("file", Arg::Text(&name))],
+                            );
+                            state.publish_status(message);
+                        }
+                        Err(error) => {
+                            let message = state.translator.format(
+                                "error-open-media",
+                                &[("error", Arg::Text(&error.to_string()))],
+                            );
+                            state.publish_urgent(message);
+                        }
+                    }
+                }
                 after_change(&state, &widgets);
             }
         });
@@ -240,8 +390,6 @@ fn build_ui(app: &Application) {
                     "language-announce",
                     &[("language", Arg::Text(next.native_name()))],
                 );
-                // El cambio de idioma sí interrumpe: el usuario acaba de pedirlo
-                // y espera oírlo.
                 state.publish_urgent(message);
             }
             refresh_texts(&state, &widgets);
@@ -275,20 +423,134 @@ fn build_ui(app: &Application) {
     window.present();
 }
 
-/// Refresca todo lo que depende del estado y anuncia lo que toque.
+/// Arranca o detiene la reproducción.
+fn toggle_play(state: &Shared) {
+    let mut state = state.borrow_mut();
+
+    if state.playing {
+        if let Some(media) = &mut state.media
+            && let Some(player) = &mut media.player
+        {
+            let _ = player.pause();
+        }
+        state.playing = false;
+        return;
+    }
+
+    let Some(media) = &mut state.media else {
+        return;
+    };
+
+    if media.player.is_none() {
+        match Player::start_on_speaker(&media.source, Duration::ZERO) {
+            Ok(player) => media.player = Some(player),
+            Err(error) => {
+                let message = state.translator.format(
+                    "error-open-media",
+                    &[("error", Arg::Text(&error.to_string()))],
+                );
+                state.publish_urgent(message);
+                return;
+            }
+        }
+    }
+
+    if let Some(player) = &mut media.player {
+        let _ = player.resume();
+    }
+    state.playing = true;
+}
+
+/// Refresca la posición mientras suena.
 ///
-/// Se llama después de cualquier cambio, y en este orden: primero la pantalla,
-/// luego el lector. Así lo que se oye siempre corresponde con lo que se ve.
+/// Se arma un latido y no un bucle: al no quedar ninguno pendiente cuando se pausa,
+/// no hay nada que pueda quedar corriendo de más.
+fn start_tick(state: &Shared, widgets: &Widgets) {
+    {
+        let state = state.borrow();
+        if !state.playing || state.ticker.is_some() {
+            return;
+        }
+    }
+
+    let state_for_tick = Rc::clone(state);
+    let widgets_for_tick = widgets.clone();
+    let id = glib::timeout_add_local(TICK, move || {
+        let finished = {
+            let mut state = state_for_tick.borrow_mut();
+            if let Some(media) = &state.media
+                && let Some(player) = &media.player
+            {
+                state.position = player.position();
+                player.is_finished()
+            } else {
+                false
+            }
+        };
+
+        let text = state_for_tick.borrow().position_text();
+        widgets_for_tick.position.set_text(&text);
+
+        if finished {
+            {
+                let mut state = state_for_tick.borrow_mut();
+                state.playing = false;
+                state.ticker = None;
+                if let Some(media) = &mut state.media {
+                    media.player = None;
+                }
+            }
+            return glib::ControlFlow::Break;
+        }
+
+        glib::ControlFlow::Continue
+    });
+
+    state.borrow_mut().ticker = Some(id);
+}
+
+/// Marca un extremo de la línea seleccionada en la posición actual.
+fn mark(state: &Shared, start: bool) {
+    let mut state = state.borrow_mut();
+
+    if state.captions.is_empty() {
+        let position = state.position;
+        state
+            .captions
+            .push(CaptionEntry::new(position, position, ""));
+        state.selected = Some(0);
+    }
+
+    let Some(index) = state.selected.filter(|index| *index < state.captions.len()) else {
+        return;
+    };
+
+    let position = state.position;
+    if start {
+        state.captions[index].start = position;
+    } else {
+        state.captions[index].end = position;
+    }
+
+    let time = ultra_core::format_timestamp(position);
+    let id = if start {
+        "status-mark-start"
+    } else {
+        "status-mark-end"
+    };
+    let message = state.translator.format(id, &[("time", Arg::Text(&time))]);
+    state.publish_status(message);
+}
+
+/// Refresca todo lo que depende del estado y anuncia lo que toque.
 fn after_change(state: &Shared, widgets: &Widgets) {
     rebuild_rows(state, &widgets.list);
+    let text = state.borrow().position_text();
+    widgets.position.set_text(&text);
     announce(state, &widgets.status);
 }
 
 /// Deja que el lector de pantalla diga lo que la política haya decidido.
-///
-/// `announce` es el anuncio por AT-SPI: habla sin mover el foco, que es
-/// justamente lo que se quiere. La urgencia de `ultra-a11y` se traduce a la de
-/// GTK, que son las mismas dos ideas con otros nombres.
 fn announce(state: &Shared, widget: &Label) {
     let Some((text, priority)) = state.borrow_mut().take_announcement() else {
         return;
@@ -308,19 +570,38 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
 
     widgets.header.set_text(&state.text("app-name"));
 
-    let label = state.text("toolbar-new-line");
-    widgets.new_line.set_label(&label);
-    let help = state.text("toolbar-new-line-help");
-    widgets
-        .new_line
-        .update_property(&[accessible::Property::Label(&help)]);
+    let pairs = [
+        (
+            &widgets.open,
+            "toolbar-open-media",
+            "toolbar-open-media-help",
+        ),
+        (&widgets.play, "play-pause", "play-pause-help"),
+        (&widgets.mark_start, "mark-start", "mark-start-help"),
+        (&widgets.mark_end, "mark-end", "mark-end-help"),
+        (
+            &widgets.new_line,
+            "toolbar-new-line",
+            "toolbar-new-line-help",
+        ),
+        (
+            &widgets.delete_line,
+            "toolbar-delete-line",
+            "toolbar-delete-line-help",
+        ),
+        (
+            &widgets.export,
+            "toolbar-export-srt",
+            "toolbar-export-srt-help",
+        ),
+    ];
 
-    let label = state.text("toolbar-delete-line");
-    widgets.delete_line.set_label(&label);
-    let help = state.text("toolbar-delete-line-help");
-    widgets
-        .delete_line
-        .update_property(&[accessible::Property::Label(&help)]);
+    for (button, label_id, help_id) in pairs {
+        let label = state.text(label_id);
+        button.set_label(&label);
+        let help = state.text(help_id);
+        button.update_property(&[accessible::Property::Label(&help)]);
+    }
 
     // El botón muestra el idioma al que cambiará, escrito en ese idioma.
     let next = state.translator.language().next();
@@ -338,6 +619,11 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
         .list
         .update_property(&[accessible::Property::Label(&captions)]);
 
+    let position = state.text("playback-position");
+    widgets
+        .position
+        .update_property(&[accessible::Property::Label(&position)]);
+
     let status = state.text("status-label");
     widgets
         .status
@@ -346,18 +632,15 @@ fn refresh_texts(state: &Shared, widgets: &Widgets) {
 
 /// Vuelve a llenar la lista con las líneas actuales.
 ///
-/// Cada fila es una etiqueta con la línea entera: principio, fin y texto. GTK
-/// saca de ahí el nombre accesible, así que el lector lee la fila completa de una
-/// vez en lugar de obligar a recorrer columnas.
+/// Todo lo que hace falta se saca del estado **antes** de tocar la lista, y el
+/// préstamo se suelta ahí: seleccionar una fila dispara el manejador de selección,
+/// que vuelve a pedir el estado, y tenerlo prestado en ese momento sería un bloqueo
+/// en tiempo de ejecución.
 fn rebuild_rows(state: &Shared, list: &ListBox) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
     }
 
-    // Todo lo que hace falta se saca del estado **antes** de tocar la lista, y
-    // el préstamo se suelta aquí: seleccionar una fila dispara el manejador de
-    // selección, que vuelve a pedir el estado, y tenerlo prestado en ese momento
-    // sería un bloqueo en tiempo de ejecución.
     let (rows, selected) = {
         let state = state.borrow();
         let rows: Vec<String> = state
