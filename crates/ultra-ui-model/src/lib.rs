@@ -477,3 +477,99 @@ pub mod support {
     /// El banco.
     pub const BANK_NAME: &str = "Raiffeisen banka";
 }
+
+/// Las teclas de la aplicación, que **dependen del idioma**.
+///
+/// No es una manía: Windows cambia los aceleradores con el idioma del sistema y manda la
+/// inicial de la palabra en ese idioma. En español «Abrir» es `Ctrl+A` y «seleccionar todo»
+/// es `Ctrl+E`; en inglés es al revés. Una aplicación en español que abriera con `Ctrl+O`
+/// sería la rara, y quien usa español lo tiene en los dedos.
+///
+/// Lo que **no** depende del idioma, y por eso no está aquí: el espacio, `Supr` —que es una
+/// tecla física y el lector dice en su idioma—, los corchetes, y `Ctrl+N`, porque «Nueva» y
+/// «New» empiezan por N en los dos.
+///
+/// Vive en el modelo, y no en cada interfaz, para decidirlo una vez y probarlo sin GTK ni
+/// WinUI: cada interfaz solo traduce un [`Chord`] a su tipo de tecla.
+pub mod shortcuts {
+    use ultra_i18n::Language;
+
+    /// Algo que la aplicación sabe hacer y que se puede pedir con el teclado.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Action {
+        /// Abrir un archivo de medios.
+        OpenMedia,
+        /// Exportar el `.srt`.
+        ExportSrt,
+        /// Llevar el foco a la lista de líneas.
+        FocusList,
+        /// Llevar el foco al texto de la línea elegida.
+        FocusText,
+    }
+
+    /// Qué tecla es, sin depender del juego de teclas de ninguna biblioteca.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Key {
+        /// Una letra, en minúscula.
+        Letter(char),
+        /// Una tecla de función: `F2` es `Function(2)`.
+        Function(u8),
+    }
+
+    /// Una tecla con sus modificadores.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct Chord {
+        pub key: Key,
+        pub control: bool,
+        pub alt: bool,
+    }
+
+    impl Chord {
+        const fn ctrl(letter: char) -> Self {
+            Self {
+                key: Key::Letter(letter),
+                control: true,
+                alt: false,
+            }
+        }
+
+        const fn ctrl_alt(letter: char) -> Self {
+            Self {
+                key: Key::Letter(letter),
+                control: true,
+                alt: true,
+            }
+        }
+
+        const fn function(number: u8) -> Self {
+            Self {
+                key: Key::Function(number),
+                control: false,
+                alt: false,
+            }
+        }
+    }
+
+    /// La tecla de una acción en un idioma.
+    ///
+    /// El idioma decide solo donde su palabra empieza por otra letra. Añadir un idioma es
+    /// añadir sus filas aquí, y la prueba que hay al lado impide que dos acciones del mismo
+    /// idioma acaben compartiendo tecla, que es el fallo que este reparto puede tener.
+    pub fn chord(language: Language, action: Action) -> Chord {
+        match (language, action) {
+            // En español manda la inicial española: Abrir y Guardar.
+            (Language::Es, Action::OpenMedia) => Chord::ctrl('a'),
+            (Language::Es, Action::ExportSrt) => Chord::ctrl('g'),
+
+            // «Otvori» y «Sačuvaj» empiezan por O y por S, así que el serbio usa las mismas
+            // que el inglés y no necesita filas propias.
+            (_, Action::OpenMedia) => Chord::ctrl('o'),
+            (_, Action::ExportSrt) => Chord::ctrl('s'),
+
+            // Ir a un sitio no depende de la palabra: «Lista» y «List» empiezan por L, y
+            // `F2` es una tecla de función.
+            (_, Action::FocusList) => Chord::ctrl_alt('l'),
+            (_, Action::FocusText) => Chord::function(2),
+        }
+    }
+}
