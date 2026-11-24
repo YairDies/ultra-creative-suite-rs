@@ -343,8 +343,9 @@ impl Component for CaptionsWindow {
             Message::Transcribe => {
                 let Some(path) = self.media.as_ref().map(|media| media.path.clone()) else {
                     // Sin medio abierto no hay nada que transcribir, y decirlo es
-                    // mejor que un botón que no hace nada.
-                    let message = self.text("status-ready");
+                    // mejor que un botón que no hace nada visible. Antes se decía
+                    // «listo», que es justo lo contrario de lo que pasa.
+                    let message = self.text("error-no-media");
                     self.set_urgent(message);
                     return;
                 };
