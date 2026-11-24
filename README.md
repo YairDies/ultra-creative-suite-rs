@@ -10,13 +10,13 @@ siete aplicaciones.
 
 ## Estado
 
-**Fases 0 a 5 terminadas, y la interfaz de Windows en marcha.** El workspace
-compila en Windows y en Linux, el núcleo de subtítulos tiene pruebas de paridad
-contra la obra original, la aplicación habla inglés, serbio latino y español, lee
-un medio con FFmpeg, sabe hablar con proveedores de IA configurables por
-dirección, clave y modelo, pregunta al sistema si hay un lector de pantalla, y
-**abre una ventana WinUI 3 con controles nativos** que ya expone nombres de
-accesibilidad. Falta la interfaz de Linux y cerrar la entrega de anuncios.
+**Fases 0 a 6 terminadas.** El workspace compila en Windows y en Linux, el núcleo
+de subtítulos tiene pruebas de paridad contra la obra original, la aplicación
+habla inglés, serbio latino y español, lee un medio con FFmpeg, sabe hablar con
+proveedores de IA configurables por dirección, clave y modelo, pregunta al
+sistema si hay un lector de pantalla, y **abre ventana en las dos plataformas**
+con controles nativos: WinUI 3 en Windows y GTK4 en Linux. Lo siguiente es la
+Fase 7, la prueba de paridad con lectores de pantalla de verdad.
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -27,7 +27,7 @@ accesibilidad. Falta la interfaz de Linux y cerrar la entrega de anuncios.
 | 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Terminada |
 | 5 | `ultra-a11y`: anuncios, detección de lector y temas | Terminada |
 | 6a | `ultra-ui-win`: ventana, lista, atajos y nombres accesibles | Terminada |
-| 6b | `ultra-ui-gtk`: la misma aplicación en Linux | Pendiente |
+| 6b | `ultra-ui-gtk`: la misma aplicación en Linux | Terminada |
 | 7 | QA de paridad con la aplicación original | Pendiente |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
 
@@ -49,18 +49,27 @@ repositorio se movió. La revisión fijada trae `automation_name`,
 `automation_help_text`, `automation_full_description`, `automation_live_setting`
 y `ElementRef::request_notification`, que es más de lo que había en la 0.100.
 
-### Lo que todavía no está verificado
+### Anuncios: qué está conectado y qué está comprobado
 
-La línea de estado está declarada como **región viva educada**, de modo que al
-cambiar su texto el lector lo anuncie sin mover el foco, y la política de
-`ultra-a11y` decide qué llega hasta ahí.
+Las dos interfaces llevan la misma política de anuncios, pero **no están en el
+mismo punto**, y conviene no confundirlos:
 
-Pero **no doy por bueno que eso funcione**: al comprobarlo con UI Automation, la
-consulta de esa propiedad devuelve «propiedad no admitida» en *todos* los
-elementos, incluidos los botones de la barra de título, así que la consulta no
-sirve para verificarlo. La comprobación de verdad es con un lector delante —
-NVDA y JAWS—, y esa es la prueba manual que ya está prevista para la Fase 7.
-Hasta entonces, esto es «declarado y compilado», no «verificado».
+* **Linux (GTK)**: GTK expone `announce`, el anuncio por AT-SPI, así que la
+  entrega está **conectada de verdad**. Está compilado y sin avisos en el flujo
+  de integración continua; oírlo con Orca es la prueba manual que queda.
+* **Windows (WinUI)**: la línea de estado está declarada como región viva
+  educada. Al intentar comprobarlo con UI Automation, la consulta de esa
+  propiedad devuelve «propiedad no admitida» en *todos* los elementos, así que
+  esa vía no sirve para verificarlo. Queda como «declarado y compilado».
+
+En los dos casos la comprobación definitiva es con un lector delante —NVDA y JAWS
+en Windows, Orca en Linux—, y esa es la prueba manual prevista para la Fase 7.
+
+Un detalle de GTK que costo un ciclo de integración continua y conviene recordar:
+gtk-rs esconde las APIs de accesibilidad detrás de características de versión,
+porque solo existen desde cierta versión de GTK. `update_property` necesita la
+4.10 y `announce` la 4.14, así que el crate activa `v4_14`. Sin eso, los métodos
+sencillamente no existen.
 
 También queda pendiente, dentro de su fase, la salida de audio
 (`cpal`/`rodio`), que es lo único que le falta a `ultra-media`.
