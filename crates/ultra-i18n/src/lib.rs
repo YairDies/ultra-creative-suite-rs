@@ -103,16 +103,31 @@ impl Language {
     ///
     /// Solo se mira el idioma principal: `sr-RS`, `sr-Latn-RS` y `sr` son todos
     /// serbio. Cualquier otra cosa cae en inglés, como en la obra original.
+    ///
+    /// Para recorrer una **lista** de preferencias hay que usar
+    /// [`Language::try_from_system_locale`]: esta función no distingue «es inglés»
+    /// de «no lo tengo», y con una lista esa diferencia importa.
     pub fn from_system_locale(tag: &str) -> Language {
+        Self::try_from_system_locale(tag).unwrap_or(Language::En)
+    }
+
+    /// Elige idioma a partir de una etiqueta, si está en el catálogo.
+    ///
+    /// Devuelve `None` cuando el idioma no es ninguno de los que hay traducidos, que
+    /// es lo que permite distinguir «el sistema está en inglés» de «el sistema está
+    /// en un idioma que no tengo». Con una sola etiqueta daba igual; con una lista de
+    /// preferencias, no: hay que poder pasar a la siguiente.
+    pub fn try_from_system_locale(tag: &str) -> Option<Language> {
         let primary = tag
             .split(['-', '_'])
             .next()
             .unwrap_or_default()
             .to_ascii_lowercase();
         match primary.as_str() {
-            "sr" => Language::Sr,
-            "es" => Language::Es,
-            _ => Language::En,
+            "en" => Some(Language::En),
+            "sr" => Some(Language::Sr),
+            "es" => Some(Language::Es),
+            _ => None,
         }
     }
 
@@ -316,7 +331,7 @@ pub fn save_language(language: Language) -> io::Result<()> {
     fs::write(path, language.code())
 }
 
-/// La configuración regional del sistema, si se puede averiguar.
+/// Las lenguas que el sistema prefiere para la interfaz, **en orden**.
 ///
 /// Se pregunta a la plataforma por su API, y **no** se miran variables de entorno:
 /// `LANG` y compañía existen en Linux y en macOS, pero Windows no las define, así que
@@ -325,14 +340,20 @@ pub fn save_language(language: Language) -> io::Result<()> {
 /// en dos de las tres plataformas y, cuando no la encontraba, caía en inglés sin
 /// decir nada.
 ///
+/// Devolver una **lista** y no un solo valor importa. En Windows el usuario tiene
+/// varias lenguas de interfaz, y la primera puede no estar traducida: si el sistema
+/// dice «francés, español» y solo se mira la primera, se acaba en inglés **teniendo
+/// español disponible**. Se recorre la lista y se usa la primera que exista.
+///
 /// En Linux se siguen mirando las variables porque ahí **son** la respuesta: no hay
 /// una llamada mejor para preguntarlo, y son las que el escritorio usa para todo lo
 /// demás.
-pub fn system_locale_tag() -> Option<String> {
+pub fn system_locale_tags() -> Vec<String> {
     #[cfg(windows)]
     {
-        if let Some(tag) = windows_locale_tag() {
-            return Some(tag);
+        let tags = windows_locale_tags();
+        if !tags.is_empty() {
+            return tags;
         }
     }
 
@@ -340,43 +361,89 @@ pub fn system_locale_tag() -> Option<String> {
         .iter()
         .filter_map(|name| std::env::var(name).ok())
         .find(|value| !value.is_empty() && value != "C" && value != "POSIX")
+        .into_iter()
+        .collect()
 }
 
-/// El idioma del usuario según Windows.
+/// La primera configuración regional que declare el sistema.
 ///
-/// `GetUserDefaultLocaleName` devuelve una etiqueta BCP-47 como `es-MX`, que es
-/// justo lo que espera [`Language::from_system_locale`].
+/// Se conserva porque es lo que se quiere cuando solo interesa saber *algo* del
+/// sistema, como en una traza. Para elegir idioma, usar [`system_locale_tags`].
+pub fn system_locale_tag() -> Option<String> {
+    system_locale_tags().into_iter().next()
+}
+
+/// Las lenguas de interfaz que prefiere el usuario, en orden.
 ///
-/// El `unsafe` es obligatorio: es una llamada al sistema. Es seguro porque se le pasa
-/// un búfer propio del tamaño que la propia Windows documenta como máximo, y se usan
-/// los caracteres que dice haber escrito, nunca más.
+/// `GetUserPreferredUILanguages` devuelve una lista como `es-MX`, `es-ES`, `en-US`:
+/// en este equipo, el español de México con el de España detrás y el inglés como
+/// último recurso. Esa lista ya viene con los respaldos resueltos por Windows, así
+/// que recorrerla en orden es exactamente lo que hay que hacer.
+///
+/// El `unsafe` es obligatorio: son llamadas al sistema. Son seguras porque se usan
+/// dos veces —la primera para preguntar el tamaño, la segunda para pedir el
+/// contenido— con un búfer propio de ese tamaño, y nunca se lee más allá.
 #[cfg(windows)]
 #[allow(unsafe_code)]
-fn windows_locale_tag() -> Option<String> {
-    use windows_sys::Win32::Globalization::GetUserDefaultLocaleName;
+fn windows_locale_tags() -> Vec<String> {
+    use windows_sys::Win32::Globalization::GetUserPreferredUILanguages;
 
-    // El nombre de una configuración regional no llega a 85 caracteres; el propio
-    // Windows documenta `LOCALE_NAME_MAX_LENGTH`. Se reserva de sobra para no tener
-    // que preguntar dos veces.
-    let mut buffer = [0u16; 85];
-    let escritos = unsafe { GetUserDefaultLocaleName(buffer.as_mut_ptr(), buffer.len() as i32) };
+    /// El identificador pide nombres de lengua, no identificadores numéricos.
+    const MUI_LANGUAGE_NAME: u32 = 0x8;
 
-    if escritos <= 0 {
-        return None;
+    let mut cuenta: u32 = 0;
+    let mut tamano: u32 = 0;
+
+    // Primera llamada: solo para saber cuánto ocupa la lista.
+    let sondeo = unsafe {
+        GetUserPreferredUILanguages(
+            MUI_LANGUAGE_NAME,
+            &raw mut cuenta,
+            std::ptr::null_mut(),
+            &raw mut tamano,
+        )
+    };
+    if sondeo == 0 || tamano == 0 {
+        return Vec::new();
     }
 
-    // `escritos` incluye el terminador, así que el texto real son los anteriores.
-    let texto = String::from_utf16_lossy(&buffer[..(escritos as usize - 1)]);
-    if texto.is_empty() { None } else { Some(texto) }
+    let mut buffer = vec![0u16; tamano as usize];
+    let listo = unsafe {
+        GetUserPreferredUILanguages(
+            MUI_LANGUAGE_NAME,
+            &raw mut cuenta,
+            buffer.as_mut_ptr(),
+            &raw mut tamano,
+        )
+    };
+    if listo == 0 {
+        return Vec::new();
+    }
+
+    // La lista viene con un terminador nulo tras cada nombre, y otro al final.
+    buffer
+        .split(|caracter| *caracter == 0)
+        .filter(|nombre| !nombre.is_empty())
+        .map(String::from_utf16_lossy)
+        .collect()
 }
 
 /// Decide el idioma de la aplicación.
 ///
-/// El orden es: lo que pida quien llama, luego lo que el usuario eligió antes,
-/// luego el idioma del sistema, y si no hay nada, inglés.
+/// El orden es: lo que pida quien llama, luego lo que el usuario eligió antes, luego
+/// **la primera lengua del sistema que esté en el catálogo**, y si no hay ninguna,
+/// inglés.
+///
+/// Se recorre la lista del sistema en orden en vez de mirar solo la primera: si el
+/// usuario prefiere un idioma que no está traducido pero tiene otro detrás que sí, se
+/// usa ese. Mirar solo la primera acababa en inglés teniendo traducción disponible.
 pub fn resolve_language(explicit: Option<Language>) -> Language {
     explicit
         .or_else(load_saved_language)
-        .or_else(|| system_locale_tag().map(|tag| Language::from_system_locale(&tag)))
+        .or_else(|| {
+            system_locale_tags()
+                .iter()
+                .find_map(|tag| Language::try_from_system_locale(tag))
+        })
         .unwrap_or(Language::En)
 }

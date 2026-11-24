@@ -62,6 +62,43 @@ fn el_idioma_del_sistema_se_pregunta_a_la_plataforma() {
     }
 }
 
+#[test]
+fn distingue_el_ingles_de_no_tener_el_idioma() {
+    // Es la diferencia que hace falta para recorrer una lista de preferencias:
+    // «inglés» es una respuesta, «no lo tengo» es otra.
+    assert_eq!(
+        Language::try_from_system_locale("en-GB"),
+        Some(Language::En),
+        "el inglés está en el catálogo"
+    );
+    assert_eq!(
+        Language::try_from_system_locale("fr-FR"),
+        None,
+        "el francés no está, y eso no es lo mismo que ser inglés"
+    );
+}
+
+#[test]
+fn se_usa_la_primera_lengua_del_sistema_que_exista() {
+    // El caso que importa, y el que motivó este cambio: el usuario prefiere un idioma
+    // que no está traducido, pero detrás tiene otro que sí. Mirar solo la primera
+    // acababa en inglés teniendo traducción disponible.
+    let preferencias = ["fr-FR", "es-ES", "en-US"];
+    let elegido = preferencias
+        .iter()
+        .find_map(|tag| Language::try_from_system_locale(tag));
+    assert_eq!(elegido, Some(Language::Es));
+
+    // Y si ninguna está, no hay elección: inglés.
+    let ninguna = ["fr-FR", "de-DE", "ja-JP"];
+    assert_eq!(
+        ninguna
+            .iter()
+            .find_map(|tag| Language::try_from_system_locale(tag)),
+        None
+    );
+}
+
 /// Extrae los identificadores de mensaje de un fichero Fluent.
 ///
 /// Basta para este propósito: en `.ftl`, un mensaje empieza en la primera
