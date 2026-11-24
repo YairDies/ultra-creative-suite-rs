@@ -132,14 +132,27 @@ se libera, el portapapeles queda apuntando a memoria liberada.
 
 ### 3. El tema
 
-Las cadenas `theme-light`, `theme-dark` y `theme-high-contrast` están en los tres idiomas
-y **no las usa nadie**. `ultra-a11y` ya detecta el tema del sistema y el alto contraste
-(`preferred_theme()`, `high_contrast()`), y la orden `ultra-captions a11y` los imprime,
-pero ninguna interfaz los aplica.
+Las cadenas `theme-light`, `theme-dark` y `theme-high-contrast` están en los tres idiomas y
+**no las usa nadie**. `ultra-a11y` ya detecta el tema del sistema y el alto contraste
+(`preferred_theme()`, `high_contrast()`), y la orden `ultra-captions a11y` los imprime, pero
+ninguna interfaz los aplica.
 
-En GTK el tema de alto contraste llega solo del sistema; en Windows hay que aplicarlo. El
-original lo comparte con el resto de la suite (claro, oscuro y alto contraste) y detecta
-el lector de pantalla para arrancar en el modo adecuado.
+**Antes de escribirlo, esto ahorra trabajo y decide el diseño.** Las dos plataformas ya
+siguen el tema del sistema sin hacer nada:
+
+- En GTK, Adwaita resuelve los colores con el tema del escritorio, incluido el alto
+  contraste.
+- En WinUI, si no se pone `RequestedTheme`, la aplicación usa los ajustes del usuario; y
+  **`RequestedTheme` se ignora cuando el usuario tiene alto contraste**, porque el sistema
+  manda ([Microsoft](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.application.requestedtheme)).
+  Si algún día se pone un override, va en la **raíz de la región**, no en un control suelto
+  ([guía de Reactor](https://microsoft.github.io/microsoft-ui-reactor/latest/styling/)).
+
+O sea que lo que falta no es «aplicar el tema»: es decidir si hace falta un **selector**
+claro/oscuro/alto contraste que pise al sistema. El original lo tiene; lo que no tiene
+sentido es un selector que no pueda ganar al alto contraste del sistema, así que si se hace,
+el alto contraste debería seguir siendo cosa del sistema. Las cadenas huérfanas se pueden
+usar para eso, o borrarse si se decide que la aplicación siga siempre al sistema.
 
 ---
 
