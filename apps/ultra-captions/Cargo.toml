@@ -16,6 +16,7 @@ path = "src/main.rs"
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-media = { workspace = true }
+ultra-ai = { workspace = true }
 
 [lints]
 workspace = true

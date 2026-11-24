@@ -13,15 +13,13 @@ repository.workspace = true
 # instalarlas en el mismo commit que añada esa dependencia.
 [dependencies]
 # Se desactivan las características por defecto, y en concreto `download_ffmpeg`.
-# Esa característica trae `ureq` y con él `ring`, que compila C y por tanto exige
-# un compilador de C en cada plataforma y en cada máquina: en una de las de
-# desarrollo `cl.exe` ni siquiera arranca (error D8050 de MSVC). Para leer audio
-# no hace falta.
+# Esa característica trae `ureq`, y con él una segunda pila de red y un proveedor
+# criptográfico que compila C. Para leer audio no hace falta ninguna de las dos
+# cosas.
 #
 # La descarga automática del binario de FFmpeg, que la aplicación original sí
-# tiene, se implementará más adelante con el mismo cliente HTTP que use la capa
-# de proveedores de IA: dos pilas de red distintas en el mismo programa son un
-# mal negocio.
+# tiene, se hará con el mismo cliente HTTP que ya usa la capa de proveedores: dos
+# pilas de red distintas en el mismo programa son un mal negocio.
 ffmpeg-sidecar = { version = "2.7.0", default-features = false }
 
 # Para leer la respuesta JSON de ffprobe. Es la misma biblioteca que necesitará

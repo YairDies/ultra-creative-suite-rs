@@ -48,11 +48,14 @@ jobs:
           cargo --version
           rustup component add rustfmt clippy
 
-      - name: Instalar FFmpeg en Linux
+      - name: Instalar lo que necesita Linux
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y ffmpeg
+          # FFmpeg, para leer medios; y las cabeceras de OpenSSL con pkg-config,
+          # que es lo que usa `native-tls` en Linux. En Windows no hace falta
+          # nada de esto, porque se apoya en el TLS del propio sistema.
+          sudo apt-get install -y ffmpeg libssl-dev pkg-config
 
       - name: Instalar FFmpeg en Windows
         if: runner.os == 'Windows'
@@ -130,3 +133,4 @@ jobs:
         run: |
           ffmpeg -y -v error -f lavfi -i sine=frequency=440:duration=1 -ar 48000 -ac 2 target/tono-de-prueba.wav
           cargo run --quiet --locked -p ultra-captions -- --lang es probe target/tono-de-prueba.wav
+          cargo run --quiet --locked -p ultra-captions -- providers

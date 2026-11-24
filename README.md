@@ -10,11 +10,12 @@ siete aplicaciones.
 
 ## Estado
 
-**Fases 0 a 3 terminadas**: el workspace compila en Windows y en Linux, el
+**Fases 0 a 4 terminadas**: el workspace compila en Windows y en Linux, el
 núcleo de subtítulos tiene pruebas de paridad contra la obra original, la
-aplicación habla inglés, serbio latino y español, y ya sabe leer un medio con
-FFmpeg: duración, formato de audio y si lleva vídeo. Lo siguiente es la Fase 4
-(`ultra-ai`).
+aplicación habla inglés, serbio latino y español, lee un medio con FFmpeg
+(duración, formato de audio y si lleva vídeo) y sabe hablar con proveedores de
+IA configurables por dirección, clave y modelo. Lo siguiente es la Fase 5
+(`ultra-a11y`), que es la que hace que NVDA, JAWS y Orca lean la aplicación.
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -22,16 +23,17 @@ FFmpeg: duración, formato de audio y si lleva vídeo. Lo siguiente es la Fase 4
 | 1 | `ultra-core`: modelo y formato SRT | Terminada |
 | 2 | `ultra-i18n`: Fluent + ICU4X (`en-US`, `sr-Latn`, `es`) | Terminada |
 | 3 | `ultra-media`: duración, decodificación y búsqueda con FFmpeg | Terminada |
-| 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Siguiente |
-| 5 | `ultra-a11y`: UIA en Windows, AT-SPI en Linux | Pendiente |
+| 4 | `ultra-ai`: proveedores configurables por BaseUrl + clave + modelo | Terminada |
+| 5 | `ultra-a11y`: UIA en Windows, AT-SPI en Linux | Siguiente |
 | 6 | `ultra-ui-win` (windows-reactor) y `ultra-ui-gtk` (gtk4-rs) | Pendiente |
 | 7 | QA de paridad con la aplicación original | Pendiente |
 | 8 | Empaquetado (MSIX / Flatpak) | Pendiente |
 
-La salida de audio (`cpal`/`rodio`) queda para el paso siguiente dentro de la
-misma fase: la decodificación ya entrega muestras, y lo que falta es
-reproducirlas. Los crates de las fases 4 a 6 existen con su documentación y su
-frontera escritas, pero todavía sin código.
+Quedan dos cosas para el paso siguiente dentro de sus fases: la salida de audio
+(`cpal`/`rodio`), que es lo único que le falta a `ultra-media` una vez que la
+decodificación ya entrega muestras, y la interfaz de ajustes de proveedores. Los
+crates de las fases 5 y 6 existen con su documentación y su frontera escritas,
+pero todavía sin código.
 
 ## Estructura
 
@@ -67,6 +69,7 @@ la interfaz todavía no existe:
 ```sh
 cargo run -p ultra-captions -- srt roundtrip entrada.srt salida.srt
 cargo run -p ultra-captions -- probe entrevista.mp4
+cargo run -p ultra-captions -- providers
 cargo run -p ultra-captions -- lang list
 cargo run -p ultra-captions -- lang show es
 ```
@@ -99,6 +102,22 @@ es lo que hace la integración continua.
 - **i18n**: los mensajes viven en ficheros Fluent (`.ftl`) con identificadores
   reales, no con el texto en inglés como clave. Assumimos divergencia con la
   localización en JSON que la obra original está preparando.
+- **Proveedores de IA**: un trait propio con dos operaciones —transcribir y
+  conversar— y tres implementaciones. Un solo cliente «compatible con OpenAI»
+  cubre OpenAI, Groq, Mistral, Token Harbor y cualquier servicio propio, porque
+  lo único que cambia es la dirección, la clave y el modelo, que es justo lo que
+  se configura. Anthropic va aparte: no comparte ni el formato de los mensajes
+  ni las cabeceras, y no ofrece transcripción de audio.
+
+  Las claves **no** se guardan en ningún fichero de configuración: van al almacén
+  de credenciales del sistema, el Administrador de credenciales en Windows y el
+  servicio de secretos del escritorio en Linux.
+- **TLS del sistema**: se usa `native-tls` en lugar de `rustls` por dos motivos.
+  Aprovecha el almacén de certificados del propio sistema, que es lo que
+  necesita quien trabaja detrás de un proxy corporativo o con una autoridad de
+  certificación propia, justo el caso de un servicio autoalojado; y en Windows no
+  compila nada de C, mientras que el proveedor criptográfico de `rustls` sí lo
+  hace. El precio es que en Linux hace falta OpenSSL, que ya está en el sistema.
 - **Interfaz**: `native-windows-gui` queda descartado por no tener
   mantenimiento; se usa `windows-reactor` sobre controles nativos WinUI 3.
 

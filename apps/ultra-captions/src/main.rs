@@ -20,6 +20,7 @@ Ultra Captions RS
 Uso:
   ultra-captions [--lang <código>] srt roundtrip <entrada.srt> <salida.srt>
   ultra-captions [--lang <código>] probe <archivo de medios>
+  ultra-captions [--lang <código>] providers
   ultra-captions [--lang <código>] lang list
   ultra-captions [--lang <código>] lang show <código>
 
@@ -50,6 +51,7 @@ fn main() -> ExitCode {
     match rest.split_first() {
         Some((command, args)) if command == "srt" => run_srt(&translator, args),
         Some((command, args)) if command == "probe" => run_probe(&translator, args),
+        Some((command, _)) if command == "providers" => run_providers(),
         Some((command, args)) if command == "lang" => run_lang(args),
         Some((command, _)) if matches!(command.as_str(), "help" | "--help" | "-h") => {
             print!("{USAGE}");
@@ -208,6 +210,41 @@ fn run_probe(translator: &Translator, args: &[String]) -> ExitCode {
         })
     );
 
+    ExitCode::SUCCESS
+}
+
+/// Muestra los proveedores disponibles y cómo quedan configurados.
+///
+/// Es un diagnóstico: sirve para comprobar de un vistazo qué dirección y qué
+/// modelos hay puestos, sin abrir la interfaz y **sin enseñar ninguna clave**,
+/// que no vive aquí sino en el almacén del sistema.
+fn run_providers() -> ExitCode {
+    println!("proveedores:");
+    for kind in ultra_ai::ProviderKind::ALL {
+        let config = ultra_ai::ProviderConfig::for_kind(kind);
+        println!(
+            "  {:<9} transcribe={} clave={} direccion={}",
+            kind.code(),
+            kind.can_transcribe(),
+            kind.needs_key(),
+            if config.base_url.is_empty() {
+                "-"
+            } else {
+                config.base_url.as_str()
+            },
+        );
+        if let Some(endpoint) = config.transcription_endpoint() {
+            println!("            transcripcion: {endpoint}");
+        }
+        let problems = config.problems();
+        if !problems.is_empty() {
+            println!("            avisos: {}", problems.join("; "));
+        }
+    }
+    println!(
+        "whisper local disponible: {}",
+        ultra_ai::whisper_available()
+    );
     ExitCode::SUCCESS
 }
 
