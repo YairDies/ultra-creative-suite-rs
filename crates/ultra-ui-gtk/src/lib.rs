@@ -437,25 +437,39 @@ fn toggle_play(state: &Shared) {
         return;
     }
 
-    let Some(media) = &mut state.media else {
+    if state.media.is_none() {
         return;
-    };
-
-    if media.player.is_none() {
-        match Player::start_on_speaker(&media.source, Duration::ZERO) {
-            Ok(player) => media.player = Some(player),
-            Err(error) => {
-                let message = state.translator.format(
-                    "error-open-media",
-                    &[("error", Arg::Text(&error.to_string()))],
-                );
-                state.publish_urgent(message);
-                return;
-            }
-        }
     }
 
-    if let Some(player) = &mut media.player {
+    // El préstamo del medio vive solo dentro de este bloque, y el motivo del fallo
+    // se saca como dato. Componer el mensaje ahí dentro pediría el traductor del
+    // estado mientras el medio sigue prestado, y el compilador no lo permite.
+    let failure = {
+        let media = state.media.as_mut().expect("ya se comprobó que hay medio");
+        if media.player.is_none() {
+            match Player::start_on_speaker(&media.source, Duration::ZERO) {
+                Ok(player) => {
+                    media.player = Some(player);
+                    None
+                }
+                Err(error) => Some(error.to_string()),
+            }
+        } else {
+            None
+        }
+    };
+
+    if let Some(detail) = failure {
+        let message = state
+            .translator
+            .format("error-open-media", &[("error", Arg::Text(&detail))]);
+        state.publish_urgent(message);
+        return;
+    }
+
+    if let Some(media) = &mut state.media
+        && let Some(player) = &mut media.player
+    {
         let _ = player.resume();
     }
     state.playing = true;
