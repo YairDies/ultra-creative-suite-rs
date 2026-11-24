@@ -2761,6 +2761,7 @@ dependencies = [
  "ultra-media",
  "ultra-ui-model",
  "windows-reactor",
+ "windows-sys",
 ]
 
 [[package]]

@@ -40,6 +40,16 @@ ultra-ui-model = { workspace = true }
 # en Windows no compila C.
 rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
 
+# El portapapeles del sistema, para el botón de copiar el número de cuenta de la guía de
+# apoyo. Se pide la misma versión que ya usa `ultra-a11y`, así que no entra ninguna crate
+# nueva en el candado ni cambia el `cargo-sources.json` del Flatpak: solo se añaden
+# características.
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+] }
+
 [dependencies]
 
 [lints]

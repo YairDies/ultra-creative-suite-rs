@@ -99,10 +99,11 @@ Lo que sí se comprobó, y sirve para la próxima:
   `accepts_return` y `text_wrapping` tienen que ir **antes** de `text`: al revés, una caja
   de varias líneas se queda con la primera y pierde el resto (windows-rs #5358).
 
-### 2. El botón de copiar el número de cuenta
+### 2. El botón de copiar el número de cuenta — **hecho**
 
-En GTK se copia con el portapapeles de GTK, sin dependencias. En Windows hace falta la
-API del sistema. **No hace falta añadir ninguna crate nueva**: `windows-sys` 0.61.2 ya
+En GTK lo hace el portapapeles de GTK, sin dependencias. En Windows está en
+`crates/ultra-ui-win/src/clipboard.rs`, sobre `windows-sys`. Lo que sigue es lo que hizo
+falta saber; se deja escrito porque la parte delicada no es el código, es la regla. **No hace falta añadir ninguna crate nueva**: `windows-sys` 0.61.2 ya
 está en `Cargo.lock` (lo usa `ultra-a11y`), así que basta con pedir las características
 en `ultra-ui-win` y no cambia el `cargo-sources.json` del Flatpak:
 

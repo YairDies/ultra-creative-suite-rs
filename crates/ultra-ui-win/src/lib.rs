@@ -27,6 +27,8 @@
 
 #![cfg(windows)]
 
+mod clipboard;
+
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -79,8 +81,11 @@ enum Message {
     CycleLanguage,
     /// Abrir el diálogo «Acerca de».
     OpenAbout,
-    /// Se ha cerrado el diálogo «Acerca de», por donde sea.
-    CloseAbout,
+    /// Se ha cerrado el diálogo «Acerca de», y con qué resultado.
+    ///
+    /// `Primary` es el botón de copiar el número de cuenta; el resto —el botón de cerrar,
+    /// `None` y el clic fuera— es cerrar sin más.
+    AboutClosed(ContentDialogResult),
     /// Abrir una dirección de la guía de apoyo en el navegador.
     ///
     /// Lleva la dirección en el mensaje porque son constantes: así hay un solo manejador
@@ -395,7 +400,18 @@ impl Component for CaptionsWindow {
             }
 
             Message::OpenAbout => self.about_open = true,
-            Message::CloseAbout => self.about_open = false,
+            Message::AboutClosed(result) => {
+                self.about_open = false;
+                // El botón de copiar del diálogo. Se copia **sin guiones**, que es lo que
+                // una aplicación bancaria acepta al pegar; lo que se anuncia lleva los
+                // guiones, porque es el número tal como se enseña.
+                if result == ContentDialogResult::Primary
+                    && clipboard::copy_to_clipboard(support::BANK_ACCOUNT_DIGITS)
+                {
+                    self.document.announce_account_copied();
+                    self.sync_status();
+                }
+            }
             // Con `explorer.exe` y no con `ShellExecute`, y no es un capricho: es lo que
             // hace la aplicación original, porque `explorer` entrega el enlace al
             // navegador a nivel de usuario y eso sigue funcionando cuando el programa
@@ -696,9 +712,10 @@ impl Component for CaptionsWindow {
                 enlaces,
             )))
             .is_open(self.about_open)
+            .primary_button_text(texts.support_copy_account.clone())
             .close_button_text(texts.close.clone())
             .default_button(ContentDialogButton::Close)
-            .on_closed(context.callback(|_| Message::CloseAbout));
+            .on_closed(context.callback(Message::AboutClosed));
 
         let content = Grid::new()
             .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
