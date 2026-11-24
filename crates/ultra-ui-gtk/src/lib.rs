@@ -490,34 +490,40 @@ fn start_tick(state: &Shared, widgets: &Widgets) {
     let state_for_tick = Rc::clone(state);
     let widgets_for_tick = widgets.clone();
     let id = glib::timeout_add_local(TICK, move || {
-        let finished = {
-            let mut state = state_for_tick.borrow_mut();
-            if let Some(media) = &state.media
-                && let Some(player) = &media.player
-            {
-                state.position = player.position();
-                player.is_finished()
-            } else {
-                false
+        // Se lee y se escribe en dos pasos, con el préstamo cerrado entre uno y
+        // otro: leer la posición pide el estado prestado y escribirla lo pide
+        // prestado para cambiarlo, así que no pueden estar a la vez.
+        let (position, finished) = {
+            let state = state_for_tick.borrow();
+            match &state.media {
+                Some(media) => match &media.player {
+                    Some(player) => (player.position(), player.is_finished()),
+                    None => (state.position, false),
+                },
+                None => (state.position, false),
             }
         };
 
-        let text = state_for_tick.borrow().position_text();
-        widgets_for_tick.position.set_text(&text);
-
-        if finished {
-            {
-                let mut state = state_for_tick.borrow_mut();
+        {
+            let mut state = state_for_tick.borrow_mut();
+            state.position = position;
+            if finished {
                 state.playing = false;
                 state.ticker = None;
                 if let Some(media) = &mut state.media {
                     media.player = None;
                 }
             }
-            return glib::ControlFlow::Break;
         }
 
-        glib::ControlFlow::Continue
+        let text = state_for_tick.borrow().position_text();
+        widgets_for_tick.position.set_text(&text);
+
+        if finished {
+            glib::ControlFlow::Break
+        } else {
+            glib::ControlFlow::Continue
+        }
     });
 
     state.borrow_mut().ticker = Some(id);
