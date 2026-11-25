@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Hindi (hi).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Los plurales mantienen la estructura inglesa (one/other) y en hindi esa estructura es la correcta (CLDR: one, other), así que no queda ninguna forma pendiente.
+
+app-name = Ultra Captions
+app-description = एक सुलभ उपशीर्षक संपादक, जो स्थानीय Whisper से स्वचालित ट्रांसक्रिप्शन और कीबोर्ड से समय तय करने की सुविधा जोड़ता है। सुलभ सॉफ़्टवेयर की Ultra श्रृंखला का हिस्सा।
+
+status-ready = तैयार।
+status-loaded = लोड किया गया: { $file }
+status-mark-start = { $time } पर शुरुआत चिह्नित की गई।
+status-mark-end = { $time } पर अंत चिह्नित किया गया।
+status-transcribing = Whisper से ट्रांसक्राइब किया जा रहा है — बड़ी फ़ाइलों में इसमें समय लग सकता है…
+status-transcription-failed = ट्रांसक्रिप्शन विफल: { $error }
+
+status-transcription-done = { $count ->
+    [one] ट्रांसक्रिप्शन पूरा: { $count_text } पंक्ति। समय जाँचें और ज़रूरत के मुताबिक ठीक करें।
+   *[other] ट्रांसक्रिप्शन पूरा: { $count_text } पंक्तियाँ। समय जाँचें और ज़रूरत के मुताबिक ठीक करें।
+}
+
+status-imported = { $count ->
+    [one] { $file } से { $count_text } पंक्ति आयात की गई।
+   *[other] { $file } से { $count_text } पंक्तियाँ आयात की गईं।
+}
+
+status-exported = { $count ->
+    [one] { $file } में { $count_text } पंक्ति निर्यात की गई।
+   *[other] { $file } में { $count_text } पंक्तियाँ निर्यात की गईं।
+}
+
+error-whisper-not-found = Whisper नहीं मिला। इसे इस तरह इंस्टॉल करें: pip install openai-whisper (Python और ffmpeg चाहिए)।
+error-whisper-start = Whisper की प्रक्रिया शुरू नहीं हो सकी।
+error-whisper-no-output = Whisper खत्म हुआ, लेकिन कोई .srt फ़ाइल नहीं बनी।
+error-open-media = फ़ाइल नहीं खोली जा सकी: { $error }
+
+toolbar-open-media = मीडिया खोलें...
+toolbar-open-media-help = मीडिया फ़ाइल खोलें
+toolbar-transcribe = Whisper से ट्रांसक्राइब करें
+toolbar-transcribe-help = Whisper से मीडिया ट्रांसक्राइब करें
+toolbar-import-srt = .srt आयात करें
+toolbar-import-srt-help = SRT फ़ाइल आयात करें
+toolbar-export-srt = .srt निर्यात करें
+toolbar-export-srt-help = SRT फ़ाइल निर्यात करें
+toolbar-new-line = नई पंक्ति (Ctrl+N)
+toolbar-new-line-help = नई उपशीर्षक पंक्ति जोड़ें
+toolbar-delete-line = पंक्ति हटाएँ
+toolbar-delete-line-help = चयनित उपशीर्षक पंक्ति हटाएँ
+
+list-captions = उपशीर्षक पंक्तियाँ
+column-start = शुरुआत
+column-end = अंत
+column-text = पाठ
+
+caption-row-label = { $start } से { $end } तक: { $text }
+
+detail-selected-line = चयनित पंक्ति
+detail-text-label = पाठ:
+detail-text-help = चयनित पंक्ति का उपशीर्षक पाठ
+detail-start-label = शुरुआत:
+detail-end-label = अंत:
+
+mark-start = वर्तमान स्थिति पर शुरुआत चिह्नित करें ( [ )
+mark-start-help = वर्तमान प्लेबैक स्थिति पर शुरुआत का समय चिह्नित करें
+mark-end = वर्तमान स्थिति पर अंत चिह्नित करें ( ] )
+mark-end-help = वर्तमान प्लेबैक स्थिति पर अंत का समय चिह्नित करें
+
+play-pause = चलाएँ / रोकें (स्पेस)
+play-pause-help = प्लेबैक चलाएँ या रोकें
+playback-position = प्लेबैक स्थिति
+
+dialog-filter-media = मीडिया फ़ाइलें
+dialog-filter-srt = SubRip उपशीर्षक
+dialog-filter-all = सभी फ़ाइलें
+
+about = बारे में
+about-window-title = Ultra Captions के बारे में
+about-close = बारे में संवाद बंद करें
+close = बंद करें
+about-created-by = निर्माता: Demir Ajvazi
+about-version = संस्करण 0.1 (शुरुआती ढाँचा)
+about-description = एक सुलभ उपशीर्षक संपादक: Whisper से स्वचालित ट्रांसक्रिप्शन और कीबोर्ड से समय निर्धारण। सुलभ कार्यक्रमों की Ultra श्रृंखला का हिस्सा।
+about-copyright = © 2026 Demir Ajvazi
+about-license = लाइसेंस: GPL-3.0
+
+language-announce = भाषा: { $language }
+language-switch = इंटरफ़ेस को { $language } में बदलें
+status-label = स्थिति
+
+support-title = इस परियोजना का समर्थन कैसे करें
+support-open-kofi = Ko-fi खोलें
+support-open-sponsors = GitHub Sponsors खोलें
+support-copy-account = बैंक खाता संख्या कॉपी करें
+support-intro = { $app } मुफ़्त है और मुफ़्त रहेगा। अगर यह आपके काम आता है और आप इसके विकास में मदद करना चाहें, तो तीन तरीके हैं। आपका सहयोग पूरी Ultra श्रृंखला के लिए जाता है, सिर्फ़ इस एक ऐप के लिए नहीं।
+support-kofi = 1. KO-FI पर कार्ड से (खाता ज़रूरी नहीं — सबसे आसान)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi खोलें दबाएँ, राशि लिखें, Donate दबाएँ और अपने कार्ड (Visa या Mastercard, क्रेडिट या डेबिट) या PayPal से भुगतान करें। खाता बनाने की ज़रूरत नहीं।
+support-sponsors = 2. GITHUB SPONSORS (मासिक या एक बार)
+    https://github.com/sponsors/demirajvazi10-max
+    उन लोगों के लिए जिनका GitHub खाता है (या बनाना चाहते हैं — यह मुफ़्त है)। भुगतान सामान्य कार्ड से होता है, PayPal की ज़रूरत नहीं। GitHub Sponsors खोलें दबाएँ, साइन इन करें, मासिक राशि या एक बार का भुगतान चुनें, कार्ड की जानकारी भरें और पुष्टि करें (आपका बैंक ऐप में या SMS कोड से पुष्टि माँग सकता है)। मासिक सहयोग कभी भी GitHub की सेटिंग्स में बंद किया जा सकता है (Settings > Billing and licensing)।
+support-bank = 3. सर्बिया से बैंक ट्रांसफ़र
+    प्राप्तकर्ता: Demir Ajvazi
+    खाता: 265-0000006185877-28
+    बैंक: Raiffeisen banka
+    उद्देश्य: Donation for Ultra apps
+    यह घरेलू ट्रांसफ़र के लिए है; अंतरराष्ट्रीय (SWIFT) ट्रांसफ़र में शुल्क अक्सर छोटे दान से ज़्यादा होता है, इसलिए विदेश से Ko-fi बेहतर है।
+support-thanks = आप मुफ़्त में भी मदद कर सकते हैं: ऐप के बारे में दूसरों को बताएँ, समस्याएँ बताएँ, या GitHub पर प्रोजेक्ट को स्टार दें। धन्यवाद!
+status-account-copied = खाता संख्या कॉपी की गई: { $account }
+
+settings-title = AI प्रदाता
+settings-base-url = बेस URL
+settings-api-key = API कुंजी
+settings-model = मॉडल
+settings-provider-local-whisper = स्थानीय Whisper (कुंजी की ज़रूरत नहीं)
+settings-save = सेटिंग्स सहेजें
+settings-hint = स्थानीय Whisper इस्तेमाल करने के लिए पता खाली छोड़ दें।
+status-settings-saved = सेटिंग्स सहेजी गईं।
+status-line-count = { $count ->
+    [one] { $count_text } उपशीर्षक पंक्ति
+   *[other] { $count_text } उपशीर्षक पंक्तियाँ
+}
+error-missing-key = रिमोट प्रदाता के लिए API कुंजी चाहिए।
+error-settings = सेटिंग्स सहेजी नहीं जा सकीं: { $error }
+error-no-media = कोई मीडिया फ़ाइल खुली नहीं है।
+
+media-info = { $file } की मीडिया जानकारी
+media-duration = अवधि: { $duration }
+media-no-duration = अवधि: अज्ञात
+media-audio = ऑडियो: { $channels } चैनल, { $rate } Hz
+media-no-audio = कोई ऑडियो ट्रैक नहीं
+media-has-video = वीडियो ट्रैक: मौजूद
+media-no-video = वीडियो ट्रैक: अनुपस्थित
