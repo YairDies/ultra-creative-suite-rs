@@ -1,0 +1,134 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Bosnian (bs).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Plurales con estructura inglesa (one/other). El bosnio tiene tres formas (one/few/other), así
+# que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan imperfectos:
+# se leerá la forma de «other» donde tocaría la de «few». Las formas eslavas (few) son mejora
+# futura.
+
+app-name = Ultra Captions
+app-description = Dostupan uređivač titlova koji spaja automatsku transkripciju lokalnim Whisperom sa postavljanjem vremena sa tastature. Dio porodice Ultra dostupnih programa.
+
+status-ready = Spremno.
+status-loaded = Učitano: { $file }
+status-mark-start = Početak označen u { $time }.
+status-mark-end = Kraj označen u { $time }.
+status-transcribing = Transkripcija Whisperom u toku — kod dugih datoteka može potrajati…
+status-transcription-failed = Transkripcija nije uspjela: { $error }
+
+status-transcription-done = { $count ->
+    [one] Transkripcija je gotova: { $count_text } red. Provjeri i po potrebi prilagodi vremena.
+   *[other] Transkripcija je gotova: { $count_text } redova. Provjeri i po potrebi prilagodi vremena.
+}
+
+status-imported = { $count ->
+    [one] Uvezen { $count_text } red iz { $file }.
+   *[other] Uvezeno { $count_text } redova iz { $file }.
+}
+
+status-exported = { $count ->
+    [one] Izvezen { $count_text } red u { $file }.
+   *[other] Izvezeno { $count_text } redova u { $file }.
+}
+
+error-whisper-not-found = Whisper nije pronađen. Instaliraj ga sa: pip install openai-whisper (potrebni su Python + ffmpeg).
+error-whisper-start = Proces Whispera se nije mogao pokrenuti.
+error-whisper-no-output = Whisper je završio, ali nije napravio .srt datoteku.
+error-open-media = Datoteku nije moguće otvoriti: { $error }
+
+toolbar-open-media = Otvori medij...
+toolbar-open-media-help = Otvori medijsku datoteku
+toolbar-transcribe = Transkribiraj Whisperom
+toolbar-transcribe-help = Transkribiraj medij Whisperom
+toolbar-import-srt = Uvezi .srt
+toolbar-import-srt-help = Uvezi SRT datoteku
+toolbar-export-srt = Izvezi .srt
+toolbar-export-srt-help = Izvezi SRT datoteku
+toolbar-new-line = Novi red (Ctrl+N)
+toolbar-new-line-help = Dodaj novi red titlova
+toolbar-delete-line = Izbriši red
+toolbar-delete-line-help = Izbriši odabrani red titlova
+
+list-captions = Redovi titlova
+column-start = Početak
+column-end = Kraj
+column-text = Tekst
+
+caption-row-label = od { $start } do { $end }: { $text }
+
+detail-selected-line = Odabrani red
+detail-text-label = Tekst:
+detail-text-help = Tekst titlova odabranog reda
+detail-start-label = Početak:
+detail-end-label = Kraj:
+
+mark-start = Označi početak na trenutnoj poziciji ( [ )
+mark-start-help = Označi vrijeme početka na trenutnoj poziciji reprodukcije
+mark-end = Označi kraj na trenutnoj poziciji ( ] )
+mark-end-help = Označi vrijeme kraja na trenutnoj poziciji reprodukcije
+
+play-pause = Reprodukuj / Pauza (Razmaknica)
+play-pause-help = Reprodukuj ili pauziraj
+playback-position = Pozicija reprodukcije
+
+dialog-filter-media = Medijske datoteke
+dialog-filter-srt = Titlovi SubRip
+dialog-filter-all = Sve datoteke
+
+about = O programu
+about-window-title = O programu Ultra Captions
+about-close = Zatvori prozor O programu
+close = Zatvori
+about-created-by = Napravio Demir Ajvazi
+about-version = Verzija 0.1 (rani kostur)
+about-description = Dostupan uređivač titlova: automatska transkripcija Whisperom i postavljanje vremena sa tastature. Dio porodice Ultra dostupnih programa.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licenca: GPL-3.0
+
+language-announce = Jezik: { $language }
+language-switch = Prebaci interfejs na { $language }
+status-label = Stanje
+
+support-title = Kako podržati ovaj projekat
+support-open-kofi = Otvori Ko-fi
+support-open-sponsors = Otvori GitHub Sponsors
+support-copy-account = Kopiraj broj bankovnog računa
+support-intro = { $app } je besplatan i takav će ostati. Ako vam pomaže i želite podržati razvoj, postoje tri načina. Vaša podrška ide cijeloj porodici Ultra, ne samo ovom programu.
+support-kofi = 1. KARTOM NA KO-FI (račun nije potreban — najjednostavnije)
+    https://ko-fi.com/ultracreativesuite
+    Pritisnite Otvori Ko-fi, upišite iznos, pritisnite Donate i platite karticom (Visa ili Mastercard, kreditna ili debitna) ili preko PayPala. Račun nije potreban.
+support-sponsors = 2. GITHUB SPONSORS (mjesečno ili jednokratno)
+    https://github.com/sponsors/demirajvazi10-max
+    Za one koji imaju GitHub račun (ili ga žele otvoriti — besplatno je). Plaća se običnom karticom, bez PayPala. Pritisnite Otvori GitHub Sponsors, prijavite se, odaberite mjesečni iznos ili jednokratno plaćanje, unesite podatke kartice i potvrdite (banka može zatražiti potvrdu u svojoj aplikaciji ili SMS kodom). Mjesečna podrška može se zaustaviti u svakom trenutku u GitHub postavkama (Settings > Billing and licensing).
+support-bank = 3. BANKOVNI PRENOS IZ SRBIJE
+    Primalac: Demir Ajvazi
+    Račun: 265-0000006185877-28
+    Banka: Raiffeisen banka
+    Svrha: Donation for Ultra apps
+    Za domaće prenose; međunarodni (SWIFT) prenosi često u naknadama koštaju više nego što vrijedi mala donacija, pa je iz inostranstva Ko-fi bolji izbor.
+support-thanks = Možete pomoći i besplatno: recite drugima za program, prijavite probleme ili dajte projektu zvjezdicu na GitHubu. Hvala!
+status-account-copied = Broj računa kopiran: { $account }
+
+settings-title = AI provajderi
+settings-base-url = Osnovni URL
+settings-api-key = API ključ
+settings-model = Model
+settings-provider-local-whisper = Lokalni Whisper (ključ nije potreban)
+settings-save = Sačuvaj postavke
+settings-hint = Ostavite adresu praznom za lokalni Whisper.
+status-settings-saved = Postavke sačuvane.
+status-line-count = { $count ->
+    [one] { $count_text } red titlova
+   *[other] { $count_text } redova titlova
+}
+error-missing-key = Udaljeni provajder treba API ključ.
+error-settings = Postavke nije moguće sačuvati: { $error }
+error-no-media = Nijedna medijska datoteka nije otvorena.
+
+media-info = Podaci o mediju { $file }
+media-duration = Trajanje: { $duration }
+media-no-duration = Trajanje: nepoznato
+media-audio = Zvuk: { $channels } kanala na { $rate } Hz
+media-no-audio = Nema audio staze
+media-has-video = Video staza: ima
+media-no-video = Video staza: nema

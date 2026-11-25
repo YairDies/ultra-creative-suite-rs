@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Bulgarian (bg).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Los plurales mantienen la estructura inglesa (one/other), que es la correcta en búlgaro (CLDR: one, other).
+
+app-name = Ultra Captions
+app-description = Достъпен редактор на субтитри, който съчетава автоматично транскрибиране с локален Whisper и задаване на времената от клавиатурата. Част от семейството Ultra достъпни програми.
+
+status-ready = Готово.
+status-loaded = Заредено: { $file }
+status-mark-start = Началото е отбелязано в { $time }.
+status-mark-end = Краят е отбелязан в { $time }.
+status-transcribing = Транскрибиране с Whisper — при дълги файлове може да отнеме време…
+status-transcription-failed = Транскрибирането не успя: { $error }
+
+status-transcription-done = { $count ->
+    [one] Транскрибирането е готово: { $count_text } ред. Проверете и коригирайте времената при нужда.
+   *[other] Транскрибирането е готово: { $count_text } реда. Проверете и коригирайте времената при нужда.
+}
+
+status-imported = { $count ->
+    [one] Импортиран е { $count_text } ред от { $file }.
+   *[other] Импортирани са { $count_text } реда от { $file }.
+}
+
+status-exported = { $count ->
+    [one] Експортиран е { $count_text } ред в { $file }.
+   *[other] Експортирани са { $count_text } реда в { $file }.
+}
+
+error-whisper-not-found = Whisper не е намерен. Инсталирайте го с: pip install openai-whisper (нужни са Python + ffmpeg).
+error-whisper-start = Процесът на Whisper не можа да бъде стартиран.
+error-whisper-no-output = Whisper приключи, но не създаде файл .srt.
+error-open-media = Файлът не можа да бъде отворен: { $error }
+
+toolbar-open-media = Отвори медия...
+toolbar-open-media-help = Отвори медиен файл
+toolbar-transcribe = Транскрибирай с Whisper
+toolbar-transcribe-help = Транскрибирай медията с Whisper
+toolbar-import-srt = Импорт на .srt
+toolbar-import-srt-help = Импортирай SRT файл
+toolbar-export-srt = Експорт на .srt
+toolbar-export-srt-help = Експортирай SRT файл
+toolbar-new-line = Нов ред (Ctrl+N)
+toolbar-new-line-help = Добави нов ред субтитри
+toolbar-delete-line = Изтрий реда
+toolbar-delete-line-help = Изтрий избрания ред субтитри
+
+list-captions = Редове субтитри
+column-start = Начало
+column-end = Край
+column-text = Текст
+
+caption-row-label = от { $start } до { $end }: { $text }
+
+detail-selected-line = Избран ред
+detail-text-label = Текст:
+detail-text-help = Текст на субтитрите от избрания ред
+detail-start-label = Начало:
+detail-end-label = Край:
+
+mark-start = Отбележи начало в текущата позиция ( [ )
+mark-start-help = Отбележи началното време в текущата позиция на възпроизвеждане
+mark-end = Отбележи край в текущата позиция ( ] )
+mark-end-help = Отбележи крайното време в текущата позиция на възпроизвеждане
+
+play-pause = Възпроизведи / Пауза (Интервал)
+play-pause-help = Възпроизведи или постави на пауза
+playback-position = Позиция на възпроизвеждане
+
+dialog-filter-media = Медийни файлове
+dialog-filter-srt = Субтитри SubRip
+dialog-filter-all = Всички файлове
+
+about = Относно
+about-window-title = Относно Ultra Captions
+about-close = Затвори прозореца „Относно“
+close = Затвори
+about-created-by = Създадено от Demir Ajvazi
+about-version = Версия 0.1 (ранна рамка)
+about-description = Достъпен редактор на субтитри: автоматично транскрибиране с Whisper и задаване на времената от клавиатурата. Част от семейството Ultra достъпни програми.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Лиценз: GPL-3.0
+
+language-announce = Език: { $language }
+language-switch = Превключи интерфейса на { $language }
+status-label = Състояние
+
+support-title = Как да подкрепите този проект
+support-open-kofi = Отвори Ko-fi
+support-open-sponsors = Отвори GitHub Sponsors
+support-copy-account = Копирай номера на банковата сметка
+support-intro = { $app } е безплатна и ще остане безплатна. Ако ви помага и искате да подкрепите развитието ѝ, има три начина. Подкрепата ви отива за цялото семейство Ultra, не само за тази програма.
+support-kofi = 1. С КАРТА В KO-FI (не е нужен профил — най-лесно)
+    https://ko-fi.com/ultracreativesuite
+    Натиснете Отвори Ko-fi, въведете сума, натиснете Donate и платете с карта (Visa или Mastercard, кредитна или дебитна) или чрез PayPal. Не е нужен профил.
+support-sponsors = 2. GITHUB SPONSORS (месечно или еднократно)
+    https://github.com/sponsors/demirajvazi10-max
+    За тези с профил в GitHub (или които искат да си направят — безплатно е). Плащането е с обикновена карта, без PayPal. Натиснете Отвори GitHub Sponsors, влезте, изберете месечна сума или еднократно плащане, въведете данните на картата и потвърдете (банката може да поиска потвърждение в приложението си или с SMS код). Месечната подкрепа може да се спре по всяко време в настройките на GitHub (Settings > Billing and licensing).
+support-bank = 3. БАНКОВ ПРЕВОД ОТ СЪРБИЯ
+    Получател: Demir Ajvazi
+    Сметка: 265-0000006185877-28
+    Банка: Raiffeisen banka
+    Основание: Donation for Ultra apps
+    За вътрешни преводи; международните (SWIFT) често струват в такси повече, отколкото едно малко дарение, затова от чужбина Ko-fi е по-добрият избор.
+support-thanks = Можете да помогнете и безплатно: разкажете за програмата на други, съобщете за проблеми или дайте звезда на проекта в GitHub. Благодарим!
+status-account-copied = Номерът на сметката е копиран: { $account }
+
+settings-title = Доставчици на AI
+settings-base-url = Базов URL
+settings-api-key = API ключ
+settings-model = Модел
+settings-provider-local-whisper = Локален Whisper (не е нужен ключ)
+settings-save = Запази настройките
+settings-hint = Оставете адреса празен, за да използвате локален Whisper.
+status-settings-saved = Настройките са запазени.
+status-line-count = { $count ->
+    [one] { $count_text } ред субтитри
+   *[other] { $count_text } реда субтитри
+}
+error-missing-key = Отдалечен доставчик се нуждае от API ключ.
+error-settings = Настройките не можаха да бъдат запазени: { $error }
+error-no-media = Няма отворен медиен файл.
+
+media-info = Информация за медията { $file }
+media-duration = Продължителност: { $duration }
+media-no-duration = Продължителност: неизвестна
+media-audio = Аудио: { $channels } канала при { $rate } Hz
+media-no-audio = Няма аудио пътека
+media-has-video = Видео пътека: има
+media-no-video = Видео пътека: няма
