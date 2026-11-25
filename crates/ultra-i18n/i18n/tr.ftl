@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Turkish (tr).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El turco no marca el plural en el sustantivo tras un numeral, así que las dos ramas dicen lo
+# mismo; se conserva la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = Erişilebilir bir altyazı düzenleyicisi; yerel Whisper ile otomatik deşifreyi ve klavyeyle zamanlama ayarını bir araya getirir. Erişilebilir yazılımlardan oluşan Ultra ailesinin bir parçası.
+
+status-ready = Hazır.
+status-loaded = Yüklendi: { $file }
+status-mark-start = Başlangıç { $time } olarak işaretlendi.
+status-mark-end = Bitiş { $time } olarak işaretlendi.
+status-transcribing = Whisper ile deşifre ediliyor — uzun dosyalarda bu biraz sürebilir…
+status-transcription-failed = Deşifre başarısız: { $error }
+
+status-transcription-done = { $count ->
+    [one] Deşifre tamamlandı: { $count_text } satır. Zamanlamayı kontrol edin ve gerekirse düzeltin.
+   *[other] Deşifre tamamlandı: { $count_text } satır. Zamanlamayı kontrol edin ve gerekirse düzeltin.
+}
+
+status-imported = { $count ->
+    [one] { $file } dosyasından { $count_text } satır içe aktarıldı.
+   *[other] { $file } dosyasından { $count_text } satır içe aktarıldı.
+}
+
+status-exported = { $count ->
+    [one] { $file } dosyasına { $count_text } satır dışa aktarıldı.
+   *[other] { $file } dosyasına { $count_text } satır dışa aktarıldı.
+}
+
+error-whisper-not-found = Whisper bulunamadı. Şununla kurun: pip install openai-whisper (Python + ffmpeg gerekir).
+error-whisper-start = Whisper süreci başlatılamadı.
+error-whisper-no-output = Whisper bitti ama hiç .srt dosyası oluşturmadı.
+error-open-media = Dosya açılamadı: { $error }
+
+toolbar-open-media = Medya aç...
+toolbar-open-media-help = Medya dosyası aç
+toolbar-transcribe = Whisper ile deşifre et
+toolbar-transcribe-help = Medyayı Whisper ile deşifre et
+toolbar-import-srt = .srt içe aktar
+toolbar-import-srt-help = SRT dosyası içe aktar
+toolbar-export-srt = .srt dışa aktar
+toolbar-export-srt-help = SRT dosyası dışa aktar
+toolbar-new-line = Yeni satır (Ctrl+N)
+toolbar-new-line-help = Yeni altyazı satırı ekle
+toolbar-delete-line = Satırı sil
+toolbar-delete-line-help = Seçili altyazı satırını sil
+
+list-captions = Altyazı satırları
+column-start = Başlangıç
+column-end = Bitiş
+column-text = Metin
+
+caption-row-label = { $start } ile { $end } arası: { $text }
+
+detail-selected-line = Seçili satır
+detail-text-label = Metin:
+detail-text-help = Seçili satırın altyazı metni
+detail-start-label = Başlangıç:
+detail-end-label = Bitiş:
+
+mark-start = Geçerli konumda başlangıcı işaretle ( [ )
+mark-start-help = Başlangıç zamanını geçerli oynatma konumunda işaretle
+mark-end = Geçerli konumda bitişi işaretle ( ] )
+mark-end-help = Bitiş zamanını geçerli oynatma konumunda işaretle
+
+play-pause = Oynat / Duraklat (Boşluk)
+play-pause-help = Oynatmayı başlat veya duraklat
+playback-position = Oynatma konumu
+
+dialog-filter-media = Medya dosyaları
+dialog-filter-srt = SubRip altyazı
+dialog-filter-all = Tüm dosyalar
+
+about = Hakkında
+about-window-title = Ultra Captions hakkında
+about-close = Hakkında penceresini kapat
+close = Kapat
+about-created-by = Geliştiren: Demir Ajvazi
+about-version = Sürüm 0.1 (ilk iskelet)
+about-description = Erişilebilir bir altyazı düzenleyicisi: Whisper ile otomatik deşifre ve klavyeyle zamanlama. Erişilebilir programlardan oluşan Ultra ailesinin bir parçası.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Lisans: GPL-3.0
+
+language-announce = Dil: { $language }
+language-switch = Arayüzü { $language } diline geçir
+status-label = Durum
+
+support-title = Bu projeyi nasıl destekleyebilirsiniz
+support-open-kofi = Ko-fi'yi aç
+support-open-sponsors = GitHub Sponsors'ı aç
+support-copy-account = Banka hesap numarasını kopyala
+support-intro = { $app } ücretsizdir ve ücretsiz kalacak. Size yardımcı oluyorsa ve geliştirilmesini desteklemek isterseniz üç yol var. Desteğiniz yalnızca bu programa değil, tüm Ultra ailesine gider.
+support-kofi = 1. KO-FI'DE KARTLA (hesap gerekmez — en kolayı)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi'yi aç düğmesine basın, bir tutar yazın, Donate düğmesine basın ve kartınızla (Visa veya Mastercard, kredi veya banka kartı) ya da PayPal ile ödeyin. Hesap açmanız gerekmez.
+support-sponsors = 2. GITHUB SPONSORS (aylık veya tek seferlik)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub hesabı olanlar (veya açmak isteyenler — ücretsizdir) için. Ödeme normal kartla yapılır, PayPal gerekmez. GitHub Sponsors'ı aç düğmesine basın, oturum açın, aylık bir tutar veya tek seferlik ödeme seçin, kart bilgilerinizi girip onaylayın (bankanız uygulamasından veya SMS koduyla onay isteyebilir). Aylık desteği GitHub ayarlarından istediğiniz zaman durdurabilirsiniz (Settings > Billing and licensing).
+support-bank = 3. SIRBİSTAN'DAN BANKA HAVALESİ
+    Alıcı: Demir Ajvazi
+    Hesap: 265-0000006185877-28
+    Banka: Raiffeisen banka
+    Açıklama: Donation for Ultra apps
+    Yurt içi havaleler için düşünülmüştür; uluslararası (SWIFT) havalelerde masraflar küçük bir bağışın değerinden fazla olur, bu yüzden yurt dışından Ko-fi daha iyi bir seçenek.
+support-thanks = Ücretsiz de yardımcı olabilirsiniz: programı başkalarına anlatın, sorunları bildirin veya GitHub'da projeye yıldız verin. Teşekkürler!
+status-account-copied = Hesap numarası kopyalandı: { $account }
+
+settings-title = Yapay zekâ sağlayıcıları
+settings-base-url = Temel URL
+settings-api-key = API anahtarı
+settings-model = Model
+settings-provider-local-whisper = Yerel Whisper (anahtar gerekmez)
+settings-save = Ayarları kaydet
+settings-hint = Yerel Whisper kullanmak için adresi boş bırakın.
+status-settings-saved = Ayarlar kaydedildi.
+status-line-count = { $count ->
+    [one] { $count_text } altyazı satırı
+   *[other] { $count_text } altyazı satırı
+}
+error-missing-key = Uzak bir sağlayıcı için API anahtarı gerekir.
+error-settings = Ayarlar kaydedilemedi: { $error }
+error-no-media = Açık bir medya dosyası yok.
+
+media-info = { $file } için medya bilgileri
+media-duration = Süre: { $duration }
+media-no-duration = Süre: bilinmiyor
+media-audio = Ses: { $channels } kanal, { $rate } Hz
+media-no-audio = Ses kanalı yok
+media-has-video = Görüntü kanalı: var
+media-no-video = Görüntü kanalı: yok
