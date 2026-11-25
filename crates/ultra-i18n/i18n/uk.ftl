@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Ukrainian (uk).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El ucraniano tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
-# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
-# (few/many) son mejora futura.
+# Plurales completos: one/few/other, con la forma de «many» (de 5 en adelante) en la rama por
+# defecto, que es donde Fluent la busca. La rama [few] cubre los recuentos cuyo último dígito es
+# 2, 3 o 4 —salvo 12, 13 y 14—, que es la regla ucraniana para el genitivo singular:  «1 рядок», «3 рядки», «5 рядків».
 
 app-name = Ultra Captions
 app-description = Доступний редактор субтитрів, що поєднує автоматичне транскрибування локальним Whisper і встановлення таймінгу з клавіатури. Частина родини Ultra доступних програм.
@@ -18,16 +17,19 @@ status-transcription-failed = Транскрибування не вдалося
 
 status-transcription-done = { $count ->
     [one] Транскрибування завершено: { $count_text } рядок. Перевірте й за потреби виправте таймінг.
+    [few] Транскрибування завершено: { $count_text } рядки. Перевірте й за потреби виправте таймінг.
    *[other] Транскрибування завершено: { $count_text } рядків. Перевірте й за потреби виправте таймінг.
 }
 
 status-imported = { $count ->
     [one] Імпортовано { $count_text } рядок із { $file }.
+    [few] Імпортовано { $count_text } рядки із { $file }.
    *[other] Імпортовано { $count_text } рядків із { $file }.
 }
 
 status-exported = { $count ->
     [one] Експортовано { $count_text } рядок у { $file }.
+    [few] Експортовано { $count_text } рядки у { $file }.
    *[other] Експортовано { $count_text } рядків у { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Залиште адресу порожньою, щоб вико�
 status-settings-saved = Налаштування збережено.
 status-line-count = { $count ->
     [one] { $count_text } рядок субтитрів
+    [few] { $count_text } рядки субтитрів
    *[other] { $count_text } рядків субтитрів
 }
 error-missing-key = Віддаленому постачальнику потрібен ключ API.

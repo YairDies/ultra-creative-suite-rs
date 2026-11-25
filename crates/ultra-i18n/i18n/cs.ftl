@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Czech (cs).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El checo tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
-# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
-# (few/many) son mejora futura.
+# Plurales completos: one/few/other. En checo la rama [few] cubre exactamente 2, 3 y 4 —no por el
+# último dígito, como en ruso—, y la rama por defecto cubre todo lo demás: «řádky» con 3 y «řádků» con
+# 1234, que es lo correcto en checo (21 řádek es singular, así que no cae en few).
 
 app-name = Ultra Captions
 app-description = Dostupné editorem titulků, který spojuje automatický přepis s lokálním Whisper a nastavování časování z klávesnice. Součást rodiny Ultra dostupných programů.
@@ -18,16 +17,19 @@ status-transcription-failed = Přepis selhal: { $error }
 
 status-transcription-done = { $count ->
     [one] Přepis hotov: { $count_text } řádek. Zkontrolujte časování a v případě potřeby ho upravte.
+    [few] Přepis hotov: { $count_text } řádky. Zkontrolujte časování a v případě potřeby ho upravte.
    *[other] Přepis hotov: { $count_text } řádků. Zkontrolujte časování a v případě potřeby ho upravte.
 }
 
 status-imported = { $count ->
     [one] Importován { $count_text } řádek ze souboru { $file }.
+    [few] Importovány { $count_text } řádky ze souboru { $file }.
    *[other] Importováno { $count_text } řádků ze souboru { $file }.
 }
 
 status-exported = { $count ->
     [one] Exportován { $count_text } řádek do souboru { $file }.
+    [few] Exportovány { $count_text } řádky do souboru { $file }.
    *[other] Exportováno { $count_text } řádků do souboru { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Nechte adresu prázdnou, chcete-li použít lokální Whisper.
 status-settings-saved = Nastavení uloženo.
 status-line-count = { $count ->
     [one] { $count_text } řádek titulků
+    [few] { $count_text } řádky titulků
    *[other] { $count_text } řádků titulků
 }
 error-missing-key = Vzdálený poskytovatel vyžaduje klíč API.

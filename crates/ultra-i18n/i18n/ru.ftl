@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Russian (ru).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El ruso tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
-# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
-# (few/many) son mejora futura.
+# Plurales completos: one/few/other, con la forma de «many» (de 5 en adelante) en la rama por
+# defecto, que es donde Fluent la busca. La rama [few] cubre los recuentos cuyo último dígito es
+# 2, 3 o 4 —salvo 12, 13 y 14—, que es la regla rusa para el genitivo singular:  «1 строка», «3 строки», «5 строк».
 
 app-name = Ultra Captions
 app-description = Доступный редактор субтитров: автоматическое транскрибирование локальным Whisper и расстановка тайминга с клавиатуры. Часть семейства доступных программ Ultra.
@@ -18,16 +17,19 @@ status-transcription-failed = Не удалось выполнить транс�
 
 status-transcription-done = { $count ->
     [one] Транскрибирование завершено: { $count_text } строка. Проверьте и при необходимости поправьте тайминг.
+    [few] Транскрибирование завершено: { $count_text } строки. Проверьте и при необходимости поправьте тайминг.
    *[other] Транскрибирование завершено: { $count_text } строк. Проверьте и при необходимости поправьте тайминг.
 }
 
 status-imported = { $count ->
     [one] Импортирована { $count_text } строка из { $file }.
+    [few] Импортированы { $count_text } строки из { $file }.
    *[other] Импортировано { $count_text } строк из { $file }.
 }
 
 status-exported = { $count ->
     [one] Экспортирована { $count_text } строка в { $file }.
+    [few] Экспортированы { $count_text } строки в { $file }.
    *[other] Экспортировано { $count_text } строк в { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Оставьте адрес пустым, чтобы испол�
 status-settings-saved = Настройки сохранены.
 status-line-count = { $count ->
     [one] { $count_text } строка субтитров
+    [few] { $count_text } строки субтитров
    *[other] { $count_text } строк субтитров
 }
 error-missing-key = Для удалённого поставщика нужен ключ API.

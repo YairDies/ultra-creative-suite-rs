@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Belarusian (be).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El bielorruso tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
-# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
-# (few/many) son mejora futura.
+# Plurales completos: one/few/other, con la forma de «many» (de 5 en adelante) en la rama por
+# defecto, que es donde Fluent la busca. La rama [few] cubre los recuentos cuyo último dígito es
+# 2, 3 o 4 —salvo 12, 13 y 14—, que es la regla bielorrusa para el genitivo singular:  «1 радок», «3 радкі», «5 радкоў».
 
 app-name = Ultra Captions
 app-description = Даступны рэдактар субтытраў, які спалучае аўтаматычную транскрыпцыю з лакальным Whisper і ўсталяванне часу з клавіятуры. Частка сям'і Ultra даступных праграм.
@@ -18,16 +17,19 @@ status-transcription-failed = Транскрыпцыя не ўдалася: { $e
 
 status-transcription-done = { $count ->
     [one] Транскрыпцыя завершана: { $count_text } радок. Праверце і пры неабходнасці папраўце час.
+    [few] Транскрыпцыя завершана: { $count_text } радкі. Праверце і пры неабходнасці папраўце час.
    *[other] Транскрыпцыя завершана: { $count_text } радкоў. Праверце і пры неабходнасці папраўце час.
 }
 
 status-imported = { $count ->
     [one] Імпартаваны { $count_text } радок з { $file }.
+    [few] Імпартаваныя { $count_text } радкі з { $file }.
    *[other] Імпартавана { $count_text } радкоў з { $file }.
 }
 
 status-exported = { $count ->
     [one] Экспартаваны { $count_text } радок у { $file }.
+    [few] Экспартаваныя { $count_text } радкі ў { $file }.
    *[other] Экспартавана { $count_text } радкоў у { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Пакіньце адрас пустым, каб выкарыс�
 status-settings-saved = Налады захаваны.
 status-line-count = { $count ->
     [one] { $count_text } радок субтытраў
+    [few] { $count_text } радкі субтытраў
    *[other] { $count_text } радкоў субтытраў
 }
 error-missing-key = Аддаленаму пастаўшчыку патрэбны ключ API.

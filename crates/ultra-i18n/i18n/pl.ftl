@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Polish (pl).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El polaco tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
-# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
-# (few/many) son mejora futura.
+# Plurales completos: one/few/other, con la forma de «many» (de 5 en adelante) en la rama por
+# defecto, que es donde Fluent la busca. La rama [few] cubre los recuentos cuyo último dígito es
+# 2, 3 o 4 —salvo 12, 13 y 14—, que es la regla polaca para el genitivo singular:  «1 wiersz», «3 wiersze», «5 wierszy».
 
 app-name = Ultra Captions
 app-description = Dostępny edytor napisów, który łączy automatyczną transkrypcję lokalnym Whisperem z ustawianiem czasu z klawiatury. Część rodziny Ultra programów dostępnych.
@@ -18,16 +17,19 @@ status-transcription-failed = Transkrypcja nie powiodła się: { $error }
 
 status-transcription-done = { $count ->
     [one] Transkrypcja gotowa: { $count_text } wiersz. Sprawdź i w razie potrzeby popraw czasy.
+    [few] Transkrypcja gotowa: { $count_text } wiersze. Sprawdź i w razie potrzeby popraw czasy.
    *[other] Transkrypcja gotowa: { $count_text } wierszy. Sprawdź i w razie potrzeby popraw czasy.
 }
 
 status-imported = { $count ->
     [one] Zaimportowano { $count_text } wiersz z { $file }.
+    [few] Zaimportowano { $count_text } wiersze z { $file }.
    *[other] Zaimportowano { $count_text } wierszy z { $file }.
 }
 
 status-exported = { $count ->
     [one] Wyeksportowano { $count_text } wiersz do { $file }.
+    [few] Wyeksportowano { $count_text } wiersze do { $file }.
    *[other] Wyeksportowano { $count_text } wierszy do { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Zostaw adres pusty, aby używać lokalnego Whispera.
 status-settings-saved = Ustawienia zapisane.
 status-line-count = { $count ->
     [one] { $count_text } wiersz napisów
+    [few] { $count_text } wiersze napisów
    *[other] { $count_text } wierszy napisów
 }
 error-missing-key = Zdalny dostawca wymaga klucza API.

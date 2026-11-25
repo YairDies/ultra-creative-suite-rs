@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Slovak (sk).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El eslovaco tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
-# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
-# (few/many) son mejora futura.
+# Plurales completos: one/few/other. En eslovaco la rama [few] cubre exactamente 2, 3 y 4 —no por el
+# último dígito, como en ruso—, y la rama por defecto cubre todo lo demás: «riadky» con 3 y «riadkov» con
+# 1234, que es lo correcto en eslovaco (21 riadok es singular, así que no cae en few).
 
 app-name = Ultra Captions
 app-description = Dostupný editor titulkov, ktorý spája automatický prepis s lokálnym Whisper a nastavovanie časovania z klávesnice. Súčasť rodiny Ultra dostupných programov.
@@ -18,16 +17,19 @@ status-transcription-failed = Prepis zlyhal: { $error }
 
 status-transcription-done = { $count ->
     [one] Prepis hotový: { $count_text } riadok. Skontrolujte časovanie a v prípade potreby ho upravte.
+    [few] Prepis hotový: { $count_text } riadky. Skontrolujte časovanie a v prípade potreby ho upravte.
    *[other] Prepis hotový: { $count_text } riadkov. Skontrolujte časovanie a v prípade potreby ho upravte.
 }
 
 status-imported = { $count ->
     [one] Importovaný { $count_text } riadok zo súboru { $file }.
+    [few] Importované { $count_text } riadky zo súboru { $file }.
    *[other] Importovaných { $count_text } riadkov zo súboru { $file }.
 }
 
 status-exported = { $count ->
     [one] Exportovaný { $count_text } riadok do súboru { $file }.
+    [few] Exportované { $count_text } riadky do súboru { $file }.
    *[other] Exportovaných { $count_text } riadkov do súboru { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Nechajte adresu prázdnu, ak chcete použiť lokálny Whisper.
 status-settings-saved = Nastavenia uložené.
 status-line-count = { $count ->
     [one] { $count_text } riadok titulkov
+    [few] { $count_text } riadky titulkov
    *[other] { $count_text } riadkov titulkov
 }
 error-missing-key = Vzdialený poskytovateľ vyžaduje kľúč API.
