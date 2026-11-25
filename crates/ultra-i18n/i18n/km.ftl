@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Khmer (km).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El jemer no marca el plural, así que las dos ramas dicen lo mismo; se conserva la estructura
+# para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = កម្មវិធីកែសម្រួលចំណងជើងរងដែលអាចចូលប្រើបាន ដែលរួមបញ្ចូលការចម្លងសំឡេងស្វ័យប្រវត្តិជាមួយ Whisper ក្នុងម៉ាស៊ីន និងការកំណត់ពេលវេលាពីក្តារចុច។ ជាផ្នែកនៃគ្រួសារ Ultra នៃកម្មវិធីដែលអាចចូលប្រើបាន។
+
+status-ready = រួចរាល់។
+status-loaded = បានផ្ទុក: { $file }
+status-mark-start = ចំណុចចាប់ផ្តើមត្រូវបានសម្គាល់នៅ { $time }។
+status-mark-end = ចំណុចបញ្ចប់ត្រូវបានសម្គាល់នៅ { $time }។
+status-transcribing = កំពុងចម្លងសំឡេងជាមួយ Whisper — សម្រាប់ឯកសារវែងអាចយូរ…
+status-transcription-failed = ការចម្លងសំឡេងបរាជ័យ: { $error }
+
+status-transcription-done = { $count ->
+    [one] ការចម្លងសំឡេងបានបញ្ចប់: { $count_text } បន្ទាត់។ ពិនិត្យពេលវេលា ហើយកែតម្រូវបើចាំបាច់។
+   *[other] ការចម្លងសំឡេងបានបញ្ចប់: { $count_text } បន្ទាត់។ ពិនិត្យពេលវេលា ហើយកែតម្រូវបើចាំបាច់។
+}
+
+status-imported = { $count ->
+    [one] បាននាំចូល { $count_text } បន្ទាត់ពី { $file }។
+   *[other] បាននាំចូល { $count_text } បន្ទាត់ពី { $file }។
+}
+
+status-exported = { $count ->
+    [one] បាននាំចេញ { $count_text } បន្ទាត់ទៅ { $file }។
+   *[other] បាននាំចេញ { $count_text } បន្ទាត់ទៅ { $file }។
+}
+
+error-whisper-not-found = រកមិនឃើញ Whisper។ ដំឡើងដោយ: pip install openai-whisper (ត្រូវការ Python និង ffmpeg)។
+error-whisper-start = មិនអាចចាប់ផ្តើមដំណើរការ Whisper បានទេ។
+error-whisper-no-output = Whisper បានបញ្ចប់ ប៉ុន្តែមិនបានបង្កើតឯកសារ .srt ទេ។
+error-open-media = មិនអាចបើកឯកសារបានទេ: { $error }
+
+toolbar-open-media = បើកមេឌៀ...
+toolbar-open-media-help = បើកឯកសារមេឌៀ
+toolbar-transcribe = ចម្លងសំឡេងជាមួយ Whisper
+toolbar-transcribe-help = ចម្លងសំឡេងមេឌៀជាមួយ Whisper
+toolbar-import-srt = នាំចូល .srt
+toolbar-import-srt-help = នាំចូលឯកសារ SRT
+toolbar-export-srt = នាំចេញ .srt
+toolbar-export-srt-help = នាំចេញឯកសារ SRT
+toolbar-new-line = បន្ទាត់ថ្មី (Ctrl+N)
+toolbar-new-line-help = បន្ថែមបន្ទាត់ចំណងជើងរងថ្មី
+toolbar-delete-line = លុបបន្ទាត់
+toolbar-delete-line-help = លុបបន្ទាត់ចំណងជើងរងដែលបានជ្រើស
+
+list-captions = បន្ទាត់ចំណងជើងរង
+column-start = ចាប់ផ្តើម
+column-end = បញ្ចប់
+column-text = អត្ថបទ
+
+caption-row-label = ពី { $start } ដល់ { $end }: { $text }
+
+detail-selected-line = បន្ទាត់ដែលបានជ្រើស
+detail-text-label = អត្ថបទ:
+detail-text-help = អត្ថបទចំណងជើងរងរបស់បន្ទាត់ដែលបានជ្រើស
+detail-start-label = ចាប់ផ្តើម:
+detail-end-label = បញ្ចប់:
+
+mark-start = សម្គាល់ចំណុចចាប់ផ្តើមនៅទីតាំងបច្ចុប្បន្ន ( [ )
+mark-start-help = សម្គាល់ពេលចាប់ផ្តើមនៅទីតាំងលេងបច្ចុប្បន្ន
+mark-end = សម្គាល់ចំណុចបញ្ចប់នៅទីតាំងបច្ចុប្បន្ន ( ] )
+mark-end-help = សម្គាល់ពេលបញ្ចប់នៅទីតាំងលេងបច្ចុប្បន្ន
+
+play-pause = លេង / ផ្អាក (ដកឃ្លា)
+play-pause-help = លេង ឬផ្អាក
+playback-position = ទីតាំងលេង
+
+dialog-filter-media = ឯកសារមេឌៀ
+dialog-filter-srt = ចំណងជើងរង SubRip
+dialog-filter-all = ឯកសារទាំងអស់
+
+about = អំពី
+about-window-title = អំពី Ultra Captions
+about-close = បិទវិនដូអំពី
+close = បិទ
+about-created-by = បង្កើតដោយ Demir Ajvazi
+about-version = កំណែ 0.1 (គ្រោងដំបូង)
+about-description = កម្មវិធីកែសម្រួលចំណងជើងរងដែលអាចចូលប្រើបាន: ការចម្លងសំឡេងស្វ័យប្រវត្តិជាមួយ Whisper និងការកំណត់ពេលវេលាពីក្តារចុច។ ជាផ្នែកនៃគ្រួសារ Ultra នៃកម្មវិធីដែលអាចចូលប្រើបាន។
+about-copyright = © 2026 Demir Ajvazi
+about-license = អាជ្ញាបណ្ណ: GPL-3.0
+
+language-announce = ភាសា: { $language }
+language-switch = ប្តូរចំណុចប្រទាក់ទៅ { $language }
+status-label = ស្ថានភាព
+
+support-title = របៀបគាំទ្រគម្រោងនេះ
+support-open-kofi = បើក Ko-fi
+support-open-sponsors = បើក GitHub Sponsors
+support-copy-account = ចម្លងលេខគណនីធនាគារ
+support-intro = { $app } គឺឥតគិតថ្លៃ ហើយនឹងបន្តឥតគិតថ្លៃ។ ប្រសិនបើវាជួយអ្នក ហើយអ្នកចង់គាំទ្រការអភិវឌ្ឍន៍ មានវិធីបី។ ការគាំទ្ររបស់អ្នកទៅគ្រួសារ Ultra ទាំងមូល មិនត្រឹមតែកម្មវិធីនេះទេ។
+support-kofi = 1. ដោយកាតលើ KO-FI (មិនត្រូវការគណនី — ងាយបំផុត)
+    https://ko-fi.com/ultracreativesuite
+    ចុចបើក Ko-fi បញ្ចូលចំនួន ចុច Donate ហើយបង់ដោយកាតរបស់អ្នក (Visa ឬ Mastercard ឥណទាន ឬឥណពន្ធ) ឬតាម PayPal។ មិនត្រូវការគណនីទេ។
+support-sponsors = 2. GITHUB SPONSORS (ប្រចាំខែ ឬម្តង)
+    https://github.com/sponsors/demirajvazi10-max
+    សម្រាប់អ្នកដែលមានគណនី GitHub (ឬចង់បើក — ឥតគិតថ្លៃ)។ បង់ដោយកាតធម្មតា មិនត្រូវការ PayPal។ ចុចបើក GitHub Sponsors ចូល ជ្រើសចំនួនប្រចាំខែ ឬការបង់ម្តង បញ្ចូលព័ត៌មានកាត ហើយបញ្ជាក់ (ធនាគារអាចសុំការបញ្ជាក់ក្នុងកម្មវិធី ឬដោយកូដ SMS)។ ការគាំទ្រប្រចាំខែអាចបញ្ឈប់បានគ្រប់ពេលក្នុងការកំណត់ GitHub (Settings > Billing and licensing)។
+support-bank = 3. ការផ្ទេរប្រាក់តាមធនាគារពីស៊ែប៊ី
+    អ្នកទទួល: Demir Ajvazi
+    គណនី: 265-0000006185877-28
+    ធនាគារ: Raiffeisen banka
+    គោលបំណង: Donation for Ultra apps
+    សម្រាប់ការផ្ទេរក្នុងស្រុក; ការផ្ទេរអន្តរជាតិ (SWIFT) ច្រើនតែថ្លៃជាងអំណោយតូច ដូច្នេះពីក្រៅប្រទេស Ko-fi ប្រសើរជាង។
+support-thanks = អ្នកក៏អាចជួយឥតគិតថ្លៃ: ប្រាប់អ្នកផ្សេងអំពីកម្មវិធី រាយការណ៍បញ្ហា ឬផ្តល់ផ្កាយដល់គម្រោងនៅ GitHub។ សូមអរគុណ!
+status-account-copied = បានចម្លងលេខគណនី: { $account }
+
+settings-title = អ្នកផ្តល់សេវា AI
+settings-base-url = URL មូលដ្ឋាន
+settings-api-key = សោ API
+settings-model = ម៉ូដែល
+settings-provider-local-whisper = Whisper ក្នុងម៉ាស៊ីន (មិនត្រូវការសោ)
+settings-save = រក្សាទុកការកំណត់
+settings-hint = ទុកអាសយដ្ឋានទទេ ដើម្បីប្រើ Whisper ក្នុងម៉ាស៊ីន។
+status-settings-saved = បានរក្សាទុកការកំណត់។
+status-line-count = { $count ->
+    [one] { $count_text } បន្ទាត់ចំណងជើងរង
+   *[other] { $count_text } បន្ទាត់ចំណងជើងរង
+}
+error-missing-key = អ្នកផ្តល់សេវាពីចម្ងាយត្រូវការសោ API។
+error-settings = មិនអាចរក្សាទុកការកំណត់បានទេ: { $error }
+error-no-media = គ្មានឯកសារមេឌៀដែលបើកទេ។
+
+media-info = ព័ត៌មានមេឌៀសម្រាប់ { $file }
+media-duration = រយៈពេល: { $duration }
+media-no-duration = រយៈពេល: មិនដឹង
+media-audio = សំឡេង: { $channels } ឆានែល នៅ { $rate } Hz
+media-no-audio = គ្មានផ្លូវសំឡេង
+media-has-video = ផ្លូវវីដេអូ: មាន
+media-no-video = ផ្លូវវីដេអូ: គ្មាន

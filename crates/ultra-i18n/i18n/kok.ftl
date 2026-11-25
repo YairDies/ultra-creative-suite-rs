@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Konkani (kok).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El konkani no marca el plural tras un numeral, así que las dos ramas dicen lo mismo; se conserva
+# la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = स्थानिक Whisper कडेन स्वयंचलित उतारा आनी किबोर्डा वयल्यान वेळ थारावप एकठांय करपी सुलभ उपशीर्षक संपादक. Ultra सुलभ कार्यक्रमांच्या कुटुंबाचो भाग.
+
+status-ready = तयार.
+status-loaded = लोड जालां: { $file }
+status-mark-start = { $time } वेळार सुरवात चिन्हांकित जाली.
+status-mark-end = { $time } वेळार शेवट चिन्हांकित जालो.
+status-transcribing = Whisper कडेन उतारा जाता — व्हड फायलींनी वेळ लागूं येता…
+status-transcription-failed = उतारा अपेस जालो: { $error }
+
+status-transcription-done = { $count ->
+    [one] उतारा पुराय जालो: { $count_text } ओळ. वेळ तपासात आनी गरज आसल्यार सुदारात.
+   *[other] उतारा पुराय जालो: { $count_text } ओळ. वेळ तपासात आनी गरज आसल्यार सुदारात.
+}
+
+status-imported = { $count ->
+    [one] { $file } कडेन { $count_text } ओळ आयात केली.
+   *[other] { $file } कडेन { $count_text } ओळ आयात केली.
+}
+
+status-exported = { $count ->
+    [one] { $file } कडे { $count_text } ओळ निर्यात केली.
+   *[other] { $file } कडे { $count_text } ओळ निर्यात केली.
+}
+
+error-whisper-not-found = Whisper मेळ्ळो ना. हाच्यान इन्स्टॉल करात: pip install openai-whisper (Python आनी ffmpeg जाय).
+error-whisper-start = Whisper प्रक्रिया सुरू करूंक जाली ना.
+error-whisper-no-output = Whisper पुराय जालो, पूण .srt फायल तयार जाली ना.
+error-open-media = फायल उगडूंक जाली ना: { $error }
+
+toolbar-open-media = मिडिया उगडात...
+toolbar-open-media-help = मिडिया फायल उगडात
+toolbar-transcribe = Whisper कडेन उतारा करात
+toolbar-transcribe-help = Whisper कडेन मिडिया उतारा करात
+toolbar-import-srt = .srt आयात करात
+toolbar-import-srt-help = SRT फायल आयात करात
+toolbar-export-srt = .srt निर्यात करात
+toolbar-export-srt-help = SRT फायल निर्यात करात
+toolbar-new-line = नवी ओळ (Ctrl+N)
+toolbar-new-line-help = नवी उपशीर्षक ओळ जोडात
+toolbar-delete-line = ओळ काडात
+toolbar-delete-line-help = निवडलली उपशीर्षक ओळ काडात
+
+list-captions = उपशीर्षक ओळी
+column-start = सुरवात
+column-end = शेवट
+column-text = मजकूर
+
+caption-row-label = { $start } कडेन { $end } मेरेन: { $text }
+
+detail-selected-line = निवडलली ओळ
+detail-text-label = मजकूर:
+detail-text-help = निवडलले ओळीचो उपशीर्षक मजकूर
+detail-start-label = सुरवात:
+detail-end-label = शेवट:
+
+mark-start = सद्याच्या जाग्यार सुरवात चिन्हांकित करात ( [ )
+mark-start-help = सद्याच्या प्लेबॅक जाग्यार सुरवातीचो वेळ चिन्हांकित करात
+mark-end = सद्याच्या जाग्यार शेवट चिन्हांकित करात ( ] )
+mark-end-help = सद्याच्या प्लेबॅक जाग्यार शेवटाचो वेळ चिन्हांकित करात
+
+play-pause = चलयात / थांबयात (स्पेस)
+play-pause-help = चलयात वा थांबयात
+playback-position = प्लेबॅक जागो
+
+dialog-filter-media = मिडिया फायली
+dialog-filter-srt = SubRip उपशीर्षकां
+dialog-filter-all = सगळ्यो फायली
+
+about = विशीं
+about-window-title = Ultra Captions विशीं
+about-close = विशीं विंडो बंद करात
+close = बंद करात
+about-created-by = तयार केलो: Demir Ajvazi
+about-version = आवृत्ती 0.1 (सुरवातीचो ढांचो)
+about-description = सुलभ उपशीर्षक संपादक: Whisper कडेन स्वयंचलित उतारा आनी किबोर्डा वयल्यान वेळ थारावप. Ultra सुलभ कार्यक्रमांच्या कुटुंबाचो भाग.
+about-copyright = © 2026 Demir Ajvazi
+about-license = परवानो: GPL-3.0
+
+language-announce = भास: { $language }
+language-switch = इंटरफेस { $language } कडे बदलात
+status-label = स्थिती
+
+support-title = ह्या प्रकल्पाक कशे आदार दिवचो
+support-open-kofi = Ko-fi उगडात
+support-open-sponsors = GitHub Sponsors उगडात
+support-copy-account = बँक खाते क्रमांक कॉपी करात
+support-intro = { $app } फुकट आसा आनी फुकट उरतलो. तो तुमकां आदार करता जाल्यार आनी विकासाक आदार दिवचो आसल्यार, तीन मार्ग आसात. तुमचो आदार पुराय Ultra कुटुंबाक वता, फक्त ह्या कार्यक्रमाक न्हय.
+support-kofi = 1. KO-FI चेर कार्डान (खातें जाय ना — सगळ्यांत सोपें)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi उगडात दाबात, रक्कम बरयात, Donate दाबात आनी तुमच्या कार्डान (Visa वा Mastercard, क्रेडिट वा डेबिट) वा PayPal कडेन पगार करात. खातें जाय ना.
+support-sponsors = 2. GITHUB SPONSORS (म्हयन्याक वा एकदां)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub खातें आशिल्ल्यां खातीर (वा उगडूंक सोदपी खातीर — फुकट आसा). पगार सादारण कार्डान जाता, PayPal जाय ना. GitHub Sponsors उगडात दाबात, साइन इन करात, म्हयन्याची रक्कम वा एकदाच पगार निवडात, कार्डाची माहिती भरात आनी पुष्टी करात (तुमचो बँक ताच्या ॲपांत वा SMS कोडान पुष्टी मागूं येता). म्हयन्याचो आदार GitHub च्या सेटिंगांनी खंयच्या वेळारूय थांबोवं येता (Settings > Billing and licensing).
+support-bank = 3. सर्बियांतल्यान बँक ट्रान्सफर
+    घेवपी: Demir Ajvazi
+    खातें: 265-0000006185877-28
+    बँक: Raiffeisen banka
+    हेतू: Donation for Ultra apps
+    देशांतल्या ट्रान्सफरां खातीर; आंतरराष्ट्रीय (SWIFT) ट्रान्सफरांनी फी ल्हान देणगी परस चड जाता, देखून परदेशांतल्यान Ko-fi बरो पर्याय.
+support-thanks = फुकटूय आदार करूं येता: कार्यक्रमाची माहिती हेरांक सांगात, समस्या कळयात, वा GitHub चेर प्रकल्पाक स्टार दियात. देव बरें करूं!
+status-account-copied = खाते क्रमांक कॉपी जालो: { $account }
+
+settings-title = AI पुरवपी
+settings-base-url = मूळ URL
+settings-api-key = API किल्ल
+settings-model = मॉडेल
+settings-provider-local-whisper = थळावो Whisper (किल्ल जाय ना)
+settings-save = सेटिंग्स सांबाळात
+settings-hint = थळावो Whisper वापरपाक पत्तो रिकामो दवरात.
+status-settings-saved = सेटिंग्स सांबाळ्ळ्यो.
+status-line-count = { $count ->
+    [one] { $count_text } उपशीर्षक ओळ
+   *[other] { $count_text } उपशीर्षक ओळ
+}
+error-missing-key = पयसाच्या पुरवप्याक API किल्ल जाय.
+error-settings = सेटिंग्स सांबाळूंक जाल्यो ना: { $error }
+error-no-media = खंयचीय मिडिया फायल उगडूंक ना.
+
+media-info = { $file } ची मिडिया माहिती
+media-duration = कालावधी: { $duration }
+media-no-duration = कालावधी: अज्ञात
+media-audio = ऑडियो: { $channels } चॅनेल, { $rate } Hz
+media-no-audio = ऑडियो ट्रॅक ना
+media-has-video = व्हिडिओ ट्रॅक: आसा
+media-no-video = व्हिडिओ ट्रॅक: ना
