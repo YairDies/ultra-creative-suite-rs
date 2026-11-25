@@ -1,10 +1,11 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Irish (ga).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El irlandés tiene cinco formas (one/two/few/many/
-# other), así que todo lo que no es 1 cae en la rama por defecto, escrita en la forma plural, y
-# quedan imperfectos los casos de dos (a dhá) y de 3 a 6 (a trí … a sé). Las formas irlandesas
-# completas (two/few/many) son mejora futura.
+# Plurales completos: one/two/few/many/other, las cinco formas del irlandés. El dual (2) y el
+# «many» (7-10) vuelven al singular, y solo de 3 a 6 va el plural: «1 líne», «2 líne», «3 línte»,
+# «7 líne». La rama por defecto cubre de 11 en adelante, también en singular.
+# Nota: con la comprobación de esta aplicación solo puedo ver 1, 3 y 1234 en ejecución, así que
+# las ramas [two] y [many] están escritas con criterio pero no vistas funcionar.
 
 app-name = Ultra Captions
 app-description = Eagarthóir fotheideal inrochtana a chomhcheanglaíonn trascríobh uathoibríoch le Whisper áitiúil agus socruithe ama ón méarchlár. Cuid de theaghlach Ultra de bhogearra inrochtana.
@@ -18,17 +19,26 @@ status-transcription-failed = Theip ar an trascríobh: { $error }
 
 status-transcription-done = { $count ->
     [one] Trascríobh críochnaithe: { $count_text } líne. Seiceáil na hamanna agus coigeartaigh más gá.
-   *[other] Trascríobh críochnaithe: { $count_text } línte. Seiceáil na hamanna agus coigeartaigh más gá.
+    [two] Trascríobh críochnaithe: { $count_text } líne. Seiceáil na hamanna agus coigeartaigh más gá.
+    [few] Trascríobh críochnaithe: { $count_text } línte. Seiceáil na hamanna agus coigeartaigh más gá.
+    [many] Trascríobh críochnaithe: { $count_text } líne. Seiceáil na hamanna agus coigeartaigh más gá.
+   *[other] Trascríobh críochnaithe: { $count_text } líne. Seiceáil na hamanna agus coigeartaigh más gá.
 }
 
 status-imported = { $count ->
     [one] { $count_text } líne iompórtáilte ó { $file }.
-   *[other] { $count_text } línte iompórtáilte ó { $file }.
+    [two] { $count_text } líne iompórtáilte ó { $file }.
+    [few] { $count_text } línte iompórtáilte ó { $file }.
+    [many] { $count_text } líne iompórtáilte ó { $file }.
+   *[other] { $count_text } líne iompórtáilte ó { $file }.
 }
 
 status-exported = { $count ->
     [one] { $count_text } líne easpórtáilte chuig { $file }.
-   *[other] { $count_text } línte easpórtáilte chuig { $file }.
+    [two] { $count_text } líne easpórtáilte chuig { $file }.
+    [few] { $count_text } línte easpórtáilte chuig { $file }.
+    [many] { $count_text } líne easpórtáilte chuig { $file }.
+   *[other] { $count_text } líne easpórtáilte chuig { $file }.
 }
 
 error-whisper-not-found = Níor aimsíodh Whisper. Suiteáil é le: pip install openai-whisper (teastaíonn Python + ffmpeg).
@@ -119,7 +129,10 @@ settings-hint = Fág an seoladh folamh chun Whisper áitiúil a úsáid.
 status-settings-saved = Socruithe sábháilte.
 status-line-count = { $count ->
     [one] { $count_text } líne fotheideil
-   *[other] { $count_text } línte fotheideil
+    [two] { $count_text } líne fotheideil
+    [few] { $count_text } línte fotheideil
+    [many] { $count_text } líne fotheideil
+   *[other] { $count_text } líne fotheideil
 }
 error-missing-key = Teastaíonn eochair API ó sholáthraí cianda.
 error-settings = Níorbh fhéidir na socruithe a shábháil: { $error }

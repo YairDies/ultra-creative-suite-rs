@@ -1,10 +1,11 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Slovenian (sl).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El esloveno tiene cuatro formas (one/two/few/
-# other): conserva el DUAL, así que el 2 y el 3-4 caen en la rama por defecto y quedan
-# imperfectos. Es la primera lengua con dual de este proyecto, igual que el irlandés y el
-# gaélico escocés. Las formas eslovenas completas (two/few) son mejora futura.
+# Plurales completos: one/two/few/other. El esloveno conserva el DUAL: «1 vrstica», «2 vrstici»,
+# «3 vrstice», «5 vrstic». De 5 en adelante el sustantivo va en genitivo plural, como confirma
+# la gramática eslovena (Wikipedia, Slovene numerals: «from 5 onwards ... the following noun is
+# put in the genitive plural»). En ejecución se ve 1, 3 y 1234; la rama [two] del dual está
+# escrita con criterio y no vista funcionar.
 
 app-name = Ultra Captions
 app-description = Dostopen urejevalnik podnapisov, ki združuje samodejno prepisovanje z lokalnim Whisperjem in nastavljanje časa s tipkovnico. Del družine Ultra dostopnih programov.
@@ -18,16 +19,22 @@ status-transcription-failed = Prepisovanje ni uspelo: { $error }
 
 status-transcription-done = { $count ->
     [one] Prepisovanje je končano: { $count_text } vrstica. Preveri čase in jih po potrebi popravi.
+    [two] Prepisovanje je končano: { $count_text } vrstici. Preveri čase in jih po potrebi popravi.
+    [few] Prepisovanje je končano: { $count_text } vrstice. Preveri čase in jih po potrebi popravi.
    *[other] Prepisovanje je končano: { $count_text } vrstic. Preveri čase in jih po potrebi popravi.
 }
 
 status-imported = { $count ->
     [one] Uvožena { $count_text } vrstica iz { $file }.
+    [two] Uvoženi { $count_text } vrstici iz { $file }.
+    [few] Uvožene { $count_text } vrstice iz { $file }.
    *[other] Uvoženih { $count_text } vrstic iz { $file }.
 }
 
 status-exported = { $count ->
     [one] Izvožena { $count_text } vrstica v { $file }.
+    [two] Izvoženi { $count_text } vrstici v { $file }.
+    [few] Izvožene { $count_text } vrstice v { $file }.
    *[other] Izvoženih { $count_text } vrstic v { $file }.
 }
 
@@ -119,6 +126,8 @@ settings-hint = Pusti naslov prazen za uporabo lokalnega Whisperja.
 status-settings-saved = Nastavitve so shranjene.
 status-line-count = { $count ->
     [one] { $count_text } vrstica podnapisov
+    [two] { $count_text } vrstici podnapisov
+    [few] { $count_text } vrstice podnapisov
    *[other] { $count_text } vrstic podnapisov
 }
 error-missing-key = Oddaljeni ponudnik potrebuje ključ API.

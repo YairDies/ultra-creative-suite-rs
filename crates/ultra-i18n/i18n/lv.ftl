@@ -1,10 +1,11 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Latvian (lv).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El letón tiene tres formas (zero/one/other), así
-# que el 0 y los múltiplos de 10 caen en la rama por defecto, escrita en la forma plural, y
-# quedan imperfectos. Las formas completas del letón (zero) son mejora futura.
-
+# Plurales completos: zero/one/other, las tres formas del letón. La rama [zero] cubre el 0 y
+# los acabados en 0 y el 11-19, que en letón piden genitivo plural: «0 rindu», «10 rindu»,
+# «11 rindu». Con 1 va «rinda» y con 2-9 «rindas».
+# Nota: con la comprobación de esta aplicación solo puedo ver 1, 3 y 1234 en ejecución, así que
+# la rama [zero] está escrita con criterio pero no vista funcionar.
 app-name = Ultra Captions
 app-description = Pieejams subtitru redaktors, kas apvieno automātisku transkripciju ar vietējo Whisper un laika iestatīšanu no tastatūras. Daļa no Ultra pieejamās programmatūras saimes.
 
@@ -16,16 +17,19 @@ status-transcribing = Notiek transkribēšana ar Whisper — garos failos tas va
 status-transcription-failed = Transkribēšana neizdevās: { $error }
 
 status-transcription-done = { $count ->
+    [zero] Transkribēšana pabeigta: { $count_text } rindu. Pārbaudi laikus un vajadzības gadījumā izlabo.
     [one] Transkribēšana pabeigta: { $count_text } rinda. Pārbaudi laikus un vajadzības gadījumā izlabo.
    *[other] Transkribēšana pabeigta: { $count_text } rindas. Pārbaudi laikus un vajadzības gadījumā izlabo.
 }
 
 status-imported = { $count ->
+    [zero] { $file } importētas { $count_text } rindu.
     [one] { $file } importēta { $count_text } rinda.
    *[other] { $file } importētas { $count_text } rindas.
 }
 
 status-exported = { $count ->
+    [zero] { $file } eksportētas { $count_text } rindu.
     [one] { $file } eksportēta { $count_text } rinda.
    *[other] { $file } eksportētas { $count_text } rindas.
 }
@@ -117,6 +121,7 @@ settings-save = Saglabāt iestatījumus
 settings-hint = Atstāj adresi tukšu, lai izmantotu vietējo Whisper.
 status-settings-saved = Iestatījumi saglabāti.
 status-line-count = { $count ->
+    [zero] { $count_text } subtitru rindu
     [one] { $count_text } subtitru rinda
    *[other] { $count_text } subtitru rindas
 }

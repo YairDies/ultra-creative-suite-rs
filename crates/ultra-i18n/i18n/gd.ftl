@@ -1,10 +1,11 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Scottish Gaelic (gd).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# REVISIÓN NATIVA RECOMENDADA: la terminología de interfaz es la mejor que pude sostener, pero no
-# tengo la seguridad que sí tengo en otras lenguas de este proyecto.
-# Plurales con estructura inglesa (one/other). El gaélico escocés tiene cuatro formas
-# (one/two/few/other), así que el 2 (dual) y el 3 al 10 caen en la rama por defecto y quedan
+# Plurales completos: one/two/few/other. El dual (2) y la rama por defecto (11 en adelante)
+# vuelven al singular, y solo de 3 a 10 va el plural: «1 loidhne», «2 loidhne», «3 loidhnichean».
+# Nota: con la comprobación de esta aplicación solo puedo ver 1, 3 y 1234 en ejecución, así que
+# la rama [two] está escrita con criterio pero no vista funcionar.
+# REVISIÓN NATIVA RECOMENDADA para la terminología de interfaz, como se dijo al traducirlo.
 # imperfectos. Las formas gaélicas completas son mejora futura.
 
 app-name = Ultra Captions
@@ -19,17 +20,23 @@ status-transcription-failed = Dh'fhàillig an tar-sgrìobhadh: { $error }
 
 status-transcription-done = { $count ->
     [one] Tha an tar-sgrìobhadh deiseil: { $count_text } loidhne. Thoir sùil air na h-amannan agus ceartaich ma tha sin riatanach.
-   *[other] Tha an tar-sgrìobhadh deiseil: { $count_text } loidhnichean. Thoir sùil air na h-amannan agus ceartaich ma tha sin riatanach.
+    [two] Tha an tar-sgrìobhadh deiseil: { $count_text } loidhne. Thoir sùil air na h-amannan agus ceartaich ma tha sin riatanach.
+    [few] Tha an tar-sgrìobhadh deiseil: { $count_text } loidhnichean. Thoir sùil air na h-amannan agus ceartaich ma tha sin riatanach.
+   *[other] Tha an tar-sgrìobhadh deiseil: { $count_text } loidhne. Thoir sùil air na h-amannan agus ceartaich ma tha sin riatanach.
 }
 
 status-imported = { $count ->
     [one] Chaidh { $count_text } loidhne a thoirt a-steach à { $file }.
-   *[other] Chaidh { $count_text } loidhnichean a thoirt a-steach à { $file }.
+    [two] Chaidh { $count_text } loidhne a thoirt a-steach à { $file }.
+    [few] Chaidh { $count_text } loidhnichean a thoirt a-steach à { $file }.
+   *[other] Chaidh { $count_text } loidhne a thoirt a-steach à { $file }.
 }
 
 status-exported = { $count ->
     [one] Chaidh { $count_text } loidhne a thoirt a-mach gu { $file }.
-   *[other] Chaidh { $count_text } loidhnichean a thoirt a-mach gu { $file }.
+    [two] Chaidh { $count_text } loidhne a thoirt a-mach gu { $file }.
+    [few] Chaidh { $count_text } loidhnichean a thoirt a-mach gu { $file }.
+   *[other] Chaidh { $count_text } loidhne a thoirt a-mach gu { $file }.
 }
 
 error-whisper-not-found = Cha deach Whisper a lorg. Stàlaich e le: pip install openai-whisper (feumaidh tu Python + ffmpeg).
@@ -120,7 +127,9 @@ settings-hint = Fàg an seòladh bàn gus Whisper ionadail a chleachdadh.
 status-settings-saved = Chaidh na roghainnean a shàbhaladh.
 status-line-count = { $count ->
     [one] { $count_text } loidhne fo-thiotal
-   *[other] { $count_text } loidhnichean fo-thiotal
+    [two] { $count_text } loidhne fo-thiotal
+    [few] { $count_text } loidhnichean fo-thiotal
+   *[other] { $count_text } loidhne fo-thiotal
 }
 error-missing-key = Feumaidh solaraiche air astar iuchair API.
 error-settings = Cha b' urrainn dhuinn na roghainnean a shàbhaladh: { $error }
