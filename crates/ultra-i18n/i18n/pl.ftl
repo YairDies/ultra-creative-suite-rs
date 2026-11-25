@@ -1,0 +1,134 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Polish (pl).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Plurales con estructura inglesa (one/other). El polaco tiene cuatro formas (one/few/many/other),
+# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
+# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
+# (few/many) son mejora futura.
+
+app-name = Ultra Captions
+app-description = Dostępny edytor napisów, który łączy automatyczną transkrypcję lokalnym Whisperem z ustawianiem czasu z klawiatury. Część rodziny Ultra programów dostępnych.
+
+status-ready = Gotowe.
+status-loaded = Wczytano: { $file }
+status-mark-start = Początek oznaczony o { $time }.
+status-mark-end = Koniec oznaczony o { $time }.
+status-transcribing = Trwa transkrypcja Whisperem — przy długich plikach może to potrwać…
+status-transcription-failed = Transkrypcja nie powiodła się: { $error }
+
+status-transcription-done = { $count ->
+    [one] Transkrypcja gotowa: { $count_text } wiersz. Sprawdź i w razie potrzeby popraw czasy.
+   *[other] Transkrypcja gotowa: { $count_text } wierszy. Sprawdź i w razie potrzeby popraw czasy.
+}
+
+status-imported = { $count ->
+    [one] Zaimportowano { $count_text } wiersz z { $file }.
+   *[other] Zaimportowano { $count_text } wierszy z { $file }.
+}
+
+status-exported = { $count ->
+    [one] Wyeksportowano { $count_text } wiersz do { $file }.
+   *[other] Wyeksportowano { $count_text } wierszy do { $file }.
+}
+
+error-whisper-not-found = Nie znaleziono Whispera. Zainstaluj go: pip install openai-whisper (wymaga Pythona + ffmpeg).
+error-whisper-start = Nie udało się uruchomić procesu Whispera.
+error-whisper-no-output = Whisper zakończył pracę, ale nie utworzył pliku .srt.
+error-open-media = Nie udało się otworzyć pliku: { $error }
+
+toolbar-open-media = Otwórz multimedia...
+toolbar-open-media-help = Otwórz plik multimedialny
+toolbar-transcribe = Transkrybuj Whisperem
+toolbar-transcribe-help = Transkrybuj multimedia Whisperem
+toolbar-import-srt = Importuj .srt
+toolbar-import-srt-help = Importuj plik SRT
+toolbar-export-srt = Eksportuj .srt
+toolbar-export-srt-help = Eksportuj plik SRT
+toolbar-new-line = Nowy wiersz (Ctrl+N)
+toolbar-new-line-help = Dodaj nowy wiersz napisów
+toolbar-delete-line = Usuń wiersz
+toolbar-delete-line-help = Usuń zaznaczony wiersz napisów
+
+list-captions = Wiersze napisów
+column-start = Początek
+column-end = Koniec
+column-text = Tekst
+
+caption-row-label = od { $start } do { $end }: { $text }
+
+detail-selected-line = Zaznaczony wiersz
+detail-text-label = Tekst:
+detail-text-help = Tekst napisów zaznaczonego wiersza
+detail-start-label = Początek:
+detail-end-label = Koniec:
+
+mark-start = Oznacz początek w bieżącej pozycji ( [ )
+mark-start-help = Oznacz czas początku w bieżącej pozycji odtwarzania
+mark-end = Oznacz koniec w bieżącej pozycji ( ] )
+mark-end-help = Oznacz czas końca w bieżącej pozycji odtwarzania
+
+play-pause = Odtwórz / Pauza (Spacja)
+play-pause-help = Odtwórz lub wstrzymaj odtwarzanie
+playback-position = Pozycja odtwarzania
+
+dialog-filter-media = Pliki multimedialne
+dialog-filter-srt = Napisy SubRip
+dialog-filter-all = Wszystkie pliki
+
+about = O programie
+about-window-title = O programie Ultra Captions
+about-close = Zamknij okno O programie
+close = Zamknij
+about-created-by = Autor: Demir Ajvazi
+about-version = Wersja 0.1 (wczesny szkielet)
+about-description = Dostępny edytor napisów: automatyczna transkrypcja Whisperem i ustawianie czasu z klawiatury. Część rodziny Ultra programów dostępnych.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licencja: GPL-3.0
+
+language-announce = Język: { $language }
+language-switch = Przełącz interfejs na { $language }
+status-label = Stan
+
+support-title = Jak wesprzeć ten projekt
+support-open-kofi = Otwórz Ko-fi
+support-open-sponsors = Otwórz GitHub Sponsors
+support-copy-account = Skopiuj numer konta bankowego
+support-intro = { $app } jest darmowy i taki pozostanie. Jeśli pomaga i chcesz wesprzeć jego rozwój, są trzy sposoby. Wsparcie trafia do całej rodziny Ultra, nie tylko do tego programu.
+support-kofi = 1. KARTĄ NA KO-FI (konto nie jest potrzebne — najprościej)
+    https://ko-fi.com/ultracreativesuite
+    Naciśnij Otwórz Ko-fi, wpisz kwotę, naciśnij Donate i zapłać kartą (Visa lub Mastercard, kredytową lub debetową) albo przez PayPal. Konto nie jest potrzebne.
+support-sponsors = 2. GITHUB SPONSORS (miesięcznie lub jednorazowo)
+    https://github.com/sponsors/demirajvazi10-max
+    Dla osób z kontem GitHub (albo takich, które chcą je założyć — jest darmowe). Płatność zwykłą kartą, bez PayPal. Naciśnij Otwórz GitHub Sponsors, zaloguj się, wybierz kwotę miesięczną lub jednorazową, wpisz dane karty i potwierdź (bank może poprosić o potwierdzenie w aplikacji lub kodem SMS). Wsparcie miesięczne można w każdej chwili zatrzymać w ustawieniach GitHuba (Settings > Billing and licensing).
+support-bank = 3. PRZELEW BANKOWY Z SERBII
+    Odbiorca: Demir Ajvazi
+    Konto: 265-0000006185877-28
+    Bank: Raiffeisen banka
+    Tytuł: Donation for Ultra apps
+    Przeznaczony do przelewów krajowych; przelewy międzynarodowe (SWIFT) kosztują w opłatach zwykle więcej, niż wynosi mała darowizna, więc z zagranicy lepszy jest Ko-fi.
+support-thanks = Możesz też pomóc za darmo: opowiedz o programie innym, zgłoś problemy albo daj projektowi gwiazdkę na GitHubie. Dziękujemy!
+status-account-copied = Skopiowano numer konta: { $account }
+
+settings-title = Dostawcy AI
+settings-base-url = Bazowy URL
+settings-api-key = Klucz API
+settings-model = Model
+settings-provider-local-whisper = Lokalny Whisper (klucz niepotrzebny)
+settings-save = Zapisz ustawienia
+settings-hint = Zostaw adres pusty, aby używać lokalnego Whispera.
+status-settings-saved = Ustawienia zapisane.
+status-line-count = { $count ->
+    [one] { $count_text } wiersz napisów
+   *[other] { $count_text } wierszy napisów
+}
+error-missing-key = Zdalny dostawca wymaga klucza API.
+error-settings = Nie udało się zapisać ustawień: { $error }
+error-no-media = Żaden plik multimedialny nie jest otwarty.
+
+media-info = Informacje o pliku { $file }
+media-duration = Czas trwania: { $duration }
+media-no-duration = Czas trwania: nieznany
+media-audio = Dźwięk: { $channels } kanałów przy { $rate } Hz
+media-no-audio = Brak ścieżki dźwiękowej
+media-has-video = Ścieżka wideo: jest
+media-no-video = Ścieżka wideo: brak
