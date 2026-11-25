@@ -306,6 +306,305 @@ fn resuelve_los_plurales_de_cada_idioma() {
     );
 }
 
+/// Busca un idioma del registro por su etiqueta, para las pruebas que van por tabla.
+fn idioma(tag: &str) -> Language {
+    Language::available()
+        .into_iter()
+        .find(|language| language.tag() == tag)
+        .unwrap_or_else(|| panic!("el registro no ofrece el idioma {tag}"))
+}
+
+/// Las formas de plural que **no** se pueden comprobar con 1, 3 y 1234.
+///
+/// La comprobación de la aplicación solo pasa esos tres valores, y hay lenguas cuyas formas
+/// difíciles viven en otros números: el **dual** del irlandés, el gaélico y el esloveno está en
+/// el 2; el **«many»** irlandés, en el 7 (de 7 a 10); el **«zero»** letón, en el 0 y en el
+/// 11-19. Sin esta prueba esas ramas quedaban escritas «con criterio» y nadie las había visto
+/// funcionar. Con ella, cada una queda fijada a un resultado concreto.
+#[test]
+fn resuelve_las_formas_que_no_ven_1_3_y_1234() {
+    let file = [("file", Arg::Text("a.srt"))];
+
+    // (etiqueta, recuento, línea importada esperada, recuento de líneas esperado)
+    let casos: &[(&str, usize, &str, &str)] = &[
+        // El dual irlandés y el «many» del 7-10: los dos vuelven al singular.
+        ("ga", 2, "2 líne iompórtáilte ó a.srt.", "2 líne fotheideil"),
+        ("ga", 7, "7 líne iompórtáilte ó a.srt.", "7 líne fotheideil"),
+        // El gaélico escocés tiene dual en el 2 y plural de 3 a 10.
+        (
+            "gd",
+            2,
+            "Chaidh 2 loidhne a thoirt a-steach à a.srt.",
+            "2 loidhne fo-thiotal",
+        ),
+        (
+            "gd",
+            7,
+            "Chaidh 7 loidhnichean a thoirt a-steach à a.srt.",
+            "7 loidhnichean fo-thiotal",
+        ),
+        // El dual esloveno, que es la categoría que el inglés no puede expresar de ninguna
+        // manera: de 5 en adelante el sustantivo va en genitivo plural.
+        (
+            "sl",
+            2,
+            "Uvoženi 2 vrstici iz a.srt.",
+            "2 vrstici podnapisov",
+        ),
+        (
+            "sl",
+            7,
+            "Uvoženih 7 vrstic iz a.srt.",
+            "7 vrstic podnapisov",
+        ),
+        // El «zero» letón: el 0 y el 11-19 piden genitivo plural.
+        ("lv", 0, "a.srt importētas 0 rindu.", "0 subtitru rindu"),
+        // Las eslavas, con su forma de 2 a 4.
+        (
+            "ru",
+            2,
+            "Импортированы 2 строки из a.srt.",
+            "2 строки субтитров",
+        ),
+        (
+            "pl",
+            2,
+            "Zaimportowano 2 wiersze z a.srt.",
+            "2 wiersze napisów",
+        ),
+        (
+            "uk",
+            2,
+            "Імпортовано 2 рядки із a.srt.",
+            "2 рядки субтитрів",
+        ),
+        // El checo y el eslovaco tienen «few» para 2, 3 y 4 exactos: aquí acierta, y en 21 no
+        // entra (por eso su 1234 va a la rama por defecto y está bien así).
+        (
+            "cs",
+            2,
+            "Importovány 2 řádky ze souboru a.srt.",
+            "2 řádky titulků",
+        ),
+        (
+            "sk",
+            2,
+            "Importované 2 riadky zo súboru a.srt.",
+            "2 riadky titulkov",
+        ),
+        (
+            "be",
+            2,
+            "Імпартаваныя 2 радкі з a.srt.",
+            "2 радкі субтытраў",
+        ),
+        ("hr", 2, "Uvezena 2 retka iz a.srt.", "2 retka titlova"),
+        ("bs", 2, "Uvezena 2 reda iz a.srt.", "2 reda titlova"),
+        (
+            "lt",
+            2,
+            "Importuotos 2 eilutės iš a.srt.",
+            "2 subtitrų eilutės",
+        ),
+        // El serbio, en las dos escrituras, que es el idioma de origen de este proyecto.
+        ("sr-Latn", 2, "Uvezene 2 linije iz a.srt.", "2 linije titla"),
+        ("sr-Latn", 7, "Uvezeno 7 linija iz a.srt.", "7 linija titla"),
+        ("sr-Cyrl", 2, "Увезене 2 линије из a.srt.", "2 линије титла"),
+    ];
+
+    for (tag, count, esperado_importado, esperado_recuento) in casos {
+        let translator = Translator::new(idioma(tag));
+        assert_eq!(
+            translator.plural("status-imported", *count, &file),
+            *esperado_importado,
+            "el plural de {tag} con {count} líneas importadas no es el esperado"
+        );
+        assert_eq!(
+            translator.plural("status-line-count", *count, &[]),
+            *esperado_recuento,
+            "el recuento de {tag} con {count} líneas no es el esperado"
+        );
+    }
+}
+
+/// Lo mismo para los otros dos mensajes con plural, que la primera tabla no miraba.
+///
+/// Este hueco se descubrió rompiendo a propósito el `few` del gaélico escocés en
+/// `status-transcription-done`: **la prueba siguió en verde**, porque solo afirmaba los otros
+/// dos mensajes y el repaso estructural no mira la gramática. Un mensaje con plural son
+/// **cuatro** mensajes, no dos, y aquí están los cuatro.
+#[test]
+fn la_transcripcion_y_la_exportacion_tambien_resuelven_sus_formas() {
+    let file = [("file", Arg::Text("a.srt"))];
+
+    // (etiqueta, recuento, transcripción esperada, exportación esperada)
+    let casos: &[(&str, usize, &str, &str)] = &[
+        (
+            "ga",
+            2,
+            "Trascríobh críochnaithe: 2 líne. Seiceáil na hamanna agus coigeartaigh más gá.",
+            "2 líne easpórtáilte chuig a.srt.",
+        ),
+        (
+            "ga",
+            7,
+            "Trascríobh críochnaithe: 7 líne. Seiceáil na hamanna agus coigeartaigh más gá.",
+            "7 líne easpórtáilte chuig a.srt.",
+        ),
+        (
+            "gd",
+            7,
+            "Tha an tar-sgrìobhadh deiseil: 7 loidhnichean. Thoir sùil air na h-amannan agus ceartaich ma tha sin riatanach.",
+            "Chaidh 7 loidhnichean a thoirt a-mach gu a.srt.",
+        ),
+        (
+            "sl",
+            2,
+            "Prepisovanje je končano: 2 vrstici. Preveri čase in jih po potrebi popravi.",
+            "Izvoženi 2 vrstici v a.srt.",
+        ),
+        (
+            "lv",
+            0,
+            "Transkribēšana pabeigta: 0 rindu. Pārbaudi laikus un vajadzības gadījumā izlabo.",
+            "a.srt eksportētas 0 rindu.",
+        ),
+        (
+            "ru",
+            2,
+            "Транскрибирование завершено: 2 строки. Проверьте и при необходимости поправьте тайминг.",
+            "Экспортированы 2 строки в a.srt.",
+        ),
+        (
+            "cs",
+            2,
+            "Přepis hotov: 2 řádky. Zkontrolujte časování a v případě potřeby ho upravte.",
+            "Exportovány 2 řádky do souboru a.srt.",
+        ),
+        (
+            "be",
+            2,
+            "Транскрыпцыя завершана: 2 радкі. Праверце і пры неабходнасці папраўце час.",
+            "Экспартаваныя 2 радкі ў a.srt.",
+        ),
+        (
+            "lt",
+            2,
+            "Perrašymas baigtas: 2 eilutės. Patikrinkite laikus ir prireikus pataisykite.",
+            "Eksportuotos 2 eilutės į a.srt.",
+        ),
+        (
+            "sr-Cyrl",
+            2,
+            "Транскрипција је готова: 2 реда. Прегледај их и по потреби дотерај време.",
+            "Извезене 2 линије у a.srt.",
+        ),
+    ];
+
+    for (tag, count, esperado_transcripcion, esperado_exportacion) in casos {
+        let translator = Translator::new(idioma(tag));
+        assert_eq!(
+            translator.plural("status-transcription-done", *count, &[]),
+            *esperado_transcripcion,
+            "la transcripción de {tag} con {count} líneas no es la esperada"
+        );
+        assert_eq!(
+            translator.plural("status-exported", *count, &file),
+            *esperado_exportacion,
+            "la exportación de {tag} con {count} líneas no es la esperada"
+        );
+    }
+}
+
+/// Un repaso de los plurales de **todos** los idiomas que ya tienen fichero, con 0, 2 y 7.
+///
+/// Es la prueba que faltaba para que la lista pueda crecer sin sustos. Comprueba cuatro cosas
+/// por cada mensaje, y ninguna de ellas necesita saber gramática:
+///
+/// 1. que el mensaje salga, y no el identificador (que es lo que se devuelve cuando falta);
+/// 2. que no quede ningún `{` sin sustituir;
+/// 3. que el número salga escrito como lo escribe su región (que es lo que une Fluent con ICU4X);
+/// 4. que el texto **no sea el inglés**, que es lo que delataría una traducción sin hacer.
+///
+/// El punto 4 se salta para el inglés, que es su propio original.
+#[test]
+fn ningun_plural_queda_sin_traducir_con_0_2_y_7() {
+    let file = [("file", Arg::Text("a.srt"))];
+    let ids = [
+        "status-transcription-done",
+        "status-imported",
+        "status-exported",
+        "status-line-count",
+    ];
+    let english = Translator::new(Language::EN);
+
+    for language in Language::available() {
+        let translator = Translator::new(language);
+        for count in [0usize, 2, 7] {
+            let escrito = translator.format_number(i64::try_from(count).unwrap());
+            for id in ids {
+                let args: &[(&str, Arg<'_>)] = if id == "status-line-count" {
+                    &[]
+                } else {
+                    &file
+                };
+                let texto = translator.plural(id, count, args);
+                let donde = format!("{id} en {} con {count}", language.tag());
+
+                assert!(!texto.is_empty(), "{donde}: salió vacío");
+                assert_ne!(texto, id, "{donde}: salió el identificador, no el mensaje");
+                assert!(
+                    !texto.contains('{'),
+                    "{donde}: quedó un marcador sin sustituir en «{texto}»"
+                );
+                assert!(
+                    texto.contains(&escrito),
+                    "{donde}: falta el número «{escrito}» en «{texto}»"
+                );
+
+                if language != Language::EN {
+                    assert_ne!(
+                        texto,
+                        english.plural(id, count, args),
+                        "{donde}: el texto sigue en inglés, «{texto}»"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// El bielorruso y el lituano, con el número que los delata.
+///
+/// **Esto fija un comportamiento observado, no una verdad gramatical.** Con 1234 los dos eligen
+/// la rama por defecto, mientras que la regla que les atribuyo en CLDR los llevaría a «few». O
+/// bien la biblioteca de plurales que usa el proyecto aplica a estas dos lenguas una tabla más
+/// simple —la de 2 a 4 exactos, como el checo—, o bien mi lectura de CLDR es incorrecta. No se
+/// pudo comprobar contra el gráfico de CLDR, que no se deja extraer en este entorno.
+///
+/// La prueba se escribe igual porque deja el estado a la vista: si algún día falla, es que la
+/// biblioteca cambió, y entonces hay que quitar la nota de las cabeceras de `be.ftl` y
+/// `lt.ftl`, no cambiar la prueba a la ligera.
+#[test]
+fn el_bielorruso_y_el_lituano_encajan_1234_en_la_rama_por_defecto() {
+    let file = [("file", Arg::Text("a.srt"))];
+    let bielorruso = Translator::new(idioma("be"));
+    let lituano = Translator::new(idioma("lt"));
+
+    assert_eq!(
+        bielorruso.plural("status-imported", 1234, &file),
+        "Імпартавана 1234 радкоў з a.srt."
+    );
+    assert_eq!(
+        lituano.plural("status-imported", 1234, &file),
+        // Ojo: el separador de millares del lituano es un ESPACIO DURO (U+00A0), no el
+        // espacio de la barra espaciadora. En una terminal se ven iguales, y escribirlo con
+        // un espacio normal hacía fallar esta prueba —que es exactamente lo que se buscaba
+        // al añadirla—. Va escapado para que se lea que es a propósito.
+        "Importuota 1 234 eilučių iš a.srt."
+    );
+}
+
 #[test]
 fn el_numero_interpolado_sale_en_la_region_correcta() {
     // Esto no lo hace Fluent por su cuenta: su formateador de números no lleva
