@@ -41,6 +41,16 @@ pub const APP_FOLDER: &str = "UltraCaptions";
 /// Los idiomas que la aplicación ofrece, en una tabla y con la lista en un solo fichero.
 pub mod locales;
 
+/// La tabla de los ficheros de mensajes incrustados, **generada** desde `i18n/idiomas.txt`.
+///
+/// La escribe `scripts/generar-recursos.ps1`; no se edita a mano. Cubre una fila por idioma
+/// de la lista, con `None` mientras ese idioma no tenga traducción.
+mod recursos;
+
+/// Las pruebas que atan esa tabla a la lista y al directorio de traducciones.
+#[cfg(test)]
+mod recursos_pruebas;
+
 /// Los idiomas que ofrece la aplicación.
 ///
 /// ## Por qué es un valor con constantes y no un enumerado
@@ -54,8 +64,8 @@ pub mod locales;
 /// Lo que **no** se puede hacer con esas constantes es usarlas como patrón de un `match`:
 /// Rust no admite constantes asociadas en patrones tal cual (E0158 y
 /// [`#[structural_match]`](https://rust-lang.github.io/rfcs/1445-restrict-constants-in-patterns.html)),
-/// así que los dos `match` que reparten por idioma comparan por la etiqueta
-/// ([`Language::tag`]), que sí vale como patrón.
+/// así que lo que reparte por idioma compara por la etiqueta ([`Language::tag`]): los
+/// atajos, en un patrón; y la tabla de mensajes, buscándola.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Language {
     /// Etiqueta BCP-47 completa, la que entienden Fluent e ICU4X.
@@ -163,20 +173,28 @@ impl Language {
 
     /// El texto de los mensajes de este idioma, incrustado en el binario.
     ///
-    /// Se compara por la etiqueta y no por la constante: las constantes asociadas no valen
-    /// como patrón de un `match` (E0158 y `#[structural_match]`), y averiguarlo a base de
-    /// compilaciones cuesta más que escribirlo bien de primera.
-    fn resource(self) -> &'static str {
-        match self.tag() {
-            "en-US" => include_str!("../i18n/en-US.ftl"),
-            "sr-Latn" => include_str!("../i18n/sr-Latn.ftl"),
-            "es" => include_str!("../i18n/es.ftl"),
-            etiqueta => unreachable!("no hay recurso de mensajes para «{etiqueta}»"),
-        }
+    /// `None` mientras el idioma no tenga traducción: la tabla cubre los idiomas de la lista,
+    /// pero solo trae texto de los que ya tienen fichero.
+    fn resource(self) -> Option<&'static str> {
+        recursos::recurso(self.tag())
     }
 
     /// Compila la colección de mensajes de este idioma.
     fn bundle(self) -> FluentBundle<FluentResource> {
+        // Un idioma sin fichero se presenta **entero** en inglés, y no a medias: una
+        // interfaz mezclada se oye peor que una entera en otro idioma. Es la red que queda
+        // debajo de «un idioma solo aparece cuando está completo».
+        let Some(texto) = self.resource() else {
+            // El inglés es el idioma de origen, así que de él no se puede recurrir a otro:
+            // si le falta su fichero se dice, en vez de llamarse a sí misma sin fin.
+            assert_ne!(
+                self,
+                Language::EN,
+                "falta el fichero de mensajes del inglés, que es el idioma de origen"
+            );
+            return Language::EN.bundle();
+        };
+
         let language_id: LanguageIdentifier = self
             .tag()
             .parse()
@@ -189,7 +207,7 @@ impl Language {
         // limpio, igual que con el `string.Format` del original.
         bundle.set_use_isolating(false);
 
-        let resource = FluentResource::try_new(self.resource().to_string())
+        let resource = FluentResource::try_new(texto.to_string())
             .expect("los ficheros .ftl del proyecto son sintácticamente válidos");
         bundle
             .add_resource(resource)
