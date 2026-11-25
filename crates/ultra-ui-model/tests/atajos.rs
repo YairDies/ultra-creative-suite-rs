@@ -18,11 +18,11 @@ const ACCIONES: [Action; 4] = [
 /// En español manda la inicial española: «Abrir» es `Ctrl+A` y «Guardar» `Ctrl+G`.
 #[test]
 fn en_espanol_los_atajos_son_los_espanoles() {
-    let abrir = chord(Language::Es, Action::OpenMedia);
+    let abrir = chord(Language::ES, Action::OpenMedia);
     assert_eq!(abrir.key, Key::Letter('a'));
     assert!(abrir.control && !abrir.alt);
 
-    let exportar = chord(Language::Es, Action::ExportSrt);
+    let exportar = chord(Language::ES, Action::ExportSrt);
     assert_eq!(exportar.key, Key::Letter('g'));
     assert!(exportar.control && !exportar.alt);
 }
@@ -33,7 +33,7 @@ fn en_espanol_los_atajos_son_los_espanoles() {
 /// aquí evita que alguien añada mañana una fila serbia equivocada por suposición.
 #[test]
 fn en_ingles_y_en_serbio_abrir_es_ctrl_o() {
-    for language in [Language::En, Language::Sr] {
+    for language in [Language::EN, Language::SR] {
         let abrir = chord(language, Action::OpenMedia);
         assert_eq!(abrir.key, Key::Letter('o'), "{language:?}");
 
@@ -88,8 +88,8 @@ fn ningun_atajo_choca_con_otro_en_el_mismo_idioma() {
 #[test]
 fn abrir_es_distinto_en_espanol_y_en_ingles() {
     assert_ne!(
-        chord(Language::Es, Action::OpenMedia),
-        chord(Language::En, Action::OpenMedia),
+        chord(Language::ES, Action::OpenMedia),
+        chord(Language::EN, Action::OpenMedia),
         "el atajo de abrir no puede ser el mismo en los dos idiomas"
     );
 }

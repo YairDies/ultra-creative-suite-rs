@@ -52,32 +52,32 @@ fn reconoce_las_etiquetas_que_da_windows() {
     // Windows devuelve etiquetas BCP-47 con región: `es-MX`, `sr-Latn-RS`. Solo
     // importa el idioma principal, y esto ya fallaba en silencio: la aplicación
     // arrancaba en inglés.
-    assert_eq!(Language::from_system_locale("es-MX"), Language::Es);
-    assert_eq!(Language::from_system_locale("es"), Language::Es);
-    assert_eq!(Language::from_system_locale("es-ES"), Language::Es);
-    assert_eq!(Language::from_system_locale("sr-Latn-RS"), Language::Sr);
-    assert_eq!(Language::from_system_locale("SR"), Language::Sr);
+    assert_eq!(Language::from_system_locale("es-MX"), Language::ES);
+    assert_eq!(Language::from_system_locale("es"), Language::ES);
+    assert_eq!(Language::from_system_locale("es-ES"), Language::ES);
+    assert_eq!(Language::from_system_locale("sr-Latn-RS"), Language::SR);
+    assert_eq!(Language::from_system_locale("SR"), Language::SR);
 }
 
 #[test]
 fn reconoce_las_etiquetas_que_da_linux() {
     // En Linux la variable suele traer la codificación pegada.
-    assert_eq!(Language::from_system_locale("es_CO.UTF-8"), Language::Es);
+    assert_eq!(Language::from_system_locale("es_CO.UTF-8"), Language::ES);
     assert_eq!(
         Language::from_system_locale("sr_RS.UTF-8@latin"),
-        Language::Sr
+        Language::SR
     );
-    assert_eq!(Language::from_system_locale("en_US.UTF-8"), Language::En);
+    assert_eq!(Language::from_system_locale("en_US.UTF-8"), Language::EN);
 }
 
 #[test]
 fn un_idioma_que_no_esta_en_el_catalogo_cae_en_ingles() {
     // Es lo que pidió el usuario: si el sistema está en un idioma que no tenemos, se
     // presenta en inglés en vez de quedarse en blanco o en un idioma a medias.
-    assert_eq!(Language::from_system_locale("fr-FR"), Language::En);
-    assert_eq!(Language::from_system_locale("de"), Language::En);
-    assert_eq!(Language::from_system_locale("ja-JP"), Language::En);
-    assert_eq!(Language::from_system_locale(""), Language::En);
+    assert_eq!(Language::from_system_locale("fr-FR"), Language::EN);
+    assert_eq!(Language::from_system_locale("de"), Language::EN);
+    assert_eq!(Language::from_system_locale("ja-JP"), Language::EN);
+    assert_eq!(Language::from_system_locale(""), Language::EN);
 }
 
 #[test]
@@ -103,7 +103,7 @@ fn distingue_el_ingles_de_no_tener_el_idioma() {
     // «inglés» es una respuesta, «no lo tengo» es otra.
     assert_eq!(
         Language::try_from_system_locale("en-GB"),
-        Some(Language::En),
+        Some(Language::EN),
         "el inglés está en el catálogo"
     );
     assert_eq!(
@@ -122,7 +122,7 @@ fn se_usa_la_primera_lengua_del_sistema_que_exista() {
     let elegido = preferencias
         .iter()
         .find_map(|tag| Language::try_from_system_locale(tag));
-    assert_eq!(elegido, Some(Language::Es));
+    assert_eq!(elegido, Some(Language::ES));
 
     // Y si ninguna está, no hay elección: inglés.
     let ninguna = ["fr-FR", "de-DE", "ja-JP"];
@@ -179,7 +179,7 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
 
 #[test]
 fn los_mensajes_con_valores_estan_declarados_como_tales() {
-    let english = Translator::new(Language::En);
+    let english = Translator::new(Language::EN);
 
     for id in message_ids(&ingles()) {
         let rendered = english.text(&id);
@@ -241,26 +241,26 @@ fn los_tres_idiomas_compilan_sin_errores_de_sintaxis() {
 
 #[test]
 fn traduce_un_mensaje_simple_en_los_tres_idiomas() {
-    assert_eq!(Translator::new(Language::En).text("status-ready"), "Ready.");
+    assert_eq!(Translator::new(Language::EN).text("status-ready"), "Ready.");
     assert_eq!(
-        Translator::new(Language::Sr).text("status-ready"),
+        Translator::new(Language::SR).text("status-ready"),
         "Spremno."
     );
-    assert_eq!(Translator::new(Language::Es).text("status-ready"), "Listo.");
+    assert_eq!(Translator::new(Language::ES).text("status-ready"), "Listo.");
 }
 
 #[test]
 fn no_deja_marcas_de_aislamiento_en_el_texto() {
     // Sin `set_use_isolating(false)` Fluent envolvería el texto en U+2068/U+2069,
     // que el original no tenía.
-    let text = Translator::new(Language::Es).text("status-ready");
+    let text = Translator::new(Language::ES).text("status-ready");
     assert!(!text.contains('\u{2068}'));
     assert!(!text.contains('\u{2069}'));
 }
 
 #[test]
 fn interpola_valores() {
-    let translator = Translator::new(Language::Es);
+    let translator = Translator::new(Language::ES);
     let message = translator.format("status-loaded", &[("file", Arg::Text("charla.srt"))]);
     assert_eq!(message, "Cargado: charla.srt");
 }
@@ -268,7 +268,7 @@ fn interpola_valores() {
 #[test]
 fn resuelve_los_plurales_de_cada_idioma() {
     // Inglés: una forma para uno y otra para el resto.
-    let english = Translator::new(Language::En);
+    let english = Translator::new(Language::EN);
     assert_eq!(
         english.plural("status-imported", 1, &[("file", Arg::Text("a.srt"))]),
         "Imported 1 line from a.srt."
@@ -279,7 +279,7 @@ fn resuelve_los_plurales_de_cada_idioma() {
     );
 
     // Español: igual, pero con la concordancia propia.
-    let spanish = Translator::new(Language::Es);
+    let spanish = Translator::new(Language::ES);
     assert_eq!(
         spanish.plural("status-imported", 1, &[("file", Arg::Text("a.srt"))]),
         "Se importó 1 línea de a.srt."
@@ -291,7 +291,7 @@ fn resuelve_los_plurales_de_cada_idioma() {
 
     // Serbio: tres formas. Es justo la gramática que el original no podía
     // expresar con un diccionario de cadenas.
-    let serbian = Translator::new(Language::Sr);
+    let serbian = Translator::new(Language::SR);
     assert_eq!(
         serbian.plural("status-imported", 1, &[("file", Arg::Text("a.srt"))]),
         "Uvezena 1 linija iz a.srt."
@@ -313,9 +313,9 @@ fn el_numero_interpolado_sale_en_la_region_correcta() {
     // lo formatea ICU4X y entra en el mensaje ya escrito, mientras el valor
     // numérico se usa para elegir la forma del plural. Aquí se comprueba que
     // ocurren las dos cosas.
-    let english = Translator::new(Language::En);
-    let spanish = Translator::new(Language::Es);
-    let serbian = Translator::new(Language::Sr);
+    let english = Translator::new(Language::EN);
+    let spanish = Translator::new(Language::ES);
+    let serbian = Translator::new(Language::SR);
 
     // El umbral desde el que se agrupan los millares depende del idioma: el
     // inglés y el serbio agrupan desde cuatro cifras, y el español desde cinco.
@@ -347,9 +347,9 @@ fn el_numero_interpolado_sale_en_la_region_correcta() {
 
 #[test]
 fn formatea_numeros_sueltos_con_icu4x() {
-    let english = Translator::new(Language::En);
-    let spanish = Translator::new(Language::Es);
-    let serbian = Translator::new(Language::Sr);
+    let english = Translator::new(Language::EN);
+    let spanish = Translator::new(Language::ES);
+    let serbian = Translator::new(Language::SR);
 
     assert_eq!(english.format_number(1_234_567), "1,234,567");
     assert_eq!(spanish.format_number(1_234_567), "1.234.567");
@@ -365,7 +365,7 @@ fn formatea_numeros_sueltos_con_icu4x() {
 
 #[test]
 fn recurre_al_ingles_si_falta_una_traduccion() {
-    let spanish = Translator::new(Language::Es);
+    let spanish = Translator::new(Language::ES);
     // Un identificador que no existe en ningún idioma devuelve el propio
     // identificador, nunca una cadena vacía.
     assert_eq!(
@@ -376,34 +376,34 @@ fn recurre_al_ingles_si_falta_una_traduccion() {
 
 #[test]
 fn reconoce_los_codigos_guardados() {
-    assert_eq!(Language::from_code("en"), Some(Language::En));
-    assert_eq!(Language::from_code("sr"), Some(Language::Sr));
-    assert_eq!(Language::from_code("ES"), Some(Language::Es));
-    assert_eq!(Language::from_code(" es "), Some(Language::Es));
+    assert_eq!(Language::from_code("en"), Some(Language::EN));
+    assert_eq!(Language::from_code("sr"), Some(Language::SR));
+    assert_eq!(Language::from_code("ES"), Some(Language::ES));
+    assert_eq!(Language::from_code(" es "), Some(Language::ES));
     assert_eq!(Language::from_code("de"), None);
 }
 
 #[test]
 fn negocia_con_la_configuracion_regional_del_sistema() {
-    assert_eq!(Language::from_system_locale("sr_RS"), Language::Sr);
-    assert_eq!(Language::from_system_locale("sr-Latn-RS"), Language::Sr);
-    assert_eq!(Language::from_system_locale("es_CO.UTF-8"), Language::Es);
-    assert_eq!(Language::from_system_locale("de_DE"), Language::En);
-    assert_eq!(Language::from_system_locale(""), Language::En);
+    assert_eq!(Language::from_system_locale("sr_RS"), Language::SR);
+    assert_eq!(Language::from_system_locale("sr-Latn-RS"), Language::SR);
+    assert_eq!(Language::from_system_locale("es_CO.UTF-8"), Language::ES);
+    assert_eq!(Language::from_system_locale("de_DE"), Language::EN);
+    assert_eq!(Language::from_system_locale(""), Language::EN);
 }
 
 #[test]
 fn el_boton_de_idioma_recorre_los_tres() {
-    assert_eq!(Language::En.next(), Language::Sr);
-    assert_eq!(Language::Sr.next(), Language::Es);
-    assert_eq!(Language::Es.next(), Language::En);
+    assert_eq!(Language::EN.next(), Language::SR);
+    assert_eq!(Language::SR.next(), Language::ES);
+    assert_eq!(Language::ES.next(), Language::EN);
 }
 
 #[test]
 fn cada_idioma_tiene_su_etiqueta_y_su_nombre_nativo() {
-    assert_eq!(Language::En.tag(), "en-US");
-    assert_eq!(Language::Sr.tag(), "sr-Latn");
-    assert_eq!(Language::Es.tag(), "es");
-    assert_eq!(Language::Es.native_name(), "Español");
-    assert_eq!(Language::Sr.native_name(), "Srpski");
+    assert_eq!(Language::EN.tag(), "en-US");
+    assert_eq!(Language::SR.tag(), "sr-Latn");
+    assert_eq!(Language::ES.tag(), "es");
+    assert_eq!(Language::ES.native_name(), "Español");
+    assert_eq!(Language::SR.native_name(), "Srpski");
 }

@@ -10,7 +10,7 @@ use ultra_i18n::Language;
 use ultra_ui_model::{Document, Edge};
 
 fn documento() -> Document {
-    Document::new(Language::En)
+    Document::new(Language::EN)
 }
 
 /// Lo último que se dijo al lector, si hay algo.
@@ -162,7 +162,7 @@ fn cambiar_de_idioma_anuncia_el_nuevo() {
 fn los_textos_no_dejan_huecos_sin_rellenar() {
     // Un hueco sin rellenar se anuncia tal cual —«{$language}»— y suena a error de
     // programación, porque lo es. Se mira en los tres idiomas.
-    for language in [Language::En, Language::Sr, Language::Es] {
+    for language in [Language::EN, Language::SR, Language::ES] {
         let document = Document::new(language);
         let texts = document.texts();
 
@@ -292,9 +292,9 @@ fn la_guia_de_apoyo_no_deja_huecos() {
 /// La guía empieza nombrando la aplicación y cambia con el idioma.
 #[test]
 fn la_guia_de_apoyo_esta_en_el_idioma_elegido() {
-    let ingles = Document::new(Language::En).support_guide();
-    let serbio = Document::new(Language::Sr).support_guide();
-    let espanol = Document::new(Language::Es).support_guide();
+    let ingles = Document::new(Language::EN).support_guide();
+    let serbio = Document::new(Language::SR).support_guide();
+    let espanol = Document::new(Language::ES).support_guide();
 
     assert!(
         ingles.starts_with("Ultra Captions"),

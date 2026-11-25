@@ -556,10 +556,12 @@ pub mod shortcuts {
     /// añadir sus filas aquí, y la prueba que hay al lado impide que dos acciones del mismo
     /// idioma acaben compartiendo tecla, que es el fallo que este reparto puede tener.
     pub fn chord(language: Language, action: Action) -> Chord {
-        match (language, action) {
+        // Se compara por la etiqueta y no por la constante: las constantes asociadas no
+        // valen como patrón en Rust (E0158 y `#[structural_match]`).
+        match (language.tag(), action) {
             // En español manda la inicial española: Abrir y Guardar.
-            (Language::Es, Action::OpenMedia) => Chord::ctrl('a'),
-            (Language::Es, Action::ExportSrt) => Chord::ctrl('g'),
+            ("es", Action::OpenMedia) => Chord::ctrl('a'),
+            ("es", Action::ExportSrt) => Chord::ctrl('g'),
 
             // «Otvori» y «Sačuvaj» empiezan por O y por S, así que el serbio usa las mismas
             // que el inglés y no necesita filas propias.

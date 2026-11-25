@@ -42,47 +42,74 @@ pub const APP_FOLDER: &str = "UltraCaptions";
 pub mod locales;
 
 /// Los idiomas que ofrece la aplicación.
+///
+/// ## Por qué es un valor con constantes y no un enumerado
+///
+/// Antes era un enumerado de tres variantes, y con los idiomas que vienen —76— eso no se
+/// sostiene: cada idioma nuevo sería tocar el enumerado. Ahora es un valor con
+/// **constantes asociadas** ([`Language::EN`], [`Language::ES`], [`Language::SR`]), de
+/// modo que quien nombra un idioma sigue escribiendo `Language::ES` y el resto del código
+/// casi no se entera.
+///
+/// Lo que **no** se puede hacer con esas constantes es usarlas como patrón de un `match`:
+/// Rust no admite constantes asociadas en patrones tal cual (E0158 y
+/// [`#[structural_match]`](https://rust-lang.github.io/rfcs/1445-restrict-constants-in-patterns.html)),
+/// así que los dos `match` que reparten por idioma comparan por la etiqueta
+/// ([`Language::tag`]), que sí vale como patrón.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Language {
-    /// Inglés. Es el idioma de origen: todo mensaje nace aquí.
-    En,
-    /// Serbio en escritura latina.
-    Sr,
-    /// Español.
-    Es,
+pub struct Language {
+    /// Etiqueta BCP-47 completa, la que entienden Fluent e ICU4X.
+    tag: &'static str,
+    /// Código corto: el que se guarda en `language.txt` y el que se escribe en la línea
+    /// de órdenes.
+    code: &'static str,
+    /// Nombre escrito **en ese idioma**, el que enseña el botón de cambio.
+    native_name: &'static str,
 }
 
 impl Language {
+    /// Inglés. Es el idioma de origen: todo mensaje nace aquí.
+    pub const EN: Language = Language {
+        tag: "en-US",
+        code: "en",
+        native_name: "English",
+    };
+
+    /// Serbio en escritura latina.
+    pub const SR: Language = Language {
+        tag: "sr-Latn",
+        code: "sr",
+        native_name: "Srpski",
+    };
+
+    /// Español.
+    pub const ES: Language = Language {
+        tag: "es",
+        code: "es",
+        native_name: "Español",
+    };
+
     /// Todos los idiomas, en el orden en que los recorre el botón de cambio.
-    pub const ALL: [Language; 3] = [Language::En, Language::Sr, Language::Es];
+    ///
+    /// Es provisional: cuando el selector se alimente de la tabla del registro
+    /// ([`locales::all`]), el ciclo la recorrerá a ella y esta lista sobrará.
+    pub const ALL: [Language; 3] = [Language::EN, Language::SR, Language::ES];
 
     /// Etiqueta BCP-47 completa, que es la que entienden Fluent e ICU4X.
     pub fn tag(self) -> &'static str {
-        match self {
-            Language::En => "en-US",
-            Language::Sr => "sr-Latn",
-            Language::Es => "es",
-        }
+        self.tag
     }
 
     /// Código corto: el que se guarda en `language.txt` y el que se escribe en
     /// la línea de órdenes.
     pub fn code(self) -> &'static str {
-        match self {
-            Language::En => "en",
-            Language::Sr => "sr",
-            Language::Es => "es",
-        }
+        self.code
     }
 
     /// Nombre del idioma **escrito en ese idioma**, para el botón de cambio.
     /// No se traduce nunca: un serbio debe leer «Srpski».
     pub fn native_name(self) -> &'static str {
-        match self {
-            Language::En => "English",
-            Language::Sr => "Srpski",
-            Language::Es => "Español",
-        }
+        self.native_name
     }
 
     /// El idioma siguiente en el ciclo, para el botón que va rotando.
@@ -95,9 +122,9 @@ impl Language {
     /// Reconoce un código guardado o escrito a mano.
     pub fn from_code(code: &str) -> Option<Language> {
         match code.trim().to_ascii_lowercase().as_str() {
-            "en" => Some(Language::En),
-            "sr" => Some(Language::Sr),
-            "es" => Some(Language::Es),
+            "en" => Some(Language::EN),
+            "sr" => Some(Language::SR),
+            "es" => Some(Language::ES),
             _ => None,
         }
     }
@@ -111,7 +138,7 @@ impl Language {
     /// [`Language::try_from_system_locale`]: esta función no distingue «es inglés»
     /// de «no lo tengo», y con una lista esa diferencia importa.
     pub fn from_system_locale(tag: &str) -> Language {
-        Self::try_from_system_locale(tag).unwrap_or(Language::En)
+        Self::try_from_system_locale(tag).unwrap_or(Language::EN)
     }
 
     /// Elige idioma a partir de una etiqueta, si está en el catálogo.
@@ -127,19 +154,24 @@ impl Language {
             .unwrap_or_default()
             .to_ascii_lowercase();
         match primary.as_str() {
-            "en" => Some(Language::En),
-            "sr" => Some(Language::Sr),
-            "es" => Some(Language::Es),
+            "en" => Some(Language::EN),
+            "sr" => Some(Language::SR),
+            "es" => Some(Language::ES),
             _ => None,
         }
     }
 
     /// El texto de los mensajes de este idioma, incrustado en el binario.
+    ///
+    /// Se compara por la etiqueta y no por la constante: las constantes asociadas no valen
+    /// como patrón de un `match` (E0158 y `#[structural_match]`), y averiguarlo a base de
+    /// compilaciones cuesta más que escribirlo bien de primera.
     fn resource(self) -> &'static str {
-        match self {
-            Language::En => include_str!("../i18n/en-US.ftl"),
-            Language::Sr => include_str!("../i18n/sr-Latn.ftl"),
-            Language::Es => include_str!("../i18n/es.ftl"),
+        match self.tag() {
+            "en-US" => include_str!("../i18n/en-US.ftl"),
+            "sr-Latn" => include_str!("../i18n/sr-Latn.ftl"),
+            "es" => include_str!("../i18n/es.ftl"),
+            etiqueta => unreachable!("no hay recurso de mensajes para «{etiqueta}»"),
         }
     }
 
@@ -194,7 +226,7 @@ impl Translator {
             primary: language.bundle(),
             // El inglés se guarda aparte para poder recurrir a él cuando falte
             // una traducción.
-            fallback: (language != Language::En).then(|| Language::En.bundle()),
+            fallback: (language != Language::EN).then(|| Language::EN.bundle()),
         }
     }
 
@@ -448,5 +480,5 @@ pub fn resolve_language(explicit: Option<Language>) -> Language {
                 .iter()
                 .find_map(|tag| Language::try_from_system_locale(tag))
         })
-        .unwrap_or(Language::En)
+        .unwrap_or(Language::EN)
 }

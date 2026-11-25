@@ -100,7 +100,7 @@ fn todo_lo_que_pide_la_interfaz_existe_en_los_tres_idiomas() {
         identificadores.len()
     );
 
-    for language in [Language::En, Language::Sr, Language::Es] {
+    for language in [Language::EN, Language::SR, Language::ES] {
         let translator = Translator::new(language);
         let mut faltan = Vec::new();
 
@@ -125,7 +125,7 @@ fn la_comprobacion_detecta_un_identificador_inventado() {
     // La prueba de arriba solo vale si de verdad distingue lo que falta. Se
     // comprueba con un identificador que no existe, para que un cambio en el
     // comportamiento de `text` no la deje pasando en silencio.
-    let translator = Translator::new(Language::En);
+    let translator = Translator::new(Language::EN);
     let inventado = "mensaje-que-no-existe-98f3a1";
 
     assert_eq!(
