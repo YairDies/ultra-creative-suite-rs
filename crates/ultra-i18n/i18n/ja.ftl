@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Japanese (ja).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El japonés no distingue formas de plural (una sola), así que las dos ramas dicen lo mismo; se conserva la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = アクセシブルな字幕エディター。ローカルの Whisper による自動文字起こしと、キーボードでのタイミング調整を組み合わせています。アクセシブルソフトウェア Ultra シリーズのひとつです。
+
+status-ready = 準備完了。
+status-loaded = 読み込みました：{ $file }
+status-mark-start = { $time } に開始をマークしました。
+status-mark-end = { $time } に終了をマークしました。
+status-transcribing = Whisper で文字起こししています — 長いファイルでは時間がかかることがあります…
+status-transcription-failed = 文字起こしに失敗しました：{ $error }
+
+status-transcription-done = { $count ->
+    [one] 文字起こしが完了しました：{ $count_text } 行です。タイミングを確認し、必要に応じて調整してください。
+   *[other] 文字起こしが完了しました：{ $count_text } 行です。タイミングを確認し、必要に応じて調整してください。
+}
+
+status-imported = { $count ->
+    [one] { $file } から { $count_text } 行を読み込みました。
+   *[other] { $file } から { $count_text } 行を読み込みました。
+}
+
+status-exported = { $count ->
+    [one] { $file } に { $count_text } 行を書き出しました。
+   *[other] { $file } に { $count_text } 行を書き出しました。
+}
+
+error-whisper-not-found = Whisper が見つかりません。次のコマンドでインストールしてください：pip install openai-whisper（Python と ffmpeg が必要です）。
+error-whisper-start = Whisper のプロセスを起動できませんでした。
+error-whisper-no-output = Whisper は終了しましたが、.srt ファイルは作成されませんでした。
+error-open-media = ファイルを開けませんでした：{ $error }
+
+toolbar-open-media = メディアを開く...
+toolbar-open-media-help = メディアファイルを開く
+toolbar-transcribe = Whisper で文字起こし
+toolbar-transcribe-help = Whisper でメディアを文字起こし
+toolbar-import-srt = .srt を読み込む
+toolbar-import-srt-help = SRT ファイルを読み込む
+toolbar-export-srt = .srt を書き出す
+toolbar-export-srt-help = SRT ファイルを書き出す
+toolbar-new-line = 新しい行 (Ctrl+N)
+toolbar-new-line-help = 字幕行を追加
+toolbar-delete-line = 行を削除
+toolbar-delete-line-help = 選択した字幕行を削除
+
+list-captions = 字幕行
+column-start = 開始
+column-end = 終了
+column-text = テキスト
+
+caption-row-label = { $start } から { $end }：{ $text }
+
+detail-selected-line = 選択中の行
+detail-text-label = テキスト：
+detail-text-help = 選択した行の字幕テキスト
+detail-start-label = 開始：
+detail-end-label = 終了：
+
+mark-start = 現在位置で開始をマーク ( [ )
+mark-start-help = 現在の再生位置で開始時刻をマーク
+mark-end = 現在位置で終了をマーク ( ] )
+mark-end-help = 現在の再生位置で終了時刻をマーク
+
+play-pause = 再生 / 一時停止 (スペース)
+play-pause-help = 再生または一時停止
+playback-position = 再生位置
+
+dialog-filter-media = メディアファイル
+dialog-filter-srt = SubRip 字幕
+dialog-filter-all = すべてのファイル
+
+about = このアプリについて
+about-window-title = Ultra Captions について
+about-close = 「このアプリについて」を閉じる
+close = 閉じる
+about-created-by = 制作：Demir Ajvazi
+about-version = バージョン 0.1（初期段階）
+about-description = アクセシブルな字幕エディター：Whisper による自動文字起こしと、キーボードでのタイミング設定。アクセシブルプログラム Ultra シリーズのひとつです。
+about-copyright = © 2026 Demir Ajvazi
+about-license = ライセンス：GPL-3.0
+
+language-announce = 言語：{ $language }
+language-switch = インターフェースを { $language } に切り替える
+status-label = 状態
+
+support-title = このプロジェクトを支援する方法
+support-open-kofi = Ko-fi を開く
+support-open-sponsors = GitHub Sponsors を開く
+support-copy-account = 銀行口座番号をコピー
+support-intro = { $app } は無料で、これからも無料です。お役に立ち、開発を支援したいと思われたら、三つの方法があります。ご支援はこのアプリだけでなく、Ultra シリーズ全体に使われます。
+support-kofi = 1. KO-FI でカード払い（アカウント不要 — いちばん簡単）
+    https://ko-fi.com/ultracreativesuite
+    「Ko-fi を開く」を押し、金額を入力し、「Donate」を押して、カード（Visa または Mastercard、クレジットまたはデビット）か PayPal で支払います。アカウントは必要ありません。
+support-sponsors = 2. GITHUB SPONSORS（毎月または一度だけ）
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub アカウントをお持ちの方（または作りたい方 — 無料です）向けです。通常のカードで支払え、PayPal は不要です。「GitHub Sponsors を開く」を押してサインインし、毎月の金額か一度だけの支払いを選び、カード情報を入力して確定します（銀行がアプリや SMS コードでの確認を求めることがあります）。毎月の支援は GitHub の設定（Settings > Billing and licensing）でいつでも停止できます。
+support-bank = 3. セルビアからの銀行振込
+    受取人：Demir Ajvazi
+    口座：265-0000006185877-28
+    銀行：Raiffeisen banka
+    目的：Donation for Ultra apps
+    国内振込用です。国際送金（SWIFT）は手数料が少額の寄付より高くつくことが多いので、国外からは Ko-fi のほうが適しています。
+support-thanks = 無料でできる応援もあります：このアプリを他の人に紹介する、問題を報告する、GitHub でプロジェクトにスターを付ける。ありがとうございます！
+status-account-copied = 口座番号をコピーしました：{ $account }
+
+settings-title = AI プロバイダー
+settings-base-url = ベース URL
+settings-api-key = API キー
+settings-model = モデル
+settings-provider-local-whisper = ローカル Whisper（キー不要）
+settings-save = 設定を保存
+settings-hint = アドレスを空にするとローカル Whisper を使います。
+status-settings-saved = 設定を保存しました。
+status-line-count = { $count ->
+    [one] { $count_text } 行の字幕
+   *[other] { $count_text } 行の字幕
+}
+error-missing-key = リモートプロバイダーには API キーが必要です。
+error-settings = 設定を保存できませんでした：{ $error }
+error-no-media = メディアファイルが開かれていません。
+
+media-info = { $file } のメディア情報
+media-duration = 長さ：{ $duration }
+media-no-duration = 長さ：不明
+media-audio = 音声：{ $channels } チャンネル、{ $rate } Hz
+media-no-audio = 音声トラックなし
+media-has-video = 映像トラック：あり
+media-no-video = 映像トラック：なし
