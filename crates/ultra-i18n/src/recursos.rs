@@ -118,7 +118,7 @@ pub(crate) fn recurso(etiqueta: &str) -> Option<&'static str> {
         "bg" => None,
         "ca" => None,
         "chr" => None,
-        "zh-CN" => None,
+        "zh-CN" => Some(include_str!("../i18n/zh-CN.ftl")),
         "hr" => None,
         "cs" => None,
         "da" => None,

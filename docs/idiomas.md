@@ -178,6 +178,26 @@ leerlos:
 - un fichero con un código que no se reconoce no se inventa: se sigue con el idioma del
   sistema, que es lo que se hacía antes.
 
+### Quién traduce ahora: el agente, no un servicio
+
+Los `.ftl` los traduce **el agente directamente**, un idioma por turno, a partir de
+`en-US.ftl` y de la lista del registro. No hay servicio externo por medio.
+
+`scripts/traducir.ps1` **se queda en el repositorio, pero no se usa**. Era el camino por API
+(el traductor público de Google) y en este entorno resultó un callejón sin salida: el cliente
+TLS de PowerShell dejó de poder negociar con el extremo —`curl.exe` sí respondía al mismo
+sitio— y, además, el `q` múltiple **no garantiza el orden** de las respuestas, así que una
+traducción podía caer en la fila de otro texto. Queda como referencia para un futuro backend
+por API, con lo que ya está escrito en él: la comprobación por fichas —cada una lleva el
+número del texto— y el reintento individual cuando una no vuelve.
+
+Al añadir un `.ftl` hay que **volver a generar** `crates/ultra-i18n/src/recursos.rs` con
+`pwsh -File scripts/generar-recursos.ps1`. Sin eso el idioma no se carga, y las pruebas del
+2.3 lo dicen en voz alta en vez de dejarlo pasar. El fichero no se edita a mano.
+
+**Pendiente conocido**: `de`, `fr` e `it` los escribió el guion antiguo, así que sus cuatro
+mensajes con plural siguen en inglés. Se rehacen al pasar por ellos en este mismo orden.
+
 El selector de la ventana de Windows es un `ComboBox` de WinUI con los nombres de los
 idiomas. Su **búsqueda por teclado** (`IsTextSearchEnabled`, activada por defecto) salta al
 idioma que empieza por lo que se teclee, y por eso sirve para los nombres escritos en

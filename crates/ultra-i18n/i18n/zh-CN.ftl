@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Chinese (Simplified) (zh-CN).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El chino tiene una sola forma de plural, así que la rama «[one]» nunca se elige; se conserva para que todos los idiomas tengan la misma estructura de mensajes.
+
+app-name = Ultra Captions
+app-description = 一款无障碍字幕编辑器，结合本地 Whisper 自动转录与键盘手动打轴，属于无障碍软件 Ultra 系列。
+
+status-ready = 就绪。
+status-loaded = 已加载：{ $file }
+status-mark-start = 已在 { $time } 标记开始。
+status-mark-end = 已在 { $time } 标记结束。
+status-transcribing = 正在用 Whisper 转录——文件较长时可能需要一些时间……
+status-transcription-failed = 转录失败：{ $error }
+
+status-transcription-done = { $count ->
+    [one] 转录完成：共 { $count_text } 行。请检查并按需调整时间。
+   *[other] 转录完成：共 { $count_text } 行。请检查并按需调整时间。
+}
+
+status-imported = { $count ->
+    [one] 已从 { $file } 导入 { $count_text } 行。
+   *[other] 已从 { $file } 导入 { $count_text } 行。
+}
+
+status-exported = { $count ->
+    [one] 已导出 { $count_text } 行到 { $file }。
+   *[other] 已导出 { $count_text } 行到 { $file }。
+}
+
+error-whisper-not-found = 未找到 Whisper。请用以下命令安装：pip install openai-whisper（需要 Python + ffmpeg）。
+error-whisper-start = 无法启动 Whisper 进程。
+error-whisper-no-output = Whisper 已结束，但没有生成 .srt 文件。
+error-open-media = 无法打开文件：{ $error }
+
+toolbar-open-media = 打开媒体…
+toolbar-open-media-help = 打开媒体文件
+toolbar-transcribe = 用 Whisper 转录
+toolbar-transcribe-help = 使用 Whisper 转录媒体
+toolbar-import-srt = 导入 .srt
+toolbar-import-srt-help = 导入 SRT 文件
+toolbar-export-srt = 导出 .srt
+toolbar-export-srt-help = 导出 SRT 文件
+toolbar-new-line = 新建行 (Ctrl+N)
+toolbar-new-line-help = 添加新的字幕行
+toolbar-delete-line = 删除行
+toolbar-delete-line-help = 删除选中的字幕行
+
+list-captions = 字幕行
+column-start = 开始
+column-end = 结束
+column-text = 文本
+
+caption-row-label = { $start } 到 { $end }：{ $text }
+
+detail-selected-line = 选中的行
+detail-text-label = 文本：
+detail-text-help = 选中行的字幕文本
+detail-start-label = 开始：
+detail-end-label = 结束：
+
+mark-start = 在当前位置标记开始 ( [ )
+mark-start-help = 在当前播放位置标记开始时间
+mark-end = 在当前位置标记结束 ( ] )
+mark-end-help = 在当前播放位置标记结束时间
+
+play-pause = 播放 / 暂停 (空格)
+play-pause-help = 播放或暂停
+playback-position = 播放位置
+
+dialog-filter-media = 媒体文件
+dialog-filter-srt = SubRip 字幕
+dialog-filter-all = 所有文件
+
+about = 关于
+about-window-title = 关于 Ultra Captions
+about-close = 关闭关于对话框
+close = 关闭
+about-created-by = 作者：Demir Ajvazi
+about-version = 版本 0.1（早期框架）
+about-description = 一款无障碍字幕编辑器：用 Whisper 自动转录，并可通过键盘设置时间。属于无障碍程序 Ultra 系列。
+about-copyright = © 2026 Demir Ajvazi
+about-license = 许可证：GPL-3.0
+
+language-announce = 语言：{ $language }
+language-switch = 将界面切换到 { $language }
+status-label = 状态
+
+support-title = 如何支持本项目
+support-open-kofi = 打开 Ko-fi
+support-open-sponsors = 打开 GitHub Sponsors
+support-copy-account = 复制银行账号
+support-intro = { $app } 是免费的，并将一直免费。如果它对你有帮助，你也愿意支持它的开发，这里有三种方式。你的支持用于整个 Ultra 系列应用，而不只是这一个。
+support-kofi = 1. 用银行卡在 KO-FI 上支持（无需注册账号——最简单）
+    https://ko-fi.com/ultracreativesuite
+    点击“打开 Ko-fi”，输入金额，点击“Donate”，然后用银行卡（Visa 或 Mastercard，信用卡或借记卡）或 PayPal 付款。无需注册账号。
+support-sponsors = 2. GITHUB SPONSORS（按月或一次性）
+    https://github.com/sponsors/demirajvazi10-max
+    适合拥有 GitHub 账号的人（或者想注册一个——免费）。可用普通银行卡付款，不需要 PayPal。点击“打开 GitHub Sponsors”，登录，选择按月金额或一次性付款，填写银行卡信息并确认（银行可能要求你在它的应用里或用短信验证码确认）。按月支持可随时在 GitHub 设置中取消（Settings > Billing and licensing）。
+support-bank = 3. 从塞尔维亚银行转账
+    收款人：Demir Ajvazi
+    账号：265-0000006185877-28
+    银行：Raiffeisen banka
+    用途：Donation for Ultra apps
+    适用于塞尔维亚国内转账；国际（SWIFT）转账的手续费通常比小额捐赠还高，所以在国外用 Ko-fi 更合适。
+support-thanks = 你也可以免费帮忙：向别人介绍这个应用、报告问题，或者在 GitHub 上给项目加星。谢谢！
+status-account-copied = 已复制账号：{ $account }
+
+settings-title = AI 服务商
+settings-base-url = 基础 URL
+settings-api-key = API 密钥
+settings-model = 模型
+settings-provider-local-whisper = 本地 Whisper（无需密钥）
+settings-save = 保存设置
+settings-hint = 把地址留空即可使用本地 Whisper。
+status-settings-saved = 设置已保存。
+status-line-count = { $count ->
+    [one] { $count_text } 行字幕
+   *[other] { $count_text } 行字幕
+}
+error-missing-key = 远程服务商需要 API 密钥。
+error-settings = 无法保存设置：{ $error }
+error-no-media = 没有打开任何媒体文件。
+
+media-info = { $file } 的媒体信息
+media-duration = 时长：{ $duration }
+media-no-duration = 时长：未知
+media-audio = 音频：{ $channels } 声道，{ $rate } Hz
+media-no-audio = 没有音轨
+media-has-video = 视频轨：有
+media-no-video = 视频轨：无
