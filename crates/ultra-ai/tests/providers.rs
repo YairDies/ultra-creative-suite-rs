@@ -60,11 +60,26 @@ impl MockServer {
             for stream in listener.incoming() {
                 let Ok(mut stream) = stream else { break };
                 let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-                if let Some(request) = read_request(&mut stream)
-                    && let Ok(mut list) = shared.lock()
+
+                // Si la petición no se pudo leer, **no se contesta**: se cierra la conexión
+                // y el cliente se entera de que no hubo respuesta.
+                //
+                // Antes se contestaba igual, y eso era peor que no hacer nada: la llamada
+                // se daba por buena y la prueba seguía hasta fallar en un `last()` vacío,
+                // que señala un sitio que no es el fallo. El fallo de verdad era este.
+                let Some(request) = read_request(&mut stream) else {
+                    continue;
+                };
+
+                // Y se apunta **antes** de contestar: cuando el cliente reciba la
+                // respuesta, la petición ya está en la lista.
                 {
+                    let Ok(mut list) = shared.lock() else {
+                        continue;
+                    };
                     list.push(request);
                 }
+
                 let reason = if status == 200 { "OK" } else { "Error" };
                 let response = format!(
                     "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -89,6 +104,13 @@ impl MockServer {
             .last()
             .cloned()
             .expect("debería haber llegado alguna petición")
+    }
+
+    /// La dirección, sin el `http://`, para abrirle una conexión a mano.
+    fn direccion(&self) -> &str {
+        self.base_url
+            .strip_prefix("http://")
+            .expect("la dirección se arma con http://")
     }
 
     /// Cuántas peticiones llegaron.
@@ -600,4 +622,67 @@ fn el_proveedor_local_avisa_si_no_hay_whisper_instalado() {
         }
         other => panic!("se esperaba un aviso claro, y salió: {other:?}"),
     }
+}
+
+// ── El servidor de mentira, por dentro ──────────────────────────────────────
+
+/// **La prueba del propio servidor**: solo contesta lo que pudo leer.
+///
+/// Existe por un fallo real y difícil de leer. Cuando al servidor le llegaba una petición
+/// que no podía leer entera —una lectura cortada, un plazo agotado en una máquina
+/// cargada—, **contestaba igual**, así que la llamada parecía buena y la prueba seguía
+/// hasta caer en un `last()` vacío, con «debería haber llegado alguna petición». Ese
+/// mensaje señala al sitio equivocado: el fallo estaba aquí, en haber contestado sin
+/// haber leído. Ahora, si no se pudo leer, no hay respuesta y el cliente lo ve.
+///
+/// Se comprueban las **dos** mitades, la que calla y la que contesta: sin la segunda, una
+/// prueba de que «no contesta» pasaría igual si el servidor no contestara nunca.
+#[test]
+fn el_servidor_de_mentira_solo_contesta_lo_que_pudo_leer() {
+    let server = MockServer::start(200, r#"{"ok":true}"#);
+
+    // 1. Una petición a medias: se manda la primera línea y se cierra la escritura **sin**
+    //    la línea en blanco que termina las cabeceras, así que no se puede leer entera.
+    let mut a_medias = TcpStream::connect(server.direccion()).expect("debería conectarse");
+    a_medias
+        .write_all(b"POST /incompleta HTTP/1.1\r\nHost: prueba\r\n")
+        .expect("debería poder escribirse");
+    a_medias
+        .shutdown(std::net::Shutdown::Write)
+        .expect("debería poder cerrarse la escritura");
+    a_medias
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .expect("debería aceptarse el plazo");
+
+    let mut respuesta = Vec::new();
+    let leidos = a_medias
+        .read_to_end(&mut respuesta)
+        .expect("debería poder leerse el cierre");
+    assert_eq!(
+        leidos,
+        0,
+        "contestó a una petición que no pudo leer: {:?}",
+        String::from_utf8_lossy(&respuesta)
+    );
+    assert_eq!(server.count(), 0, "y no debería haberla apuntado");
+
+    // 2. Y una petición entera sí se contesta y sí se apunta.
+    let mut entera = TcpStream::connect(server.direccion()).expect("debería conectarse");
+    entera
+        .write_all(b"GET /entera HTTP/1.1\r\nHost: prueba\r\n\r\n")
+        .expect("debería poder escribirse");
+    entera
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .expect("debería aceptarse el plazo");
+
+    let mut respuesta = String::new();
+    entera
+        .read_to_string(&mut respuesta)
+        .expect("debería poder leerse la respuesta");
+    assert!(
+        respuesta.starts_with("HTTP/1.1 200 OK"),
+        "se esperaba una respuesta: {respuesta:?}"
+    );
+    assert_eq!(server.count(), 1, "debería haberse apuntado");
+    assert_eq!(server.last().path(), "/entera");
 }
