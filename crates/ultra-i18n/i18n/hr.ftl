@@ -1,10 +1,9 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Croatian (hr).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El croata tiene tres formas (one/few/other), así
-# que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan imperfectos:
-# se leerá la forma de «other» donde tocaría la de «few». Las formas eslavas (few) son mejora
-# futura.
+# Plurales completos: one/few/other. La rama [few] cubre los recuentos cuyo último dígito es 2, 3
+# o 4 —salvo 12, 13 y 14—, que es la regla croata del genitivo singular: «1 redak», «3 retka»,
+# «5 redaka». La forma de 5 en adelante va en la rama por defecto, que es donde Fluent la busca.
 
 app-name = Ultra Captions
 app-description = Dostupan uređivač titlova koji spaja automatsku transkripciju lokalnim Whisperom s postavljanjem vremena s tipkovnice. Dio obitelji Ultra dostupnih programa.
@@ -18,16 +17,19 @@ status-transcription-failed = Transkripcija nije uspjela: { $error }
 
 status-transcription-done = { $count ->
     [one] Transkripcija je gotova: { $count_text } redak. Provjeri i po potrebi prilagodi vremena.
+    [few] Transkripcija je gotova: { $count_text } retka. Provjeri i po potrebi prilagodi vremena.
    *[other] Transkripcija je gotova: { $count_text } redaka. Provjeri i po potrebi prilagodi vremena.
 }
 
 status-imported = { $count ->
     [one] Uvezen { $count_text } redak iz { $file }.
+    [few] Uvezena { $count_text } retka iz { $file }.
    *[other] Uvezeno { $count_text } redaka iz { $file }.
 }
 
 status-exported = { $count ->
     [one] Izvezen { $count_text } redak u { $file }.
+    [few] Izvezena { $count_text } retka u { $file }.
    *[other] Izvezeno { $count_text } redaka u { $file }.
 }
 
@@ -119,6 +121,7 @@ settings-hint = Ostavite adresu praznom za lokalni Whisper.
 status-settings-saved = Postavke spremljene.
 status-line-count = { $count ->
     [one] { $count_text } redak titlova
+    [few] { $count_text } retka titlova
    *[other] { $count_text } redaka titlova
 }
 error-missing-key = Udaljeni pružatelj treba API ključ.

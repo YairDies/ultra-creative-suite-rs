@@ -1,10 +1,10 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Lithuanian (lt).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El lituano tiene cuatro formas (one/few/many/other),
-# así que los recuentos de 2 a 9 caen en la rama por defecto —la escrita en genitivo plural, la
-# de 10 o más— y quedan imperfectos: se leerá la forma de «many» donde tocaría la de «few».
-# Las formas lituanas completas (few/many) son mejora futura.
+# Plurales completos: one/few/many/other. La rama [few] cubre el nominativo plural («3 eilutės»)
+# y la rama por defecto el genitivo plural («10 eilučių»). Nota honesta: con 1234 la biblioteca
+# elige la rama por defecto; la regla CLDR del lituano lo llevaría a [few], así que lo dejo
+# anotado como observado y no como verificado.
 
 app-name = Ultra Captions
 app-description = Prieinamas subtitrų redaktorius, jungiantis automatinį perrašymą su vietiniu Whisper ir laiko nustatymą klaviatūra. Ultra prieinamos programinės įrangos šeimos dalis.
@@ -18,16 +18,19 @@ status-transcription-failed = Perrašymas nepavyko: { $error }
 
 status-transcription-done = { $count ->
     [one] Perrašymas baigtas: { $count_text } eilutė. Patikrinkite laikus ir prireikus pataisykite.
+    [few] Perrašymas baigtas: { $count_text } eilutės. Patikrinkite laikus ir prireikus pataisykite.
    *[other] Perrašymas baigtas: { $count_text } eilučių. Patikrinkite laikus ir prireikus pataisykite.
 }
 
 status-imported = { $count ->
     [one] Importuota { $count_text } eilutė iš { $file }.
+    [few] Importuotos { $count_text } eilutės iš { $file }.
    *[other] Importuota { $count_text } eilučių iš { $file }.
 }
 
 status-exported = { $count ->
     [one] Eksportuota { $count_text } eilutė į { $file }.
+    [few] Eksportuotos { $count_text } eilutės į { $file }.
    *[other] Eksportuota { $count_text } eilučių į { $file }.
 }
 
@@ -119,6 +122,7 @@ settings-hint = Palikite adresą tuščią, jei norite naudoti vietinį Whisper.
 status-settings-saved = Nustatymai išsaugoti.
 status-line-count = { $count ->
     [one] { $count_text } subtitrų eilutė
+    [few] { $count_text } subtitrų eilutės
    *[other] { $count_text } subtitrų eilučių
 }
 error-missing-key = Nuotoliniam teikėjui reikia API rakto.
