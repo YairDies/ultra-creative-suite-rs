@@ -31,7 +31,7 @@
 use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
-    KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, ScrolledWindow, Shortcut,
+    KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, Popover, ScrolledWindow, Shortcut,
     ShortcutController, TextView, accessible, gdk, glib,
 };
 use std::cell::RefCell;
@@ -522,15 +522,103 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
-    // ── Cambiar de idioma ───────────────────────────────────────────────────
+    // ── Elegir idioma ───────────────────────────────────────────────────────
+    //
+    // Un botón con su popover y una lista, y no un `DropDown`: el desplegable de GTK4
+    // declara el papel de combo, pero su interfaz de selección para AT-SPI está sin
+    // terminar y el foco no aterriza en el elemento activo, así que con el teclado no se
+    // llegaba a él. Con un botón y una lista de verdad, el lector anuncia un botón, el
+    // tabulador llega, y las flechas y el Intro funcionan porque la lista es una lista.
     {
-        let ui = Rc::clone(&ui);
-        let widgets = widgets.clone();
-        widgets.language.clone().connect_clicked(move |_| {
-            ui.borrow_mut().document.cycle_language();
-            refresh_texts(&ui, &widgets);
-            after_change(&ui, &widgets);
-        });
+        // La lista lleva los idiomas que hablan **hoy**, cada uno con su nombre en su
+        // idioma: es lo que se busca al oírlo.
+        let lista = ListBox::new();
+        lista.set_selection_mode(gtk::SelectionMode::Single);
+
+        for idioma in Document::languages() {
+            let etiqueta = Label::new(Some(idioma.native_name()));
+            etiqueta.set_xalign(0.0);
+            let fila = ListBoxRow::new();
+            fila.set_child(Some(&etiqueta));
+            lista.append(&fila);
+        }
+
+        // Con scroller y una altura máxima: con 76 idiomas una lista suelta se saldría
+        // de la pantalla.
+        let lista_con_marco = ScrolledWindow::builder()
+            .child(&lista)
+            .propagate_natural_height(true)
+            .max_content_height(320)
+            .build();
+
+        let popover = Popover::new();
+        popover.set_child(Some(&lista_con_marco));
+
+        // El popover se cuelga del botón a mano: `GtkButton` no trae el atajo de
+        // `MenuButton`, y el atajo no vale aquí —su accesible sale como *toggle-button* y
+        // pierde el nombre, que es justo lo que hay que oír—. Con el botón normal, el
+        // volcado lo anuncia como `button` con su nombre.
+        popover.set_parent(&widgets.language);
+        {
+            let popover = popover.clone();
+            widgets.language.clone().connect_clicked(move |_| {
+                popover.popup();
+            });
+        }
+        // Y se desengancha al cerrar la ventana: un popover con padre y sin desenganchar
+        // deja avisos al salir.
+        {
+            let popover = popover.clone();
+            window.connect_close_request(move |_| {
+                popover.unparent();
+                glib::Propagation::Proceed
+            });
+        }
+
+        // Al abrirse, el foco entra en la lista y queda marcada la fila del idioma
+        // actual: las flechas mueven desde ahí y el Intro elige, sin tocar el ratón.
+        {
+            let ui = Rc::clone(&ui);
+            let lista = lista.clone();
+            popover.connect_show(move |_| {
+                let actual = ui.borrow().document.language();
+                if let Some(indice) = Document::languages()
+                    .iter()
+                    .position(|idioma| *idioma == actual)
+                    && let Ok(indice) = i32::try_from(indice)
+                    && let Some(fila) = lista.row_at_index(indice)
+                {
+                    lista.select_row(Some(&fila));
+                }
+                lista.grab_focus();
+            });
+        }
+
+        // Y al elegir una fila, el cambio de idioma de verdad.
+        {
+            let ui = Rc::clone(&ui);
+            let widgets = widgets.clone();
+            let popover = popover.clone();
+            lista.connect_row_activated(move |_, fila| {
+                let Ok(indice) = usize::try_from(fila.index()) else {
+                    return;
+                };
+                let Some(idioma) = Document::languages().get(indice).copied() else {
+                    return;
+                };
+
+                // Si es el que ya está, no hay nada que cambiar ni que anunciar.
+                if ui.borrow().document.language() != idioma {
+                    ui.borrow_mut().document.set_language(idioma);
+                    // Se recuerda la elección; si no se pudiera escribir, el idioma
+                    // queda puesto igualmente en esta sesión.
+                    let _ = ultra_i18n::save_language(idioma);
+                    refresh_texts(&ui, &widgets);
+                    after_change(&ui, &widgets);
+                }
+                popover.popdown();
+            });
+        }
     }
 
     // ── Guardar los ajustes ─────────────────────────────────────────────────
