@@ -178,6 +178,14 @@ leerlos:
 - un fichero con un código que no se reconoce no se inventa: se sigue con el idioma del
   sistema, que es lo que se hacía antes.
 
+El selector de la ventana de Windows es un `ComboBox` de WinUI con los nombres de los
+idiomas. Su **búsqueda por teclado** (`IsTextSearchEnabled`, activada por defecto) salta al
+idioma que empieza por lo que se teclee, y por eso sirve para los nombres escritos en
+**alfabeto latino**; con un teclado latino no encuentra «日本語» ni «Русский», y eso no es un
+fallo que se pueda arreglar desde aquí. La vía principal, y la que hay que anunciar como tal,
+son las **flechas** y el lector de pantalla: el control expone su valor (el idioma puesto) y
+`scripts/verificar-accesibilidad.ps1` lo comprueba.
+
 Y el selector ofrece **solo los idiomas que ya tienen `.ftl`** (`Language::available`), no
 los 76 de la lista: un idioma sin traducir aparecería con su nombre y hablaría en inglés,
 que es peor que no poder elegirlo. La lista crece sola según se traducen.

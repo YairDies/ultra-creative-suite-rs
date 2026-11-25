@@ -53,9 +53,10 @@ if (-not (Test-Path $ruta)) {
 #     lista, que no son nuestros y cambian con la versión. Con mínimos, que un control
 #     nuestro desaparezca sigue fallando; que Windows añada un botón interno, no.
 $minimo = @{
-    'Button' = 10  # abrir, transcribir, reproducir, marcar dos, nueva, borrar, importar, exportar, idioma
-    'List'   = 1   # las líneas de subtítulo
-    'Edit'   = 4   # el texto de la línea elegida y los tres campos de los ajustes
+    'Button'   = 9   # abrir, transcribir, reproducir, marcar dos, nueva, borrar, importar, exportar
+    'ComboBox' = 1   # el selector de idioma
+    'List'     = 1   # las líneas de subtítulo
+    'Edit'     = 4   # el texto de la línea elegida y los tres campos de los ajustes
 }
 
 # Tipos de control que el usuario puede usar y que por tanto **tienen que** tener
@@ -185,6 +186,41 @@ try {
         [void]$fallos.Add("nombres con huecos sin rellenar: $($huecos -join ' | ')")
     }
     Escribir 'ningun nombre lleva huecos sin rellenar' ($huecos.Count -eq 0)
+
+    # ── 6. El selector de idioma expone **el valor** que está puesto ────────────
+    #
+    # El papel y el nombre no bastan: lo que el lector dice al llegar es **qué está
+    # puesto**. Se mira por los dos canales que UI Automation usa para esto, y se dice
+    # cuál fue: un desplegable no editable —el caso— no publica patrón de valor, publica
+    # la selección, y el elemento elegido lleva el nombre del idioma. Comprobar solo el
+    # patrón de valor daría un fallo que no existe; comprobar solo el nombre, uno que se
+    # merece: un desplegable sin nada elegido tiene nombre igual.
+    $conValor = @()
+    $combos = @($elementos | Where-Object {
+        $_.Current.ControlType.ProgrammaticName -eq 'ControlType.ComboBox'
+    })
+    foreach ($combo in $combos) {
+        $patron = $null
+        if ($combo.TryGetCurrentPattern(
+                [System.Windows.Automation.ValuePattern]::Pattern, [ref]$patron)) {
+            $valor = ([System.Windows.Automation.ValuePattern]$patron).Current.Value
+            if (-not [string]::IsNullOrWhiteSpace($valor)) { $conValor += $valor }
+        }
+
+        $seleccion = $null
+        if ($combo.TryGetCurrentPattern(
+                [System.Windows.Automation.SelectionPattern]::Pattern, [ref]$seleccion)) {
+            foreach ($elegido in ([System.Windows.Automation.SelectionPattern]$seleccion).Current.GetSelection()) {
+                if (-not [string]::IsNullOrWhiteSpace($elegido.Current.Name)) {
+                    $conValor += $elegido.Current.Name
+                }
+            }
+        }
+    }
+    if ($conValor.Count -eq 0) {
+        [void]$fallos.Add('el selector de idioma no expone qué está puesto')
+    }
+    Escribir "el selector de idioma dice cuál está puesto: $($conValor -join ', ')" ($conValor.Count -gt 0)
 
     # ── Resumen ─────────────────────────────────────────────────────────────────
     Write-Host ''

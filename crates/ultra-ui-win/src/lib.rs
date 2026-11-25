@@ -77,8 +77,10 @@ enum Message {
     NewLine,
     /// Borrar la línea seleccionada.
     DeleteLine,
-    /// Cambiar de idioma.
-    CycleLanguage,
+    /// Se ha elegido otro idioma en el desplegable.
+    ///
+    /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
+    LanguageChanged(Option<usize>),
     /// Abrir el diálogo «Acerca de».
     OpenAbout,
     /// Se ha cerrado el diálogo «Acerca de», y con qué resultado.
@@ -389,9 +391,18 @@ impl Component for CaptionsWindow {
                 self.sync_status();
             }
 
-            Message::CycleLanguage => {
-                self.document.cycle_language();
-                self.sync_status();
+            Message::LanguageChanged(indice) => {
+                let elegido = indice
+                    .and_then(|indice| Document::languages().get(indice).copied())
+                    .filter(|idioma| *idioma != self.document.language());
+
+                if let Some(idioma) = elegido {
+                    self.document.set_language(idioma);
+                    // Se recuerda la elección; si no se pudiera escribir, el idioma
+                    // queda puesto igualmente en esta sesión.
+                    let _ = ultra_i18n::save_language(idioma);
+                    self.sync_status();
+                }
             }
 
             Message::Select(index) => {
@@ -559,10 +570,28 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.export_srt_help)
                     .on_click(context.message(Message::ExportSrt))
                     .content(texts.export_srt),
-                Button::new()
-                    .automation_name(texts.language_switch.clone())
-                    .on_click(context.message(Message::CycleLanguage))
-                    .content(texts.language.clone()),
+                // El idioma: un desplegable con los que ya tienen traducción y el actual
+                // puesto. Su nombre accesible dice cuál está —«Idioma: Español»— y su
+                // **valor** es el nombre del idioma, que es lo que el lector dice al
+                // llegar; el nombre solo no bastaría.
+                //
+                // La búsqueda por teclado de WinUI se queda como está: encuentra los
+                // nombres escritos en alfabeto latino y no los demás, así que la vía
+                // principal son las flechas y el lector de pantalla.
+                ComboBox::new()
+                    .automation_name(texts.language_announce.clone())
+                    .items_source(
+                        Document::languages()
+                            .iter()
+                            .map(|idioma| idioma.native_name().to_string())
+                            .collect::<Vec<String>>(),
+                    )
+                    .selected_index(
+                        Document::languages()
+                            .iter()
+                            .position(|idioma| *idioma == self.document.language()),
+                    )
+                    .on_selection_changed(context.callback(Message::LanguageChanged)),
                 // «Acerca de» va detrás del idioma, como en la aplicación original. Se ve
                 // corto y se anuncia entero: el nombre accesible dice de qué aplicación
                 // es, aunque el botón diga solo «Acerca de».
