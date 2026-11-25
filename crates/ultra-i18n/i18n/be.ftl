@@ -1,0 +1,134 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Belarusian (be).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Plurales con estructura inglesa (one/other). El bielorruso tiene cuatro formas (one/few/many/other),
+# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
+# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
+# (few/many) son mejora futura.
+
+app-name = Ultra Captions
+app-description = Даступны рэдактар субтытраў, які спалучае аўтаматычную транскрыпцыю з лакальным Whisper і ўсталяванне часу з клавіятуры. Частка сям'і Ultra даступных праграм.
+
+status-ready = Гатово.
+status-loaded = Загружана: { $file }
+status-mark-start = Пачатак пазначаны ў { $time }.
+status-mark-end = Канец пазначаны ў { $time }.
+status-transcribing = Ідзе транскрыпцыя з Whisper — для доўгіх файлаў гэта можа заняць час…
+status-transcription-failed = Транскрыпцыя не ўдалася: { $error }
+
+status-transcription-done = { $count ->
+    [one] Транскрыпцыя завершана: { $count_text } радок. Праверце і пры неабходнасці папраўце час.
+   *[other] Транскрыпцыя завершана: { $count_text } радкоў. Праверце і пры неабходнасці папраўце час.
+}
+
+status-imported = { $count ->
+    [one] Імпартаваны { $count_text } радок з { $file }.
+   *[other] Імпартавана { $count_text } радкоў з { $file }.
+}
+
+status-exported = { $count ->
+    [one] Экспартаваны { $count_text } радок у { $file }.
+   *[other] Экспартавана { $count_text } радкоў у { $file }.
+}
+
+error-whisper-not-found = Whisper не знойдзены. Усталюйце яго: pip install openai-whisper (патрэбныя Python і ffmpeg).
+error-whisper-start = Не ўдалося запусціць працэс Whisper.
+error-whisper-no-output = Whisper завяршыўся, але не стварыў файл .srt.
+error-open-media = Не ўдалося адкрыць файл: { $error }
+
+toolbar-open-media = Адкрыць медыя...
+toolbar-open-media-help = Адкрыць медыяфайл
+toolbar-transcribe = Транскрыбіраваць з Whisper
+toolbar-transcribe-help = Транскрыбіраваць медыя з Whisper
+toolbar-import-srt = Імпарт .srt
+toolbar-import-srt-help = Імпартаваць файл SRT
+toolbar-export-srt = Экспарт .srt
+toolbar-export-srt-help = Экспартаваць файл SRT
+toolbar-new-line = Новы радок (Ctrl+N)
+toolbar-new-line-help = Дадаць новы радок субтытраў
+toolbar-delete-line = Выдаліць радок
+toolbar-delete-line-help = Выдаліць выбраны радок субтытраў
+
+list-captions = Радкі субтытраў
+column-start = Пачатак
+column-end = Канец
+column-text = Тэкст
+
+caption-row-label = з { $start } па { $end }: { $text }
+
+detail-selected-line = Выбраны радок
+detail-text-label = Тэкст:
+detail-text-help = Тэкст субтытраў выбранага радка
+detail-start-label = Пачатак:
+detail-end-label = Канец:
+
+mark-start = Пазначыць пачатак у бягучай пазіцыі ( [ )
+mark-start-help = Пазначыць час пачатку ў бягучай пазіцыі прайгравання
+mark-end = Пазначыць канец у бягучай пазіцыі ( ] )
+mark-end-help = Пазначыць час канца ў бягучай пазіцыі прайгравання
+
+play-pause = Прайграць / Пауза (Прабел)
+play-pause-help = Прайграць або прыпыніць
+playback-position = Пазіцыя прайгравання
+
+dialog-filter-media = Медыяфайлы
+dialog-filter-srt = Субтытры SubRip
+dialog-filter-all = Усе файлы
+
+about = Пра праграму
+about-window-title = Пра Ultra Captions
+about-close = Закрыць акно «Пра праграму»
+close = Закрыць
+about-created-by = Стварыў Demir Ajvazi
+about-version = Версія 0.1 (ранні каркас)
+about-description = Даступны рэдактар субтытраў: аўтаматычная транскрыпцыя з Whisper і ўсталяванне часу з клавіятуры. Частка сям'і Ultra даступных праграм.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Ліцэнзія: GPL-3.0
+
+language-announce = Мова: { $language }
+language-switch = Пераключыць інтэрфейс на { $language }
+status-label = Стан
+
+support-title = Як падтрымаць гэты праект
+support-open-kofi = Адкрыць Ko-fi
+support-open-sponsors = Адкрыць GitHub Sponsors
+support-copy-account = Скапіраваць нумар банкаўскага рахунку
+support-intro = { $app } бясплатны і такім застанецца. Калі ён дапамагае і вы хочаце падтрымаць распрацоўку, ёсць тры спосабы. Ваша падтрымка ідзе ўсёй сям'і Ultra, а не толькі гэтай праграме.
+support-kofi = 1. КАРТКАЙ НА KO-FI (акаўнт не патрэбны — найпрасцей)
+    https://ko-fi.com/ultracreativesuite
+    Націсніце «Адкрыць Ko-fi», увядзіце суму, націсніце «Donate» і аплаціце карткай (Visa або Mastercard, крэдытная ці дэбетавая) або праз PayPal. Акаўнт не патрэбны.
+support-sponsors = 2. GITHUB SPONSORS (штомесяц або аднаразова)
+    https://github.com/sponsors/demirajvazi10-max
+    Для тых, хто мае акаўнт GitHub (або хоча стварыць — гэта бясплатна). Аплата звычайнай карткай, PayPal не патрэбны. Націсніце «Адкрыць GitHub Sponsors», увайдзіце, выберыце штомесячную суму або аднаразовы плацёж, увядзіце даныя карткі і пацвердзіце (банк можа запытаць пацверджанне ў сваёй праграме або кодам з SMS). Штомесячную падтрымку можна спыніць у любой момант у наладах GitHub (Settings > Billing and licensing).
+support-bank = 3. БАНКАЎСКІ ПЕРАКІД З СЕРБІІ
+    Атрымальнік: Demir Ajvazi
+    Рахунак: 265-0000006185877-28
+    Банк: Raiffeisen banka
+    Прызначэнне: Donation for Ultra apps
+    Для перакідаў унутры краіны; міжнародныя (SWIFT) перакіды часта каштуюць у камісіях больш, чым невялікае ахвяраванне, таму з-за мяжы лепш Ko-fi.
+support-thanks = Дапамагчы можна і бясплатна: раскажыце пра праграму іншым, паведаміце пра праблемы або пастаўце праекту зорку на GitHub. Дзякуй!
+status-account-copied = Нумар рахунку скапіраваны: { $account }
+
+settings-title = Пастаўшчыкі ШІ
+settings-base-url = Базавы URL
+settings-api-key = Ключ API
+settings-model = Мадэль
+settings-provider-local-whisper = Лакальны Whisper (ключ не патрэбны)
+settings-save = Захаваць налады
+settings-hint = Пакіньце адрас пустым, каб выкарыстоўваць лакальны Whisper.
+status-settings-saved = Налады захаваны.
+status-line-count = { $count ->
+    [one] { $count_text } радок субтытраў
+   *[other] { $count_text } радкоў субтытраў
+}
+error-missing-key = Аддаленаму пастаўшчыку патрэбны ключ API.
+error-settings = Не ўдалося захаваць налады: { $error }
+error-no-media = Ніякі медыяфайл не адкрыты.
+
+media-info = Інфармацыя пра медыя { $file }
+media-duration = Працягласць: { $duration }
+media-no-duration = Працягласць: невядомая
+media-audio = Аўдыё: { $channels } каналаў пры { $rate } Hz
+media-no-audio = Няма аўдыядарожкі
+media-has-video = Відэадарожка: ёсць
+media-no-video = Відэадарожка: няма

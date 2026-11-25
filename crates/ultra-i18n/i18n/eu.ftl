@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Basque (eu).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El euskera tiene one/other, pero tras un numeral el sustantivo no cambia de forma, así que las
+# dos ramas dicen lo mismo; se conserva la estructura por coherencia entre idiomas.
+
+app-name = Ultra Captions
+app-description = Azpititulu editore eskuragarria: Whisper lokalarekin transkripzio automatikoa eta teklatu bidezko denbora-doikuntza uztartzen ditu. Ultra software eskuragarrien familiaren parte da.
+
+status-ready = Prest.
+status-loaded = Kargatuta: { $file }
+status-mark-start = Hasiera { $time }(e)an markatu da.
+status-mark-end = Amaiera { $time }(e)an markatu da.
+status-transcribing = Whisper bidez transkribatzen ari da — fitxategi luzeetan denbora har dezake…
+status-transcription-failed = Transkripzioak huts egin du: { $error }
+
+status-transcription-done = { $count ->
+    [one] Transkripzioa amaituta: { $count_text } lerro. Egiaztatu denborak eta behar izanez gero zuzendu.
+   *[other] Transkripzioa amaituta: { $count_text } lerro. Egiaztatu denborak eta behar izanez gero zuzendu.
+}
+
+status-imported = { $count ->
+    [one] { $count_text } lerro inportatu dira { $file } fitxategitik.
+   *[other] { $count_text } lerro inportatu dira { $file } fitxategitik.
+}
+
+status-exported = { $count ->
+    [one] { $count_text } lerro esportatu dira { $file } fitxategira.
+   *[other] { $count_text } lerro esportatu dira { $file } fitxategira.
+}
+
+error-whisper-not-found = Ez da Whisper aurkitu. Instalatu honela: pip install openai-whisper (Python eta ffmpeg behar dira).
+error-whisper-start = Ezin izan da Whisper prozesua abiarazi.
+error-whisper-no-output = Whisper amaitu da, baina ez du .srt fitxategirik sortu.
+error-open-media = Ezin izan da fitxategia ireki: { $error }
+
+toolbar-open-media = Ireki multimedia...
+toolbar-open-media-help = Ireki multimedia fitxategia
+toolbar-transcribe = Transkribatu Whisper-ekin
+toolbar-transcribe-help = Transkribatu multimedia Whisper-ekin
+toolbar-import-srt = Inportatu .srt
+toolbar-import-srt-help = Inportatu SRT fitxategia
+toolbar-export-srt = Esportatu .srt
+toolbar-export-srt-help = Esportatu SRT fitxategia
+toolbar-new-line = Lerro berria (Ctrl+N)
+toolbar-new-line-help = Gehitu azpititulu-lerro berria
+toolbar-delete-line = Ezabatu lerroa
+toolbar-delete-line-help = Ezabatu hautatutako azpititulu-lerroa
+
+list-captions = Azpititulu-lerroak
+column-start = Hasiera
+column-end = Amaiera
+column-text = Testua
+
+caption-row-label = { $start }(e)tik { $end }(e)ra: { $text }
+
+detail-selected-line = Hautatutako lerroa
+detail-text-label = Testua:
+detail-text-help = Hautatutako lerroaren azpititulu-testua
+detail-start-label = Hasiera:
+detail-end-label = Amaiera:
+
+mark-start = Markatu hasiera uneko posizioan ( [ )
+mark-start-help = Markatu hasierako denbora uneko erreprodukzio-posizioan
+mark-end = Markatu amaiera uneko posizioan ( ] )
+mark-end-help = Markatu amaierako denbora uneko erreprodukzio-posizioan
+
+play-pause = Erreproduzitu / Pausatu (Zuriunea)
+play-pause-help = Erreproduzitu edo pausatu
+playback-position = Erreprodukzio-posizioa
+
+dialog-filter-media = Multimedia fitxategiak
+dialog-filter-srt = SubRip azpitituluak
+dialog-filter-all = Fitxategi guztiak
+
+about = Honi buruz
+about-window-title = Ultra Captions-i buruz
+about-close = Itxi Honi buruz leihoa
+close = Itxi
+about-created-by = Sortzailea: Demir Ajvazi
+about-version = 0.1 bertsioa (hasierako eskema)
+about-description = Azpititulu editore eskuragarria: transkripzio automatikoa Whisper-ekin eta denbora-doikuntza teklatu bidez. Ultra programa eskuragarrien familiaren parte da.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Lizentzia: GPL-3.0
+
+language-announce = Hizkuntza: { $language }
+language-switch = Aldatu interfazea { $language } hizkuntzara
+status-label = Egoera
+
+support-title = Nola lagundu proiektu hau
+support-open-kofi = Ireki Ko-fi
+support-open-sponsors = Ireki GitHub Sponsors
+support-copy-account = Kopiatu banku-kontuaren zenbakia
+support-intro = { $app } doakoa da eta doakoa izaten jarraituko du. Lagungarria bazaizu eta garapena lagundu nahi baduzu, hiru bide daude. Zure laguntza Ultra familia osora doa, ez programa honetara bakarrik.
+support-kofi = 1. TXARTELAREKIN KO-FI-N (konturik ez da behar — errazena)
+    https://ko-fi.com/ultracreativesuite
+    Sakatu Ireki Ko-fi, idatzi zenbatekoa, sakatu Donate eta ordaindu txartelarekin (Visa edo Mastercard, kreditua edo debitua) edo PayPal bidez. Ez da konturik behar.
+support-sponsors = 2. GITHUB SPONSORS (hilekoa edo behin bakarrekoa)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub kontua dutenentzat (edo ireki nahi dutenentzat — doakoa da). Ordainketa txartel arruntarekin egiten da, PayPal behar gabe. Sakatu Ireki GitHub Sponsors, hasi saioa, aukeratu hileko zenbatekoa edo ordainketa bakarra, sartu txartelaren datuak eta berretsi (bankuak berrespena eska dezake bere aplikazioan edo SMS kode baten bidez). Hileko laguntza edozein unetan eten daiteke GitHub-en ezarpenetan (Settings > Billing and licensing).
+support-bank = 3. BANKU TRANSFERENTZIA SERBIATIK
+    Hartzailea: Demir Ajvazi
+    Kontua: 265-0000006185877-28
+    Bankua: Raiffeisen banka
+    Xedea: Donation for Ultra apps
+    Barne transferentzietarako pentsatuta; nazioarteko (SWIFT) transferentziek komisioetan donazio txiki batek baino gehiago kostatzen dute sarritan, beraz atzerritik Ko-fi da aukera hobea.
+support-thanks = Doan ere lagun dezakezu: hitz egin besteei programari buruz, jakinarazi arazoak edo eman proiektuari izar bat GitHub-en. Eskerrik asko!
+status-account-copied = Kontu-zenbakia kopiatu da: { $account }
+
+settings-title = AI hornitzaileak
+settings-base-url = Oinarrizko URLa
+settings-api-key = API gakoa
+settings-model = Modeloa
+settings-provider-local-whisper = Whisper lokala (gakorik ez da behar)
+settings-save = Gorde ezarpenak
+settings-hint = Utzi helbidea hutsik Whisper lokala erabiltzeko.
+status-settings-saved = Ezarpenak gorde dira.
+status-line-count = { $count ->
+    [one] { $count_text } azpititulu-lerro
+   *[other] { $count_text } azpititulu-lerro
+}
+error-missing-key = Urrutiko hornitzaileak API gakoa behar du.
+error-settings = Ezin izan dira ezarpenak gorde: { $error }
+error-no-media = Ez dago multimedia fitxategirik irekita.
+
+media-info = { $file } fitxategiaren multimedia-informazioa
+media-duration = Iraupena: { $duration }
+media-no-duration = Iraupena: ezezaguna
+media-audio = Audioa: { $channels } kanal { $rate } Hz-an
+media-no-audio = Ez dago audio-pistarik
+media-has-video = Bideo-pista: badago
+media-no-video = Bideo-pista: ez dago

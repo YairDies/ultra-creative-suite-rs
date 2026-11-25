@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Icelandic (is).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Los plurales mantienen la estructura inglesa (one/other), que es la correcta en islandés (CLDR: one, other).
+
+app-name = Ultra Captions
+app-description = Aðgengilegur textaritill fyrir skjátexta sem sameinar sjálfvirka umritun með staðbundnu Whisper og tímasetningu frá lyklaborðinu. Hluti af Ultra-fjölskyldunni af aðgengilegum hugbúnaði.
+
+status-ready = Tilbúið.
+status-loaded = Hlaðið: { $file }
+status-mark-start = Upphaf merkt á { $time }.
+status-mark-end = Lok merkt á { $time }.
+status-transcribing = Whisper er að umrita — í löngum skrám getur þetta tekið tíma…
+status-transcription-failed = Umritun mistókst: { $error }
+
+status-transcription-done = { $count ->
+    [one] Umritun lokið: { $count_text } lína. Athugaðu tímasetninguna og lagaðu ef þarf.
+   *[other] Umritun lokið: { $count_text } línur. Athugaðu tímasetninguna og lagaðu ef þarf.
+}
+
+status-imported = { $count ->
+    [one] { $count_text } lína flutt inn úr { $file }.
+   *[other] { $count_text } línur fluttar inn úr { $file }.
+}
+
+status-exported = { $count ->
+    [one] { $count_text } lína flutt út í { $file }.
+   *[other] { $count_text } línur fluttar út í { $file }.
+}
+
+error-whisper-not-found = Whisper fannst ekki. Settu það upp með: pip install openai-whisper (þarf Python + ffmpeg).
+error-whisper-start = Ekki tókst að ræsa Whisper-ferlið.
+error-whisper-no-output = Whisper kláraðist en bjó ekki til .srt-skrá.
+error-open-media = Ekki tókst að opna skrána: { $error }
+
+toolbar-open-media = Opna miðil...
+toolbar-open-media-help = Opna miðilsskrá
+toolbar-transcribe = Umrita með Whisper
+toolbar-transcribe-help = Umrita miðil með Whisper
+toolbar-import-srt = Flytja inn .srt
+toolbar-import-srt-help = Flytja inn SRT-skrá
+toolbar-export-srt = Flytja út .srt
+toolbar-export-srt-help = Flytja út SRT-skrá
+toolbar-new-line = Ný lína (Ctrl+N)
+toolbar-new-line-help = Bæta við nýrri skjátextalínu
+toolbar-delete-line = Eyða línu
+toolbar-delete-line-help = Eyða völdu skjátextalínunni
+
+list-captions = Skjátextalínur
+column-start = Upphaf
+column-end = Lok
+column-text = Texti
+
+caption-row-label = frá { $start } til { $end }: { $text }
+
+detail-selected-line = Valin lína
+detail-text-label = Texti:
+detail-text-help = Skjátexti valinnar línu
+detail-start-label = Upphaf:
+detail-end-label = Lok:
+
+mark-start = Merkja upphaf á núverandi stað ( [ )
+mark-start-help = Merkja upphafstíma á núverandi spilunarstað
+mark-end = Merkja lok á núverandi stað ( ] )
+mark-end-help = Merkja lokatíma á núverandi spilunarstað
+
+play-pause = Spila / Hlé (Bilslá)
+play-pause-help = Spila eða setja á hlé
+playback-position = Spilunarstaða
+
+dialog-filter-media = Miðilsskrár
+dialog-filter-srt = SubRip skjátextar
+dialog-filter-all = Allar skrár
+
+about = Um forritið
+about-window-title = Um Ultra Captions
+about-close = Loka Um forritið-glugganum
+close = Loka
+about-created-by = Búið til af Demir Ajvazi
+about-version = Útgáfa 0.1 (frumgerð)
+about-description = Aðgengilegur textaritill fyrir skjátexta: sjálfvirk umritun með Whisper og tímasetning frá lyklaborðinu. Hluti af Ultra-fjölskyldunni af aðgengilegum forritum.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Leyfi: GPL-3.0
+
+language-announce = Tungumál: { $language }
+language-switch = Skipta viðmótinu yfir í { $language }
+status-label = Staða
+
+support-title = Hvernig þú getur stutt þetta verkefni
+support-open-kofi = Opna Ko-fi
+support-open-sponsors = Opna GitHub Sponsors
+support-copy-account = Afrita bankareikningsnúmer
+support-intro = { $app } er ókeypis og verður áfram ókeypis. Ef það hjálpar þér og þú vilt styðja þróunina eru þrjár leiðir. Stuðningurinn fer til allrar Ultra-fjölskyldunnar, ekki bara þessa forrits.
+support-kofi = 1. MEÐ KORTI Á KO-FI (enginn reikningur þarf — auðveldast)
+    https://ko-fi.com/ultracreativesuite
+    Ýttu á Opna Ko-fi, sláðu inn upphæð, ýttu á Donate og borgaðu með kortinu þínu (Visa eða Mastercard, kredit eða debet) eða með PayPal. Þú þarft engan reikning.
+support-sponsors = 2. GITHUB SPONSORS (mánaðarlega eða einu sinni)
+    https://github.com/sponsors/demirajvazi10-max
+    Fyrir þá sem eru með GitHub-reikning (eða vilja búa til — það er ókeypis). Greitt er með venjulegu korti, án PayPal. Ýttu á Opna GitHub Sponsors, skráðu þig inn, veldu mánaðarlega upphæð eða eitt greiðsluskipti, sláðu inn kortaupplýsingar og staðfestu (bankinn kann að biðja um staðfestingu í appinu sínu eða með SMS-kóða). Hægt er að stöðva mánaðarlegan stuðning hvenær sem er í stillingum GitHub (Settings > Billing and licensing).
+support-bank = 3. BANKAYFIRSENDING FRÁ SERBÍU
+    Viðtakandi: Demir Ajvazi
+    Reikningur: 265-0000006185877-28
+    Banki: Raiffeisen banka
+    Tilgangur: Donation for Ultra apps
+    Ætlað fyrir innanlandsyfirsendingar; alþjóðlegar (SWIFT) yfirsendingar kosta oft meira í gjöldum en lítil framlög eru virði, svo erlendis frá er Ko-fi betri kostur.
+support-thanks = Þú getur líka hjálpað ókeypis: segðu öðrum frá forritinu, tilkynntu vandamál eða gefðu verkefninu stjörnu á GitHub. Takk!
+status-account-copied = Reikningsnúmer afritað: { $account }
+
+settings-title = AI-þjónustuaðilar
+settings-base-url = Grunn-URL
+settings-api-key = API-lykill
+settings-model = Líkan
+settings-provider-local-whisper = Staðbundið Whisper (enginn lykill þarf)
+settings-save = Vista stillingar
+settings-hint = Skildu slóðina eftir tóma til að nota staðbundið Whisper.
+status-settings-saved = Stillingar vistaðar.
+status-line-count = { $count ->
+    [one] { $count_text } skjátextalína
+   *[other] { $count_text } skjátextalínur
+}
+error-missing-key = Fjarlægur þjónustuaðili þarf API-lykil.
+error-settings = Ekki tókst að vista stillingarnar: { $error }
+error-no-media = Engin miðilsskrá er opin.
+
+media-info = Miðilsupplýsingar fyrir { $file }
+media-duration = Lengd: { $duration }
+media-no-duration = Lengd: óþekkt
+media-audio = Hljóð: { $channels } rásir við { $rate } Hz
+media-no-audio = Ekkert hljóðrás
+media-has-video = Myndrás: til staðar
+media-no-video = Myndrás: ekki til staðar
