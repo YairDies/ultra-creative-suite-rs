@@ -100,6 +100,7 @@ status-settings-saved = Einstellungen gespeichert.
 status-line-count = { $count ->
     [one] { $count_text } caption line
    *[other] { $count_text } caption lines
+}
 error-missing-key = Ein Remote-Anbieter benötigt einen API-Schlüssel.
 error-settings = Die Einstellungen konnten nicht gespeichert werden: { $error }
 error-no-media = Es ist keine Mediendatei geöffnet.

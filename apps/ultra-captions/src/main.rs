@@ -60,10 +60,16 @@ fn main() -> ExitCode {
         }
     };
 
-    let explicit = match language_code.as_deref().map(Language::from_code) {
+    // Se aceptan las dos formas: la etiqueta del registro y el código corto de antes.
+    let explicit = match language_code
+        .as_deref()
+        .map(|code| Language::from_code(code).or_else(|| Language::from_locale(code)))
+    {
         Some(Some(language)) => Some(language),
         Some(None) => {
-            eprintln!("Idioma desconocido: {language_code:?}. Usa en, sr o es.");
+            eprintln!(
+                "Idioma desconocido: {language_code:?}. Usa una etiqueta que tenga traducción, como es, sr-Latn o de."
+            );
             return ExitCode::from(2);
         }
         None => None,
@@ -370,13 +376,14 @@ fn run_a11y() -> ExitCode {
 fn run_lang(args: &[String]) -> ExitCode {
     match args {
         [action] if action == "list" => {
-            for language in Language::ALL {
+            // Los que la aplicación ofrece de verdad, que son los que ya tienen
+            // traducción: la lista crece según se traducen los idiomas.
+            for language in Language::available() {
                 let translator = Translator::new(language);
                 // El número lo formatea ICU4X, así que esta línea también
                 // comprueba que la región se aplica de verdad.
                 println!(
-                    "{}\t{}\t{}\t{}",
-                    language.code(),
+                    "{}\t{}\t{}",
                     language.tag(),
                     language.native_name(),
                     translator.format_number(1_234_567)
@@ -386,8 +393,9 @@ fn run_lang(args: &[String]) -> ExitCode {
         }
 
         [action, code] if action == "show" => {
-            let Some(language) = Language::from_code(code) else {
-                eprintln!("Idioma desconocido: {code}. Usa en, sr o es.");
+            let Some(language) = Language::from_code(code).or_else(|| Language::from_locale(code))
+            else {
+                eprintln!("Idioma desconocido: {code}. Usa una etiqueta que tenga traducción.");
                 return ExitCode::from(2);
             };
             let translator = Translator::new(language);

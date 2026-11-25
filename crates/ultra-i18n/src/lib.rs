@@ -51,6 +51,10 @@ mod recursos;
 #[cfg(test)]
 mod recursos_pruebas;
 
+/// Las pruebas del idioma guardado y de la lista que ofrece el selector.
+#[cfg(test)]
+mod guardado_pruebas;
+
 /// Los idiomas que ofrece la aplicación.
 ///
 /// ## Por qué es un valor con constantes y no un enumerado
@@ -68,12 +72,11 @@ mod recursos_pruebas;
 /// atajos, en un patrón; y la tabla de mensajes, buscándola.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Language {
-    /// Etiqueta BCP-47 completa, la que entienden Fluent e ICU4X.
+    /// Etiqueta BCP-47 completa, la que entienden Fluent e ICU4X. Es también el nombre del
+    /// fichero de mensajes y lo que se guarda en `language.txt`: un solo texto que sirve
+    /// para todo, en vez de un código corto que había que traducir a etiqueta.
     tag: &'static str,
-    /// Código corto: el que se guarda en `language.txt` y el que se escribe en la línea
-    /// de órdenes.
-    code: &'static str,
-    /// Nombre escrito **en ese idioma**, el que enseña el botón de cambio.
+    /// Nombre escrito **en ese idioma**, el que enseña el selector.
     native_name: &'static str,
 }
 
@@ -81,21 +84,18 @@ impl Language {
     /// Inglés. Es el idioma de origen: todo mensaje nace aquí.
     pub const EN: Language = Language {
         tag: "en-US",
-        code: "en",
         native_name: "English",
     };
 
     /// Serbio en escritura latina.
     pub const SR: Language = Language {
         tag: "sr-Latn",
-        code: "sr",
         native_name: "Srpski",
     };
 
     /// Español.
     pub const ES: Language = Language {
         tag: "es",
-        code: "es",
         native_name: "Español",
     };
 
@@ -110,10 +110,45 @@ impl Language {
         self.tag
     }
 
-    /// Código corto: el que se guarda en `language.txt` y el que se escribe en
-    /// la línea de órdenes.
-    pub fn code(self) -> &'static str {
-        self.code
+    /// El idioma de un código del registro, **si ya tiene traducción**.
+    ///
+    /// Es la puerta para los idiomas que llegaron después de las tres constantes: mira la
+    /// tabla del registro ([`locales::by_code`]) y exige que haya fichero de mensajes,
+    /// porque ofrecer un idioma sin traducir sería ofrecer inglés con otro nombre.
+    ///
+    /// Los tres de siempre se devuelven como sus constantes y no como un valor nuevo: el
+    /// nombre que enseña la aplicación para el serbio es «Srpski», y en la lista del
+    /// registro aparece «Srpski (latinica)». Así `from_locale("es")` es exactamente
+    /// `Language::ES`, que es lo que comparan las pruebas y lo que espera el traductor.
+    pub fn from_locale(code: &str) -> Option<Language> {
+        let locale = locales::by_code(code)?;
+
+        match locale.code {
+            "en-US" => return Some(Language::EN),
+            "sr-Latn" => return Some(Language::SR),
+            "es" => return Some(Language::ES),
+            _ => {}
+        }
+
+        // Un idioma del registro sin fichero todavía no se puede ofrecer.
+        recursos::recurso(locale.code)?;
+
+        Some(Language {
+            tag: locale.code,
+            native_name: locale.native_name,
+        })
+    }
+
+    /// Los idiomas que la aplicación puede ofrecer **hoy**: los que ya tienen traducción.
+    ///
+    /// Es la lista del selector, y no los 76 de la lista: un idioma sin `.ftl` aparecería
+    /// con su nombre y hablaría en inglés, que es peor que no poder elegirlo. Según se
+    /// vayan traduciendo, van entrando solos.
+    pub fn available() -> Vec<Language> {
+        locales::all()
+            .iter()
+            .filter_map(|locale| Language::from_locale(locale.code))
+            .collect()
     }
 
     /// Nombre del idioma **escrito en ese idioma**, para el botón de cambio.
@@ -129,7 +164,14 @@ impl Language {
         all[(position + 1) % all.len()]
     }
 
-    /// Reconoce un código guardado o escrito a mano.
+    /// Reconoce un **código corto**: el de los `language.txt` de antes y el de la línea
+    /// de órdenes.
+    ///
+    /// **Es legado.** Está para leer los archivos escritos cuando la aplicación tenía tres
+    /// idiomas y guardaba `en`, `sr` o `es`. Lo que se escribe hoy es la etiqueta
+    /// ([`Language::tag`]) y quien la lee es [`Language::from_locale`]. Su limpieza
+    /// pendiente es borrarlo el día que no queden ficheros con la forma vieja; mientras
+    /// tanto, quitarlo dejaría sin idioma a quien ya usaba la aplicación.
     pub fn from_code(code: &str) -> Option<Language> {
         match code.trim().to_ascii_lowercase().as_str() {
             "en" => Some(Language::EN),
@@ -365,13 +407,38 @@ pub fn language_file_path() -> Option<PathBuf> {
 }
 
 /// Lee el idioma que el usuario eligió la última vez.
+///
+/// Acepta las dos formas que hay escritas en el disco: la **etiqueta** del registro
+/// (`en-US`, `sr-Latn`, `de`), que es lo que se escribe desde que hay selector, y el
+/// **código corto** de antes (`en`, `sr`, `es`), que es lo que tienen los ficheros de
+/// quien ya usaba la aplicación. Si no se reconoce ninguna, devuelve `None` y se sigue
+/// con el idioma del sistema, que es lo que hacía antes.
 pub fn load_saved_language() -> Option<Language> {
     let path = language_file_path()?;
     let contents = fs::read_to_string(path).ok()?;
-    Language::from_code(&contents)
+    language_from_saved(&contents)
+}
+
+/// Traduce el contenido de `language.txt` al idioma que representa.
+///
+/// Está aparte de la lectura del fichero para poder probarlo sin escribir en el disco de
+/// nadie.
+///
+/// Que acepte dos formas es un **puente, no una deuda**: [`Language::from_code`] es legado
+/// y su limpieza pendiente es borrarlo cuando no queden `language.txt` con la forma
+/// vieja —no quitar esta llamada—; lo que se escribe hoy es siempre la etiqueta.
+pub(crate) fn language_from_saved(contents: &str) -> Option<Language> {
+    let code = contents.trim();
+    Language::from_code(code).or_else(|| Language::from_locale(code))
 }
 
 /// Guarda el idioma elegido.
+///
+/// Se guarda siempre la **etiqueta** del registro (`en-US`, `sr-Latn`, `es`, `de`): el
+/// mismo texto es el código BCP-47, el nombre del fichero de mensajes y lo que se escribe
+/// aquí, así que no hace falta traducir entre formas ni ramificar. Un archivo viejo con
+/// `en` se sigue leyendo; el siguiente guardado ya escribe `en-US`, y da igual, porque
+/// leer acepta las dos.
 pub fn save_language(language: Language) -> io::Result<()> {
     let Some(path) = language_file_path() else {
         return Err(io::Error::other(
@@ -381,7 +448,7 @@ pub fn save_language(language: Language) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(path, language.code())
+    fs::write(path, language.tag())
 }
 
 /// Las lenguas que el sistema prefiere para la interfaz, **en orden**.

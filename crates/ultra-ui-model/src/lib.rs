@@ -374,11 +374,34 @@ impl Document {
         true
     }
 
-    /// Cambia al idioma siguiente y lo anuncia.
+    /// El idioma que se está usando.
+    pub fn language(&self) -> Language {
+        self.translator.language()
+    }
+
+    /// Los idiomas que el selector puede ofrecer **hoy**: los que ya tienen traducción.
+    ///
+    /// La lista sale de aquí y no de cada interfaz para que las dos ofrezcan exactamente
+    /// lo mismo, y para poder probarla sin GTK ni WinUI.
+    pub fn languages() -> Vec<Language> {
+        Language::available()
+    }
+
+    /// Cambia a un idioma concreto y lo anuncia.
+    ///
+    /// Lo que cambia no es solo el traductor: los textos de los controles se vuelven a
+    /// pedir, y por eso se anuncia el cambio al lector en vez de dejarlo en silencio.
+    pub fn set_language(&mut self, language: Language) {
+        self.translator = Translator::new(language);
+        self.announce_language();
+    }
+
+    /// Cambia al idioma siguiente en el ciclo y lo anuncia.
+    ///
+    /// El ciclo de tres es lo que queda del botón que iba rotando; el selector no lo usa.
     pub fn cycle_language(&mut self) {
         let next = self.translator.language().next();
-        self.translator = Translator::new(next);
-        self.announce_language();
+        self.set_language(next);
     }
 
     /// Escribe las líneas en un `.srt`.

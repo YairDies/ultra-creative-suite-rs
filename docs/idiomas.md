@@ -160,3 +160,24 @@ Tres cosas que ahorran el margen:
 Y el criterio concreto de que el registro sirve ya está puesto en `locales.rs`: cada código del
 registro se resuelve a sí mismo —lo que caza las colisiones de normalización, como `pt-BR` y
 `zh-CN`, que se normalizan a `pt` y `zh`— y los **76 códigos de la lista** se resuelven todos.
+
+### Cómo se guarda el idioma, y qué es legado
+
+`language.txt` guarda **la etiqueta del registro** (`en-US`, `sr-Latn`, `es`, `de`). Es el
+mismo texto que sirve de código BCP-47 y de nombre del fichero de mensajes, así que no hay
+que traducir entre formas ni ramificar según el idioma: se escribe una cosa y se lee la
+misma.
+
+Los ficheros escritos **antes** de que existiera el selector llevan el código corto (`en`,
+`sr`, `es`), porque eran los únicos tres que había. `Language::from_code` existe solo para
+leerlos:
+
+- es un **puente, no una deuda**: su limpieza pendiente es **borrarlo cuando no queden
+  ficheros viejos**, no quitar la llamada que lo intenta;
+- mientras siga ahí, quien ya usaba la aplicación conserva su idioma al actualizar;
+- un fichero con un código que no se reconoce no se inventa: se sigue con el idioma del
+  sistema, que es lo que se hacía antes.
+
+Y el selector ofrece **solo los idiomas que ya tienen `.ftl`** (`Language::available`), no
+los 76 de la lista: un idioma sin traducir aparecería con su nombre y hablaría en inglés,
+que es peor que no poder elegirlo. La lista crece sola según se traducen.

@@ -100,6 +100,7 @@ status-settings-saved = Paramètres enregistrés.
 status-line-count = { $count ->
     [one] { $count_text } caption line
    *[other] { $count_text } caption lines
+}
 error-missing-key = Un fournisseur distant a besoin d'une clé API.
 error-settings = Impossible d'enregistrer les paramètres : { $error }
 error-no-media = Aucun fichier multimédia n'est ouvert.
