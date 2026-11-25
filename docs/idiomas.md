@@ -132,3 +132,31 @@ probar arrancando la aplicación.
 
 El paso 4 de la lista —`Property::KeyShortcuts` en GTK— es independiente de todo esto y se
 puede hacer en cualquier momento.
+
+### Lo que se averiguó mirando el 2.2, antes de tocarlo
+
+La migración de `Language` a constantes toca **unos 60 sitios en 6 ficheros** (`ultra-i18n`,
+`ultra-ui-model`, las dos interfaces y sus pruebas), y **a medias rompe las dos interfaces**:
+hay que hacerla de una tirada y con margen.
+
+Tres cosas que ahorran el margen:
+
+1. **Los dos `match` que hay que reescribir a mano**, porque no valen patrones con constantes:
+   - En `ultra-i18n`, el que elige el `include_str!` de cada idioma.
+   - En `ultra_ui_model::shortcuts`, el que reparte las teclas por idioma.
+
+   Las constantes asociadas en patrones tienen restricciones reales en Rust
+   ([E0158 y `#[structural_match]`](https://rust-lang.github.io/rfcs/1445-restrict-constants-in-patterns.html)),
+   y averiguarlo a base de compilaciones cuesta más que hacerlo bien de primeras: **los dos
+   `match` deben comparar por cadena** (`language.tag()`), que sí se puede usar en un patrón.
+2. **El resto de los sitios son un renombrado mecánico**: `Language::En` → `Language::EN`, y
+   lo mismo con `Sr` y `Es`. Se puede hacer de una pasada con una expresión que respete el
+   límite de palabra (`Language::En\b`), y conviene revisar que no caiga en documentación.
+3. **Las pruebas de resolución no se tocan todavía.** `fr-FR`, `de` y `ja-JP` siguen cayendo en
+   inglés **después** del 2.2, y es correcto: el idioma de la interfaz solo ofrece lo que tiene
+   traducción, y esos ficheros aún no existen. Se invierten en el 2.6, cuando existan. Cambiarlas
+   antes sería invertir una prueba que sigue diciendo la verdad.
+
+Y el criterio concreto de que el registro sirve ya está puesto en `locales.rs`: cada código del
+registro se resuelve a sí mismo —lo que caza las colisiones de normalización, como `pt-BR` y
+`zh-CN`, que se normalizan a `pt` y `zh`— y los **76 códigos de la lista** se resuelven todos.

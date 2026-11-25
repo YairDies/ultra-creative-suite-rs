@@ -123,6 +123,56 @@ fn parse(texto: &'static str) -> Vec<Locale> {
 mod pruebas {
     use super::*;
 
+    /// **La prueba que dice si el registro sirve**: cada código se resuelve a sí mismo.
+    ///
+    /// No basta con que `by_code` encuentre *algo*. Si dos códigos se normalizan igual, el
+    /// segundo devuelve el idioma del primero y el selector enseña el idioma equivocado
+    /// —elegir «Português (Brasil)» y que arranque en otro—. Comparar con el propio código lo
+    /// caza, y es el fallo que este registro puede tener.
+    #[test]
+    fn cada_codigo_del_registro_se_resuelve_a_si_mismo() {
+        for idioma in all() {
+            assert_eq!(
+                by_code(idioma.code).map(|encontrado| encontrado.code),
+                Some(idioma.code),
+                "«{}» no se resuelve a sí mismo",
+                idioma.code
+            );
+        }
+    }
+
+    /// Y **todos** los códigos de la lista se resuelven: es el criterio concreto de que el
+    /// registro sirve para los 76 idiomas que vienen.
+    #[test]
+    fn todos_los_codigos_de_la_lista_se_resuelven() {
+        let mut cuantos = 0;
+
+        for linea in include_str!("../i18n/idiomas.txt").lines() {
+            let linea = linea.trim();
+            if linea.is_empty() || linea.starts_with('#') {
+                continue;
+            }
+
+            let codigo = linea
+                .split('|')
+                .next()
+                .expect("una línea de la lista tiene código")
+                .trim();
+            assert!(
+                by_code(codigo).is_some(),
+                "el código «{codigo}» está en idiomas.txt y no se resuelve"
+            );
+            cuantos += 1;
+        }
+
+        assert_eq!(
+            cuantos,
+            all().len(),
+            "la lista y el registro no tienen los mismos idiomas"
+        );
+        assert_eq!(cuantos, 76, "la lista debería tener 76 idiomas");
+    }
+
     /// Los tres idiomas que ya tienen traducción tienen que estar: si la lista se rompiera,
     /// la aplicación arrancaría sin poder presentarse en el idioma del sistema.
     #[test]
