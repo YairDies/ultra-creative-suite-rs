@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Bangla (bn).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Los plurales mantienen la estructura inglesa (one/other) y en bengalí es la correcta (CLDR: one, other). Tras un numeral el sustantivo no cambia de forma, así que las dos ramas dicen lo mismo: es lo natural en bengalí, no un descuido.
+
+app-name = Ultra Captions
+app-description = একটি অ্যাক্সেসযোগ্য সাবটাইটেল সম্পাদক, যা স্থানীয় Whisper দিয়ে স্বয়ংক্রিয় ট্রান্সক্রিপশন এবং কীবোর্ড দিয়ে সময় নির্ধারণ একসাথে আনে। অ্যাক্সেসযোগ্য সফটওয়্যারের Ultra পরিবারের অংশ।
+
+status-ready = প্রস্তুত।
+status-loaded = লোড হয়েছে: { $file }
+status-mark-start = { $time }-এ শুরু চিহ্নিত করা হয়েছে।
+status-mark-end = { $time }-এ শেষ চিহ্নিত করা হয়েছে।
+status-transcribing = Whisper দিয়ে ট্রান্সক্রাইব করা হচ্ছে — বড় ফাইলে সময় লাগতে পারে…
+status-transcription-failed = ট্রান্সক্রিপশন ব্যর্থ: { $error }
+
+status-transcription-done = { $count ->
+    [one] ট্রান্সক্রিপশন সম্পূর্ণ: { $count_text }টি লাইন। সময় দেখে প্রয়োজনমতো ঠিক করুন।
+   *[other] ট্রান্সক্রিপশন সম্পূর্ণ: { $count_text }টি লাইন। সময় দেখে প্রয়োজনমতো ঠিক করুন।
+}
+
+status-imported = { $count ->
+    [one] { $file } থেকে { $count_text }টি লাইন ইমপোর্ট করা হয়েছে।
+   *[other] { $file } থেকে { $count_text }টি লাইন ইমপোর্ট করা হয়েছে।
+}
+
+status-exported = { $count ->
+    [one] { $file }-এ { $count_text }টি লাইন এক্সপোর্ট করা হয়েছে।
+   *[other] { $file }-এ { $count_text }টি লাইন এক্সপোর্ট করা হয়েছে।
+}
+
+error-whisper-not-found = Whisper পাওয়া যায়নি। এটি এভাবে ইনস্টল করুন: pip install openai-whisper (Python ও ffmpeg দরকার)।
+error-whisper-start = Whisper প্রক্রিয়া শুরু করা যায়নি।
+error-whisper-no-output = Whisper শেষ হয়েছে, কিন্তু কোনো .srt ফাইল তৈরি হয়নি।
+error-open-media = ফাইল খোলা যায়নি: { $error }
+
+toolbar-open-media = মিডিয়া খুলুন...
+toolbar-open-media-help = মিডিয়া ফাইল খুলুন
+toolbar-transcribe = Whisper দিয়ে ট্রান্সক্রাইব করুন
+toolbar-transcribe-help = Whisper দিয়ে মিডিয়া ট্রান্সক্রাইব করুন
+toolbar-import-srt = .srt ইমপোর্ট করুন
+toolbar-import-srt-help = SRT ফাইল ইমপোর্ট করুন
+toolbar-export-srt = .srt এক্সপোর্ট করুন
+toolbar-export-srt-help = SRT ফাইল এক্সপোর্ট করুন
+toolbar-new-line = নতুন লাইন (Ctrl+N)
+toolbar-new-line-help = নতুন সাবটাইটেল লাইন যোগ করুন
+toolbar-delete-line = লাইন মুছুন
+toolbar-delete-line-help = নির্বাচিত সাবটাইটেল লাইন মুছুন
+
+list-captions = সাবটাইটেল লাইন
+column-start = শুরু
+column-end = শেষ
+column-text = টেক্সট
+
+caption-row-label = { $start } থেকে { $end }: { $text }
+
+detail-selected-line = নির্বাচিত লাইন
+detail-text-label = টেক্সট:
+detail-text-help = নির্বাচিত লাইনের সাবটাইটেল টেক্সট
+detail-start-label = শুরু:
+detail-end-label = শেষ:
+
+mark-start = বর্তমান অবস্থানে শুরু চিহ্নিত করুন ( [ )
+mark-start-help = বর্তমান প্লেব্যাক অবস্থানে শুরুর সময় চিহ্নিত করুন
+mark-end = বর্তমান অবস্থানে শেষ চিহ্নিত করুন ( ] )
+mark-end-help = বর্তমান প্লেব্যাক অবস্থানে শেষের সময় চিহ্নিত করুন
+
+play-pause = চালান / বিরতি (স্পেস)
+play-pause-help = প্লেব্যাক চালান বা বিরতি দিন
+playback-position = প্লেব্যাকের অবস্থান
+
+dialog-filter-media = মিডিয়া ফাইল
+dialog-filter-srt = SubRip সাবটাইটেল
+dialog-filter-all = সব ফাইল
+
+about = সম্পর্কে
+about-window-title = Ultra Captions সম্পর্কে
+about-close = সম্পর্কে জানানোর উইন্ডো বন্ধ করুন
+close = বন্ধ করুন
+about-created-by = তৈরি করেছেন: Demir Ajvazi
+about-version = সংস্করণ 0.1 (প্রাথমিক কাঠামো)
+about-description = একটি অ্যাক্সেসযোগ্য সাবটাইটেল সম্পাদক: Whisper দিয়ে স্বয়ংক্রিয় ট্রান্সক্রিপশন এবং কীবোর্ড দিয়ে সময় নির্ধারণ। অ্যাক্সেসযোগ্য প্রোগ্রামের Ultra পরিবারের অংশ।
+about-copyright = © 2026 Demir Ajvazi
+about-license = লাইসেন্স: GPL-3.0
+
+language-announce = ভাষা: { $language }
+language-switch = ইন্টারফেস { $language }-এ বদলান
+status-label = অবস্থা
+
+support-title = এই প্রকল্পকে কীভাবে সমর্থন করবেন
+support-open-kofi = Ko-fi খুলুন
+support-open-sponsors = GitHub Sponsors খুলুন
+support-copy-account = ব্যাঙ্ক অ্যাকাউন্ট নম্বর কপি করুন
+support-intro = { $app } বিনামূল্যে এবং বিনামূল্যেই থাকবে। এটি যদি আপনার কাজে লাগে এবং আপনি এর উন্নয়নে সাহায্য করতে চান, তিনটি উপায় আছে। আপনার সমর্থন গোটা Ultra পরিবারের জন্য, শুধু এই অ্যাপের জন্য নয়।
+support-kofi = 1. KO-FI-তে কার্ড দিয়ে (অ্যাকাউন্ট লাগে না — সবচেয়ে সহজ)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi খুলুন চাপুন, টাকার পরিমাণ লিখুন, Donate চাপুন এবং আপনার কার্ড (Visa বা Mastercard, ক্রেডিট বা ডেবিট) অথবা PayPal দিয়ে পেমেন্ট করুন। অ্যাকাউন্ট খোলার দরকার নেই।
+support-sponsors = 2. GITHUB SPONSORS (মাসিক বা এককালীন)
+    https://github.com/sponsors/demirajvazi10-max
+    যাঁদের GitHub অ্যাকাউন্ট আছে (বা খুলতে চান — এটি বিনামূল্যে) তাঁদের জন্য। সাধারণ কার্ড দিয়েই পেমেন্ট হয়, PayPal লাগে না। GitHub Sponsors খুলুন চাপুন, সাইন ইন করুন, মাসিক অঙ্ক বা এককালীন পেমেন্ট বেছে নিন, কার্ডের তথ্য দিন এবং নিশ্চিত করুন (আপনার ব্যাঙ্ক অ্যাপে বা SMS কোড দিয়ে নিশ্চিত করতে বলতে পারে)। মাসিক সমর্থন GitHub-এর সেটিংসে যেকোনো সময় বন্ধ করা যায় (Settings > Billing and licensing)।
+support-bank = 3. সার্বিয়া থেকে ব্যাঙ্ক ট্রান্সফার
+    প্রাপক: Demir Ajvazi
+    অ্যাকাউন্ট: 265-0000006185877-28
+    ব্যাঙ্ক: Raiffeisen banka
+    উদ্দেশ্য: Donation for Ultra apps
+    এটি দেশীয় ট্রান্সফারের জন্য; আন্তর্জাতিক (SWIFT) ট্রান্সফারে খরচ ছোট অনুদানের চেয়ে বেশি হয়ে যায়, তাই বিদেশ থেকে Ko-fi ভালো।
+support-thanks = বিনামূল্যেও সাহায্য করতে পারেন: অ্যাপটির কথা অন্যদের বলুন, সমস্যা জানান, বা GitHub-এ প্রকল্পে স্টার দিন। ধন্যবাদ!
+status-account-copied = অ্যাকাউন্ট নম্বর কপি করা হয়েছে: { $account }
+
+settings-title = AI প্রদানকারী
+settings-base-url = বেস URL
+settings-api-key = API কী
+settings-model = মডেল
+settings-provider-local-whisper = স্থানীয় Whisper (কী লাগে না)
+settings-save = সেটিংস সংরক্ষণ করুন
+settings-hint = স্থানীয় Whisper ব্যবহার করতে ঠিকানাটি খালি রাখুন।
+status-settings-saved = সেটিংস সংরক্ষিত হয়েছে।
+status-line-count = { $count ->
+    [one] { $count_text }টি সাবটাইটেল লাইন
+   *[other] { $count_text }টি সাবটাইটেল লাইন
+}
+error-missing-key = রিমোট প্রদানকারীর জন্য API কী দরকার।
+error-settings = সেটিংস সংরক্ষণ করা যায়নি: { $error }
+error-no-media = কোনো মিডিয়া ফাইল খোলা নেই।
+
+media-info = { $file } এর মিডিয়া তথ্য
+media-duration = দৈর্ঘ্য: { $duration }
+media-no-duration = দৈর্ঘ্য: অজানা
+media-audio = অডিও: { $channels } চ্যানেল, { $rate } Hz
+media-no-audio = কোনো অডিও ট্র্যাক নেই
+media-has-video = ভিডিও ট্র্যাক: আছে
+media-no-video = ভিডিও ট্র্যাক: নেই

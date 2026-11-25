@@ -111,7 +111,7 @@ pub(crate) fn recurso(etiqueta: &str) -> Option<&'static str> {
         "hy" => None,
         "as" => None,
         "az" => None,
-        "bn" => None,
+        "bn" => Some(include_str!("../i18n/bn.ftl")),
         "eu" => None,
         "be" => None,
         "bs" => None,
