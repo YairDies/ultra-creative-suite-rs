@@ -1,0 +1,134 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Slovak (sk).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Plurales con estructura inglesa (one/other). El eslovaco tiene cuatro formas (one/few/many/other),
+# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
+# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
+# (few/many) son mejora futura.
+
+app-name = Ultra Captions
+app-description = Dostupný editor titulkov, ktorý spája automatický prepis s lokálnym Whisper a nastavovanie časovania z klávesnice. Súčasť rodiny Ultra dostupných programov.
+
+status-ready = Pripravené.
+status-loaded = Načítané: { $file }
+status-mark-start = Začiatok označený v { $time }.
+status-mark-end = Koniec označený v { $time }.
+status-transcribing = Prebieha prepis pomocou Whisper — pri dlhých súboroch to môže chvíľu trvať…
+status-transcription-failed = Prepis zlyhal: { $error }
+
+status-transcription-done = { $count ->
+    [one] Prepis hotový: { $count_text } riadok. Skontrolujte časovanie a v prípade potreby ho upravte.
+   *[other] Prepis hotový: { $count_text } riadkov. Skontrolujte časovanie a v prípade potreby ho upravte.
+}
+
+status-imported = { $count ->
+    [one] Importovaný { $count_text } riadok zo súboru { $file }.
+   *[other] Importovaných { $count_text } riadkov zo súboru { $file }.
+}
+
+status-exported = { $count ->
+    [one] Exportovaný { $count_text } riadok do súboru { $file }.
+   *[other] Exportovaných { $count_text } riadkov do súboru { $file }.
+}
+
+error-whisper-not-found = Whisper sa nenašiel. Nainštalujte ho: pip install openai-whisper (vyžaduje Python + ffmpeg).
+error-whisper-start = Proces Whisper sa nepodarilo spustiť.
+error-whisper-no-output = Whisper skončil, ale nevytvoril žiadny súbor .srt.
+error-open-media = Súbor sa nepodarilo otvoriť: { $error }
+
+toolbar-open-media = Otvoriť médiá...
+toolbar-open-media-help = Otvoriť mediálny súbor
+toolbar-transcribe = Prepísať pomocou Whisper
+toolbar-transcribe-help = Prepísať médiá pomocou Whisper
+toolbar-import-srt = Importovať .srt
+toolbar-import-srt-help = Importovať súbor SRT
+toolbar-export-srt = Exportovať .srt
+toolbar-export-srt-help = Exportovať súbor SRT
+toolbar-new-line = Nový riadok (Ctrl+N)
+toolbar-new-line-help = Pridať nový riadok titulkov
+toolbar-delete-line = Odstrániť riadok
+toolbar-delete-line-help = Odstrániť vybraný riadok titulkov
+
+list-captions = Riadky titulkov
+column-start = Začiatok
+column-end = Koniec
+column-text = Text
+
+caption-row-label = od { $start } do { $end }: { $text }
+
+detail-selected-line = Vybraný riadok
+detail-text-label = Text:
+detail-text-help = Text titulkov vybraného riadku
+detail-start-label = Začiatok:
+detail-end-label = Koniec:
+
+mark-start = Označiť začiatok v aktuálnej pozícii ( [ )
+mark-start-help = Označiť čas začiatku v aktuálnej pozícii prehrávania
+mark-end = Označiť koniec v aktuálnej pozícii ( ] )
+mark-end-help = Označiť čas konca v aktuálnej pozícii prehrávania
+
+play-pause = Prehrať / Pozastaviť (Medzerník)
+play-pause-help = Prehrať alebo pozastaviť prehrávanie
+playback-position = Pozícia prehrávania
+
+dialog-filter-media = Mediálne súbory
+dialog-filter-srt = Titulky SubRip
+dialog-filter-all = Všetky súbory
+
+about = O aplikácii
+about-window-title = O aplikácii Ultra Captions
+about-close = Zavrieť okno O aplikácii
+close = Zavrieť
+about-created-by = Vytvoril Demir Ajvazi
+about-version = Verzia 0.1 (raný základ)
+about-description = Dostupný editor titulkov: automatický prepis s Whisper a nastavenie časovania z klávesnice. Súčasť rodiny Ultra dostupných programov.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licencia: GPL-3.0
+
+language-announce = Jazyk: { $language }
+language-switch = Prepnúť rozhranie do jazyka { $language }
+status-label = Stav
+
+support-title = Ako tento projekt podporiť
+support-open-kofi = Otvoriť Ko-fi
+support-open-sponsors = Otvoriť GitHub Sponsors
+support-copy-account = Skopírovať číslo bankového účtu
+support-intro = { $app } je zadarmo a zostane zadarmo. Ak vám pomáha a chcete podporiť jeho vývoj, sú tri cesty. Vaša podpora ide celej rodine Ultra, nie len tomuto programu.
+support-kofi = 1. KARTOU NA KO-FI (účet nie je potrebný — najjednoduchšie)
+    https://ko-fi.com/ultracreativesuite
+    Stlačte Otvoriť Ko-fi, zadajte sumu, stlačte Donate a zaplaťte kartou (Visa alebo Mastercard, kreditná alebo debetná) alebo cez PayPal. Účet nie je potrebný.
+support-sponsors = 2. GITHUB SPONSORS (mesačne alebo jednorazovo)
+    https://github.com/sponsors/demirajvazi10-max
+    Pre tých, kto má účet GitHub (alebo si ho chce založiť — je zadarmo). Platí sa bežnou kartou, PayPal nie je potrebný. Stlačte Otvoriť GitHub Sponsors, prihláste sa, vyberte mesačnú sumu alebo jednorazovú platbu, zadajte údaje karty a potvrďte (banka môže požiadať o potvrdenie v aplikácii alebo kódom z SMS). Mesačnú podporu možno kedykoľvek zrušiť v nastaveniach GitHub (Settings > Billing and licensing).
+support-bank = 3. BANKOVÝ PREVOD ZO SRBSKA
+    Príjemca: Demir Ajvazi
+    Účet: 265-0000006185877-28
+    Banka: Raiffeisen banka
+    Účel: Donation for Ultra apps
+    Určené pre tuzemské prevody; medzinárodné prevody (SWIFT) stoja na poplatkoch často viac, než koľko má malý dar hodnotu, takže zo zahraničia je lepší Ko-fi.
+support-thanks = Pomôcť môžete aj zadarmo: povedzte o programe ďalším ľuďom, nahláste problémy alebo dajte projektu hviezdičku na GitHube. Ďakujeme!
+status-account-copied = Číslo účtu skopírované: { $account }
+
+settings-title = Poskytovatelia AI
+settings-base-url = Základná URL
+settings-api-key = Kľúč API
+settings-model = Model
+settings-provider-local-whisper = Lokálny Whisper (kľúč nie je potrebný)
+settings-save = Uložiť nastavenia
+settings-hint = Nechajte adresu prázdnu, ak chcete použiť lokálny Whisper.
+status-settings-saved = Nastavenia uložené.
+status-line-count = { $count ->
+    [one] { $count_text } riadok titulkov
+   *[other] { $count_text } riadkov titulkov
+}
+error-missing-key = Vzdialený poskytovateľ vyžaduje kľúč API.
+error-settings = Nastavenia sa nepodarilo uložiť: { $error }
+error-no-media = Nie je otvorený žiadny mediálny súbor.
+
+media-info = Informácie o médiu { $file }
+media-duration = Dĺžka: { $duration }
+media-no-duration = Dĺžka: neznáma
+media-audio = Zvuk: { $channels } kanálov pri { $rate } Hz
+media-no-audio = Žiadna zvuková stopa
+media-has-video = Obrazová stopa: je
+media-no-video = Obrazová stopa: nie je

@@ -1,0 +1,133 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Hungarian (hu).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El húngaro tiene two formas (one/other), pero tras un numeral el sustantivo va en singular, así
+# que las dos ramas dicen lo mismo; se conserva la estructura para que todos los idiomas tengan
+# los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = Akadálymentes felirat-szerkesztő, amely a helyi Whisperrel végzett automatikus átírást ötvözi a billentyűzetes időzítés-állítással. Az akadálymentes Ultra programsalád része.
+
+status-ready = Kész.
+status-loaded = Betöltve: { $file }
+status-mark-start = Kezdet megjelölve: { $time }.
+status-mark-end = Vége megjelölve: { $time }.
+status-transcribing = Átírás Whisperrel — hosszú fájloknál ez eltarthat egy ideig…
+status-transcription-failed = Az átírás nem sikerült: { $error }
+
+status-transcription-done = { $count ->
+    [one] Az átírás elkészült: { $count_text } sor. Ellenőrizze, és szükség esetén igazítsa az időzítést.
+   *[other] Az átírás elkészült: { $count_text } sor. Ellenőrizze, és szükség esetén igazítsa az időzítést.
+}
+
+status-imported = { $count ->
+    [one] { $count_text } sor importálva a következőből: { $file }.
+   *[other] { $count_text } sor importálva a következőből: { $file }.
+}
+
+status-exported = { $count ->
+    [one] { $count_text } sor exportálva ide: { $file }.
+   *[other] { $count_text } sor exportálva ide: { $file }.
+}
+
+error-whisper-not-found = A Whisper nem található. Telepítse így: pip install openai-whisper (Python és ffmpeg szükséges).
+error-whisper-start = A Whisper folyamatot nem sikerült elindítani.
+error-whisper-no-output = A Whisper befejeződött, de nem készített .srt fájlt.
+error-open-media = A fájlt nem sikerült megnyitni: { $error }
+
+toolbar-open-media = Média megnyitása...
+toolbar-open-media-help = Médiafájl megnyitása
+toolbar-transcribe = Átírás Whisperrel
+toolbar-transcribe-help = Média átírása Whisperrel
+toolbar-import-srt = .srt importálása
+toolbar-import-srt-help = SRT-fájl importálása
+toolbar-export-srt = .srt exportálása
+toolbar-export-srt-help = SRT-fájl exportálása
+toolbar-new-line = Új sor (Ctrl+N)
+toolbar-new-line-help = Új feliratsor hozzáadása
+toolbar-delete-line = Sor törlése
+toolbar-delete-line-help = A kijelölt feliratsor törlése
+
+list-captions = Feliratsorok
+column-start = Kezdet
+column-end = Vége
+column-text = Szöveg
+
+caption-row-label = { $start } és { $end } között: { $text }
+
+detail-selected-line = Kijelölt sor
+detail-text-label = Szöveg:
+detail-text-help = A kijelölt sor feliratszövege
+detail-start-label = Kezdet:
+detail-end-label = Vége:
+
+mark-start = Kezdet megjelölése az aktuális pozíción ( [ )
+mark-start-help = A kezdés idejének megjelölése az aktuális lejátszási pozíción
+mark-end = Vége megjelölése az aktuális pozíción ( ] )
+mark-end-help = A befejezés idejének megjelölése az aktuális lejátszási pozíción
+
+play-pause = Lejátszás / Szünet (Szóköz)
+play-pause-help = Lejátszás vagy szünet
+playback-position = Lejátszási pozíció
+
+dialog-filter-media = Médiafájlok
+dialog-filter-srt = SubRip feliratok
+dialog-filter-all = Minden fájl
+
+about = Névjegy
+about-window-title = Névjegy – Ultra Captions
+about-close = A névjegy ablak bezárása
+close = Bezárás
+about-created-by = Készítette: Demir Ajvazi
+about-version = 0.1-es verzió (korai váz)
+about-description = Akadálymentes felirat-szerkesztő: automatikus átírás Whisperrel és időzítés billentyűzetről. Az akadálymentes Ultra programsalád része.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licenc: GPL-3.0
+
+language-announce = Nyelv: { $language }
+language-switch = A felület átváltása erre: { $language }
+status-label = Állapot
+
+support-title = Hogyan támogathatja ezt a projektet
+support-open-kofi = Ko-fi megnyitása
+support-open-sponsors = GitHub Sponsors megnyitása
+support-copy-account = Bankszámlaszám másolása
+support-intro = A(z) { $app } ingyenes, és az is marad. Ha segít Önnek, és szeretné támogatni a fejlesztést, három mód van rá. A támogatás a teljes Ultra családhoz kerül, nem csak ehhez a programhoz.
+support-kofi = 1. KÁRTYÁVAL A KO-FI-N (nem kell fiók — a legegyszerűbb)
+    https://ko-fi.com/ultracreativesuite
+    Nyomja meg a Ko-fi megnyitása gombot, írjon be egy összeget, nyomja meg a Donate gombot, és fizessen kártyával (Visa vagy Mastercard, hitel vagy betéti) vagy PayPal-lal. Nem kell fiók.
+support-sponsors = 2. GITHUB SPONSORS (havi vagy egyszeri)
+    https://github.com/sponsors/demirajvazi10-max
+    Azoknak, akiknek van GitHub-fiókjuk (vagy szeretnének — ingyenes). Fizetés hagyományos kártyával, PayPal nélkül. Nyomja meg a GitHub Sponsors megnyitása gombot, jelentkezzen be, válasszon havi összeget vagy egyszeri befizetést, adja meg a kártyaadatait, és erősítse meg (a bank kérhet megerősítést az alkalmazásában vagy SMS-kóddal). A havi támogatás bármikor leállítható a GitHub beállításaiban (Settings > Billing and licensing).
+support-bank = 3. BANKI ÁTUTALÁS SZERBIÁBÓL
+    Kedvezményezett: Demir Ajvazi
+    Számlaszám: 265-0000006185877-28
+    Bank: Raiffeisen banka
+    Közlemény: Donation for Ultra apps
+    Belföldi átutalásokhoz; a nemzetközi (SWIFT) átutalások díja gyakran több, mint amit egy kis adomány ér, ezért külföldről a Ko-fi a jobb választás.
+support-thanks = Ingyenesen is segíthet: meséljen a programról másoknak, jelentsen hibákat, vagy adjon csillagot a projektnek a GitHubon. Köszönjük!
+status-account-copied = Számlaszám másolva: { $account }
+
+settings-title = AI-szolgáltatók
+settings-base-url = Alap URL
+settings-api-key = API-kulcs
+settings-model = Modell
+settings-provider-local-whisper = Helyi Whisper (nem kell kulcs)
+settings-save = Beállítások mentése
+settings-hint = Hagyja üresen a címet a helyi Whisper használatához.
+status-settings-saved = Beállítások mentve.
+status-line-count = { $count ->
+    [one] { $count_text } feliratsor
+   *[other] { $count_text } feliratsor
+}
+error-missing-key = A távoli szolgáltatónak API-kulcs kell.
+error-settings = A beállításokat nem sikerült menteni: { $error }
+error-no-media = Nincs megnyitott médiafájl.
+
+media-info = Médiaadatok: { $file }
+media-duration = Hossz: { $duration }
+media-no-duration = Hossz: ismeretlen
+media-audio = Hang: { $channels } csatorna, { $rate } Hz
+media-no-audio = Nincs hangsáv
+media-has-video = Videosáv: van
+media-no-video = Videosáv: nincs

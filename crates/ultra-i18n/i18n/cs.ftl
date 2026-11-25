@@ -1,0 +1,134 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Czech (cs).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Plurales con estructura inglesa (one/other). El checo tiene cuatro formas (one/few/many/other),
+# así que los recuentos de 2 a 4 caen en la rama por defecto —la de 5 o más— y quedan
+# imperfectos: se leerá la forma de «many» donde tocaría la de «few». Las formas eslavas
+# (few/many) son mejora futura.
+
+app-name = Ultra Captions
+app-description = Dostupné editorem titulků, který spojuje automatický přepis s lokálním Whisper a nastavování časování z klávesnice. Součást rodiny Ultra dostupných programů.
+
+status-ready = Připraveno.
+status-loaded = Načteno: { $file }
+status-mark-start = Začátek označen v { $time }.
+status-mark-end = Konec označen v { $time }.
+status-transcribing = Probíhá přepis pomocí Whisper — u dlouhých souborů to může chvíli trvat…
+status-transcription-failed = Přepis selhal: { $error }
+
+status-transcription-done = { $count ->
+    [one] Přepis hotov: { $count_text } řádek. Zkontrolujte časování a v případě potřeby ho upravte.
+   *[other] Přepis hotov: { $count_text } řádků. Zkontrolujte časování a v případě potřeby ho upravte.
+}
+
+status-imported = { $count ->
+    [one] Importován { $count_text } řádek ze souboru { $file }.
+   *[other] Importováno { $count_text } řádků ze souboru { $file }.
+}
+
+status-exported = { $count ->
+    [one] Exportován { $count_text } řádek do souboru { $file }.
+   *[other] Exportováno { $count_text } řádků do souboru { $file }.
+}
+
+error-whisper-not-found = Whisper nebyl nalezen. Nainstalujte ho: pip install openai-whisper (vyžaduje Python + ffmpeg).
+error-whisper-start = Proces Whisper se nepodařilo spustit.
+error-whisper-no-output = Whisper skončil, ale nevytvořil žádný soubor .srt.
+error-open-media = Soubor se nepodařilo otevřít: { $error }
+
+toolbar-open-media = Otevřít média...
+toolbar-open-media-help = Otevřít mediální soubor
+toolbar-transcribe = Přepsat pomocí Whisper
+toolbar-transcribe-help = Přepsat média pomocí Whisper
+toolbar-import-srt = Importovat .srt
+toolbar-import-srt-help = Importovat soubor SRT
+toolbar-export-srt = Exportovat .srt
+toolbar-export-srt-help = Exportovat soubor SRT
+toolbar-new-line = Nový řádek (Ctrl+N)
+toolbar-new-line-help = Přidat nový řádek titulků
+toolbar-delete-line = Smazat řádek
+toolbar-delete-line-help = Smazat vybraný řádek titulků
+
+list-captions = Řádky titulků
+column-start = Začátek
+column-end = Konec
+column-text = Text
+
+caption-row-label = od { $start } do { $end }: { $text }
+
+detail-selected-line = Vybraný řádek
+detail-text-label = Text:
+detail-text-help = Text titulků vybraného řádku
+detail-start-label = Začátek:
+detail-end-label = Konec:
+
+mark-start = Označit začátek v aktuální pozici ( [ )
+mark-start-help = Označit čas začátku v aktuální pozici přehrávání
+mark-end = Označit konec v aktuální pozici ( ] )
+mark-end-help = Označit čas konce v aktuální pozici přehrávání
+
+play-pause = Přehrát / Pozastavit (Mezerník)
+play-pause-help = Přehrát nebo pozastavit přehrávání
+playback-position = Pozice přehrávání
+
+dialog-filter-media = Mediální soubory
+dialog-filter-srt = Titulky SubRip
+dialog-filter-all = Všechny soubory
+
+about = O aplikaci
+about-window-title = O aplikaci Ultra Captions
+about-close = Zavřít okno O aplikaci
+close = Zavřít
+about-created-by = Vytvořil Demir Ajvazi
+about-version = Verze 0.1 (raný základ)
+about-description = Dostupné editorem titulků: automatický přepis s Whisper a nastavení časování z klávesnice. Součást rodiny Ultra dostupných programů.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licence: GPL-3.0
+
+language-announce = Jazyk: { $language }
+language-switch = Přepnout rozhraní do jazyka { $language }
+status-label = Stav
+
+support-title = Jak tento projekt podpořit
+support-open-kofi = Otevřít Ko-fi
+support-open-sponsors = Otevřít GitHub Sponsors
+support-copy-account = Zkopírovat číslo bankovního účtu
+support-intro = { $app } je zdarma a zůstane zdarma. Pokud vám pomáhá a chcete podpořit jeho vývoj, jsou tři cesty. Vaše podpora jde celé rodině Ultra, ne jen tomuto programu.
+support-kofi = 1. KARTOU NA KO-FI (účet není potřeba — nejjednodušší)
+    https://ko-fi.com/ultracreativesuite
+    Stiskněte Otevřít Ko-fi, zadejte částku, stiskněte Donate a zaplaťte kartou (Visa nebo Mastercard, kreditní nebo debetní) nebo přes PayPal. Účet není potřeba.
+support-sponsors = 2. GITHUB SPONSORS (měsíčně nebo jednorázově)
+    https://github.com/sponsors/demirajvazi10-max
+    Pro ty, kdo mají účet GitHub (nebo si ho chtějí založit — je zdarma). Platí se běžnou kartou, PayPal není potřeba. Stiskněte Otevřít GitHub Sponsors, přihlaste se, vyberte měsíční částku nebo jednorázovou platbu, zadejte údaje karty a potvrďte (banka může požádat o potvrzení v aplikaci nebo kódem z SMS). Měsíční podporu lze kdykoli zrušit v nastavení GitHub (Settings > Billing and licensing).
+support-bank = 3. BANKOVNÍ PŘEVOD ZE SRBSKA
+    Příjemce: Demir Ajvazi
+    Účet: 265-0000006185877-28
+    Banka: Raiffeisen banka
+    Účel: Donation for Ultra apps
+    Určeno pro tuzemské převody; mezinárodní převody (SWIFT) stojí na poplatcích často víc, než kolik má malý dar cenu, takže ze zahraničí je lepší Ko-fi.
+support-thanks = Pomoci můžete i zdarma: řekněte o programu dalším lidem, nahlaste problémy nebo dejte projektu hvězdičku na GitHubu. Děkujeme!
+status-account-copied = Číslo účtu zkopírováno: { $account }
+
+settings-title = Poskytovatelé AI
+settings-base-url = Základní URL
+settings-api-key = Klíč API
+settings-model = Model
+settings-provider-local-whisper = Lokální Whisper (klíč není potřeba)
+settings-save = Uložit nastavení
+settings-hint = Nechte adresu prázdnou, chcete-li použít lokální Whisper.
+status-settings-saved = Nastavení uloženo.
+status-line-count = { $count ->
+    [one] { $count_text } řádek titulků
+   *[other] { $count_text } řádků titulků
+}
+error-missing-key = Vzdálený poskytovatel vyžaduje klíč API.
+error-settings = Nastavení se nepodařilo uložit: { $error }
+error-no-media = Není otevřen žádný mediální soubor.
+
+media-info = Informace o médiu { $file }
+media-duration = Délka: { $duration }
+media-no-duration = Délka: neznámá
+media-audio = Zvuk: { $channels } kanálů při { $rate } Hz
+media-no-audio = Žádná zvuková stopa
+media-has-video = Obrazová stopa: je
+media-no-video = Obrazová stopa: není
