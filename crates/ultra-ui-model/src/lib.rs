@@ -66,7 +66,16 @@ pub struct Texts {
     pub export_srt: String,
     pub export_srt_help: String,
     pub language: String,
+    /// El idioma **actual**, escrito en su idioma: «Español», «Deutsch». Es lo que enseña
+    /// el selector, y no el idioma al que cambiaría.
+    pub language_current: String,
+    /// El mismo idioma con la palabra delante: «Idioma: Español». Es el **nombre
+    /// accesible** del selector, que es lo que se oye al llegar con el tabulador.
+    pub language_announce: String,
     /// El nombre accesible del botón, que dice a qué idioma cambia.
+    ///
+    /// Lo usa la ventana de Windows mientras su botón siga rotando; el selector de GTK
+    /// usa los dos campos de arriba. Sobra cuando las dos tengan selector.
     pub language_switch: String,
     pub list_captions: String,
     pub playback_position: String,
@@ -416,13 +425,20 @@ impl Document {
 
     /// Los textos de todos los controles en el idioma actual.
     ///
-    /// El botón de idioma muestra el idioma **al que cambiará**, escrito en ese
-    /// idioma, que es la convención de la aplicación original.
+    /// El control de idioma enseña el idioma **en el que está la aplicación**, escrito en
+    /// ese idioma («Español»), y su nombre accesible lo dice con la palabra delante
+    /// («Idioma: Español»): qué está puesto es lo que hay que oír al llegar, no a qué se
+    /// cambiaría.
     pub fn texts(&self) -> Texts {
-        let next = self.translator.language().next();
+        let actual = self.translator.language();
+        let next = actual.next();
         let switch = self.translator.format(
             "language-switch",
             &[("language", Arg::Text(next.native_name()))],
+        );
+        let language_announce = self.translator.format(
+            "language-announce",
+            &[("language", Arg::Text(actual.native_name()))],
         );
 
         Texts {
@@ -446,6 +462,8 @@ impl Document {
             export_srt: self.text("toolbar-export-srt"),
             export_srt_help: self.text("toolbar-export-srt-help"),
             language: next.native_name().to_string(),
+            language_current: actual.native_name().to_string(),
+            language_announce,
             language_switch: switch,
             list_captions: self.text("list-captions"),
             playback_position: self.text("playback-position"),

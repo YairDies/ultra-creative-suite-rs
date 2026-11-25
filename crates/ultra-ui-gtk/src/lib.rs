@@ -1156,11 +1156,13 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
         button.update_property(&[accessible::Property::Label(help)]);
     }
 
-    // El botón muestra el idioma al que cambiará, escrito en ese idioma.
-    widgets.language.set_label(&texts.language);
+    // El botón enseña el idioma **actual**, en su idioma, y se anuncia con la palabra
+    // delante: quien llega con el tabulador oye «Idioma: Español» y sabe dónde está, que
+    // es lo que un control de idioma tiene que decir al enfocarse.
+    widgets.language.set_label(&texts.language_current);
     widgets
         .language
-        .update_property(&[accessible::Property::Label(&texts.language_switch)]);
+        .update_property(&[accessible::Property::Label(&texts.language_announce)]);
 
     // «Acerca de» se ve corto y se anuncia entero: el nombre accesible dice de qué
     // aplicación es, que es lo que hace falta oír al llegar con el tabulador.
