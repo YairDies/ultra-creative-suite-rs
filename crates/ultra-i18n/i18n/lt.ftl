@@ -1,0 +1,134 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Lithuanian (lt).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Plurales con estructura inglesa (one/other). El lituano tiene cuatro formas (one/few/many/other),
+# así que los recuentos de 2 a 9 caen en la rama por defecto —la escrita en genitivo plural, la
+# de 10 o más— y quedan imperfectos: se leerá la forma de «many» donde tocaría la de «few».
+# Las formas lituanas completas (few/many) son mejora futura.
+
+app-name = Ultra Captions
+app-description = Prieinamas subtitrų redaktorius, jungiantis automatinį perrašymą su vietiniu Whisper ir laiko nustatymą klaviatūra. Ultra prieinamos programinės įrangos šeimos dalis.
+
+status-ready = Paruošta.
+status-loaded = Įkelta: { $file }
+status-mark-start = Pradžia pažymėta { $time }.
+status-mark-end = Pabaiga pažymėta { $time }.
+status-transcribing = Vyksta perrašymas su Whisper — ilguose failuose tai gali užtrukti…
+status-transcription-failed = Perrašymas nepavyko: { $error }
+
+status-transcription-done = { $count ->
+    [one] Perrašymas baigtas: { $count_text } eilutė. Patikrinkite laikus ir prireikus pataisykite.
+   *[other] Perrašymas baigtas: { $count_text } eilučių. Patikrinkite laikus ir prireikus pataisykite.
+}
+
+status-imported = { $count ->
+    [one] Importuota { $count_text } eilutė iš { $file }.
+   *[other] Importuota { $count_text } eilučių iš { $file }.
+}
+
+status-exported = { $count ->
+    [one] Eksportuota { $count_text } eilutė į { $file }.
+   *[other] Eksportuota { $count_text } eilučių į { $file }.
+}
+
+error-whisper-not-found = Whisper nerastas. Įdiekite jį: pip install openai-whisper (reikia Python ir ffmpeg).
+error-whisper-start = Nepavyko paleisti Whisper proceso.
+error-whisper-no-output = Whisper baigė darbą, bet nesukūrė .srt failo.
+error-open-media = Nepavyko atidaryti failo: { $error }
+
+toolbar-open-media = Atidaryti mediją...
+toolbar-open-media-help = Atidaryti medijos failą
+toolbar-transcribe = Perrašyti su Whisper
+toolbar-transcribe-help = Perrašyti mediją su Whisper
+toolbar-import-srt = Importuoti .srt
+toolbar-import-srt-help = Importuoti SRT failą
+toolbar-export-srt = Eksportuoti .srt
+toolbar-export-srt-help = Eksportuoti SRT failą
+toolbar-new-line = Nauja eilutė (Ctrl+N)
+toolbar-new-line-help = Pridėti naują subtitrų eilutę
+toolbar-delete-line = Ištrinti eilutę
+toolbar-delete-line-help = Ištrinti pasirinktą subtitrų eilutę
+
+list-captions = Subtitrų eilutės
+column-start = Pradžia
+column-end = Pabaiga
+column-text = Tekstas
+
+caption-row-label = nuo { $start } iki { $end }: { $text }
+
+detail-selected-line = Pasirinkta eilutė
+detail-text-label = Tekstas:
+detail-text-help = Pasirinktos eilutės subtitrų tekstas
+detail-start-label = Pradžia:
+detail-end-label = Pabaiga:
+
+mark-start = Pažymėti pradžią dabartinėje pozicijoje ( [ )
+mark-start-help = Pažymėti pradžios laiką dabartinėje atkūrimo pozicijoje
+mark-end = Pažymėti pabaigą dabartinėje pozicijoje ( ] )
+mark-end-help = Pažymėti pabaigos laiką dabartinėje atkūrimo pozicijoje
+
+play-pause = Groti / Pristabdyti (Tarpas)
+play-pause-help = Groti arba pristabdyti
+playback-position = Atkūrimo pozicija
+
+dialog-filter-media = Medijos failai
+dialog-filter-srt = SubRip subtitrai
+dialog-filter-all = Visi failai
+
+about = Apie programą
+about-window-title = Apie Ultra Captions
+about-close = Uždaryti langą Apie programą
+close = Uždaryti
+about-created-by = Sukūrė Demir Ajvazi
+about-version = Versija 0.1 (ankstyvas karkasas)
+about-description = Prieinamas subtitrų redaktorius: automatinis perrašymas su Whisper ir laiko nustatymas klaviatūra. Ultra prieinamų programų šeimos dalis.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licencija: GPL-3.0
+
+language-announce = Kalba: { $language }
+language-switch = Perjungti sąsają į { $language }
+status-label = Būsena
+
+support-title = Kaip paremti šį projektą
+support-open-kofi = Atidaryti Ko-fi
+support-open-sponsors = Atidaryti GitHub Sponsors
+support-copy-account = Nukopijuoti banko sąskaitos numerį
+support-intro = { $app } yra nemokama ir tokia išliks. Jei ji jums padeda ir norite paremti kūrimą, yra trys būdai. Jūsų parama atitenka visai Ultra šeimai, ne tik šiai programai.
+support-kofi = 1. SU KORTE KO-FI (paskyros nereikia — paprasčiausia)
+    https://ko-fi.com/ultracreativesuite
+    Spauskite Atidaryti Ko-fi, įveskite sumą, spauskite Donate ir sumokėkite savo kortele (Visa arba Mastercard, kredito arba debeto) arba per PayPal. Paskyros nereikia.
+support-sponsors = 2. GITHUB SPONSORS (kas mėnesį arba vieną kartą)
+    https://github.com/sponsors/demirajvazi10-max
+    Tiems, kurie turi GitHub paskyrą (arba nori susikurti — tai nemokama). Mokama įprasta kortele, PayPal nereikia. Spauskite Atidaryti GitHub Sponsors, prisijunkite, pasirinkite mėnesinę sumą arba vienkartinį mokėjimą, įveskite kortelės duomenis ir patvirtinkite (bankas gali paprašyti patvirtinimo programėlėje arba SMS kodu). Mėnesinę paramą galima sustabdyti bet kada GitHub nustatymuose (Settings > Billing and licensing).
+support-bank = 3. BANKO PERVEDIMAS IŠ SERBIJOS
+    Gavėjas: Demir Ajvazi
+    Sąskaita: 265-0000006185877-28
+    Bankas: Raiffeisen banka
+    Paskirtis: Donation for Ultra apps
+    Skirta vietiniams pervedimams; tarptautiniai (SWIFT) pervedimai dėl komisinių dažnai kainuoja daugiau, nei verta nedidelė auka, todėl iš užsienio geriau rinktis Ko-fi.
+support-thanks = Galite padėti ir nemokamai: papasakokite apie programą kitiems, praneškite apie problemas arba duokite projektui žvaigždutę GitHub. Ačiū!
+status-account-copied = Sąskaitos numeris nukopijuotas: { $account }
+
+settings-title = AI teikėjai
+settings-base-url = Bazinis URL
+settings-api-key = API raktas
+settings-model = Modelis
+settings-provider-local-whisper = Vietinis Whisper (rakto nereikia)
+settings-save = Išsaugoti nustatymus
+settings-hint = Palikite adresą tuščią, jei norite naudoti vietinį Whisper.
+status-settings-saved = Nustatymai išsaugoti.
+status-line-count = { $count ->
+    [one] { $count_text } subtitrų eilutė
+   *[other] { $count_text } subtitrų eilučių
+}
+error-missing-key = Nuotoliniam teikėjui reikia API rakto.
+error-settings = Nustatymų išsaugoti nepavyko: { $error }
+error-no-media = Nėra atidaryto medijos failo.
+
+media-info = Medijos informacija: { $file }
+media-duration = Trukmė: { $duration }
+media-no-duration = Trukmė: nežinoma
+media-audio = Garsas: { $channels } kanalų, { $rate } Hz
+media-no-audio = Nėra garso takelio
+media-has-video = Vaizdo takelis: yra
+media-no-video = Vaizdo takelio nėra

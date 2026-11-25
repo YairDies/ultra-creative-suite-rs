@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Malayalam (ml).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El malabar no marca el plural tras un numeral, así que las dos ramas dicen lo mismo; se conserva
+# la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = സ്ഥാനിക Whisper ഉപയോഗിച്ചുള്ള സ്വയംചാലിത ട്രാൻസ്ക്രിപ്ഷനും കീബോർഡിൽ നിന്നുള്ള സമയ ക്രമീകരണവും സംയോജിപ്പിക്കുന്ന ആക്സസ് ചെയ്യാവുന്ന സബ്‌ടൈറ്റിൽ എഡിറ്റർ. Ultra ആക്സസ് ചെയ്യാവുന്ന സോഫ്റ്റ്‌വെയർ കുടുംബത്തിന്റെ ഭാഗം.
+
+status-ready = തയ്യാർ.
+status-loaded = ലോഡ് ചെയ്തു: { $file }
+status-mark-start = { $time } ന് തുടക്കം അടയാളപ്പെടുത്തി.
+status-mark-end = { $time } ന് അവസാനം അടയാളപ്പെടുത്തി.
+status-transcribing = Whisper ഉപയോഗിച്ച് ട്രാൻസ്ക്രൈബ് ചെയ്യുന്നു — വലിയ ഫയലുകളിൽ സമയമെടുത്തേക്കാം…
+status-transcription-failed = ട്രാൻസ്ക്രിപ്ഷൻ പരാജയപ്പെട്ടു: { $error }
+
+status-transcription-done = { $count ->
+    [one] ട്രാൻസ്ക്രിപ്ഷൻ പൂർത്തിയായി: { $count_text } വരി. സമയം പരിശോധിച്ച് ആവശ്യമെങ്കിൽ ശരിയാക്കുക.
+   *[other] ട്രാൻസ്ക്രിപ്ഷൻ പൂർത്തിയായി: { $count_text } വരി. സമയം പരിശോധിച്ച് ആവശ്യമെങ്കിൽ ശരിയാക്കുക.
+}
+
+status-imported = { $count ->
+    [one] { $file } ൽ നിന്ന് { $count_text } വരി ഇറക്കുമതി ചെയ്തു.
+   *[other] { $file } ൽ നിന്ന് { $count_text } വരി ഇറക്കുമതി ചെയ്തു.
+}
+
+status-exported = { $count ->
+    [one] { $file } ലേക്ക് { $count_text } വരി കയറ്റുമതി ചെയ്തു.
+   *[other] { $file } ലേക്ക് { $count_text } വരി കയറ്റുമതി ചെയ്തു.
+}
+
+error-whisper-not-found = Whisper കണ്ടെത്തിയില്ല. ഇതിലൂടെ ഇൻസ്റ്റാൾ ചെയ്യുക: pip install openai-whisper (Python-ഉം ffmpeg-ഉം ആവശ്യം).
+error-whisper-start = Whisper പ്രോസസ്സ് ആരംഭിക്കാനായില്ല.
+error-whisper-no-output = Whisper അവസാനിച്ചു, പക്ഷേ .srt ഫയൽ ഉണ്ടാക്കിയില്ല.
+error-open-media = ഫയൽ തുറക്കാനായില്ല: { $error }
+
+toolbar-open-media = മീഡിയ തുറക്കുക...
+toolbar-open-media-help = മീഡിയ ഫയൽ തുറക്കുക
+toolbar-transcribe = Whisper ഉപയോഗിച്ച് ട്രാൻസ്ക്രൈബ് ചെയ്യുക
+toolbar-transcribe-help = Whisper ഉപയോഗിച്ച് മീഡിയ ട്രാൻസ്ക്രൈബ് ചെയ്യുക
+toolbar-import-srt = .srt ഇറക്കുമതി ചെയ്യുക
+toolbar-import-srt-help = SRT ഫയൽ ഇറക്കുമതി ചെയ്യുക
+toolbar-export-srt = .srt കയറ്റുമതി ചെയ്യുക
+toolbar-export-srt-help = SRT ഫയൽ കയറ്റുമതി ചെയ്യുക
+toolbar-new-line = പുതിയ വരി (Ctrl+N)
+toolbar-new-line-help = പുതിയ സബ്‌ടൈറ്റിൽ വരി ചേർക്കുക
+toolbar-delete-line = വരി ഇല്ലാതാക്കുക
+toolbar-delete-line-help = തിരഞ്ഞെടുത്ത സബ്‌ടൈറ്റിൽ വരി ഇല്ലാതാക്കുക
+
+list-captions = സബ്‌ടൈറ്റിൽ വരികൾ
+column-start = തുടക്കം
+column-end = അവസാനം
+column-text = വാചകം
+
+caption-row-label = { $start } മുതൽ { $end } വരെ: { $text }
+
+detail-selected-line = തിരഞ്ഞെടുത്ത വരി
+detail-text-label = വാചകം:
+detail-text-help = തിരഞ്ഞെടുത്ത വരിയുടെ സബ്‌ടൈറ്റിൽ വാചകം
+detail-start-label = തുടക്കം:
+detail-end-label = അവസാനം:
+
+mark-start = നിലവിലെ സ്ഥാനത്ത് തുടക്കം അടയാളപ്പെടുത്തുക ( [ )
+mark-start-help = നിലവിലെ പ്ലേബാക്ക് സ്ഥാനത്ത് തുടക്ക സമയം അടയാളപ്പെടുത്തുക
+mark-end = നിലവിലെ സ്ഥാനത്ത് അവസാനം അടയാളപ്പെടുത്തുക ( ] )
+mark-end-help = നിലവിലെ പ്ലേബാക്ക് സ്ഥാനത്ത് അവസാന സമയം അടയാളപ്പെടുത്തുക
+
+play-pause = പ്ലേ / താൽക്കാലിക നിർത്തുക (സ്പേസ്)
+play-pause-help = പ്ലേ ചെയ്യുക അല്ലെങ്കിൽ നിർത്തുക
+playback-position = പ്ലേബാക്ക് സ്ഥാനം
+
+dialog-filter-media = മീഡിയ ഫയലുകൾ
+dialog-filter-srt = SubRip സബ്‌ടൈറ്റിലുകൾ
+dialog-filter-all = എല്ലാ ഫയലുകളും
+
+about = കുറിച്ച്
+about-window-title = Ultra Captions-നെ കുറിച്ച്
+about-close = കുറിച്ചുള്ള വിൻഡോ അടയ്ക്കുക
+close = അടയ്ക്കുക
+about-created-by = നിർമ്മിച്ചത്: Demir Ajvazi
+about-version = പതിപ്പ് 0.1 (ആദ്യ ഘടന)
+about-description = ആക്സസ് ചെയ്യാവുന്ന സബ്‌ടൈറ്റിൽ എഡിറ്റർ: Whisper ഉപയോഗിച്ചുള്ള സ്വയംചാലിത ട്രാൻസ്ക്രിപ്ഷനും കീബോർഡിൽ നിന്നുള്ള സമയ ക്രമീകരണവും. Ultra ആക്സസ് ചെയ്യാവുന്ന പ്രോഗ്രാമുകളുടെ കുടുംബത്തിന്റെ ഭാഗം.
+about-copyright = © 2026 Demir Ajvazi
+about-license = അനുമതി: GPL-3.0
+
+language-announce = ഭാഷ: { $language }
+language-switch = ഇന്റർഫേസ് { $language } ലേക്ക് മാറ്റുക
+status-label = നില
+
+support-title = ഈ പ്രോജക്ടിനെ എങ്ങനെ പിന്തുണയ്ക്കാം
+support-open-kofi = Ko-fi തുറക്കുക
+support-open-sponsors = GitHub Sponsors തുറക്കുക
+support-copy-account = ബാങ്ക് അക്കൗണ്ട് നമ്പർ പകർത്തുക
+support-intro = { $app } സൗജന്യമാണ്, സൗജന്യമായി തുടരും. അത് നിങ്ങൾക്ക് സഹായകരമാണെങ്കിൽ, വികസനത്തെ പിന്തുണയ്ക്കാൻ ആഗ്രഹിക്കുന്നെങ്കിൽ, മൂന്ന് വഴികളുണ്ട്. നിങ്ങളുടെ പിന്തുണ മുഴുവൻ Ultra കുടുംബത്തിനുമാണ്, ഈ പ്രോഗ്രാമിന് മാത്രമല്ല.
+support-kofi = 1. KO-FI-യിൽ കാർഡ് ഉപയോഗിച്ച് (അക്കൗണ്ട് ആവശ്യമില്ല — ഏറ്റവും എളുപ്പം)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi തുറക്കുക അമർത്തുക, തുക നൽകുക, Donate അമർത്തുക, നിങ്ങളുടെ കാർഡ് (Visa അല്ലെങ്കിൽ Mastercard, ക്രെഡിറ്റ് അല്ലെങ്കിൽ ഡെബിറ്റ്) അല്ലെങ്കിൽ PayPal ഉപയോഗിച്ച് പണമടയ്ക്കുക. അക്കൗണ്ട് ആവശ്യമില്ല.
+support-sponsors = 2. GITHUB SPONSORS (മാസംതോറും അല്ലെങ്കിൽ ഒരിക്കൽ)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub അക്കൗണ്ട് ഉള്ളവർക്ക് (അല്ലെങ്കിൽ തുടങ്ങാൻ ആഗ്രഹിക്കുന്നവർക്ക് — സൗജന്യമാണ്). സാധാരണ കാർഡ് ഉപയോഗിച്ച് പണമടയ്ക്കാം, PayPal ആവശ്യമില്ല. GitHub Sponsors തുറക്കുക അമർത്തുക, സൈൻ ഇൻ ചെയ്യുക, മാസ തുക അല്ലെങ്കിൽ ഒറ്റത്തവണ പേയ്മെന്റ് തിരഞ്ഞെടുക്കുക, കാർഡ് വിവരങ്ങൾ നൽകി സ്ഥിരീകരിക്കുക (നിങ്ങളുടെ ബാങ്ക് അതിന്റെ ആപ്പിലോ SMS കോഡ് ഉപയോഗിച്ചോ സ്ഥിരീകരണം ആവശ്യപ്പെട്ടേക്കാം). മാസ പിന്തുണ GitHub ക്രമീകരണങ്ങളിൽ എപ്പോൾ വേണമെങ്കിലും നിർത്താം (Settings > Billing and licensing).
+support-bank = 3. സെർബിയയിൽ നിന്ന് ബാങ്ക് ട്രാൻസ്ഫർ
+    സ്വീകർത്താവ്: Demir Ajvazi
+    അക്കൗണ്ട്: 265-0000006185877-28
+    ബാങ്ക്: Raiffeisen banka
+    ഉദ്ദേശ്യം: Donation for Ultra apps
+    ആഭ്യന്തര കൈമാറ്റങ്ങൾക്ക്; അന്താരാഷ്ട്ര (SWIFT) കൈമാറ്റങ്ങളിൽ ഫീസ് ചെറിയ സംഭാവനയേക്കാൾ കൂടുതലാകും, അതിനാൽ വിദേശത്തുനിന്ന് Ko-fi നല്ലതാണ്.
+support-thanks = സൗജന്യമായും സഹായിക്കാം: പ്രോഗ്രാമിനെക്കുറിച്ച് മറ്റുള്ളവരോട് പറയുക, പ്രശ്നങ്ങൾ അറിയിക്കുക, അല്ലെങ്കിൽ GitHub-ൽ പ്രോജക്ടിന് സ്റ്റാർ നൽകുക. നന്ദി!
+status-account-copied = അക്കൗണ്ട് നമ്പർ പകർത്തി: { $account }
+
+settings-title = AI ദാതാക്കൾ
+settings-base-url = അടിസ്ഥാന URL
+settings-api-key = API കീ
+settings-model = മോഡൽ
+settings-provider-local-whisper = പ്രാദേശിക Whisper (കീ ആവശ്യമില്ല)
+settings-save = ക്രമീകരണങ്ങൾ സംരക്ഷിക്കുക
+settings-hint = പ്രാദേശിക Whisper ഉപയോഗിക്കാൻ വിലാസം ശൂന്യമായി വിടുക.
+status-settings-saved = ക്രമീകരണങ്ങൾ സംരക്ഷിച്ചു.
+status-line-count = { $count ->
+    [one] { $count_text } സബ്‌ടൈറ്റിൽ വരി
+   *[other] { $count_text } സബ്‌ടൈറ്റിൽ വരി
+}
+error-missing-key = വിദൂര ദാതാവിന് API കീ ആവശ്യമാണ്.
+error-settings = ക്രമീകരണങ്ങൾ സംരക്ഷിക്കാനായില്ല: { $error }
+error-no-media = മീഡിയ ഫയൽ തുറന്നിട്ടില്ല.
+
+media-info = { $file } ന്റെ മീഡിയ വിവരങ്ങൾ
+media-duration = ദൈർഘ്യം: { $duration }
+media-no-duration = ദൈർഘ്യം: അജ്ഞാതം
+media-audio = ഓഡിയോ: { $rate } Hz-ൽ { $channels } ചാനൽ
+media-no-audio = ഓഡിയോ ട്രാക്ക് ഇല്ല
+media-has-video = വീഡിയോ ട്രാക്ക്: ഉണ്ട്
+media-no-video = വീഡിയോ ട്രാക്ക്: ഇല്ല
