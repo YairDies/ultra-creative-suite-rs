@@ -195,8 +195,32 @@ Al añadir un `.ftl` hay que **volver a generar** `crates/ultra-i18n/src/recurso
 `pwsh -File scripts/generar-recursos.ps1`. Sin eso el idioma no se carga, y las pruebas del
 2.3 lo dicen en voz alta en vez de dejarlo pasar. El fichero no se edita a mano.
 
-**Pendiente conocido**: `de`, `fr` e `it` los escribió el guion antiguo, así que sus cuatro
-mensajes con plural siguen en inglés. Se rehacen al pasar por ellos en este mismo orden.
+**Los plurales no se copian de un idioma a otro.** Cada `.ftl` decide qué ramas de `{ $count ->`
+lleva, y las lenguas del proyecto no coinciden: el inglés y media lista usan `one`/`other`; las
+eslavas usan además `few` (y algunas `many`); el irlandés tiene cinco formas, el gaélico escocés
+y el esloveno cuatro, y el letón `zero`. **Copiar las ramas de otro idioma es un error**, no un
+atajo: el checo y el eslovaco tienen `few` para 2, 3 y 4 exactos —sin la regla del último
+dígito—, así que pasarles la regla rusa metería una forma incorrecta donde ahora hay una correcta.
+
+Tres casos merecen decirse en voz alta porque son **observaciones, no hechos verificados**:
+
+- **Bielorruso y lituano.** Con 1234 eligen la rama por defecto, mientras que la regla que les
+  atribuyo en CLDR los llevaría a `few`. O la biblioteca de plurales que usa el proyecto aplica
+  una tabla simplificada a estas dos lenguas, o mi lectura de CLDR es incorrecta. El gráfico de
+  CLDR **no se deja extraer** en este entorno (ya pasó con el rumano), así que queda anotado en
+  sus cabeceras como observado. Si alguien lo comprueba y resulta ser la biblioteca, ese arreglo
+  es de otra naturaleza.
+- **Las ramas `[two]` (dual) de irlandés, gaélico y esloveno y la `[many]` del irlandés** están
+  escritas con criterio pero **no se han visto funcionar**: la comprobación de la aplicación solo
+  pasa 1, 3 y 1234 por cada mensaje. Se verán en cuanto haya una prueba que use 2 y 7.
+- **`chr` (cheroqui) y `qu` (quechua) no se han traducido** a propósito. Escribir sus 88 líneas
+  con una terminología de interfaz que no se puede respaldar sería peor que el inglés: en esta
+  aplicación un texto así no se lee, **se oye** por un lector de pantalla, y quien lo oye depende
+  de él. Quedan para quien hable esas lenguas.
+
+Lo que sí es deuda cerrada: `de`, `fr` e `it` rehicieron sus cuatro mensajes con plural a mano,
+y el plural de `ru`, `pl`, `uk`, `cs`, `sk`, `be`, `hr`, `bs`, `lt`, `ga`, `gd`, `sl` y `lv`
+se completó con sus formas propias. El detalle de cada lengua está en la cabecera de su `.ftl`.
 
 El selector de la ventana de Windows es un `ComboBox` de WinUI con los nombres de los
 idiomas. Su **búsqueda por teclado** (`IsTextSearchEnabled`, activada por defecto) salta al
