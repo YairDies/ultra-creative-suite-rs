@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Afrikaans (af).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Los plurales mantienen la estructura inglesa (one/other), que es la correcta en afrikáans (CLDR: one, other).
+
+app-name = Ultra Captions
+app-description = 'n Toeganklike onderskrifredigeerder wat outomatiese transkripsie met plaaslike Whisper kombineer met tydsinstelling vanaf die sleutelbord. Deel van die Ultra-familie van toeganklike sagteware.
+
+status-ready = Gereed.
+status-loaded = Gelaai: { $file }
+status-mark-start = Begin gemerk by { $time }.
+status-mark-end = Einde gemerk by { $time }.
+status-transcribing = Whisper transkribeer — by lang lêers kan dit 'n ruk duur…
+status-transcription-failed = Transkripsie het misluk: { $error }
+
+status-transcription-done = { $count ->
+    [one] Transkripsie voltooi: { $count_text } reël. Gaan die tydsberekening na en pas dit aan indien nodig.
+   *[other] Transkripsie voltooi: { $count_text } reëls. Gaan die tydsberekening na en pas dit aan indien nodig.
+}
+
+status-imported = { $count ->
+    [one] { $count_text } reël ingevoer uit { $file }.
+   *[other] { $count_text } reëls ingevoer uit { $file }.
+}
+
+status-exported = { $count ->
+    [one] { $count_text } reël uitgevoer na { $file }.
+   *[other] { $count_text } reëls uitgevoer na { $file }.
+}
+
+error-whisper-not-found = Whisper is nie gevind nie. Installeer dit met: pip install openai-whisper (vereis Python + ffmpeg).
+error-whisper-start = Die Whisper-proses kon nie begin nie.
+error-whisper-no-output = Whisper het klaar geword, maar geen .srt-lêer geskep nie.
+error-open-media = Die lêer kon nie oopgemaak word nie: { $error }
+
+toolbar-open-media = Maak media oop...
+toolbar-open-media-help = Maak medialêer oop
+toolbar-transcribe = Transkribeer met Whisper
+toolbar-transcribe-help = Transkribeer media met Whisper
+toolbar-import-srt = Voer .srt in
+toolbar-import-srt-help = Voer SRT-lêer in
+toolbar-export-srt = Voer .srt uit
+toolbar-export-srt-help = Voer SRT-lêer uit
+toolbar-new-line = Nuwe reël (Ctrl+N)
+toolbar-new-line-help = Voeg nuwe onderskrifreël by
+toolbar-delete-line = Vee reël uit
+toolbar-delete-line-help = Vee die gekose onderskrifreël uit
+
+list-captions = Onderskrifreëls
+column-start = Begin
+column-end = Einde
+column-text = Teks
+
+caption-row-label = { $start } tot { $end }: { $text }
+
+detail-selected-line = Gekose reël
+detail-text-label = Teks:
+detail-text-help = Onderskrifteks van die gekose reël
+detail-start-label = Begin:
+detail-end-label = Einde:
+
+mark-start = Merk begin by huidige posisie ( [ )
+mark-start-help = Merk begintyd by die huidige afspeelposisie
+mark-end = Merk einde by huidige posisie ( ] )
+mark-end-help = Merk eindtyd by die huidige afspeelposisie
+
+play-pause = Speel / Pouse (Spatie)
+play-pause-help = Speel of pouseer
+playback-position = Afspeelposisie
+
+dialog-filter-media = Medialêers
+dialog-filter-srt = SubRip-onderskrifte
+dialog-filter-all = Alle lêers
+
+about = Oor
+about-window-title = Oor Ultra Captions
+about-close = Sluit die Oor-venster
+close = Sluit
+about-created-by = Geskep deur Demir Ajvazi
+about-version = Weergawe 0.1 (vroeë raamwerk)
+about-description = 'n Toeganklike onderskrifredigeerder: outomatiese transkripsie met Whisper en tydsinstelling vanaf die sleutelbord. Deel van die Ultra-familie van toeganklike programme.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Lisensie: GPL-3.0
+
+language-announce = Taal: { $language }
+language-switch = Verander die koppelvlak na { $language }
+status-label = Status
+
+support-title = Hoe om hierdie projek te ondersteun
+support-open-kofi = Maak Ko-fi oop
+support-open-sponsors = Maak GitHub Sponsors oop
+support-copy-account = Kopieer bankrekeningnommer
+support-intro = { $app } is gratis en bly so. As dit jou help en jy wil die ontwikkeling ondersteun, is daar drie maniere. Jou ondersteuning gaan na die hele Ultra-familie, nie net hierdie program nie.
+support-kofi = 1. MET KAART OP KO-FI (geen rekening nodig — die maklikste)
+    https://ko-fi.com/ultracreativesuite
+    Druk Maak Ko-fi oop, tik 'n bedrag in, druk Donate en betaal met jou kaart (Visa of Mastercard, krediet of debiet) of via PayPal. Jy het geen rekening nodig nie.
+support-sponsors = 2. GITHUB SPONSORS (maandeliks of eenmalig)
+    https://github.com/sponsors/demirajvazi10-max
+    Vir diegene met 'n GitHub-rekening (of wat een wil maak — dit is gratis). Betaling geskied met 'n gewone kaart, sonder PayPal. Druk Maak GitHub Sponsors oop, teken in, kies 'n maandelikse bedrag of 'n eenmalige betaling, voer jou kaartbesonderhede in en bevestig (jou bank kan om bevestiging in sy app of met 'n SMS-kode vra). Maandelikse ondersteuning kan enige tyd in die GitHub-instellings gestop word (Settings > Billing and licensing).
+support-bank = 3. BANKOORPLASING UIT SERWIË
+    Ontvanger: Demir Ajvazi
+    Rekening: 265-0000006185877-28
+    Bank: Raiffeisen banka
+    Doel: Donation for Ultra apps
+    Bedoel vir binnelandse oorplasings; internasionale (SWIFT) oorplasings kos dikwels meer in fooie as wat 'n klein skenking werd is, so van die buiteland is Ko-fi die beter keuse.
+support-thanks = Jy kan ook gratis help: vertel ander van die program, rapporteer probleme of gee die projek 'n ster op GitHub. Dankie!
+status-account-copied = Rekeningnommer gekopieer: { $account }
+
+settings-title = KI-verskaffers
+settings-base-url = Basis-URL
+settings-api-key = API-sleutel
+settings-model = Model
+settings-provider-local-whisper = Plaaslike Whisper (geen sleutel nodig)
+settings-save = Stoor instellings
+settings-hint = Laat die adres leeg om plaaslike Whisper te gebruik.
+status-settings-saved = Instellings gestoor.
+status-line-count = { $count ->
+    [one] { $count_text } onderskrifreël
+   *[other] { $count_text } onderskrifreëls
+}
+error-missing-key = 'n Afgeleë verskaffer benodig 'n API-sleutel.
+error-settings = Die instellings kon nie gestoor word nie: { $error }
+error-no-media = Geen medialêer is oop nie.
+
+media-info = Media-inligting vir { $file }
+media-duration = Duur: { $duration }
+media-no-duration = Duur: onbekend
+media-audio = Klank: { $channels } kanale teen { $rate } Hz
+media-no-audio = Geen klankspoor nie
+media-has-video = Videospoor: teenwoordig
+media-no-video = Videospoor: afwesig

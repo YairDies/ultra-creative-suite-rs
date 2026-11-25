@@ -1,0 +1,133 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Azerbaijani (az).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El azerbaiyano tiene one/other, pero tras un numeral el sustantivo queda en singular, así que
+# las dos ramas dicen lo mismo; se conserva la estructura para que todos los idiomas tengan los
+# mismos mensajes.
+
+app-name = Ultra Captions
+app-description = Əlçatan altyazı redaktoru: yerli Whisper ilə avtomatik transkripsiyanı klaviaturadan vaxt təyini ilə birləşdirir. Ultra əlçatan proqramlar ailəsinin bir hissəsi.
+
+status-ready = Hazır.
+status-loaded = Yükləndi: { $file }
+status-mark-start = Başlanğıc { $time } vaxtında işarələndi.
+status-mark-end = Son { $time } vaxtında işarələndi.
+status-transcribing = Whisper ilə transkripsiya olunur — uzun fayllarda bu bir az çəkə bilər…
+status-transcription-failed = Transkripsiya alınmadı: { $error }
+
+status-transcription-done = { $count ->
+    [one] Transkripsiya bitdi: { $count_text } sətir. Vaxtları yoxlayın və lazım gələrsə düzəldin.
+   *[other] Transkripsiya bitdi: { $count_text } sətir. Vaxtları yoxlayın və lazım gələrsə düzəldin.
+}
+
+status-imported = { $count ->
+    [one] { $file } faylından { $count_text } sətir idxal edildi.
+   *[other] { $file } faylından { $count_text } sətir idxal edildi.
+}
+
+status-exported = { $count ->
+    [one] { $file } faylına { $count_text } sətir ixrac edildi.
+   *[other] { $file } faylına { $count_text } sətir ixrac edildi.
+}
+
+error-whisper-not-found = Whisper tapılmadı. Bununla quraşdırın: pip install openai-whisper (Python və ffmpeg tələb olunur).
+error-whisper-start = Whisper prosesini başlatmaq mümkün olmadı.
+error-whisper-no-output = Whisper bitdi, lakin heç bir .srt faylı yaratmadı.
+error-open-media = Faylı açmaq mümkün olmadı: { $error }
+
+toolbar-open-media = Media aç...
+toolbar-open-media-help = Media faylı aç
+toolbar-transcribe = Whisper ilə transkripsiya et
+toolbar-transcribe-help = Medianı Whisper ilə transkripsiya et
+toolbar-import-srt = .srt idxal et
+toolbar-import-srt-help = SRT faylı idxal et
+toolbar-export-srt = .srt ixrac et
+toolbar-export-srt-help = SRT faylı ixrac et
+toolbar-new-line = Yeni sətir (Ctrl+N)
+toolbar-new-line-help = Yeni altyazı sətri əlavə et
+toolbar-delete-line = Sətri sil
+toolbar-delete-line-help = Seçilmiş altyazı sətrini sil
+
+list-captions = Altyazı sətirləri
+column-start = Başlanğıc
+column-end = Son
+column-text = Mətn
+
+caption-row-label = { $start } ilə { $end } arası: { $text }
+
+detail-selected-line = Seçilmiş sətir
+detail-text-label = Mətn:
+detail-text-help = Seçilmiş sətrin altyazı mətni
+detail-start-label = Başlanğıc:
+detail-end-label = Son:
+
+mark-start = Başlanğıcı cari mövqedə işarələ ( [ )
+mark-start-help = Başlanğıc vaxtını cari oxutma mövqeyində işarələ
+mark-end = Sonu cari mövqedə işarələ ( ] )
+mark-end-help = Son vaxtını cari oxutma mövqeyində işarələ
+
+play-pause = Oxut / Fasilə (Boşluq)
+play-pause-help = Oxut və ya fasilə ver
+playback-position = Oxutma mövqeyi
+
+dialog-filter-media = Media faylları
+dialog-filter-srt = SubRip altyazıları
+dialog-filter-all = Bütün fayllar
+
+about = Haqqında
+about-window-title = Ultra Captions haqqında
+about-close = Haqqında pəncərəsini bağla
+close = Bağla
+about-created-by = Yaradan: Demir Ajvazi
+about-version = Versiya 0.1 (erkən skelet)
+about-description = Əlçatan altyazı redaktoru: Whisper ilə avtomatik transkripsiya və klaviaturadan vaxt təyini. Ultra əlçatan proqramlar ailəsinin bir hissəsi.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Lisenziya: GPL-3.0
+
+language-announce = Dil: { $language }
+language-switch = İnterfeysi { $language } dilinə keçir
+status-label = Vəziyyət
+
+support-title = Bu layihəni necə dəstəkləmək olar
+support-open-kofi = Ko-fi aç
+support-open-sponsors = GitHub Sponsors aç
+support-copy-account = Bank hesab nömrəsini kopyala
+support-intro = { $app } pulsuzdur və pulsuz qalacaq. Əgər sizə kömək edirsə və inkişafı dəstəkləmək istəyirsinizsə, üç yol var. Dəstəyiniz yalnız bu proqrama deyil, bütün Ultra ailəsinə gedir.
+support-kofi = 1. KO-FI-DA KARTLA (hesab lazım deyil — ən asan)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi aç düyməsini basın, məbləği yazın, Donate düyməsini basın və kartınızla (Visa və ya Mastercard, kredit və ya debet) və ya PayPal ilə ödəyin. Hesab lazım deyil.
+support-sponsors = 2. GITHUB SPONSORS (aylıq və ya birdəfəlik)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub hesabı olanlar (və ya açmaq istəyənlər — pulsuzdur) üçün. Ödəniş adi kartla edilir, PayPal lazım deyil. GitHub Sponsors aç düyməsini basın, daxil olun, aylıq məbləğ və ya birdəfəlik ödəniş seçin, kart məlumatlarını daxil edin və təsdiqləyin (bankınız tətbiqində və ya SMS kodu ilə təsdiq istəyə bilər). Aylıq dəstəyi istənilən vaxt GitHub ayarlarında dayandırmaq olar (Settings > Billing and licensing).
+support-bank = 3. SERBİYADAN BANK KÖÇÜRMƏSİ
+    Alıcı: Demir Ajvazi
+    Hesab: 265-0000006185877-28
+    Bank: Raiffeisen banka
+    Təyinat: Donation for Ultra apps
+    Daxili köçürmələr üçündür; beynəlxalq (SWIFT) köçürmələr komissiyalarda kiçik ianənin dəyərindən çox olur, ona görə xaricdən Ko-fi daha yaxşı seçimdir.
+support-thanks = Pulsuz da kömək edə bilərsiniz: proqramı başqalarına danışın, problemləri bildirin və ya GitHub-da layihəyə ulduz verin. Təşəkkürlər!
+status-account-copied = Hesab nömrəsi kopyalandı: { $account }
+
+settings-title = AI təchizatçıları
+settings-base-url = Əsas URL
+settings-api-key = API açarı
+settings-model = Model
+settings-provider-local-whisper = Yerli Whisper (açar lazım deyil)
+settings-save = Ayarları yadda saxla
+settings-hint = Yerli Whisper istifadə etmək üçün ünvanı boş buraxın.
+status-settings-saved = Ayarlar yadda saxlanıldı.
+status-line-count = { $count ->
+    [one] { $count_text } altyazı sətri
+   *[other] { $count_text } altyazı sətri
+}
+error-missing-key = Uzaq təchizatçıya API açarı lazımdır.
+error-settings = Ayarları yadda saxlamaq mümkün olmadı: { $error }
+error-no-media = Heç bir media faylı açıq deyil.
+
+media-info = { $file } üçün media məlumatı
+media-duration = Müddət: { $duration }
+media-no-duration = Müddət: bilinmir
+media-audio = Səs: { $rate } Hz-də { $channels } kanal
+media-no-audio = Səs treki yoxdur
+media-has-video = Video trek: var
+media-no-video = Video trek: yoxdur
