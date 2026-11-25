@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Marathi (mr).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El maratí no marca el plural tras un numeral, así que las dos ramas dicen lo mismo; se conserva
+# la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = प्रवेशयोग्य उपशीर्षक संपादक, जो स्थानिक Whisper सह स्वयंचलित लिप्यंतरण आणि कीबोर्डवरून वेळ निश्चित करणे एकत्र करतो. Ultra प्रवेशयोग्य सॉफ्टवेअर कुटुंबाचा भाग.
+
+status-ready = तयार.
+status-loaded = लोड झाले: { $file }
+status-mark-start = { $time } वाजता सुरुवात चिन्हांकित केली.
+status-mark-end = { $time } वाजता शेवट चिन्हांकित केला.
+status-transcribing = Whisper ने लिप्यंतरण सुरू आहे — मोठ्या फाइल्समध्ये वेळ लागू शकतो…
+status-transcription-failed = लिप्यंतरण अयशस्वी: { $error }
+
+status-transcription-done = { $count ->
+    [one] लिप्यंतरण पूर्ण: { $count_text } ओळ. वेळ तपासा आणि आवश्यक असल्यास दुरुस्त करा.
+   *[other] लिप्यंतरण पूर्ण: { $count_text } ओळ. वेळ तपासा आणि आवश्यक असल्यास दुरुस्त करा.
+}
+
+status-imported = { $count ->
+    [one] { $file } मधून { $count_text } ओळ आयात केली.
+   *[other] { $file } मधून { $count_text } ओळ आयात केली.
+}
+
+status-exported = { $count ->
+    [one] { $file } मध्ये { $count_text } ओळ निर्यात केली.
+   *[other] { $file } मध्ये { $count_text } ओळ निर्यात केली.
+}
+
+error-whisper-not-found = Whisper सापडले नाही. याप्रमाणे स्थापित करा: pip install openai-whisper (Python आणि ffmpeg आवश्यक).
+error-whisper-start = Whisper प्रक्रिया सुरू करता आली नाही.
+error-whisper-no-output = Whisper संपले, पण .srt फाइल तयार झाली नाही.
+error-open-media = फाइल उघडता आली नाही: { $error }
+
+toolbar-open-media = मीडिया उघडा...
+toolbar-open-media-help = मीडिया फाइल उघडा
+toolbar-transcribe = Whisper ने लिप्यंतरण करा
+toolbar-transcribe-help = Whisper ने मीडिया लिप्यंतरण करा
+toolbar-import-srt = .srt आयात करा
+toolbar-import-srt-help = SRT फाइल आयात करा
+toolbar-export-srt = .srt निर्यात करा
+toolbar-export-srt-help = SRT फाइल निर्यात करा
+toolbar-new-line = नवीन ओळ (Ctrl+N)
+toolbar-new-line-help = नवीन उपशीर्षक ओळ जोडा
+toolbar-delete-line = ओळ हटवा
+toolbar-delete-line-help = निवडलेली उपशीर्षक ओळ हटवा
+
+list-captions = उपशीर्षक ओळी
+column-start = सुरुवात
+column-end = शेवट
+column-text = मजकूर
+
+caption-row-label = { $start } पासून { $end } पर्यंत: { $text }
+
+detail-selected-line = निवडलेली ओळ
+detail-text-label = मजकूर:
+detail-text-help = निवडलेल्या ओळीचा उपशीर्षक मजकूर
+detail-start-label = सुरुवात:
+detail-end-label = शेवट:
+
+mark-start = सध्याच्या स्थानावर सुरुवात चिन्हांकित करा ( [ )
+mark-start-help = सध्याच्या प्लेबॅक स्थानावर सुरुवातीची वेळ चिन्हांकित करा
+mark-end = सध्याच्या स्थानावर शेवट चिन्हांकित करा ( ] )
+mark-end-help = सध्याच्या प्लेबॅक स्थानावर शेवटची वेळ चिन्हांकित करा
+
+play-pause = चालवा / थांबवा (स्पेस)
+play-pause-help = चालवा किंवा थांबवा
+playback-position = प्लेबॅक स्थान
+
+dialog-filter-media = मीडिया फाइल्स
+dialog-filter-srt = SubRip उपशीर्षके
+dialog-filter-all = सर्व फाइल्स
+
+about = विषयी
+about-window-title = Ultra Captions विषयी
+about-close = विषयी विंडो बंद करा
+close = बंद करा
+about-created-by = तयार करणारे: Demir Ajvazi
+about-version = आवृत्ती 0.1 (सुरुवातीचा सांगाडा)
+about-description = प्रवेशयोग्य उपशीर्षक संपादक: Whisper ने स्वयंचलित लिप्यंतरण आणि कीबोर्डवरून वेळ निश्चित करणे. Ultra प्रवेशयोग्य कार्यक्रमांच्या कुटुंबाचा भाग.
+about-copyright = © 2026 Demir Ajvazi
+about-license = परवाना: GPL-3.0
+
+language-announce = भाषा: { $language }
+language-switch = इंटरफेस { $language } वर बदला
+status-label = स्थिती
+
+support-title = या प्रकल्पाला कसा आधार द्यावा
+support-open-kofi = Ko-fi उघडा
+support-open-sponsors = GitHub Sponsors उघडा
+support-copy-account = बँक खाते क्रमांक कॉपी करा
+support-intro = { $app } मोफत आहे आणि मोफतच राहील. जर ते तुम्हाला उपयुक्त वाटते आणि तुम्हाला विकासाला आधार द्यायचा असेल, तर तीन मार्ग आहेत. तुमचा आधार संपूर्ण Ultra कुटुंबाला जातो, केवळ या कार्यक्रमाला नाही.
+support-kofi = 1. KO-FI वर कार्डने (खाते लागत नाही — सर्वात सोपे)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi उघडा दाबा, रक्कम लिहा, Donate दाबा आणि तुमच्या कार्डने (Visa किंवा Mastercard, क्रेडिट किंवा डेबिट) किंवा PayPal ने पैसे द्या. खाते लागत नाही.
+support-sponsors = 2. GITHUB SPONSORS (मासिक किंवा एकदा)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub खाते असलेल्यांसाठी (किंवा उघडू इच्छिणाऱ्यांसाठी — मोफत आहे). सामान्य कार्डने पैसे दिले जातात, PayPal लागत नाही. GitHub Sponsors उघडा दाबा, साइन इन करा, मासिक रक्कम किंवा एकवेळ पेमेंट निवडा, कार्डची माहिती भरा आणि पुष्टी करा (तुमची बँक तिच्या ॲपमध्ये किंवा SMS कोडने पुष्टी मागू शकते). मासिक आधार GitHub च्या सेटिंग्जमध्ये कधीही थांबवता येतो (Settings > Billing and licensing).
+support-bank = 3. सर्बियाहून बँक ट्रान्सफर
+    प्राप्तकर्ता: Demir Ajvazi
+    खाते: 265-0000006185877-28
+    बँक: Raiffeisen banka
+    हेतू: Donation for Ultra apps
+    देशांतर्गत ट्रान्सफरसाठी; आंतरराष्ट्रीय (SWIFT) ट्रान्सफरचे शुल्क लहान देणगीपेक्षा जास्त असते, म्हणून परदेशातून Ko-fi चांगला पर्याय आहे.
+support-thanks = मोफतही मदत करता येते: कार्यक्रमाबद्दल इतरांना सांगा, समस्या कळवा किंवा GitHub वर प्रकल्पाला स्टार द्या. धन्यवाद!
+status-account-copied = खाते क्रमांक कॉपी झाला: { $account }
+
+settings-title = AI पुरवठादार
+settings-base-url = मूळ URL
+settings-api-key = API की
+settings-model = मॉडेल
+settings-provider-local-whisper = स्थानिक Whisper (की लागत नाही)
+settings-save = सेटिंग्ज जतन करा
+settings-hint = स्थानिक Whisper वापरण्यासाठी पत्ता रिकामा ठेवा.
+status-settings-saved = सेटिंग्ज जतन झाल्या.
+status-line-count = { $count ->
+    [one] { $count_text } उपशीर्षक ओळ
+   *[other] { $count_text } उपशीर्षक ओळ
+}
+error-missing-key = दूरस्थ पुरवठादाराला API की लागते.
+error-settings = सेटिंग्ज जतन करता आल्या नाहीत: { $error }
+error-no-media = कोणतीही मीडिया फाइल उघडलेली नाही.
+
+media-info = { $file } ची मीडिया माहिती
+media-duration = कालावधी: { $duration }
+media-no-duration = कालावधी: अज्ञात
+media-audio = ऑडिओ: { $channels } चॅनेल, { $rate } Hz
+media-no-audio = ऑडिओ ट्रॅक नाही
+media-has-video = व्हिडिओ ट्रॅक: आहे
+media-no-video = व्हिडिओ ट्रॅक: नाही

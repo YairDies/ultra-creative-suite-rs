@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Maori (mi).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El maorí no marca el plural tras un numeral, así que las dos ramas dicen lo mismo; se conserva
+# la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = He ētita hauraro wātea, e hono ana i te tuhi aunoa ki te Whisper ā-rohe me te whakarite wā mā te papapātuhi. He wāhanga o te whānau Ultra o ngā pūmanawa wātea.
+
+status-ready = Rite.
+status-loaded = Kua utaina: { $file }
+status-mark-start = Kua tohua te tīmatanga i { $time }.
+status-mark-end = Kua tohua te mutunga i { $time }.
+status-transcribing = Kei te tuhi aunoa ki te Whisper — mō ngā kōnae roa ka roa pea…
+status-transcription-failed = I rahua te tuhi aunoa: { $error }
+
+status-transcription-done = { $count ->
+    [one] Kua oti te tuhi aunoa: { $count_text } rārangi. Tirohia ngā wā, whakatikaina mēnā e tika ana.
+   *[other] Kua oti te tuhi aunoa: { $count_text } rārangi. Tirohia ngā wā, whakatikaina mēnā e tika ana.
+}
+
+status-imported = { $count ->
+    [one] Kua kōkuhuna { $count_text } rārangi mai i { $file }.
+   *[other] Kua kōkuhuna { $count_text } rārangi mai i { $file }.
+}
+
+status-exported = { $count ->
+    [one] Kua kaweakea { $count_text } rārangi ki { $file }.
+   *[other] Kua kaweakea { $count_text } rārangi ki { $file }.
+}
+
+error-whisper-not-found = Kāore i kitea a Whisper. Whakaurua mā: pip install openai-whisper (me whai Python + ffmpeg).
+error-whisper-start = Kāore i taea te tīmata te tukanga Whisper.
+error-whisper-no-output = Kua mutu a Whisper, engari kāore i hanga he kōnae .srt.
+error-open-media = Kāore i taea te huaki te kōnae: { $error }
+
+toolbar-open-media = Huaki pāpāho...
+toolbar-open-media-help = Huaki kōnae pāpāho
+toolbar-transcribe = Tuhia ki Whisper
+toolbar-transcribe-help = Tuhia te pāpāho ki Whisper
+toolbar-import-srt = Kōkuhu .srt
+toolbar-import-srt-help = Kōkuhu kōnae SRT
+toolbar-export-srt = Kaweake .srt
+toolbar-export-srt-help = Kaweake kōnae SRT
+toolbar-new-line = Rārangi hou (Ctrl+N)
+toolbar-new-line-help = Tāpirihia he rārangi hauraro hou
+toolbar-delete-line = Mukua te rārangi
+toolbar-delete-line-help = Mukua te rārangi hauraro kua tīpakohia
+
+list-captions = Ngā rārangi hauraro
+column-start = Tīmatanga
+column-end = Mutunga
+column-text = Kuputuhi
+
+caption-row-label = mai i { $start } ki { $end }: { $text }
+
+detail-selected-line = Rārangi kua tīpakohia
+detail-text-label = Kuputuhi:
+detail-text-help = Kuputuhi hauraro o te rārangi kua tīpakohia
+detail-start-label = Tīmatanga:
+detail-end-label = Mutunga:
+
+mark-start = Tohua te tīmatanga i te tūnga o nāianei ( [ )
+mark-start-help = Tohua te wā tīmata i te tūnga purei o nāianei
+mark-end = Tohua te mutunga i te tūnga o nāianei ( ] )
+mark-end-help = Tohua te wā mutunga i te tūnga purei o nāianei
+
+play-pause = Purei / Whakatā (Mokowā)
+play-pause-help = Purei, whakatā rānei
+playback-position = Tūnga purei
+
+dialog-filter-media = Ngā kōnae pāpāho
+dialog-filter-srt = Hauraro SubRip
+dialog-filter-all = Ngā kōnae katoa
+
+about = Mō te papatono
+about-window-title = Mō Ultra Captions
+about-close = Katia te matapihi Mō te papatono
+close = Katia
+about-created-by = I hangaia e Demir Ajvazi
+about-version = Putanga 0.1 (tātainga tīmatanga)
+about-description = He ētita hauraro wātea: tuhi aunoa ki Whisper me te whakarite wā mā te papapātuhi. He wāhanga o te whānau Ultra o ngā papatono wātea.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Raihana: GPL-3.0
+
+language-announce = Reo: { $language }
+language-switch = Hurihia te atanga ki { $language }
+status-label = Tūnga
+
+support-title = Me pēhea te tautoko i tēnei kaupapa
+support-open-kofi = Huaki Ko-fi
+support-open-sponsors = Huaki GitHub Sponsors
+support-copy-account = Tāruatia te nama pūkete pēke
+support-intro = He kore utu a { $app } ā ka noho tonu. Mēnā he āwhina ki a koe ā e hiahia ana koe ki te tautoko i te whanaketanga, e toru ngā huarahi. Ka haere tō tautoko ki te whānau Ultra katoa, ehara i te papatono nei anake.
+support-kofi = 1. KI TE KĀRI I KO-FI (kāore he pūkete — te mea ngāwari rawa)
+    https://ko-fi.com/ultracreativesuite
+    Pēhia Huaki Ko-fi, tuhia he moni, pēhia Donate, ā utua ki tō kāri (Visa, Mastercard rānei, whiwhinga, nama rānei) mā PayPal rānei. Kāore he pūkete.
+support-sponsors = 2. GITHUB SPONSORS (ia marama, kotahi wā rānei)
+    https://github.com/sponsors/demirajvazi10-max
+    Mā te hunga whai pūkete GitHub (e hiahia ana rānei ki te hanga — he kore utu). Ka utua ki te kāri noa, kāore he PayPal. Pēhia Huaki GitHub Sponsors, takiuru, kōwhiria he moni ia marama, kotahi utunga rānei, tuhia ngā taipitopito kāri, ā whakaūngia (tērā pea ka tono tō pēke kia whakaūngia i tana taupānga, mā te waehere SMS rānei). Ka taea te whakamutu te tautoko ia marama i ngā tautuhinga GitHub (Settings > Billing and licensing).
+support-bank = 3. WHAKAWHITI PĒKE MAI I SERBIA
+    Kaiwhiwhi: Demir Ajvazi
+    Pūkete: 265-0000006185877-28
+    Pēke: Raiffeisen banka
+    Take: Donation for Ultra apps
+    Mō ngā whakawhiti ā-rohe; he nui ake ngā utu o ngā whakawhiti ā-ao (SWIFT) i te uara o tētahi koha iti, nō reira mā Ko-fi te huarahi pai mai i tāwāhi.
+support-thanks = Ka taea hoki te āwhina kore utu: kōrerohia te papatono ki ētahi atu, pānuitia ngā raru, hoatu rānei he whetū ki te kaupapa i GitHub. Ngā mihi!
+status-account-copied = Kua tāruatia te nama pūkete: { $account }
+
+settings-title = Ngā kaiwhakarato AI
+settings-base-url = URL tūāpapa
+settings-api-key = Kī API
+settings-model = Tauira
+settings-provider-local-whisper = Whisper ā-rohe (kāore he kī)
+settings-save = Tiakina ngā tautuhinga
+settings-hint = Waiho te wāhitau kia wātea hei whakamahi i te Whisper ā-rohe.
+status-settings-saved = Kua tiakina ngā tautuhinga.
+status-line-count = { $count ->
+    [one] { $count_text } rārangi hauraro
+   *[other] { $count_text } rārangi hauraro
+}
+error-missing-key = Me whai kī API te kaiwhakarato mamao.
+error-settings = Kāore i taea ngā tautuhinga te tiaki: { $error }
+error-no-media = Kāore he kōnae pāpāho e huakina ana.
+
+media-info = Mōhiohio pāpāho mō { $file }
+media-duration = Roanga: { $duration }
+media-no-duration = Roanga: kāore i te mōhiotia
+media-audio = Oro: { $channels } hongere i { $rate } Hz
+media-no-audio = Kāore he ara oro
+media-has-video = Ara ataata: kei konei
+media-no-video = Ara ataata: kāore
