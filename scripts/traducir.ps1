@@ -43,90 +43,26 @@ $ErrorActionPreference = 'Stop'
 
 # ── La lista ────────────────────────────────────────────────────────────────────
 #
-# `código nuestro`, `código del traductor`, `nombre en inglés`, `nombre en su idioma`.
+# La lista de idiomas **no está aquí**: vive en `crates/ultra-i18n/i18n/idiomas.txt`, y la
+# leen este guion y la aplicación. Dos listas separadas se separan siempre —una se actualiza y
+# la otra no— y el fallo se ve como un hueco en la interfaz, en un idioma que nadie habla.
 #
-# Los dos códigos no siempre coinciden: Google usa `no` para el noruego, `sr` para el serbio
-# cirílico y `zh-CN` para el chino simplificado.
+# Cada línea del fichero es:  código nuestro | código del traductor | inglés | su idioma
 #
-# **No hay idiomas de derecha a izquierda**: se quitaron a propósito (árabe, hebreo, persa,
-# urdú y uigur). Soportarlos pide dar la vuelta a la ventana entera —en WinUI cambia hasta el
-# significado de la columna 0 de una rejilla— y se decidió no complicar esto por cinco
-# idiomas.
+# El código del traductor no siempre coincide con el nuestro: Google usa `no` para el noruego
+# y `sr` para el serbio cirílico.
+$ficheroIdiomas = Join-Path (Split-Path -Parent $PSScriptRoot) 'crates/ultra-i18n/i18n/idiomas.txt'
+if (-not (Test-Path $ficheroIdiomas)) { throw "no está la lista de idiomas: $ficheroIdiomas" }
+
 $idiomas = @(
-    @('af', 'af', 'Afrikaans', 'Afrikaans'),
-    @('sq', 'sq', 'Albanian', 'Shqip'),
-    @('am', 'am', 'Amharic', 'አማርኛ'),
-    @('hy', 'hy', 'Armenian', 'Հայերեն'),
-    @('as', 'as', 'Assamese', 'অসমীয়া'),
-    @('az', 'az', 'Azerbaijani', 'Azərbaycan'),
-    @('bn', 'bn', 'Bangla', 'বাংলা'),
-    @('eu', 'eu', 'Basque', 'Euskara'),
-    @('be', 'be', 'Belarusian', 'Беларуская'),
-    @('bs', 'bs', 'Bosnian', 'Bosanski'),
-    @('bg', 'bg', 'Bulgarian', 'Български'),
-    @('ca', 'ca', 'Catalan', 'Català'),
-    @('chr', 'chr', 'Cherokee', 'ᏣᎳᎩ'),
-    @('zh-CN', 'zh-CN', 'Chinese (Simplified)', '简体中文'),
-    @('hr', 'hr', 'Croatian', 'Hrvatski'),
-    @('cs', 'cs', 'Czech', 'Čeština'),
-    @('da', 'da', 'Danish', 'Dansk'),
-    @('nl', 'nl', 'Dutch', 'Nederlands'),
-    @('et', 'et', 'Estonian', 'Eesti'),
-    @('fil', 'fil', 'Filipino', 'Filipino'),
-    @('fi', 'fi', 'Finnish', 'Suomi'),
-    @('fr', 'fr', 'French (France)', 'Français (France)'),
-    @('gl', 'gl', 'Galician', 'Galego'),
-    @('ka', 'ka', 'Georgian', 'ქართული'),
-    @('de', 'de', 'German', 'Deutsch'),
-    @('el', 'el', 'Greek', 'Ελληνικά'),
-    @('gu', 'gu', 'Gujarati', 'ગુજરાતી'),
-    @('hi', 'hi', 'Hindi', 'हिन्दी'),
-    @('hu', 'hu', 'Hungarian', 'Magyar'),
-    @('is', 'is', 'Icelandic', 'Íslenska'),
-    @('id', 'id', 'Indonesian', 'Bahasa Indonesia'),
-    @('ga', 'ga', 'Irish', 'Gaeilge'),
-    @('it', 'it', 'Italian', 'Italiano'),
-    @('ja', 'ja', 'Japanese', '日本語'),
-    @('kn', 'kn', 'Kannada', 'ಕನ್ನಡ'),
-    @('kk', 'kk', 'Kazakh', 'Қазақ тілі'),
-    @('km', 'km', 'Khmer', 'ខ្មែរ'),
-    @('kok', 'kok', 'Konkani', 'कोंकणी'),
-    @('ko', 'ko', 'Korean', '한국어'),
-    @('lo', 'lo', 'Lao', 'ລາວ'),
-    @('lv', 'lv', 'Latvian', 'Latviešu'),
-    @('lt', 'lt', 'Lithuanian', 'Lietuvių'),
-    @('lb', 'lb', 'Luxembourgish', 'Lëtzebuergesch'),
-    @('mk', 'mk', 'Macedonian', 'Македонски'),
-    @('ms', 'ms', 'Malay', 'Bahasa Melayu'),
-    @('ml', 'ml', 'Malayalam', 'മലയാളം'),
-    @('mt', 'mt', 'Maltese', 'Malti'),
-    @('mi', 'mi', 'Maori', 'Māori'),
-    @('mr', 'mr', 'Marathi', 'मराठी'),
-    @('ne', 'ne', 'Nepali', 'नेपाली'),
-    @('nb', 'no', 'Norwegian Bokmål', 'Norsk bokmål'),
-    @('or', 'or', 'Odia', 'ଓଡ଼ିଆ'),
-    @('pl', 'pl', 'Polish', 'Polski'),
-    @('pt-BR', 'pt', 'Portuguese (Brazil)', 'Português (Brasil)'),
-    @('pa', 'pa', 'Punjabi', 'ਪੰਜਾਬੀ'),
-    @('qu', 'qu', 'Quechua', 'Runasimi'),
-    @('ro', 'ro', 'Romanian', 'Română'),
-    @('ru', 'ru', 'Russian', 'Русский'),
-    @('gd', 'gd', 'Scottish Gaelic', 'Gàidhlig'),
-    @('sr-Cyrl', 'sr', 'Serbian (Cyrillic)', 'Српски (ћирилица)'),
-    @('sk', 'sk', 'Slovak', 'Slovenčina'),
-    @('sl', 'sl', 'Slovenian', 'Slovenščina'),
-    @('sw', 'sw', 'Swahili', 'Kiswahili'),
-    @('sv', 'sv', 'Swedish', 'Svenska'),
-    @('ta', 'ta', 'Tamil', 'தமிழ்'),
-    @('tt', 'tt', 'Tatar', 'Татар'),
-    @('te', 'te', 'Telugu', 'తెలుగు'),
-    @('th', 'th', 'Thai', 'ไทย'),
-    @('tr', 'tr', 'Turkish', 'Türkçe'),
-    @('uk', 'uk', 'Ukrainian', 'Українська'),
-    @('uz', 'uz', 'Uzbek', 'Oʻzbek'),
-    @('vi', 'vi', 'Vietnamese', 'Tiếng Việt'),
-    @('cy', 'cy', 'Welsh', 'Cymraeg')
+    Get-Content -Path $ficheroIdiomas |
+        Where-Object { $_ -and -not $_.StartsWith('#') } |
+        ForEach-Object { , ($_ -split '\|' | ForEach-Object { $_.Trim() }) }
 )
+
+# Una lista vacía no daría error: simplemente no traduciría nada, y eso se parece demasiado a
+# «ya estaba hecho».
+if ($idiomas.Count -lt 2) { throw "la lista de idiomas parece vacía: $($idiomas.Count) entradas" }
 
 $raiz = Split-Path -Parent $PSScriptRoot
 $carpeta = Join-Path $raiz 'crates/ultra-i18n/i18n'
