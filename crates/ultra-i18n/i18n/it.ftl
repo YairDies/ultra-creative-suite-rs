@@ -1,113 +1,133 @@
-# Traducción automática de Google Translate, para Italian (it).
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Italian (it).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Reescrita a mano: la versión anterior la escribió el guion de traducción por API, con los
+# plurales sin traducir.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Los mensajes con variantes (plurales) están sin traducir, en inglés, a propósito.
+# Los plurales mantienen la estructura inglesa (one/other), que es la correcta en italiano (CLDR: one, other).
 
-app-name = Sottotitoli ultra
-app-description = Un editor di sottotitoli/didascalie accessibile, che combina la trascrizione automatica Whisper locale con il timing manuale gestito dalla tastiera. Parte della suite Ultra di software accessibile.
+app-name = Ultra Captions
+app-description = Un editor di sottotitoli accessibile, che unisce la trascrizione automatica con Whisper locale e la regolazione dei tempi da tastiera. Fa parte della famiglia Ultra di programmi accessibili.
+
 status-ready = Pronto.
 status-loaded = Caricato: { $file }
-status-mark-start = Inizio segnato a { $time }.
-status-mark-end = Fine segnata a { $time }.
-status-transcribing = Trascrizione con Whisper: l'operazione può richiedere del tempo per i file più lunghi...
+status-mark-start = Inizio contrassegnato a { $time }.
+status-mark-end = Fine contrassegnata a { $time }.
+status-transcribing = Whisper sta trascrivendo — con i file lunghi può richiedere tempo…
 status-transcription-failed = Trascrizione non riuscita: { $error }
+
 status-transcription-done = { $count ->
-    [one] Transcription complete: { $count_text } line. Review and adjust timing as needed.
-   *[other] Transcription complete: { $count_text } lines. Review and adjust timing as needed.
-  }
+    [one] Trascrizione completata: { $count_text } riga. Controlla e regola i tempi se necessario.
+   *[other] Trascrizione completata: { $count_text } righe. Controlla e regola i tempi se necessario.
+}
+
 status-imported = { $count ->
-    [one] Imported { $count_text } line from { $file }.
-   *[other] Imported { $count_text } lines from { $file }.
-  }
+    [one] { $count_text } riga importata da { $file }.
+   *[other] { $count_text } righe importate da { $file }.
+}
+
 status-exported = { $count ->
-    [one] Exported { $count_text } line to { $file }.
-   *[other] Exported { $count_text } lines to { $file }.
-  }
-error-whisper-not-found = Sussurro non trovato. Installalo con: pip install openai-whisper (richiede Python + ffmpeg).
+    [one] { $count_text } riga esportata in { $file }.
+   *[other] { $count_text } righe esportate in { $file }.
+}
+
+error-whisper-not-found = Whisper non trovato. Installalo con: pip install openai-whisper (richiede Python + ffmpeg).
 error-whisper-start = Impossibile avviare il processo Whisper.
-error-whisper-no-output = Whisper ha terminato ma non ha prodotto alcun file .srt.
+error-whisper-no-output = Whisper è terminato ma non ha prodotto alcun file .srt.
 error-open-media = Impossibile aprire il file: { $error }
-toolbar-open-media = Apri supporto...
-toolbar-open-media-help = Apri il file multimediale
+
+toolbar-open-media = Apri contenuto multimediale...
+toolbar-open-media-help = Apri un file multimediale
 toolbar-transcribe = Trascrivi con Whisper
-toolbar-transcribe-help = Trascrivi i media con Whisper
+toolbar-transcribe-help = Trascrivi il contenuto multimediale con Whisper
 toolbar-import-srt = Importa .srt
-toolbar-import-srt-help = Importa file SRT
+toolbar-import-srt-help = Importa un file SRT
 toolbar-export-srt = Esporta .srt
-toolbar-export-srt-help = Esporta file SRT
+toolbar-export-srt-help = Esporta un file SRT
 toolbar-new-line = Nuova riga (Ctrl+N)
-toolbar-new-line-help = Aggiungi una nuova riga di didascalia
+toolbar-new-line-help = Aggiungi una nuova riga di sottotitoli
 toolbar-delete-line = Elimina riga
-toolbar-delete-line-help = Elimina la riga di didascalia selezionata
-list-captions = Righe di didascalia
+toolbar-delete-line-help = Elimina la riga di sottotitoli selezionata
+
+list-captions = Righe di sottotitoli
 column-start = Inizio
-column-end = FINE
+column-end = Fine
 column-text = Testo
+
 caption-row-label = Da { $start } a { $end }: { $text }
-detail-selected-line = Linea selezionata
+
+detail-selected-line = Riga selezionata
 detail-text-label = Testo:
-detail-text-help = Testo della didascalia per la riga selezionata
+detail-text-help = Testo dei sottotitoli della riga selezionata
 detail-start-label = Inizio:
-detail-end-label = FINE:
-mark-start = Segna Inizia nella posizione corrente ( [ )
-mark-start-help = Contrassegna l'ora di inizio nella posizione di riproduzione corrente
-mark-end = Segna Fine nella posizione corrente (])
-mark-end-help = Contrassegna l'ora di fine nella posizione di riproduzione corrente
-play-pause = Riproduci/Pausa (Spazio)
-play-pause-help = Riproduci o metti in pausa la riproduzione
+detail-end-label = Fine:
+
+mark-start = Contrassegna l’inizio nella posizione attuale ( [ )
+mark-start-help = Contrassegna l’inizio nella posizione di riproduzione attuale
+mark-end = Contrassegna la fine nella posizione attuale ( ] )
+mark-end-help = Contrassegna la fine nella posizione di riproduzione attuale
+
+play-pause = Riproduci / Pausa (Spazio)
+play-pause-help = Avvia o metti in pausa la riproduzione
 playback-position = Posizione di riproduzione
+
 dialog-filter-media = File multimediali
-dialog-filter-srt = Sottotitolo SubRip
+dialog-filter-srt = Sottotitoli SubRip
 dialog-filter-all = Tutti i file
-about = Di
-about-window-title = Informazioni sui sottotitoli Ultra
-about-close = Chiudi la finestra di dialogo
-close = Vicino
+
+about = Informazioni
+about-window-title = Informazioni su Ultra Captions
+about-close = Chiudi la finestra Informazioni
+close = Chiudi
 about-created-by = Creato da Demir Ajvazi
-about-version = Versione 0.1 (primo scheletro)
-about-description = Un editor di sottotitoli e didascalie accessibile: trascrizione automatica con Whisper e timing impostabili da tastiera. Parte della famiglia Ultra di programmi accessibili.
+about-version = Versione 0.1 (bozza iniziale)
+about-description = Un editor di sottotitoli accessibile: trascrizione automatica con Whisper e regolazione dei tempi da tastiera. Fa parte della famiglia Ultra di programmi accessibili.
 about-copyright = © 2026 Demir Ajvazi
 about-license = Licenza: GPL-3.0
+
 language-announce = Lingua: { $language }
-language-switch = Cambia l'interfaccia su { $language }
+language-switch = Passa l’interfaccia a { $language }
 status-label = Stato
+
 support-title = Come sostenere questo progetto
 support-open-kofi = Apri Ko-fi
-support-open-sponsors = Apri gli sponsor GitHub
-support-copy-account = Copia il numero del conto bancario
-support-intro = { $app } è gratuito e rimarrà gratuito. Se ti è d’aiuto e vuoi sostenerne lo sviluppo, ecco tre modi. Il tuo supporto va all'intera famiglia di app Ultra, non solo a questa.
-support-kofi = 1. CON CARTA SU KO-FI (non è necessario alcun account – il più semplice)
+support-open-sponsors = Apri GitHub Sponsors
+support-copy-account = Copia il numero di conto bancario
+support-intro = { $app } è gratuito e resterà gratuito. Se ti è utile e vuoi sostenere lo sviluppo, ci sono tre modi. Il tuo sostegno va a tutta la famiglia Ultra, non solo a questo programma.
+support-kofi = 1. CON CARTA SU KO-FI (nessun account richiesto — il più semplice)
     https://ko-fi.com/ultracreativesuite
-    Premi "Apri Ko-fi", digita un importo, premi "Dona" e paga con la tua carta (Visa o Mastercard, credito o debito) o PayPal. Non hai bisogno di un account.
-support-sponsors = 2. SPONSOR GITHUB (mensile o una tantum)
+    Premi «Apri Ko-fi», inserisci un importo, premi «Donate» e paga con la carta (Visa o Mastercard, credito o debito) o con PayPal. Non serve alcun account.
+support-sponsors = 2. GITHUB SPONSORS (mensile o una volta sola)
     https://github.com/sponsors/demirajvazi10-max
-    Per le persone che hanno un account GitHub (o ne vogliono uno: è gratuito). Pagato con una normale carta di pagamento, non è necessario PayPal. Premi "Apri GitHub Sponsors", accedi, scegli un importo mensile o un pagamento una tantum, inserisci i dati della tua carta e conferma (la tua banca potrebbe chiederti di confermare nella sua app o con un codice SMS). Il supporto mensile può essere annullato in qualsiasi momento nelle impostazioni di GitHub (Impostazioni > Fatturazione e licenze).
+    Per chi ha un account GitHub (o vuole crearne uno — è gratuito). Si paga con una carta normale, senza PayPal. Premi «Apri GitHub Sponsors», accedi, scegli un importo mensile o un pagamento unico, inserisci i dati della carta e conferma (la banca può chiedere conferma nella sua app o con un codice SMS). Il sostegno mensile si può interrompere in qualsiasi momento nelle impostazioni di GitHub (Settings > Billing and licensing).
 support-bank = 3. BONIFICO BANCARIO DALLA SERBIA
-    Destinatario: Demir Ajvazi
+    Beneficiario: Demir Ajvazi
     Conto: 265-0000006185877-28
-    Banca: Banca Raiffeisen
-    Scopo: Donazione per le app Ultra
-    Destinato ai trasferimenti nazionali; I trasferimenti internazionali (SWIFT) di solito costano di più in termini di commissioni rispetto al valore di una piccola donazione, quindi dall'estero Ko-fi è la scelta migliore.
-support-thanks = Puoi anche aiutare gratuitamente: parla ad altri dell'app, segnala problemi o assegna una stella al progetto su GitHub. Grazie!
+    Banca: Raiffeisen banka
+    Causale: Donation for Ultra apps
+    Pensato per i bonifici nazionali; i bonifici internazionali (SWIFT) costano spesso in commissioni più di quanto valga una piccola donazione, quindi dall’estero è meglio Ko-fi.
+support-thanks = Puoi aiutare anche gratis: parla del programma ad altre persone, segnala i problemi o metti una stella al progetto su GitHub. Grazie!
 status-account-copied = Numero di conto copiato: { $account }
-settings-title = Fornitori di intelligenza artificiale
+
+settings-title = Provider di IA
 settings-base-url = URL di base
 settings-api-key = Chiave API
 settings-model = Modello
-settings-provider-local-whisper = Local Whisper (non è necessaria alcuna chiave)
+settings-provider-local-whisper = Whisper locale (nessuna chiave necessaria)
 settings-save = Salva impostazioni
-settings-hint = Lascia l'indirizzo vuoto per utilizzare Whisper locale.
+settings-hint = Lascia vuoto l’indirizzo per usare Whisper locale.
 status-settings-saved = Impostazioni salvate.
 status-line-count = { $count ->
-    [one] { $count_text } caption line
-   *[other] { $count_text } caption lines
+    [one] { $count_text } riga di sottotitoli
+   *[other] { $count_text } righe di sottotitoli
 }
-error-missing-key = Un provider remoto necessita di una chiave API.
+error-missing-key = Un provider remoto richiede una chiave API.
 error-settings = Impossibile salvare le impostazioni: { $error }
 error-no-media = Nessun file multimediale è aperto.
-media-info = Informazioni multimediali per { $file }
+
+media-info = Informazioni sul file multimediale { $file }
 media-duration = Durata: { $duration }
 media-no-duration = Durata: sconosciuta
-media-audio = Audio: canali { $channels } a { $rate } Hz
+media-audio = Audio: { $channels } canali a { $rate } Hz
 media-no-audio = Nessuna traccia audio
 media-has-video = Traccia video: presente
 media-no-video = Traccia video: assente

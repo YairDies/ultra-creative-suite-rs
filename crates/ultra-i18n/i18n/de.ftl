@@ -1,113 +1,134 @@
-# Traducción automática de Google Translate, para German (de).
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para German (de).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Reescrita a mano: la versión anterior la escribió el guion de traducción por API, y traducía
+# el nombre del producto («Lokales Flüstern» en vez de «Lokales Whisper») y duplicaba la
+# palabra del título («Untertitel-/Untertitel-Editor»).
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Los mensajes con variantes (plurales) están sin traducir, en inglés, a propósito.
+# Los plurales mantienen la estructura inglesa (one/other), que es la correcta en alemán (CLDR: one, other).
 
-app-name = Ultra-Untertitel
-app-description = Ein zugänglicher Untertitel-/Untertitel-Editor, der lokale Whisper-Autotranskription mit manueller tastaturgesteuerter Zeitsteuerung kombiniert. Teil der Ultra-Suite barrierefreier Software.
+app-name = Ultra Captions
+app-description = Ein barrierefreier Untertitel-Editor, der die automatische Transkription mit lokalem Whisper und die Zeitsteuerung über die Tastatur verbindet. Teil der Ultra-Familie barrierefreier Programme.
+
 status-ready = Bereit.
 status-loaded = Geladen: { $file }
-status-mark-start = Start markiert bei { $time }.
-status-mark-end = Ende markiert bei { $time }.
-status-transcribing = Transkribieren mit Whisper – das kann bei längeren Dateien eine Weile dauern ...
+status-mark-start = Start bei { $time } markiert.
+status-mark-end = Ende bei { $time } markiert.
+status-transcribing = Whisper transkribiert — bei längeren Dateien kann das dauern…
 status-transcription-failed = Transkription fehlgeschlagen: { $error }
+
 status-transcription-done = { $count ->
-    [one] Transcription complete: { $count_text } line. Review and adjust timing as needed.
-   *[other] Transcription complete: { $count_text } lines. Review and adjust timing as needed.
-  }
+    [one] Transkription fertig: { $count_text } Zeile. Bitte den Zeitablauf prüfen und bei Bedarf anpassen.
+   *[other] Transkription fertig: { $count_text } Zeilen. Bitte den Zeitablauf prüfen und bei Bedarf anpassen.
+}
+
 status-imported = { $count ->
-    [one] Imported { $count_text } line from { $file }.
-   *[other] Imported { $count_text } lines from { $file }.
-  }
+    [one] { $count_text } Zeile aus { $file } importiert.
+   *[other] { $count_text } Zeilen aus { $file } importiert.
+}
+
 status-exported = { $count ->
-    [one] Exported { $count_text } line to { $file }.
-   *[other] Exported { $count_text } lines to { $file }.
-  }
-error-whisper-not-found = Whisper nicht gefunden. Installieren Sie es mit: pip install openai-whisper (erfordert Python + ffmpeg).
-error-whisper-start = Whisper-Prozess konnte nicht gestartet werden.
-error-whisper-no-output = Whisper ist fertig, hat aber keine .srt-Datei erstellt.
-error-open-media = Die Datei { $error } konnte nicht geöffnet werden
-toolbar-open-media = Medien öffnen...
+    [one] { $count_text } Zeile nach { $file } exportiert.
+   *[other] { $count_text } Zeilen nach { $file } exportiert.
+}
+
+error-whisper-not-found = Whisper wurde nicht gefunden. Installation mit: pip install openai-whisper (erfordert Python + ffmpeg).
+error-whisper-start = Der Whisper-Prozess konnte nicht gestartet werden.
+error-whisper-no-output = Whisper ist beendet, hat aber keine .srt-Datei erzeugt.
+error-open-media = Die Datei konnte nicht geöffnet werden: { $error }
+
+toolbar-open-media = Medium öffnen...
 toolbar-open-media-help = Mediendatei öffnen
-toolbar-transcribe = Transkribieren Sie mit Whisper
-toolbar-transcribe-help = Transkribieren Sie Medien mit Whisper
+toolbar-transcribe = Mit Whisper transkribieren
+toolbar-transcribe-help = Medium mit Whisper transkribieren
 toolbar-import-srt = .srt importieren
 toolbar-import-srt-help = SRT-Datei importieren
 toolbar-export-srt = .srt exportieren
 toolbar-export-srt-help = SRT-Datei exportieren
 toolbar-new-line = Neue Zeile (Strg+N)
-toolbar-new-line-help = Neue Beschriftungszeile hinzufügen
+toolbar-new-line-help = Neue Untertitelzeile hinzufügen
 toolbar-delete-line = Zeile löschen
-toolbar-delete-line-help = Ausgewählte Beschriftungszeile löschen
-list-captions = Beschriftungszeilen
+toolbar-delete-line-help = Ausgewählte Untertitelzeile löschen
+
+list-captions = Untertitelzeilen
 column-start = Start
 column-end = Ende
 column-text = Text
+
 caption-row-label = { $start } bis { $end }: { $text }
+
 detail-selected-line = Ausgewählte Zeile
 detail-text-label = Text:
-detail-text-help = Beschriftungstext für die ausgewählte Zeile
+detail-text-help = Untertiteltext der ausgewählten Zeile
 detail-start-label = Start:
 detail-end-label = Ende:
-mark-start = Start an aktueller Position markieren ( [ )
-mark-start-help = Markieren Sie die Startzeit an der aktuellen Wiedergabeposition
-mark-end = Ende an aktueller Position markieren ( ] )
-mark-end-help = Markieren Sie die Endzeit an der aktuellen Wiedergabeposition
+
+mark-start = Start an der aktuellen Position markieren ( [ )
+mark-start-help = Startzeit an der aktuellen Wiedergabeposition markieren
+mark-end = Ende an der aktuellen Position markieren ( ] )
+mark-end-help = Endzeit an der aktuellen Wiedergabeposition markieren
+
 play-pause = Wiedergabe / Pause (Leertaste)
-play-pause-help = Starten oder pausieren Sie die Wiedergabe
+play-pause-help = Wiedergabe starten oder anhalten
 playback-position = Wiedergabeposition
+
 dialog-filter-media = Mediendateien
 dialog-filter-srt = SubRip-Untertitel
 dialog-filter-all = Alle Dateien
-about = Um
-about-window-title = Über Ultra-Untertitel
-about-close = Schließen Sie den Dialog
+
+about = Über
+about-window-title = Über Ultra Captions
+about-close = Fenster „Über“ schließen
 close = Schließen
 about-created-by = Erstellt von Demir Ajvazi
-about-version = Version 0.1 (frühes Skelett)
-about-description = Ein zugänglicher Untertitel- und Untertitel-Editor: automatische Transkription mit Whisper und Timing-Einstellung über die Tastatur. Teil der Ultra-Familie barrierefreier Programme.
+about-version = Version 0.1 (früher Entwurf)
+about-description = Ein barrierefreier Untertitel-Editor: automatische Transkription mit Whisper und Zeitsteuerung über die Tastatur. Teil der Ultra-Familie barrierefreier Programme.
 about-copyright = © 2026 Demir Ajvazi
 about-license = Lizenz: GPL-3.0
+
 language-announce = Sprache: { $language }
-language-switch = Stellen Sie die Schnittstelle auf { $language } um
+language-switch = Oberfläche auf { $language } umstellen
 status-label = Status
-support-title = So unterstützen Sie dieses Projekt
-support-open-kofi = Öffnen Sie Ko-Fi
-support-open-sponsors = Öffnen Sie GitHub-Sponsoren
+
+support-title = So können Sie dieses Projekt unterstützen
+support-open-kofi = Ko-fi öffnen
+support-open-sponsors = GitHub Sponsors öffnen
 support-copy-account = Bankkontonummer kopieren
-support-intro = { $app } ist kostenlos und bleibt kostenlos. Wenn es Ihnen hilft und Sie seine Entwicklung unterstützen möchten, gibt es drei Möglichkeiten. Ihre Unterstützung gilt der gesamten Ultra-App-Familie, nicht nur dieser.
-support-kofi = 1. PER KARTE AUF KO-FI (kein Konto erforderlich – am einfachsten)
+support-intro = { $app } ist kostenlos und bleibt es. Wenn es Ihnen hilft und Sie die Entwicklung unterstützen möchten, gibt es drei Wege. Ihre Unterstützung kommt der ganzen Ultra-Familie zugute, nicht nur diesem Programm.
+support-kofi = 1. MIT KARTE ÜBER KO-FI (kein Konto nötig — am einfachsten)
     https://ko-fi.com/ultracreativesuite
-    Klicken Sie auf „Ko-Fi eröffnen“, geben Sie einen Betrag ein, klicken Sie auf „Spenden“ und zahlen Sie mit Ihrer Karte (Visa oder Mastercard, Kredit- oder Debitkarte) oder PayPal. Sie benötigen kein Konto.
-support-sponsors = 2. GITHUB-SPONSOREN (monatlich oder einmalig)
+    „Ko-fi öffnen“ drücken, einen Betrag eingeben, „Donate“ drücken und mit Karte (Visa oder Mastercard, Kredit oder Debit) oder PayPal bezahlen. Ein Konto ist nicht nötig.
+support-sponsors = 2. GITHUB SPONSORS (monatlich oder einmalig)
     https://github.com/sponsors/demirajvazi10-max
-    Für Leute, die ein GitHub-Konto haben (oder eines wollen – es ist kostenlos). Bezahlt mit einer normalen Zahlungskarte, kein PayPal erforderlich. Klicken Sie auf „GitHub-Sponsoren öffnen“, melden Sie sich an, wählen Sie einen monatlichen Betrag oder eine einmalige Zahlung, geben Sie Ihre Kartendaten ein und bestätigen Sie (Ihre Bank fordert Sie möglicherweise in ihrer App oder mit einem SMS-Code zur Bestätigung auf). Der monatliche Support kann jederzeit in Ihren GitHub-Einstellungen gekündigt werden (Einstellungen > Abrechnung und Lizenzierung).
+    Für alle mit GitHub-Konto (oder die eines anlegen möchten — kostenlos). Bezahlt wird mit einer gewöhnlichen Karte, PayPal ist nicht nötig. „GitHub Sponsors öffnen“ drücken, anmelden, einen monatlichen Betrag oder eine einmalige Zahlung wählen, Kartendaten eingeben und bestätigen (die Bank fragt dafür eventuell in ihrer App oder per SMS-Code nach). Die monatliche Unterstützung lässt sich jederzeit in den GitHub-Einstellungen beenden (Settings > Billing and licensing).
 support-bank = 3. BANKÜBERWEISUNG AUS SERBIEN
     Empfänger: Demir Ajvazi
     Konto: 265-0000006185877-28
-    Bank: Raiffeisenbanka
-    Zweck: Spende für Ultra-Apps
-    Gedacht für Inlandsüberweisungen; Internationale Überweisungen (SWIFT) kosten in der Regel mehr Gebühren, als eine kleine Spende wert ist, daher ist Ko-Fi aus dem Ausland die bessere Wahl.
-support-thanks = Sie können auch kostenlos helfen: Erzählen Sie anderen von der App, melden Sie Probleme oder geben Sie dem Projekt auf GitHub einen Stern. Danke schön!
+    Bank: Raiffeisen banka
+    Verwendungszweck: Donation for Ultra apps
+    Für Inlandsüberweisungen gedacht; internationale Überweisungen (SWIFT) kosten in Gebühren meist mehr, als eine kleine Spende wert ist — aus dem Ausland ist Ko-fi daher die bessere Wahl.
+support-thanks = Sie können auch kostenlos helfen: erzählen Sie anderen von dem Programm, melden Sie Probleme oder geben Sie dem Projekt auf GitHub einen Stern. Danke!
 status-account-copied = Kontonummer kopiert: { $account }
+
 settings-title = KI-Anbieter
 settings-base-url = Basis-URL
 settings-api-key = API-Schlüssel
 settings-model = Modell
-settings-provider-local-whisper = Lokales Flüstern (kein Schlüssel erforderlich)
+settings-provider-local-whisper = Lokales Whisper (kein Schlüssel nötig)
 settings-save = Einstellungen speichern
-settings-hint = Lassen Sie die Adresse leer, um lokales Whisper zu verwenden.
+settings-hint = Adresse leer lassen, um lokales Whisper zu verwenden.
 status-settings-saved = Einstellungen gespeichert.
 status-line-count = { $count ->
-    [one] { $count_text } caption line
-   *[other] { $count_text } caption lines
+    [one] { $count_text } Untertitelzeile
+   *[other] { $count_text } Untertitelzeilen
 }
-error-missing-key = Ein Remote-Anbieter benötigt einen API-Schlüssel.
+error-missing-key = Ein entfernter Anbieter benötigt einen API-Schlüssel.
 error-settings = Die Einstellungen konnten nicht gespeichert werden: { $error }
 error-no-media = Es ist keine Mediendatei geöffnet.
-media-info = Medieninformationen für { $file }
+
+media-info = Medieninformationen zu { $file }
 media-duration = Dauer: { $duration }
 media-no-duration = Dauer: unbekannt
-media-audio = Audio: { $channels }-Kanäle bei { $rate } Hz
+media-audio = Audio: { $channels } Kanäle bei { $rate } Hz
 media-no-audio = Keine Audiospur
 media-has-video = Videospur: vorhanden
-media-no-video = Videospur: fehlt
+media-no-video = Videospur: nicht vorhanden
