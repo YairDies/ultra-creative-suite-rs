@@ -1,0 +1,131 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Danish (da).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# Los plurales mantienen la estructura inglesa (one/other), que es la correcta en danés (CLDR: one, other).
+
+app-name = Ultra Captions
+app-description = En tilgængelig undertekstredigering, der kombinerer automatisk transskription med lokal Whisper og tidsindstilling fra tastaturet. Del af Ultra-familien af tilgængelig software.
+
+status-ready = Klar.
+status-loaded = Indlæst: { $file }
+status-mark-start = Start markeret ved { $time }.
+status-mark-end = Slut markeret ved { $time }.
+status-transcribing = Whisper transskriberer — ved lange filer kan det tage et stykke tid…
+status-transcription-failed = Transskription mislykkedes: { $error }
+
+status-transcription-done = { $count ->
+    [one] Transskription færdig: { $count_text } linje. Tjek tiderne, og ret dem om nødvendigt.
+   *[other] Transskription færdig: { $count_text } linjer. Tjek tiderne, og ret dem om nødvendigt.
+}
+
+status-imported = { $count ->
+    [one] { $count_text } linje importeret fra { $file }.
+   *[other] { $count_text } linjer importeret fra { $file }.
+}
+
+status-exported = { $count ->
+    [one] { $count_text } linje eksporteret til { $file }.
+   *[other] { $count_text } linjer eksporteret til { $file }.
+}
+
+error-whisper-not-found = Whisper blev ikke fundet. Installer det med: pip install openai-whisper (kræver Python + ffmpeg).
+error-whisper-start = Whisper-processen kunne ikke startes.
+error-whisper-no-output = Whisper blev færdig, men lavede ingen .srt-fil.
+error-open-media = Filen kunne ikke åbnes: { $error }
+
+toolbar-open-media = Åbn medie...
+toolbar-open-media-help = Åbn mediefil
+toolbar-transcribe = Transskriber med Whisper
+toolbar-transcribe-help = Transskriber medie med Whisper
+toolbar-import-srt = Importér .srt
+toolbar-import-srt-help = Importér SRT-fil
+toolbar-export-srt = Eksportér .srt
+toolbar-export-srt-help = Eksportér SRT-fil
+toolbar-new-line = Ny linje (Ctrl+N)
+toolbar-new-line-help = Tilføj ny undertekstlinje
+toolbar-delete-line = Slet linje
+toolbar-delete-line-help = Slet den valgte undertekstlinje
+
+list-captions = Undertekstlinjer
+column-start = Start
+column-end = Slut
+column-text = Tekst
+
+caption-row-label = { $start } til { $end }: { $text }
+
+detail-selected-line = Valgt linje
+detail-text-label = Tekst:
+detail-text-help = Underteksttekst for den valgte linje
+detail-start-label = Start:
+detail-end-label = Slut:
+
+mark-start = Markér start ved aktuel position ( [ )
+mark-start-help = Markér starttid ved aktuel afspilningsposition
+mark-end = Markér slut ved aktuel position ( ] )
+mark-end-help = Markér sluttid ved aktuel afspilningsposition
+
+play-pause = Afspil / Pause (Mellemrum)
+play-pause-help = Afspil eller sæt på pause
+playback-position = Afspilningsposition
+
+dialog-filter-media = Mediefiler
+dialog-filter-srt = SubRip-undertekster
+dialog-filter-all = Alle filer
+
+about = Om
+about-window-title = Om Ultra Captions
+about-close = Luk vinduet Om
+close = Luk
+about-created-by = Lavet af Demir Ajvazi
+about-version = Version 0.1 (tidlig skabelon)
+about-description = En tilgængelig undertekstredigering: automatisk transskription med Whisper og tidsindstilling fra tastaturet. Del af Ultra-familien af tilgængelige programmer.
+about-copyright = © 2026 Demir Ajvazi
+about-license = Licens: GPL-3.0
+
+language-announce = Sprog: { $language }
+language-switch = Skift grænsefladen til { $language }
+status-label = Status
+
+support-title = Sådan støtter du dette projekt
+support-open-kofi = Åbn Ko-fi
+support-open-sponsors = Åbn GitHub Sponsors
+support-copy-account = Kopiér bankkontonummer
+support-intro = { $app } er gratis og bliver ved med at være det. Hvis det hjælper dig, og du vil støtte udviklingen, er der tre måder. Din støtte går til hele Ultra-familien, ikke kun dette program.
+support-kofi = 1. MED KORT PÅ KO-FI (ingen konto nødvendig — det nemmeste)
+    https://ko-fi.com/ultracreativesuite
+    Tryk på Åbn Ko-fi, skriv et beløb, tryk på Donate og betal med dit kort (Visa eller Mastercard, kredit eller debet) eller via PayPal. Du behøver ingen konto.
+support-sponsors = 2. GITHUB SPONSORS (månedligt eller en enkelt gang)
+    https://github.com/sponsors/demirajvazi10-max
+    For dem med en GitHub-konto (eller som vil oprette en — det er gratis). Betaling sker med et almindeligt kort, uden PayPal. Tryk på Åbn GitHub Sponsors, log ind, vælg et månedligt beløb eller en enkeltbetaling, indtast dine kortoplysninger og bekræft (din bank kan bede om bekræftelse i sin app eller med en SMS-kode). Månedlig støtte kan stoppes når som helst i GitHubs indstillinger (Settings > Billing and licensing).
+support-bank = 3. BANKOVERFØRSEL FRA SERBIEN
+    Modtager: Demir Ajvazi
+    Konto: 265-0000006185877-28
+    Bank: Raiffeisen banka
+    Formål: Donation for Ultra apps
+    Beregnet til indenlandske overførsler; internationale (SWIFT) overførsler koster ofte mere i gebyrer, end en lille donation er værd, så fra udlandet er Ko-fi det bedre valg.
+support-thanks = Du kan også hjælpe gratis: fortæl andre om programmet, rapportér problemer eller giv projektet en stjerne på GitHub. Tak!
+status-account-copied = Kontonummer kopieret: { $account }
+
+settings-title = AI-udbydere
+settings-base-url = Basis-URL
+settings-api-key = API-nøgle
+settings-model = Model
+settings-provider-local-whisper = Lokal Whisper (ingen nøgle nødvendig)
+settings-save = Gem indstillinger
+settings-hint = Lad adressen stå tom for at bruge lokal Whisper.
+status-settings-saved = Indstillinger gemt.
+status-line-count = { $count ->
+    [one] { $count_text } undertekstlinje
+   *[other] { $count_text } undertekstlinjer
+}
+error-missing-key = En ekstern udbyder kræver en API-nøgle.
+error-settings = Indstillingerne kunne ikke gemmes: { $error }
+error-no-media = Der er ikke åbnet nogen mediefil.
+
+media-info = Medieoplysninger for { $file }
+media-duration = Varighed: { $duration }
+media-no-duration = Varighed: ukendt
+media-audio = Lyd: { $channels } kanaler ved { $rate } Hz
+media-no-audio = Ingen lydspor
+media-has-video = Videospo: findes
+media-no-video = Videospo: findes ikke
