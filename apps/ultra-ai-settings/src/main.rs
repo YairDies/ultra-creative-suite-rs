@@ -56,9 +56,35 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    // Aquí irá la ventana. Se dice tal cual en vez de fingir que se abre.
-    println!("la ventana todavía no está montada; usa --modelo para ver lo que editará");
-    ExitCode::SUCCESS
+    // La ventana, con una implementación por plataforma. Es la misma división que usa la
+    // ventana de subtítulos: cada sistema con sus controles, y el modelo compartido.
+    #[cfg(target_os = "linux")]
+    {
+        let destino = std::path::PathBuf::from(&ruta);
+        return match ultra_ai_settings::gtk_ui::arrancar(ajustes, destino) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(motivo) => {
+                eprintln!("no se pudo abrir la ventana: {motivo}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+
+    // En Windows la ventana nativa es lo siguiente; mientras llega, este binario sigue
+    // sirviendo en modo de texto, que ya comprueba y enseña la configuración.
+    #[cfg(windows)]
+    {
+        println!("en Windows, usa --modelo mientras se monta la ventana nativa");
+        return ExitCode::SUCCESS;
+    }
+
+    // Sin una de las dos interfaces compiladas queda el modo de texto, que sigue
+    // sirviendo para comprobar la configuración.
+    #[allow(unreachable_code)]
+    {
+        println!("no hay interfaz para esta plataforma; usa --modelo");
+        ExitCode::SUCCESS
+    }
 }
 /// Enseña, en texto, lo que la ventana editaría.
 ///

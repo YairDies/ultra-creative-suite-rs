@@ -3054,6 +3054,7 @@ dependencies = [
 name = "ultra-ai-settings"
 version = "0.1.0"
 dependencies = [
+ "gtk4",
  "thiserror 2.0.21",
  "toml 0.9.12+spec-1.1.0",
  "ultra-ai-config",

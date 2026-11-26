@@ -9,6 +9,11 @@
 pub mod i18n;
 pub mod model;
 pub mod vista;
+
+// La ventana de Linux. Fuera de Linux no se compila ni el módulo ni GTK, así que este
+// crate se construye en Windows sin arrastrar nada de C.
+#[cfg(target_os = "linux")]
+pub mod gtk_ui;
 pub use i18n::{idioma_del_sistema, idiomas_disponibles, textos};
 pub use model::{Ajustes, ErrorDeEdicion};
 pub use vista::{Accion, FilaProveedor, SeccionCadena, Vista};

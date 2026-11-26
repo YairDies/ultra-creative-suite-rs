@@ -19,5 +19,17 @@ ultra-ai-secrets = { workspace = true }
 ultra-i18n = { workspace = true }
 toml = "0.9.8"
 
+# La ventana de Linux, y solo para Linux: fuera de ahí el módulo no se compila, así que
+# este crate sigue construyéndose en Windows sin GTK.
+#
+# Para comprobarlo desde Windows sin esperar a la integración continua,
+# `scripts/typecheck-gtk.ps1` mueve estas dependencias a las de siempre y abre la
+# puerta del módulo, compila contra MSYS2 y lo deja todo como estaba.
+[target.'cfg(target_os = "linux")'.dependencies]
+# `v4_14` no es un adorno: gtk-rs esconde las APIs de accesibilidad detrás de
+# características de versión de GTK. `update_property` (los nombres accesibles)
+# necesita la 4.10 y `announce` (el anuncio al lector sin mover el foco) la 4.14.
+gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
+
 [lints]
 workspace = true

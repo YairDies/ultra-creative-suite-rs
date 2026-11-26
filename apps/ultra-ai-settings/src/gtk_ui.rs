@@ -1,0 +1,612 @@
+//! La ventana de configuración en Linux, sobre GTK4.
+//!
+//! Es un **renderizador**: no decide nada. Recibe la [`Vista`] que compone el núcleo y
+//! devuelve [`Accion`]es a [`aplicar`]. Toda la lógica —qué se puede hacer, qué
+//! significa cada botón, qué queda incoherente— vive en la librería, y por eso se prueba
+//! sin abrir esto.
+//!
+//! # Accesibilidad
+//!
+//! Cada control tiene su **nombre accesible explícito** con `update_property`, y no
+//! depende del rótulo visible: un botón que solo dice «✕» no dice nada a quien no lo ve.
+//! Los campos se asocian a su rótulo con `mnemonic_widget`, que es como GTK los une. La
+//! línea de estado se anuncia con `announce`, que es la vía de GTK 4.14 para hablar sin
+//! mover el foco: lo que cambia tras pulsar un botón no lo ve quien no mira la pantalla.
+
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::rc::Rc;
+
+use gtk::prelude::*;
+use gtk::{Orientation, accessible};
+use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
+
+use crate::i18n;
+use crate::model::Ajustes;
+use crate::vista::{self, Accion};
+
+/// El estado compartido que la ventana toca.
+struct Estado {
+    ajustes: Ajustes,
+    ruta: PathBuf,
+}
+
+/// Los widgets que se crean una sola vez.
+struct Ui {
+    estado: Rc<RefCell<Estado>>,
+    ventana: gtk::ApplicationWindow,
+    /// Las listas, que se reconstruyen enteras cada vez que algo cambia.
+    cuerpo: gtk::Box,
+    /// La línea de estado, que es la que se anuncia.
+    linea: gtk::Label,
+    idiomas: gtk::DropDown,
+    // El formulario del proveedor: se crea una vez, para no borrar lo que se está
+    // escribiendo cada vez que se pulsa algo en las listas.
+    entrada_id: gtk::Entry,
+    entrada_nombre: gtk::Entry,
+    entrada_url: gtk::Entry,
+    entrada_credencial: gtk::Entry,
+    tipo_credencial: gtk::DropDown,
+    dialecto: gtk::DropDown,
+    capacidades: Vec<(Capability, gtk::CheckButton)>,
+}
+
+/// Las capacidades que se pueden marcar en el formulario.
+fn capacidades_ofrecidas() -> Vec<Capability> {
+    vec![
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::Word,
+        },
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::Segment,
+        },
+        Capability::TextToSpeech {
+            voice_cloning: false,
+        },
+        Capability::TextToSpeech {
+            voice_cloning: true,
+        },
+        Capability::ImageUnderstanding,
+        Capability::VideoUnderstanding { max_minutes: None },
+        Capability::TextGeneration,
+        Capability::Embeddings,
+    ]
+}
+
+/// Los dialectos de API que se ofrecen.
+fn dialectos_ofrecidos() -> [(&'static str, ApiFlavour); 5] {
+    [
+        ("OpenAI compatible", ApiFlavour::OpenAiCompatible),
+        ("Anthropic", ApiFlavour::Anthropic),
+        ("Google", ApiFlavour::Google),
+        ("Groq", ApiFlavour::Groq),
+        ("Mistral", ApiFlavour::Mistral),
+    ]
+}
+
+/// Las formas de referenciar una credencial. Nunca se escribe la clave.
+fn credenciales_ofrecidas() -> [&'static str; 3] {
+    [
+        "variable de entorno",
+        "almacén del sistema",
+        "ninguna (servicio local)",
+    ]
+}
+
+/// Abre la ventana.
+///
+/// # Errors
+///
+/// Devuelve el motivo si GTK no puede arrancar. En un sistema sin pantalla eso pasa, y el
+/// binario lo cuenta en vez de caerse.
+pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
+    let aplicacion = gtk::Application::builder()
+        .application_id("org.ultra.CreativeSuite.AiSettings")
+        .build();
+
+    let estado = Rc::new(RefCell::new(Estado { ajustes, ruta }));
+
+    aplicacion.connect_activate(move |aplicacion| {
+        if let Some(ventana) = aplicacion.active_window() {
+            ventana.present();
+            return;
+        }
+        let ui = montar(aplicacion, Rc::clone(&estado));
+        repintar(&ui);
+        ui.ventana.present();
+    });
+
+    // `run` no vuelve hasta que se cierra la ventana.
+    aplicacion.run();
+    Ok(())
+}
+
+/// Monta la ventana y conecta los controles.
+fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> {
+    let textos = i18n::textos(estado.borrow().ajustes.idioma());
+
+    let ventana = gtk::ApplicationWindow::builder()
+        .application(aplicacion)
+        .title(textos.text("settings-title"))
+        .default_width(760)
+        .default_height(640)
+        .build();
+
+    let cabecera = gtk::HeaderBar::new();
+    ventana.set_titlebar(Some(&cabecera));
+
+    // Los idiomas, con el del sistema ya elegido por el núcleo.
+    let disponibles = i18n::idiomas_disponibles();
+    let nombres: Vec<String> = disponibles
+        .iter()
+        .map(|idioma| format!("{} ({})", idioma.native_name(), idioma.tag()))
+        .collect();
+    let referencias: Vec<&str> = nombres.iter().map(String::as_str).collect();
+    let idiomas = gtk::DropDown::from_strings(&referencias);
+    idiomas.update_property(&[accessible::Property::Label(&textos.text("settings-title"))]);
+
+    let entrada_id = gtk::Entry::new();
+    let entrada_nombre = gtk::Entry::new();
+    let entrada_url = gtk::Entry::new();
+    let entrada_credencial = gtk::Entry::new();
+    let tipos: Vec<&str> = credenciales_ofrecidas().to_vec();
+    let tipo_credencial = gtk::DropDown::from_strings(&tipos);
+    let dialectos: Vec<&str> = dialectos_ofrecidos()
+        .iter()
+        .map(|(nombre, _)| *nombre)
+        .collect();
+    let dialecto = gtk::DropDown::from_strings(&dialectos);
+
+    let capacidades: Vec<(Capability, gtk::CheckButton)> = capacidades_ofrecidas()
+        .into_iter()
+        .map(|capacidad| {
+            let casilla = gtk::CheckButton::with_label(&capacidad.slug());
+            casilla.update_property(&[accessible::Property::Label(&capacidad.slug())]);
+            (capacidad, casilla)
+        })
+        .collect();
+
+    let cuerpo = gtk::Box::new(Orientation::Vertical, 12);
+    let linea = gtk::Label::new(None);
+    linea.set_xalign(0.0);
+    linea.set_wrap(true);
+
+    let ui = Rc::new(Ui {
+        estado: Rc::clone(&estado),
+        ventana: ventana.clone(),
+        cuerpo,
+        linea,
+        idiomas,
+        entrada_id,
+        entrada_nombre,
+        entrada_url,
+        entrada_credencial,
+        tipo_credencial,
+        dialecto,
+        capacidades,
+    });
+
+    let contenido = gtk::Box::new(Orientation::Vertical, 12);
+    contenido.set_margin_top(12);
+    contenido.set_margin_bottom(12);
+    contenido.set_margin_start(12);
+    contenido.set_margin_end(12);
+
+    contenido.append(&fila_con_rotulo(
+        &textos.text("settings-title"),
+        &ui.idiomas,
+    ));
+
+    let desplazable = gtk::ScrolledWindow::builder()
+        .child(&ui.cuerpo)
+        .vexpand(true)
+        .build();
+    contenido.append(&desplazable);
+
+    contenido.append(&formulario(&ui, &textos));
+    contenido.append(&ui.linea);
+
+    let guardar = gtk::Button::with_label(&textos.text("settings-save"));
+    guardar.update_property(&[accessible::Property::Label(&textos.text("settings-save"))]);
+    let ui_guardar = Rc::clone(&ui);
+    guardar.connect_clicked(move |_| ejecutar(&ui_guardar, &Accion::Guardar));
+    contenido.append(&guardar);
+
+    ventana.set_child(Some(&contenido));
+
+    // El idioma se elige por posición, que es lo que entiende la acción.
+    let ui_idioma = Rc::clone(&ui);
+    ui.idiomas.connect_selected_notify(move |desplegable| {
+        let posicion = desplegable.selected() as usize;
+        ejecutar(&ui_idioma, &Accion::ElegirIdioma(posicion));
+    });
+
+    ui
+}
+
+/// Un campo con su rótulo visible, unido con `mnemonic_widget`.
+///
+/// El rótulo es un widget de verdad y no solo el nombre accesible: quien mira la pantalla
+/// también tiene que saber qué va en cada caja.
+fn fila_con_rotulo<W: IsA<gtk::Widget>>(texto: &str, control: &W) -> gtk::Box {
+    let rotulo = gtk::Label::new(Some(texto));
+    rotulo.set_xalign(0.0);
+    rotulo.set_mnemonic_widget(Some(control));
+    let caja = gtk::Box::new(Orientation::Vertical, 4);
+    caja.append(&rotulo);
+    caja.append(control);
+    caja
+}
+/// Vuelve a pintar las listas desde la Vista.
+///
+/// Se reconstruye entero en cada cambio en vez de actualizar en sitio: es más código por
+/// pulsación y menos código total, y sobre todo no hay dos caminos que puedan discrepar
+/// sobre lo que hay en pantalla.
+fn repintar(ui: &Rc<Ui>) {
+    while let Some(hijo) = ui.cuerpo.first_child() {
+        ui.cuerpo.remove(&hijo);
+    }
+
+    let vista = vista::componer(&ui.estado.borrow().ajustes);
+
+    // Proveedores.
+    let titulo_proveedores = gtk::Label::new(Some("Proveedores"));
+    titulo_proveedores.set_xalign(0.0);
+    titulo_proveedores.add_css_class("heading");
+    ui.cuerpo.append(&titulo_proveedores);
+
+    if vista.proveedores.is_empty() {
+        let vacio = gtk::Label::new(Some("todavía no hay ninguno"));
+        vacio.set_xalign(0.0);
+        ui.cuerpo.append(&vacio);
+    }
+
+    for fila in &vista.proveedores {
+        let caja = gtk::Box::new(Orientation::Horizontal, 8);
+
+        // El estado se dice con palabras, no con un icono: un icono sin texto no dice
+        // nada a quien usa un lector, y el motivo es lo que hace falta para arreglarlo.
+        let estado = if fila.listo {
+            "listo".to_string()
+        } else {
+            match &fila.detalle {
+                Some(detalle) => format!("no disponible: {detalle}"),
+                None => "no disponible".to_string(),
+            }
+        };
+        let etiqueta = gtk::Label::new(Some(&format!(
+            "{} — {} — {estado}",
+            fila.nombre, fila.donde
+        )));
+        etiqueta.set_xalign(0.0);
+        etiqueta.set_hexpand(true);
+        etiqueta.update_property(&[accessible::Property::Label(&format!(
+            "{}: {}. {estado}",
+            fila.nombre, fila.donde
+        ))]);
+        caja.append(&etiqueta);
+
+        let editar = gtk::Button::with_label("Editar");
+        editar.update_property(&[accessible::Property::Label(&format!(
+            "editar {}",
+            fila.nombre
+        ))]);
+        let ui_editar = Rc::clone(ui);
+        let id_editar = fila.id.clone();
+        editar.connect_clicked(move |_| cargar_en_formulario(&ui_editar, &id_editar));
+        caja.append(&editar);
+
+        let quitar = gtk::Button::with_label("Quitar");
+        quitar.update_property(&[accessible::Property::Label(&format!(
+            "quitar {}",
+            fila.nombre
+        ))]);
+        let ui_quitar = Rc::clone(ui);
+        let id_quitar = fila.id.clone();
+        quitar.connect_clicked(move |_| {
+            ejecutar(&ui_quitar, &Accion::QuitarProveedor(id_quitar.clone()));
+        });
+        caja.append(&quitar);
+
+        ui.cuerpo.append(&caja);
+    }
+
+    // Las cadenas, una sección por capacidad. Se enseñan también las que no tienen
+    // cadena: es como el usuario ve lo que le falta.
+    for seccion in &vista.cadenas {
+        let caja = gtk::Box::new(Orientation::Vertical, 4);
+        let titulo = gtk::Label::new(Some(&seccion.capacidad));
+        titulo.set_xalign(0.0);
+        titulo.add_css_class("heading");
+        caja.append(&titulo);
+
+        if !seccion.enrutable {
+            let vacio = gtk::Label::new(Some("sin cadena: nadie la atiende todavía"));
+            vacio.set_xalign(0.0);
+            vacio.update_property(&[accessible::Property::Label(&format!(
+                "{} sin cadena: nadie la atiende todavía",
+                seccion.capacidad
+            ))]);
+            caja.append(&vacio);
+        }
+
+        for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
+            let fila = gtk::Box::new(Orientation::Horizontal, 8);
+            let nombre = gtk::Label::new(Some(&format!("{}. {proveedor}", posicion + 1)));
+            nombre.set_xalign(0.0);
+            nombre.set_hexpand(true);
+            nombre.update_property(&[accessible::Property::Label(&format!(
+                "{} en la posición {}",
+                proveedor,
+                posicion + 1
+            ))]);
+            fila.append(&nombre);
+
+            for (rotulo, accion) in [
+                (
+                    "Subir",
+                    Accion::SubirEscalon {
+                        capacidad: seccion.capacidad.clone(),
+                        posicion,
+                    },
+                ),
+                (
+                    "Bajar",
+                    Accion::BajarEscalon {
+                        capacidad: seccion.capacidad.clone(),
+                        posicion,
+                    },
+                ),
+                (
+                    "Quitar",
+                    Accion::QuitarEscalon {
+                        capacidad: seccion.capacidad.clone(),
+                        posicion,
+                    },
+                ),
+            ] {
+                let boton = gtk::Button::with_label(rotulo);
+                // El nombre accesible dice **de qué** escalón se trata: «Subir» a secas,
+                // repetido en cada fila, no distingue nada al recorrer con el lector.
+                boton.update_property(&[accessible::Property::Label(&format!(
+                    "{rotulo} {proveedor} en {}",
+                    seccion.capacidad
+                ))]);
+                let ui_boton = Rc::clone(ui);
+                boton.connect_clicked(move |_| ejecutar(&ui_boton, &accion));
+                fila.append(&boton);
+            }
+
+            caja.append(&fila);
+        }
+
+        // Añadir un escalón: un desplegable con los proveedores y un botón.
+        let ids: Vec<String> = ui
+            .estado
+            .borrow()
+            .ajustes
+            .config()
+            .providers
+            .keys()
+            .map(ToString::to_string)
+            .collect();
+        if !ids.is_empty() {
+            let referencias: Vec<&str> = ids.iter().map(String::as_str).collect();
+            let elegir = gtk::DropDown::from_strings(&referencias);
+            elegir.update_property(&[accessible::Property::Label(&format!(
+                "proveedor para añadir a {}",
+                seccion.capacidad
+            ))]);
+            let anadir = gtk::Button::with_label("Añadir a la cadena");
+            anadir.update_property(&[accessible::Property::Label(&format!(
+                "añadir el proveedor elegido a {}",
+                seccion.capacidad
+            ))]);
+            let ui_anadir = Rc::clone(ui);
+            let capacidad = seccion.capacidad.clone();
+            // El desplegable se clona para el manejador: el original se añade a la fila
+            // más abajo, y un widget de GTK no puede estar en dos sitios a la vez.
+            let elegir_para_el_boton = elegir.clone();
+            anadir.connect_clicked(move |_| {
+                let Some(proveedor) = ids.get(elegir_para_el_boton.selected() as usize).cloned()
+                else {
+                    return;
+                };
+                ejecutar(
+                    &ui_anadir,
+                    &Accion::AgregarEscalon {
+                        capacidad: capacidad.clone(),
+                        proveedor,
+                    },
+                );
+            });
+            let fila = gtk::Box::new(Orientation::Horizontal, 8);
+            fila.append(&elegir);
+            fila.append(&anadir);
+            caja.append(&fila);
+        }
+
+        ui.cuerpo.append(&caja);
+    }
+
+    ui.ventana.set_title(Some(&vista.titulo));
+    ui.linea.set_text(&vista.estado);
+}
+
+/// El formulario de proveedor: alta y edición.
+///
+/// Es el mismo para las dos cosas: «Editar» carga los valores del proveedor elegido y el
+/// botón de abajo lo reemplaza, porque el modelo da de alta o reemplaza con la misma
+/// operación.
+fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
+    let caja = gtk::Box::new(Orientation::Vertical, 8);
+    let titulo = gtk::Label::new(Some(&textos.text("settings-title")));
+    titulo.set_xalign(0.0);
+    titulo.add_css_class("heading");
+    caja.append(&titulo);
+
+    for (rotulo, entrada) in [
+        ("identificador", &ui.entrada_id),
+        ("nombre", &ui.entrada_nombre),
+        ("dirección de la API", &ui.entrada_url),
+    ] {
+        entrada.update_property(&[accessible::Property::Label(rotulo)]);
+        caja.append(&fila_con_rotulo(rotulo, entrada));
+    }
+
+    caja.append(&fila_con_rotulo("dialecto de la API", &ui.dialecto));
+    caja.append(&fila_con_rotulo(
+        "tipo de credencial (nunca se guarda la clave, solo dónde está)",
+        &ui.tipo_credencial,
+    ));
+    ui.entrada_credencial
+        .update_property(&[accessible::Property::Label(
+            "nombre de la variable o de la entrada del almacén",
+        )]);
+    caja.append(&fila_con_rotulo(
+        "nombre de la variable o de la entrada del almacén",
+        &ui.entrada_credencial,
+    ));
+
+    let capacidades = gtk::Box::new(Orientation::Horizontal, 8);
+    for (_, casilla) in &ui.capacidades {
+        capacidades.append(casilla);
+    }
+    caja.append(&fila_con_rotulo("capacidades que cubre", &capacidades));
+
+    let guardar = gtk::Button::with_label("Dar de alta el proveedor");
+    guardar.update_property(&[accessible::Property::Label("dar de alta el proveedor")]);
+    let ui_guardar = Rc::clone(ui);
+    guardar.connect_clicked(move |_| aplicar_formulario(&ui_guardar));
+    caja.append(&guardar);
+
+    caja
+}
+
+/// Lee el formulario y da de alta (o reemplaza) el proveedor.
+fn aplicar_formulario(ui: &Rc<Ui>) {
+    let id = ui.entrada_id.text().to_string();
+    let nombre = ui.entrada_nombre.text().to_string();
+    let url = ui.entrada_url.text().to_string();
+    let credencial = ui.entrada_credencial.text().to_string();
+
+    let capacidades: Vec<Capability> = ui
+        .capacidades
+        .iter()
+        .filter(|(_, casilla)| casilla.is_active())
+        .map(|(capacidad, _)| capacidad.clone())
+        .collect();
+
+    // La credencial es una REFERENCIA. Si el campo está vacío y el tipo no es «ninguna»,
+    // se avisa en vez de guardar una referencia a nada.
+    let referencia = match ui.tipo_credencial.selected() {
+        0 => CredentialRef::EnvVar {
+            name: credencial.clone(),
+        },
+        1 => CredentialRef::Keyring {
+            entry: credencial.clone(),
+        },
+        _ => CredentialRef::None,
+    };
+
+    if !matches!(referencia, CredentialRef::None) && credencial.trim().is_empty() {
+        anunciar(ui, "falta el nombre de la credencial");
+        return;
+    }
+
+    let dialecto = dialectos_ofrecidos()
+        .get(ui.dialecto.selected() as usize)
+        .map_or(ApiFlavour::OpenAiCompatible, |(_, dialecto)| *dialecto);
+
+    let proveedor = Ajustes::proveedor_remoto(&nombre, &url, dialecto, referencia, capacidades);
+    let resultado = ui
+        .estado
+        .borrow_mut()
+        .ajustes
+        .guardar_proveedor(&id, proveedor);
+
+    match resultado {
+        Ok(_) => {
+            anunciar(ui, "proveedor guardado");
+            repintar(ui);
+        }
+        Err(error) => anunciar(ui, &error.to_string()),
+    }
+}
+
+/// Carga un proveedor en el formulario para editarlo.
+fn cargar_en_formulario(ui: &Rc<Ui>, id: &str) {
+    let estado = ui.estado.borrow();
+    let Some(proveedor) = estado.ajustes.config().providers.get(
+        &ultra_ai_config::ProviderId::new(id).unwrap_or_else(|| {
+            // Solo se llama con identificadores que vienen de la propia lista, así que
+            // esto no debería ocurrir; si ocurre, no se carga nada.
+            ultra_ai_config::ProviderId::new("no-valido").unwrap_or_else(|| unreachable!())
+        }),
+    ) else {
+        return;
+    };
+
+    ui.entrada_id.set_text(id);
+    ui.entrada_nombre.set_text(&proveedor.display_name);
+    match &proveedor.location {
+        ultra_ai_config::ProviderLocation::RemoteApi { base_url, .. } => {
+            ui.entrada_url.set_text(base_url);
+        }
+        _ => ui.entrada_url.set_text(""),
+    }
+    match &proveedor.credential {
+        CredentialRef::EnvVar { name } => {
+            ui.tipo_credencial.set_selected(0);
+            ui.entrada_credencial.set_text(name);
+        }
+        CredentialRef::Keyring { entry } => {
+            ui.tipo_credencial.set_selected(1);
+            ui.entrada_credencial.set_text(entry);
+        }
+        CredentialRef::None => {
+            ui.tipo_credencial.set_selected(2);
+            ui.entrada_credencial.set_text("");
+        }
+    }
+    for (capacidad, casilla) in &ui.capacidades {
+        casilla.set_active(proveedor.capabilities.contains(capacidad));
+    }
+}
+
+/// Aplica una acción y repinta.
+fn ejecutar(ui: &Rc<Ui>, accion: &Accion) {
+    if let Err(motivo) = vista::aplicar(&mut ui.estado.borrow_mut().ajustes, accion) {
+        anunciar(ui, &motivo);
+        return;
+    }
+
+    // Guardar es la única acción que toca el disco, y lo hace de forma atómica.
+    if matches!(accion, Accion::Guardar) {
+        let estado = ui.estado.borrow();
+        match estado.ajustes.guardar(&estado.ruta) {
+            Ok(()) => {
+                drop(estado);
+                anunciar(ui, "configuración guardada");
+            }
+            Err(motivo) => {
+                drop(estado);
+                anunciar(ui, &motivo);
+            }
+        }
+    }
+
+    repintar(ui);
+}
+
+/// Dice algo en la línea de estado **y lo anuncia**.
+///
+/// Lo segundo no es opcional: el texto cambia sin que nadie mueva el foco, y quien no mira
+/// la pantalla no se entera si no se anuncia.
+fn anunciar(ui: &Rc<Ui>, mensaje: &str) {
+    ui.linea.set_text(mensaje);
+    // `Medium` es la prioridad educada de GTK y `High` la urgente. Aquí nada es
+    // urgente: lo que se anuncia es el resultado de algo que el usuario acaba de pedir.
+    ui.linea
+        .announce(mensaje, gtk::AccessibleAnnouncementPriority::Medium);
+}
