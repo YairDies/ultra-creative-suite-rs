@@ -1,0 +1,132 @@
+# Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Tamil (ta).
+# Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
+# Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
+# El tamil no marca el plural tras un numeral, así que las dos ramas dicen lo mismo; se conserva
+# la estructura para que todos los idiomas tengan los mismos mensajes.
+
+app-name = Ultra Captions
+app-description = அணுகக்கூடிய வசன வரி தொகுப்பான்; உள்ளூர் Whisper கொண்ட தானியங்கி படியெடுப்பையும் விசைப்பலகையிலிருந்து நேரம் அமைப்பதையும் இணைக்கிறது. Ultra அணுகக்கூடிய மென்பொருள் குடும்பத்தின் ஒரு பகுதி.
+
+status-ready = தயார்.
+status-loaded = ஏற்றப்பட்டது: { $file }
+status-mark-start = { $time } இல் தொடக்கம் குறிக்கப்பட்டது.
+status-mark-end = { $time } இல் முடிவு குறிக்கப்பட்டது.
+status-transcribing = Whisper மூலம் படியெடுக்கப்படுகிறது — நீண்ட கோப்புகளில் நேரம் ஆகலாம்…
+status-transcription-failed = படியெடுப்பு தோல்வியடைந்தது: { $error }
+
+status-transcription-done = { $count ->
+    [one] படியெடுப்பு முடிந்தது: { $count_text } வரி. நேரங்களைச் சரிபார்த்து தேவைப்பட்டால் சரிசெய்யவும்.
+   *[other] படியெடுப்பு முடிந்தது: { $count_text } வரி. நேரங்களைச் சரிபார்த்து தேவைப்பட்டால் சரிசெய்யவும்.
+}
+
+status-imported = { $count ->
+    [one] { $file } இலிருந்து { $count_text } வரி இறக்குமதி செய்யப்பட்டது.
+   *[other] { $file } இலிருந்து { $count_text } வரி இறக்குமதி செய்யப்பட்டது.
+}
+
+status-exported = { $count ->
+    [one] { $file } க்கு { $count_text } வரி ஏற்றுமதி செய்யப்பட்டது.
+   *[other] { $file } க்கு { $count_text } வரி ஏற்றுமதி செய்யப்பட்டது.
+}
+
+error-whisper-not-found = Whisper கிடைக்கவில்லை. இதன்மூலம் நிறுவவும்: pip install openai-whisper (Python மற்றும் ffmpeg தேவை).
+error-whisper-start = Whisper செயல்முறையைத் தொடங்க முடியவில்லை.
+error-whisper-no-output = Whisper முடிந்தது, ஆனால் .srt கோப்பு உருவாக்கப்படவில்லை.
+error-open-media = கோப்பைத் திறக்க முடியவில்லை: { $error }
+
+toolbar-open-media = ஊடகத்தைத் திற...
+toolbar-open-media-help = ஊடகக் கோப்பைத் திற
+toolbar-transcribe = Whisper மூலம் படியெடு
+toolbar-transcribe-help = Whisper மூலம் ஊடகத்தைப் படியெடு
+toolbar-import-srt = .srt இறக்குமதி
+toolbar-import-srt-help = SRT கோப்பை இறக்குமதி செய்
+toolbar-export-srt = .srt ஏற்றுமதி
+toolbar-export-srt-help = SRT கோப்பை ஏற்றுமதி செய்
+toolbar-new-line = புதிய வரி (Ctrl+N)
+toolbar-new-line-help = புதிய வசன வரியைச் சேர்
+toolbar-delete-line = வரியை நீக்கு
+toolbar-delete-line-help = தேர்ந்தெடுத்த வசன வரியை நீக்கு
+
+list-captions = வசன வரிகள்
+column-start = தொடக்கம்
+column-end = முடிவு
+column-text = உரை
+
+caption-row-label = { $start } முதல் { $end } வரை: { $text }
+
+detail-selected-line = தேர்ந்தெடுத்த வரி
+detail-text-label = உரை:
+detail-text-help = தேர்ந்தெடுத்த வரியின் வசன உரை
+detail-start-label = தொடக்கம்:
+detail-end-label = முடிவு:
+
+mark-start = தற்போதைய இடத்தில் தொடக்கத்தைக் குறி ( [ )
+mark-start-help = தற்போதைய இயக்க நிலையில் தொடக்க நேரத்தைக் குறி
+mark-end = தற்போதைய இடத்தில் முடிவைக் குறி ( ] )
+mark-end-help = தற்போதைய இயக்க நிலையில் முடிவு நேரத்தைக் குறி
+
+play-pause = இயக்கு / இடைநிறுத்து (இடைவெளி)
+play-pause-help = இயக்கு அல்லது இடைநிறுத்து
+playback-position = இயக்க நிலை
+
+dialog-filter-media = ஊடகக் கோப்புகள்
+dialog-filter-srt = SubRip வசன வரிகள்
+dialog-filter-all = அனைத்து கோப்புகள்
+
+about = பற்றி
+about-window-title = Ultra Captions பற்றி
+about-close = பற்றி சாளரத்தை மூடு
+close = மூடு
+about-created-by = உருவாக்கியவர்: Demir Ajvazi
+about-version = பதிப்பு 0.1 (ஆரம்ப வடிவம்)
+about-description = அணுகக்கூடிய வசன வரி தொகுப்பான்: Whisper மூலம் தானியங்கி படியெடுப்பு மற்றும் விசைப்பலகையிலிருந்து நேர அமைப்பு. Ultra அணுகக்கூடிய நிரல்கள் குடும்பத்தின் ஒரு பகுதி.
+about-copyright = © 2026 Demir Ajvazi
+about-license = உரிமம்: GPL-3.0
+
+language-announce = மொழி: { $language }
+language-switch = இடைமுகத்தை { $language } க்கு மாற்று
+status-label = நிலை
+
+support-title = இந்த திட்டத்தை எப்படி ஆதரிக்கலாம்
+support-open-kofi = Ko-fi திற
+support-open-sponsors = GitHub Sponsors திற
+support-copy-account = வங்கிக் கணக்கு எண்ணை நகலெடு
+support-intro = { $app } இலவசம், இலவசமாகவே இருக்கும். அது உங்களுக்கு உதவினால், வளர்ச்சியை ஆதரிக்க விரும்பினால், மூன்று வழிகள் உள்ளன. உங்கள் ஆதரவு முழு Ultra குடும்பத்திற்கும் செல்கிறது, இந்த நிரலுக்கு மட்டுமல்ல.
+support-kofi = 1. KO-FI இல் அட்டை மூலம் (கணக்கு தேவையில்லை — எளிதானது)
+    https://ko-fi.com/ultracreativesuite
+    Ko-fi திற என்பதை அழுத்தி, தொகையை உள்ளிட்டு, Donate அழுத்தி, உங்கள் அட்டையில் (Visa அல்லது Mastercard, கடன் அல்லது பற்று) அல்லது PayPal மூலம் செலுத்துங்கள். கணக்கு தேவையில்லை.
+support-sponsors = 2. GITHUB SPONSORS (மாதம் அல்லது ஒருமுறை)
+    https://github.com/sponsors/demirajvazi10-max
+    GitHub கணக்கு உள்ளவர்களுக்கு (அல்லது தொடங்க விரும்புவோருக்கு — இலவசம்). சாதாரண அட்டையில் பணம் செலுத்தப்படும், PayPal தேவையில்லை. GitHub Sponsors திற என்பதை அழுத்தி, உள்நுழைந்து, மாதத் தொகை அல்லது ஒருமுறை பணம் தேர்ந்தெடுத்து, அட்டை விவரங்களை உள்ளிட்டு உறுதிப்படுத்துங்கள் (வங்கி அதன் செயலியில் அல்லது SMS குறியீட்டில் உறுதிப்படுத்தல் கேட்கலாம்). மாத ஆதரவை GitHub அமைப்புகளில் எப்போது வேண்டுமானாலும் நிறுத்தலாம் (Settings > Billing and licensing).
+support-bank = 3. செர்பியாவிலிருந்து வங்கிப் பணப்பரிமாற்றம்
+    பெறுநர்: Demir Ajvazi
+    கணக்கு: 265-0000006185877-28
+    வங்கி: Raiffeisen banka
+    நோக்கம்: Donation for Ultra apps
+    உள்நாட்டு பணப்பரிமாற்றங்களுக்கு; சர்வதேச (SWIFT) பரிமாற்றங்களில் கட்டணம் சிறிய நன்கொடையை விட அதிகமாக இருக்கும், எனவே வெளிநாட்டிலிருந்து Ko-fi சிறந்த தேர்வு.
+support-thanks = இலவசமாகவும் உதவலாம்: நிரலைப் பற்றி மற்றவர்களிடம் சொல்லுங்கள், சிக்கல்களைத் தெரிவியுங்கள், அல்லது GitHub இல் திட்டத்திற்கு நட்சத்திரம் கொடுங்கள். நன்றி!
+status-account-copied = கணக்கு எண் நகலெடுக்கப்பட்டது: { $account }
+
+settings-title = AI வழங்குநர்கள்
+settings-base-url = அடிப்படை URL
+settings-api-key = API விசை
+settings-model = மாதிரி
+settings-provider-local-whisper = உள்ளூர் Whisper (விசை தேவையில்லை)
+settings-save = அமைப்புகளைச் சேமி
+settings-hint = உள்ளூர் Whisper பயன்படுத்த முகவரியை காலியாக விடுங்கள்.
+status-settings-saved = அமைப்புகள் சேமிக்கப்பட்டன.
+status-line-count = { $count ->
+    [one] { $count_text } வசன வரி
+   *[other] { $count_text } வசன வரி
+}
+error-missing-key = தொலை வழங்குநருக்கு API விசை தேவை.
+error-settings = அமைப்புகளைச் சேமிக்க முடியவில்லை: { $error }
+error-no-media = எந்த ஊடகக் கோப்பும் திறக்கப்படவில்லை.
+
+media-info = { $file } இன் ஊடகத் தகவல்
+media-duration = கால அளவு: { $duration }
+media-no-duration = கால அளவு: தெரியவில்லை
+media-audio = ஒலி: { $rate } Hz இல் { $channels } சேனல்
+media-no-audio = ஒலித் தடம் இல்லை
+media-has-video = ஒளித் தடம்: உள்ளது
+media-no-video = ஒளித் தடம்: இல்லை
