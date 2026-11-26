@@ -19,8 +19,6 @@
 #[cfg(test)]
 pub(crate) const CODIGOS: [&str; 76] = [
     "en-US",
-    "es",
-    "sr-Latn",
     "af",
     "sq",
     "am",
@@ -81,8 +79,10 @@ pub(crate) const CODIGOS: [&str; 76] = [
     "ru",
     "gd",
     "sr-Cyrl",
+    "sr-Latn",
     "sk",
     "sl",
+    "es",
     "sw",
     "sv",
     "ta",
@@ -103,8 +103,6 @@ pub(crate) const CODIGOS: [&str; 76] = [
 pub(crate) fn recurso(etiqueta: &str) -> Option<&'static str> {
     match etiqueta {
         "en-US" => Some(include_str!("../i18n/en-US.ftl")),
-        "es" => Some(include_str!("../i18n/es.ftl")),
-        "sr-Latn" => Some(include_str!("../i18n/sr-Latn.ftl")),
         "af" => Some(include_str!("../i18n/af.ftl")),
         "sq" => Some(include_str!("../i18n/sq.ftl")),
         "am" => Some(include_str!("../i18n/am.ftl")),
@@ -165,8 +163,10 @@ pub(crate) fn recurso(etiqueta: &str) -> Option<&'static str> {
         "ru" => Some(include_str!("../i18n/ru.ftl")),
         "gd" => Some(include_str!("../i18n/gd.ftl")),
         "sr-Cyrl" => Some(include_str!("../i18n/sr-Cyrl.ftl")),
+        "sr-Latn" => Some(include_str!("../i18n/sr-Latn.ftl")),
         "sk" => Some(include_str!("../i18n/sk.ftl")),
         "sl" => Some(include_str!("../i18n/sl.ftl")),
+        "es" => Some(include_str!("../i18n/es.ftl")),
         "sw" => Some(include_str!("../i18n/sw.ftl")),
         "sv" => Some(include_str!("../i18n/sv.ftl")),
         "ta" => Some(include_str!("../i18n/ta.ftl")),

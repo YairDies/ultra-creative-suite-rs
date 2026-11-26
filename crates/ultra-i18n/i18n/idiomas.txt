@@ -5,9 +5,13 @@
 #   código nuestro | código del traductor | nombre en inglés | nombre en su idioma
 #
 # No hay idiomas de derecha a izquierda: se quitaron a propósito.
+#
+# El orden de las líneas es el que usa la aplicación, y no es alfabético por el código:
+# el inglés va primero por ser el idioma de origen al que se recurre, y el resto va
+# alfabético por el NOMBRE EN INGLÉS, que es la única clave que ordena igual a 76 idiomas
+# escritos en alfabetos distintos. El selector busca por el nombre NATIVO, no por este:
+# ver docs/idiomas.md.
 en-US|en|English|English
-es|es|Spanish|Español
-sr-Latn|sr-Latn|Serbian (Latin)|Srpski (latinica)
 af|af|Afrikaans|Afrikaans
 sq|sq|Albanian|Shqip
 am|am|Amharic|አማርኛ
@@ -68,8 +72,10 @@ ro|ro|Romanian|Română
 ru|ru|Russian|Русский
 gd|gd|Scottish Gaelic|Gàidhlig
 sr-Cyrl|sr|Serbian (Cyrillic)|Српски (ћирилица)
+sr-Latn|sr-Latn|Serbian (Latin)|Srpski (latinica)
 sk|sk|Slovak|Slovenčina
 sl|sl|Slovenian|Slovenščina
+es|es|Spanish|Español
 sw|sw|Swahili|Kiswahili
 sv|sv|Swedish|Svenska
 ta|ta|Tamil|தமிழ்

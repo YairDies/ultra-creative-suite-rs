@@ -242,17 +242,39 @@ y el plural se completó con sus formas propias en `ru`, `pl`, `uk`, `cs`, `sk`,
 orden, con los 25 marcadores intactos. Los dos que faltan, `chr` y `qu`, no están por decisión, no
 por olvido, y el motivo está escrito arriba.
 
-Queda una limpieza menor para el día que se dé la lista por cerrada: `Language::ALL` y el ciclo de
-tres idiomas del botón siguen siendo los de antes, y el selector debería alimentarse solo del
-registro. El idioma del sistema, en cambio, ya se negocia contra el registro entero.
+Esa limpieza ya está hecha: `Language::ALL` —la constante de tres— desapareció, el ciclo del botón
+y el idioma del sistema recorren el registro entero, y las cuatro pruebas que decían «los tres
+idiomas» recorren ahora los 74. El detalle está en el commit del arreglo, no aquí.
 
-El selector de la ventana de Windows es un `ComboBox` de WinUI con los nombres de los
-idiomas. Su **búsqueda por teclado** (`IsTextSearchEnabled`, activada por defecto) salta al
-idioma que empieza por lo que se teclee, y por eso sirve para los nombres escritos en
-**alfabeto latino**; con un teclado latino no encuentra «日本語» ni «Русский», y eso no es un
-fallo que se pueda arreglar desde aquí. La vía principal, y la que hay que anunciar como tal,
-son las **flechas** y el lector de pantalla: el control expone su valor (el idioma puesto) y
-`scripts/verificar-accesibilidad.ps1` lo comprueba.
+### El orden de la lista
+
+**El inglés va primero, por ser el idioma de origen al que se recurre cuando falta una
+traducción; el resto va alfabético por el nombre en inglés.**
+
+Se ordena por el nombre en inglés y no por el código ni por el nombre nativo porque es la única
+clave que ordena igual a 76 idiomas escritos en alfabetos distintos: alfabetizar «Русский» junto a
+«日本語» y «አማርኛ» necesita saber leerlos, y ordenar por código daría una lista que nadie reconoce
+(que «zh-CN» caiga junto a «cy» no le dice nada a quien busca «Chinese»). El nombre inglés es el
+criterio que un traductor, un revisor o quien informa de un fallo usa para encontrar un idioma,
+aunque no lo hable.
+
+Las 76 filas de `idiomas.txt` llevan ese orden, incluidas `chr` y `qu`, que no tienen fichero: el
+registro documenta los 76 y el selector enseña solo los traducidos, así que una fila sin `.ftl`
+ocupa su sitio sin aparecer en la lista.
+
+### El selector de la ventana de Windows
+
+Es un `ComboBox` de WinUI. Sus elementos son los nombres **nativos** («Español», «Русский»,
+«ᏣᎳᎩ»), no los ingleses: es lo que oye el lector al llegar, y es también lo que busca la búsqueda
+por teclado. Quien busque «Spanish» no lo encontrará —en la lista pone «Español»—, y eso es
+deliberado: un serbio debe encontrar «Srpski», y el inglés ya va primero para ser el fallback.
+
+Su **búsqueda por teclado** (`IsTextSearchEnabled`, activada por defecto en WinUI desde Windows 10
+1607, y que este código no desactiva) salta al idioma que empieza por lo que se teclee, y por eso
+sirve para los nombres escritos en **alfabeto latino**; con un teclado latino no encuentra «日本語»
+ni «Русский», y eso no es un fallo que se pueda arreglar desde aquí. La vía principal, y la que hay
+que anunciar como tal, son las **flechas** y el lector de pantalla: el control expone su valor (el
+idioma puesto) y `scripts/verificar-accesibilidad.ps1` lo comprueba.
 
 Y el selector ofrece **solo los idiomas que ya tienen `.ftl`** (`Language::available`), no
 los 76 de la lista: un idioma sin traducir aparecería con su nombre y hablaría en inglés,
