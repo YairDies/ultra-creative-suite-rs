@@ -24,6 +24,15 @@ impl ProviderId {
         if limpio.is_empty() {
             return None;
         }
+        // Mismo juego de caracteres que el identificador de una aplicación: este nombre
+        // va en el fichero de configuración, en los mensajes de error y en la línea de
+        // órdenes, y un espacio en medio lo vuelve inservible para las tres cosas.
+        let valido = limpio
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-');
+        if !valido {
+            return None;
+        }
         Some(Self(limpio.to_string()))
     }
 
@@ -193,6 +202,16 @@ mod pruebas {
     fn un_identificador_en_blanco_no_vale() {
         assert!(ProviderId::new("  ").is_none());
         assert!(ProviderId::new("").is_none());
+    }
+
+    #[test]
+    fn un_identificador_con_espacios_o_barras_no_vale() {
+        // Va en el fichero de configuración, en los mensajes y en la línea de órdenes: un
+        // espacio en medio lo rompe para las tres.
+        assert!(ProviderId::new("con espacios").is_none());
+        assert!(ProviderId::new("con/barras").is_none());
+        assert!(ProviderId::new("groq-principal").is_some());
+        assert!(ProviderId::new("modal.europa").is_some());
         assert_eq!(
             ProviderId::new(" groq ").map(|p| p.as_str().to_string()),
             Some("groq".to_string())

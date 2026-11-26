@@ -66,6 +66,49 @@ impl Capability {
             Self::Embeddings => "embeddings".to_string(),
         }
     }
+
+    /// El camino de vuelta: de un nombre a la capacidad.
+    ///
+    /// Hace falta porque el nombre es lo que viaja por el canal: quien pregunta desde
+    /// otro proceso no puede mandar un enumerado de Rust. Devuelve `None` si el
+    /// nombre no es de este contrato, que es lo que permite contestar «no conozco esa
+    /// capacidad» en vez de adivinar.
+    #[must_use]
+    pub fn from_slug(nombre: &str) -> Option<Self> {
+        let nombre = nombre.trim();
+        if let Some(minutos) = nombre.strip_prefix("video-understanding+") {
+            let minutos = minutos.strip_suffix('m')?;
+            return minutos
+                .parse()
+                .ok()
+                .map(|max_minutes| Self::VideoUnderstanding {
+                    max_minutes: Some(max_minutes),
+                });
+        }
+
+        match nombre {
+            "speech-to-text" => Some(Self::SpeechToText {
+                timestamps: TimestampNeed::None,
+            }),
+            "speech-to-text+segment" => Some(Self::SpeechToText {
+                timestamps: TimestampNeed::Segment,
+            }),
+            "speech-to-text+word" => Some(Self::SpeechToText {
+                timestamps: TimestampNeed::Word,
+            }),
+            "text-to-speech" => Some(Self::TextToSpeech {
+                voice_cloning: false,
+            }),
+            "text-to-speech+cloning" => Some(Self::TextToSpeech {
+                voice_cloning: true,
+            }),
+            "image-understanding" => Some(Self::ImageUnderstanding),
+            "video-understanding" => Some(Self::VideoUnderstanding { max_minutes: None }),
+            "text-generation" => Some(Self::TextGeneration),
+            "embeddings" => Some(Self::Embeddings),
+            _ => None,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -95,5 +138,50 @@ mod pruebas {
         };
         assert_ne!(libre, corto);
         assert_eq!(corto.slug(), "video-understanding+5m");
+    }
+
+    #[test]
+    fn el_nombre_va_y_vuelve_sin_perder_nada() {
+        // Es lo que viaja por el canal: si esto no cuadra, una aplicación pediría una
+        // capacidad y le contestarían sobre otra.
+        let todas = [
+            Capability::SpeechToText {
+                timestamps: TimestampNeed::None,
+            },
+            Capability::SpeechToText {
+                timestamps: TimestampNeed::Segment,
+            },
+            Capability::SpeechToText {
+                timestamps: TimestampNeed::Word,
+            },
+            Capability::TextToSpeech {
+                voice_cloning: false,
+            },
+            Capability::TextToSpeech {
+                voice_cloning: true,
+            },
+            Capability::ImageUnderstanding,
+            Capability::VideoUnderstanding { max_minutes: None },
+            Capability::VideoUnderstanding {
+                max_minutes: Some(5),
+            },
+            Capability::TextGeneration,
+            Capability::Embeddings,
+        ];
+        for capacidad in todas {
+            let nombre = capacidad.slug();
+            assert_eq!(
+                Capability::from_slug(&nombre),
+                Some(capacidad.clone()),
+                "no volvió la misma capacidad para {nombre}"
+            );
+        }
+    }
+
+    #[test]
+    fn un_nombre_desconocido_no_se_adivina() {
+        // «Otra cosa» no es una capacidad nuestra, y decirlo es mejor que inventarla.
+        assert_eq!(Capability::from_slug("traducir-a-marte"), None);
+        assert_eq!(Capability::from_slug("video-understanding+mucho"), None);
     }
 }

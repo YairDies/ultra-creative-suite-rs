@@ -1,41 +1,42 @@
-//! El servicio central: lee la configuración, abre los canales y monta la bandeja.
+//! El servicio central: lee la configuración, abre los canales y atiende.
 //!
-//! Este esqueleto hace el **montaje completo y real** y cuenta lo que consiguió. Lo que
-//! falta es el bucle que atiende peticiones: es el siguiente paso, y se deja fuera a
-//! propósito para no escribir un servidor antes de haber comprobado que las piezas se
-//! montan.
-//!
-//! Dos reglas que sí están tomadas y no se negocian:
+//! Dos reglas que no se negocian, y que son la diferencia entre un servicio y un
+//! programa de escritorio:
 //!
 //! * **Un fallo de bandeja no impide arrancar.** En un servidor no hay escritorio, y el
 //!   servicio tiene que funcionar igual.
 //! * **Un fallo de proveedor tampoco.** Una clave que falta se cuenta y se sigue: un
 //!   daemon que se niega a arrancar por una credencial deja a las ocho aplicaciones sin
 //!   servicio por un problema de una.
+//!
+//! Con `--una-vez` monta todo, lo cuenta y sale; sin él, se queda sirviendo.
 use std::process::ExitCode;
+use std::sync::Arc;
+use std::thread;
+use ultra_ai_bus::channel_plan;
 use ultra_ai_bus::native::Server;
-use ultra_ai_bus::{BusError, channel_plan};
 use ultra_ai_config::SuiteConfig;
-use ultra_ai_providers::prepare;
+use ultra_ai_daemon::{ServiceState, preparar_proveedores, servir};
+use ultra_ai_providers::SinAdaptador;
 use ultra_ai_tray::{TrayMenu, TrayUnavailable, attach};
 /// Dónde se busca la configuración si no se dice otra cosa.
 const CONFIG_POR_DEFECTO: &str = "ultra-ai.toml";
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let ruta = args
-        .iter()
-        .position(|a| a == "--config")
-        .and_then(|i| args.get(i + 1))
-        .map_or_else(|| CONFIG_POR_DEFECTO.to_string(), Clone::clone);
+    let valor_de = |bandera: &str| -> Option<String> {
+        args.iter()
+            .position(|a| a == bandera)
+            .and_then(|i| args.get(i + 1))
+            .cloned()
+    };
+    let ruta = valor_de("--config").unwrap_or_else(|| CONFIG_POR_DEFECTO.to_string());
+    let una_vez = args.iter().any(|a| a == "--una-vez");
     println!("ultra-ai-daemon: configuración en {ruta}");
-    let texto = match std::fs::read_to_string(&ruta) {
-        Ok(texto) => texto,
-        Err(error) => {
-            // Un daemon sin configuración no tiene nada que servir, y eso sí es un error
-            // de arranque: sin cadenas no hay ninguna capacidad que cubrir.
-            eprintln!("no se pudo leer la configuración: {error}");
-            return ExitCode::FAILURE;
-        }
+    let Ok(texto) = std::fs::read_to_string(&ruta) else {
+        // Sin configuración no hay ninguna capacidad que cubrir, y eso sí es un error de
+        // arranque.
+        eprintln!("no se pudo leer la configuración: {ruta}");
+        return ExitCode::FAILURE;
     };
     let config = match SuiteConfig::from_toml(&texto) {
         Ok(config) => config,
@@ -45,8 +46,8 @@ fn main() -> ExitCode {
         }
     };
     if let Err(error) = config.validate() {
-        // Esto sí es un error de arranque: una cadena mal puesta serviría peticiones a
-        // un proveedor que no puede atenderlas, y el usuario vería fallos sin causa.
+        // Esto sí: una cadena mal puesta serviría peticiones a un proveedor que no puede
+        // atenderlas, y el usuario vería fallos sin causa.
         eprintln!("la configuración no se sostiene: {error}");
         return ExitCode::FAILURE;
     }
@@ -56,35 +57,31 @@ fn main() -> ExitCode {
         config.chains.len(),
         config.apps.len()
     );
-    match prepare(&config) {
-        Ok(listos) => println!("proveedores preparados: {}", listos.len()),
+    match preparar_proveedores(&config) {
+        Ok(listos) => println!("proveedores preparados: {listos}"),
         Err(error) => {
-            // Se cuenta y se sigue: ver la regla de arriba.
             eprintln!("aviso: {error}");
             eprintln!("aviso: el servicio arranca sin ese proveedor");
         }
     }
-    let mut abiertos = 0usize;
     // El transporte por defecto es el nativo del sistema (named pipes en Windows,
-    // sockets de dominio Unix en Linux), no la memoria compartida: ver el aviso de
-    // `ultra-ai-bus`.
+    // sockets de dominio Unix en Linux).
     let mut servidores = Vec::new();
     for canal in channel_plan(&config) {
         match Server::bind(&canal) {
             Ok(servidor) => {
                 println!("canal abierto: {}", servidor.name());
                 servidores.push(servidor);
-                abiertos += 1;
             }
-            Err(BusError::NotYetAvailable { canal }) => {
-                println!("canal pendiente: {canal} (la aplicación aún no ha arrancado)");
-            }
-            Err(error) => {
-                eprintln!("aviso: {error}");
-            }
+            Err(error) => eprintln!("aviso: {error}"),
         }
     }
-    println!("canales abiertos: {abiertos}");
+    println!("canales abiertos: {}", servidores.len());
+    // Sin adaptador de proveedor conectado todavía: pedir una inferencia devolverá un
+    // error limpio con los intentos que se hicieron, que es la verdad.
+    let ajustes = Arc::new(abrir_ajustes);
+    let state = Arc::new(ServiceState::new(config, ajustes, Arc::new(SinAdaptador)));
+    println!("revisión de la configuración: {}", state.revision());
     let menu = TrayMenu {
         settings_label: "Configuración".to_string(),
         quit_label: "Salir".to_string(),
@@ -97,9 +94,58 @@ fn main() -> ExitCode {
             println!("sin bandeja: {detalle}");
         }
     }
-    // `TODO(servicio)` El bucle que atiende peticiones por los canales abiertos:
-    // resolver la capacidad, recorrer la cadena con `ultra_ai_router::route` y devolver
-    // la respuesta. Hasta que exista, el servicio monta, comprueba y sale.
-    println!("montaje terminado; el bucle de peticiones es el paso siguiente");
+    if una_vez {
+        println!("montaje terminado (--una-vez: no se queda sirviendo)");
+        return ExitCode::SUCCESS;
+    }
+    if servidores.is_empty() {
+        eprintln!("no hay ningún canal que atender: revisa el catálogo de aplicaciones");
+        return ExitCode::FAILURE;
+    }
+    // Un hilo por canal, y el principal espera: así una aplicación que habla mucho no
+    // deja sin servicio a las demás.
+    let mut hilos = Vec::new();
+    for servidor in servidores {
+        let state = Arc::clone(&state);
+        let nombre = servidor.name().to_string();
+        hilos.push(thread::spawn(move || {
+            if let Err(error) = servir(servidor, state) {
+                eprintln!("el canal {nombre} se cerró: {error}");
+            }
+        }));
+    }
+    println!("sirviendo; pulsa Ctrl+C para parar");
+    for hilo in hilos {
+        let _ = hilo.join();
+    }
     ExitCode::SUCCESS
+}
+
+/// Abre la interfaz de ajustes en un proceso aparte.
+///
+/// El servicio **no** lleva interfaz: la interfaz es otro programa, y por eso esto se
+/// limita a lanzarlo. Que no esté instalado no es un fallo del servicio, y se dice tal
+/// cual.
+fn abrir_ajustes() -> Result<String, String> {
+    let exe = if cfg!(windows) {
+        "ultra-ai-settings.exe"
+    } else {
+        "ultra-ai-settings"
+    };
+    // Se busca junto al propio daemon antes que en el PATH: en una instalación portátil
+    // no hay PATH que valga.
+    let candidato = std::env::current_exe()
+        .ok()
+        .and_then(|ruta| ruta.parent().map(|dir| dir.join(exe)))
+        .filter(|ruta| ruta.exists());
+
+    let programa = match candidato {
+        Some(ruta) => ruta,
+        None => std::path::PathBuf::from(exe),
+    };
+
+    std::process::Command::new(&programa)
+        .spawn()
+        .map(|_| programa.display().to_string())
+        .map_err(|error| format!("{}: {error}", programa.display()))
 }

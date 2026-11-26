@@ -5,6 +5,7 @@ members = [
     # Servicio central de configuración y enrutado de IA: el daemon y su consola.
     "apps/ultra-ai-ctl",
     "apps/ultra-ai-daemon",
+    "apps/ultra-ai-settings",
     "crates/ultra-ai",
     # Librerías del servicio central. La regla que lo mantiene desacoplado: las
     # aplicaciones de la suite dependen de `ultra-ai-proto` (el contrato) y, si

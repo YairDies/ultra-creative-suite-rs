@@ -2994,10 +2994,14 @@ dependencies = [
 name = "ultra-ai-daemon"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "ultra-ai-bus",
  "ultra-ai-config",
+ "ultra-ai-proto",
  "ultra-ai-providers",
  "ultra-ai-router",
+ "ultra-ai-secrets",
  "ultra-ai-tray",
 ]
 
@@ -3047,6 +3051,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultra-ai-settings"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.21",
+ "toml 0.9.12+spec-1.1.0",
+ "ultra-ai-config",
+ "ultra-i18n",
+]
+
+[[package]]
 name = "ultra-ai-tray"
 version = "0.1.0"
 dependencies = [
@@ -3058,8 +3072,12 @@ dependencies = [
 name = "ultra-captions"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "ultra-a11y",
  "ultra-ai",
+ "ultra-ai-bus",
+ "ultra-ai-config",
+ "ultra-ai-proto",
  "ultra-core",
  "ultra-i18n",
  "ultra-media",

@@ -9,6 +9,10 @@
 //!
 //! No es la aplicación: es el andamio sobre el que se montará la interfaz.
 
+// El servicio central de IA: la aplicación le pregunta qué proveedor la atiende, en vez
+// de tener proveedores y claves propias.
+mod servicio;
+
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use ultra_core as core;
@@ -20,7 +24,8 @@ Ultra Captions RS
 Uso:
   ultra-captions [--lang <código>] srt roundtrip <entrada.srt> <salida.srt>
   ultra-captions [--lang <código>] probe <archivo de medios>
-  ultra-captions [--lang <código>] providers
+  ultra-captions [--lang <código>] servicio
+  ultra-captions [--lang <código>] ajustes
   ultra-captions [--lang <código>] a11y
   ultra-captions [--lang <código>] lang list
   ultra-captions [--lang <código>] lang show <código>
@@ -80,7 +85,8 @@ fn main() -> ExitCode {
     match rest.split_first() {
         Some((command, args)) if command == "srt" => run_srt(&translator, args),
         Some((command, args)) if command == "probe" => run_probe(&translator, args),
-        Some((command, _)) if command == "providers" => run_providers(),
+        Some((command, _)) if command == "servicio" => run_servicio(),
+        Some((command, _)) if command == "ajustes" => run_ajustes(),
         Some((command, _)) if command == "a11y" => run_a11y(),
         Some((command, args)) if command == "lang" => run_lang(args),
         Some((command, _)) if matches!(command.as_str(), "help" | "--help" | "-h") => {
@@ -144,7 +150,7 @@ fn split_bare_file(
         return Ok((already, rest));
     }
 
-    const ORDENES: [&str; 5] = ["srt", "probe", "providers", "a11y", "lang"];
+    const ORDENES: [&str; 6] = ["srt", "probe", "servicio", "ajustes", "a11y", "lang"];
     if ORDENES.contains(&candidato.as_str()) {
         return Ok((already, rest));
     }
@@ -324,37 +330,55 @@ fn run_probe(translator: &Translator, args: &[String]) -> ExitCode {
 
 /// Muestra los proveedores disponibles y cómo quedan configurados.
 ///
-/// Es un diagnóstico: sirve para comprobar de un vistazo qué dirección y qué
-/// modelos hay puestos, sin abrir la interfaz y **sin enseñar ninguna clave**,
-/// que no vive aquí sino en el almacén del sistema.
-fn run_providers() -> ExitCode {
-    println!("proveedores:");
-    for kind in ultra_ai::ProviderKind::ALL {
-        let config = ultra_ai::ProviderConfig::for_kind(kind);
-        println!(
-            "  {:<9} transcribe={} clave={} direccion={}",
-            kind.code(),
-            kind.can_transcribe(),
-            kind.needs_key(),
-            if config.base_url.is_empty() {
-                "-"
-            } else {
-                config.base_url.as_str()
-            },
-        );
-        if let Some(endpoint) = config.transcription_endpoint() {
-            println!("            transcripcion: {endpoint}");
+/// Pregunta al servicio central qué proveedor atiende la transcripción.
+///
+/// Sustituye al diagnóstico que leía la configuración de proveedores de la propia
+/// aplicación: esa configuración ya no existe aquí. Los proveedores, sus direcciones y sus
+/// claves son del servicio; la aplicación solo pregunta **qué la atiende**.
+///
+/// Si el servicio no está, se dice y se sigue: en un escritorio recién encendido es lo
+/// normal, y la aplicación tiene que poder abrirse sin él.
+fn run_servicio() -> ExitCode {
+    match servicio::ruta_de_transcripcion() {
+        Ok(pasos) if pasos.is_empty() => {
+            // Contestó, pero no hay cadena para esta capacidad. Es distinto de «no está»,
+            // y quien lo lee necesita saber cuál de las dos cosas pasa.
+            println!("el servicio no tiene ninguna cadena para la transcripción");
+            println!("ábrele la configuración desde la bandeja del servicio");
+            ExitCode::SUCCESS
         }
-        let problems = config.problems();
-        if !problems.is_empty() {
-            println!("            avisos: {}", problems.join("; "));
+        Ok(pasos) => {
+            println!("transcripción, en orden de preferencia:");
+            for (posicion, paso) in pasos.iter().enumerate() {
+                println!("  {}. {paso}", posicion + 1);
+            }
+            ExitCode::SUCCESS
+        }
+        Err(motivo) => {
+            println!("{motivo}");
+            println!("la aplicación funciona sin el servicio; su configuración vive ahí");
+            ExitCode::SUCCESS
         }
     }
-    println!(
-        "whisper local disponible: {}",
-        ultra_ai::whisper_available()
-    );
-    ExitCode::SUCCESS
+}
+
+/// Pide al servicio que abra **su** ventana de configuración.
+///
+/// Es lo que hay detrás del botón de configuración de la aplicación: la aplicación no
+/// configura proveedores, solo manda abrir la ventana de quien los configura. Así hay una
+/// sola configuración para las ocho aplicaciones, y no ocho copias que se desincronizan.
+fn run_ajustes() -> ExitCode {
+    match servicio::abrir_configuracion() {
+        Ok(detalle) => {
+            println!("configuración del servicio abierta: {detalle}");
+            ExitCode::SUCCESS
+        }
+        Err(motivo) => {
+            // Que no se pueda abrir no es un fallo de la aplicación: se cuenta y ya está.
+            println!("no se pudo abrir la configuración del servicio: {motivo}");
+            ExitCode::SUCCESS
+        }
+    }
 }
 
 /// Muestra lo que el sistema dice sobre accesibilidad.

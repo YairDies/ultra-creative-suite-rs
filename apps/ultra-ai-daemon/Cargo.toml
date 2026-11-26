@@ -13,10 +13,14 @@ name = "ultra-ai-daemon"
 path = "src/main.rs"
 
 [dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
 ultra-ai-bus = { workspace = true }
 ultra-ai-config = { workspace = true }
+ultra-ai-proto = { workspace = true }
 ultra-ai-providers = { workspace = true }
 ultra-ai-router = { workspace = true }
+ultra-ai-secrets = { workspace = true }
 ultra-ai-tray = { workspace = true }
 
 [lints]

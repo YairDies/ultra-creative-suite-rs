@@ -24,5 +24,6 @@ pub use capability::{Capability, TimestampNeed};
 pub use fallback::{ChainStep, FailureKind, FailureSet, FallbackChain};
 pub use provider::{
     ApiFlavour, CredentialRef, LocalRuntime, Provider, ProviderId, ProviderLocation, WeightsState,
+    default_timeout_seconds,
 };
 pub use suite::{ConfigError, SuiteConfig};
