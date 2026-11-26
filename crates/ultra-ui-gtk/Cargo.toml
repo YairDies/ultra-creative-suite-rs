@@ -12,9 +12,11 @@ repository.workspace = true
 #
 # GTK4 no es una dependencia de Rust pura: necesita sus cabeceras y `pkg-config`
 # en el momento de compilar, así que el flujo de integración continua instala
-# `libgtk-4-dev`. Consecuencia a tener presente: esta interfaz **solo se puede
-# verificar en Linux**, y en una máquina Windows no hay forma de comprobarla
-# antes de subirla.
+# `libgtk-4-dev`.
+#
+# Y sí se puede comprobar desde Windows, aunque este comentario dijera lo contrario:
+# con MSYS2 y el paquete `mingw-w64-ucrt-x86_64-gtk4`, `scripts/typecheck-gtk.ps1`
+# compila este crate en unos once segundos. Ver la cabecera de ese guion.
 [target.'cfg(target_os = "linux")'.dependencies]
 # La crate se llama `gtk4` pero se importa como `gtk`, que es la convención del
 # propio proyecto gtk-rs y lo que aparece en toda su documentación.
@@ -25,6 +27,9 @@ repository.workspace = true
 # anuncio al lector sin mover el foco) la 4.14. Sin esta característica, esos
 # métodos simplemente no existen y el código no compila.
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
+# Para el botón que abre la configuración del servicio central: el cliente del canal
+# vive en `ultra-ai-bus`, y así las dos interfaces piden lo mismo de la misma forma.
+ultra-ai-bus = { workspace = true }
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }

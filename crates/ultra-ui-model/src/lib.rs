@@ -82,12 +82,12 @@ pub struct Texts {
     pub status_label: String,
     pub detail_label: String,
     pub detail_help: String,
+    /// Rótulo y nombre accesible del botón que abre la configuración del servicio.
+    ///
+    /// No hay textos de proveedores, direcciones ni claves: esa ventana ya no es de esta
+    /// aplicación, sino del servicio central (`ultra-ai-settings`), que pide sus textos a
+    /// este mismo catálogo.
     pub settings_title: String,
-    pub settings_base_url: String,
-    pub settings_model: String,
-    pub settings_api_key: String,
-    pub settings_save: String,
-    pub settings_hint: String,
     pub about: String,
     pub about_window_title: String,
     pub about_close: String,
@@ -254,12 +254,6 @@ impl Document {
         let message =
             self.translator
                 .plural("status-exported", count, &[("file", Arg::Text(file_name))]);
-        self.live.publish(message, Priority::Polite);
-    }
-
-    /// Anuncia los ajustes guardados.
-    pub fn announce_settings_saved(&mut self) {
-        let message = self.text("status-settings-saved");
         self.live.publish(message, Priority::Polite);
     }
 
@@ -473,11 +467,7 @@ impl Document {
             detail_label: self.text("detail-text-label"),
             detail_help: self.text("detail-text-help"),
             settings_title: self.text("settings-title"),
-            settings_base_url: self.text("settings-base-url"),
-            settings_model: self.text("settings-model"),
-            settings_api_key: self.text("settings-api-key"),
-            settings_save: self.text("settings-save"),
-            settings_hint: self.text("settings-hint"),
+
             about: self.text("about"),
             about_window_title: self.text("about-window-title"),
             about_close: self.text("about-close"),

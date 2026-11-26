@@ -239,3 +239,68 @@ fn looks_like_url(value: &str) -> bool {
         && value.len() > "https://".len()
         && !value.contains(' ')
 }
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    // Estas pruebas vivían en la interfaz de Windows, que era donde se componía esta
+    // configuración. Al retirar de la aplicación la configuración de proveedores —que
+    // pasa al servicio central—, se han traído aquí: la función se conserva porque es
+    // el puente de transcripción de la aplicación, y dejar sin cubrir una función que se
+    // conserva es la forma más silenciosa de romperla.
+
+    #[test]
+    fn sin_direccion_se_usa_whisper_local() {
+        let config = ProviderConfig::from_fields("", "");
+        assert_eq!(config.kind, ProviderKind::LocalWhisper);
+        assert!(config.base_url.is_empty());
+        // Y es válida sin modelos, que es lo que permite arrancar sin configurar nada.
+        assert!(
+            config.problems().is_empty(),
+            "unos ajustes locales no deberían tener avisos: {:?}",
+            config.problems()
+        );
+    }
+
+    #[test]
+    fn con_direccion_se_usa_un_proveedor_remoto() {
+        let config =
+            ProviderConfig::from_fields("https://api.mistral.ai/v1", "voxtral-mini-latest");
+        assert_eq!(config.kind, ProviderKind::OpenAiCompatible);
+        assert_eq!(config.base_url, "https://api.mistral.ai/v1");
+        assert_eq!(config.transcription_model, "voxtral-mini-latest");
+        // El modelo de conversación se rellena con el mismo, porque esta aplicación
+        // todavía no conversa pero los ajustes tienen que ser válidos.
+        assert_eq!(config.chat_model, "voxtral-mini-latest");
+        assert!(
+            config.problems().is_empty(),
+            "unos ajustes remotos completos no deberían tener avisos: {:?}",
+            config.problems()
+        );
+    }
+
+    #[test]
+    fn los_espacios_sobran() {
+        // Pegar una cadena con un espacio delante no debe convertir en remoto un
+        // proveedor local.
+        let config = ProviderConfig::from_fields("   ", "  ");
+        assert_eq!(config.kind, ProviderKind::LocalWhisper);
+        assert!(config.base_url.is_empty());
+
+        let config = ProviderConfig::from_fields("  https://x/v1  ", "  modelo  ");
+        assert_eq!(config.base_url, "https://x/v1");
+        assert_eq!(config.transcription_model, "modelo");
+    }
+
+    #[test]
+    fn una_direccion_sin_modelo_no_vale() {
+        // Si no se avisara, se guardaría una configuración que falla después, al
+        // transcribir, y el usuario no sabría por qué.
+        let config = ProviderConfig::from_fields("https://x/v1", "");
+        assert!(
+            !config.problems().is_empty(),
+            "sin modelo, los ajustes remotos deberían avisar"
+        );
+    }
+}

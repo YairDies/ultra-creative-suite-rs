@@ -186,6 +186,47 @@ impl Channel {
         }
     }
 }
+
+/// Pide al servicio que abra su ventana de configuración.
+///
+/// Vive aquí, y no en cada interfaz, porque es exactamente lo mismo para las ocho
+/// aplicaciones de la suite: resolver el canal, mandar el sobre y quedarse con la
+/// respuesta. Lo único que cambia es el identificador de quien pregunta.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si el servicio no está levantado o no pudo abrir la
+/// ventana. **Que no esté no es un fallo de la aplicación**: en un escritorio recién
+/// encendido es lo normal, y quien llama debe contarlo y seguir.
+pub fn abrir_configuracion(app_id: &str) -> Result<String, String> {
+    let canal = canal_de(app_id)?;
+    let mut cliente = native::Client::connect(&canal)
+        .map_err(|error| format!("el servicio de IA no está disponible ({error})"))?;
+
+    let respuesta = cliente
+        .request(&ultra_ai_proto::Envelope::post(
+            ultra_ai_proto::rutas::ABRIR_AJUSTES,
+            Vec::new(),
+        ))
+        .map_err(|error| format!("el servicio no contestó: {error}"))?;
+
+    let cuerpo = String::from_utf8_lossy(&respuesta.body).to_string();
+    if respuesta.method == "200" {
+        Ok(cuerpo)
+    } else {
+        Err(cuerpo)
+    }
+}
+
+/// El canal de una aplicación, a partir de su identificador.
+///
+/// Se valida aquí y no se deja pasar como texto suelto: un identificador inválido daría un
+/// nombre de canal que el sistema rechaza, y el fallo aparecería lejos de su causa.
+fn canal_de(app_id: &str) -> Result<ChannelName, String> {
+    let id = AppId::new(app_id).ok_or("el identificador de la aplicación no vale")?;
+    Ok(ChannelName::for_app(&id))
+}
+
 #[cfg(test)]
 mod pruebas {
     use super::*;

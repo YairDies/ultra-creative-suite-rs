@@ -176,7 +176,6 @@ fn los_textos_no_dejan_huecos_sin_rellenar() {
             ("language", &texts.language),
             ("list_captions", &texts.list_captions),
             ("status_label", &texts.status_label),
-            ("settings_save", &texts.settings_save),
         ] {
             assert!(
                 !valor.contains("{ $"),

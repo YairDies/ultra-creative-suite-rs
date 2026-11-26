@@ -33,7 +33,14 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use ultra_a11y::Priority;
-use ultra_ai::{SecretStore, build};
+use ultra_ai::build;
+
+/// El identificador con el que esta aplicación habla con el servicio central.
+///
+/// Tiene que coincidir con el que se da de alta en el catálogo del servicio: de él sale
+/// el nombre del canal, así que si no coincide, la aplicación no encuentra el servicio y
+/// lo dirá en vez de quedarse callada.
+const SERVICE_APP_ID: &str = "ultra-captions";
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -59,14 +66,8 @@ enum Message {
     Transcribe,
     /// La transcripción ha terminado, bien o mal.
     Transcribed(Result<Vec<CaptionEntry>, String>),
-    /// Ha cambiado la dirección base en los ajustes.
-    EditUrl(String),
-    /// Ha cambiado el modelo en los ajustes.
-    EditModel(String),
-    /// Ha cambiado la clave en los ajustes.
-    EditKey(String),
-    /// Guardar los ajustes y dejar el proveedor listo.
-    SaveSettings,
+    /// Abrir la ventana de configuración del servicio central.
+    OpenSettings,
     /// Reproducir o pausar.
     TogglePlay,
     /// Marcar el principio de la línea en la posición actual.
@@ -139,13 +140,7 @@ struct CaptionsWindow {
     ticker: Option<ComponentTimer>,
     /// La transcripción en curso, si la hay. Al soltarla, se cancela.
     task: Option<ComponentTask>,
-    /// Los ajustes del proveedor, tal como están en los campos.
-    ///
-    /// Se editan aquí y solo se aplican al guardar: escribir en un campo no debe
-    /// cambiar el proveedor que se está usando a mitad de una transcripción.
-    settings_url: String,
-    settings_model: String,
-    settings_key: String,
+
     /// Si el diálogo «Acerca de» está abierto.
     ///
     /// La visibilidad se controla con estado, como todo lo demás en esta interfaz: el
@@ -272,14 +267,6 @@ impl Component for CaptionsWindow {
         let document = Document::new(resolve_language(None));
         let status = document.text("status-ready");
 
-        // Los ajustes se muestran tal como están guardados, para que el usuario
-        // vea lo que hay antes de cambiarlo. Si el fichero estuviera roto, se
-        // empieza en blanco: los campos son para escribir, y una pantalla de
-        // ajustes no es sitio para un mensaje de error.
-        let saved = ultra_ai::load().unwrap_or_else(|_| {
-            ultra_ai::ProviderConfig::for_kind(ultra_ai::ProviderKind::LocalWhisper)
-        });
-
         let mut window = Self {
             document,
             status,
@@ -289,9 +276,7 @@ impl Component for CaptionsWindow {
             playing: false,
             ticker: None,
             task: None,
-            settings_url: saved.base_url.clone(),
-            settings_model: saved.transcription_model.clone(),
-            settings_key: String::new(),
+
             about_open: false,
         };
 
@@ -438,10 +423,7 @@ impl Component for CaptionsWindow {
                 self.document.set_text(&text);
             }
 
-            Message::EditUrl(text) => self.settings_url = text,
-            Message::EditModel(text) => self.settings_model = text,
-            Message::EditKey(text) => self.settings_key = text,
-            Message::SaveSettings => self.save_settings(),
+            Message::OpenSettings => self.open_settings(),
 
             Message::Tick => {
                 let finished = if let Some(media) = &self.media {
@@ -601,44 +583,14 @@ impl Component for CaptionsWindow {
                     .content(texts.about.clone()),
             ));
 
-        // Los ajustes del proveedor. La dirección vacía significa Whisper local, y se
-        // dice en la propia pantalla para que no haya que adivinarlo. La clave va
-        // en un campo que se oculta al escribir, y no se guarda en el fichero.
-        let settings = StackPanel::new()
-            .orientation(Orientation::Horizontal)
-            .spacing(8.0)
-            .children((
-                TextBlock::new().text(texts.settings_title),
-                TextBox::new()
-                    .header(texts.settings_base_url.clone())
-                    .automation_name(texts.settings_base_url)
-                    .text(self.settings_url.clone())
-                    .on_text_changed(
-                        context
-                            .callback(|text: std::rc::Rc<str>| Message::EditUrl(text.to_string())),
-                    ),
-                TextBox::new()
-                    .header(texts.settings_model.clone())
-                    .automation_name(texts.settings_model)
-                    .text(self.settings_model.clone())
-                    .on_text_changed(
-                        context.callback(|text: std::rc::Rc<str>| {
-                            Message::EditModel(text.to_string())
-                        }),
-                    ),
-                PasswordBox::new()
-                    .header(texts.settings_api_key.clone())
-                    .automation_name(texts.settings_api_key)
-                    .on_password_changed(
-                        context
-                            .callback(|text: std::rc::Rc<str>| Message::EditKey(text.to_string())),
-                    ),
-                Button::new()
-                    .automation_name(texts.settings_save.clone())
-                    .on_click(context.message(Message::SaveSettings))
-                    .content(texts.settings_save.clone()),
-                TextBlock::new().text(texts.settings_hint),
-            ));
+        // La configuración de proveedores ya no se edita aquí: es del servicio central,
+        // que la comparte con toda la suite. Lo que queda es el botón que abre **su**
+        // ventana, con un nombre accesible propio para que el lector diga qué abre y no
+        // solo «botón».
+        let settings = Button::new()
+            .automation_name(texts.settings_title.clone())
+            .on_click(context.message(Message::OpenSettings))
+            .content(texts.settings_title.clone());
 
         // La caja de detalle permite corregir la línea sin soltar el teclado. Los
         // atajos cuelgan de la lista y no de la ventana, así que escribir aquí no
@@ -762,49 +714,19 @@ impl Component for CaptionsWindow {
 }
 
 impl CaptionsWindow {
-    /// Compone la configuración del proveedor a partir de lo que hay en los campos.
+    /// Pide al servicio central que abra su ventana de configuración.
     ///
-    /// La lógica vive en `ultra-ai` para que las dos interfaces hagan exactamente lo
-    /// mismo y se pruebe una sola vez, en las dos plataformas. Aquí solo se deja el
-    /// nombre porque las pruebas de esta interfaz lo llaman así.
-    fn config_from_fields(url: &str, model: &str) -> ultra_ai::ProviderConfig {
-        ultra_ai::ProviderConfig::from_fields(url, model)
-    }
-
-    /// Guarda los ajustes: lo público en el fichero, la clave en el almacén.
+    /// La aplicación ya no configura proveedores: eso es del servicio, y así hay una sola
+    /// configuración para toda la suite en vez de ocho copias que se desincronizan.
     ///
-    /// La separación no es un detalle de implementación, es la propiedad que se
-    /// quiere: el fichero se puede copiar, enseñar o meter en un repositorio, y
-    /// las claves no van detrás.
-    fn save_settings(&mut self) {
-        let config = Self::config_from_fields(&self.settings_url, &self.settings_model);
-        let remote = config.kind != ultra_ai::ProviderKind::LocalWhisper;
-
-        if remote && self.settings_key.trim().is_empty() {
-            self.document.announce_urgent("error-missing-key");
-        } else {
-            // Primero la clave, al almacén del sistema; después lo público, al
-            // fichero. La clave no se escribe nunca en el fichero.
-            let problem = if remote {
-                ultra_ai::SystemStore
-                    .set(&config.account, self.settings_key.trim())
-                    .err()
-                    .map(|error| error.to_string())
-            } else {
-                None
-            }
-            .or_else(|| ultra_ai::save(&config).err().map(|error| error.to_string()));
-
-            match problem {
-                Some(detail) => self.document.announce_failure("error-settings", &detail),
-                None => {
-                    // La clave no se queda en el campo: ya está donde tiene que estar.
-                    self.settings_key.clear();
-                    self.document.announce_settings_saved();
-                }
-            }
+    /// Si el servicio no está levantado se dice **sin alarmar**: en un escritorio recién
+    /// encendido es lo normal. Por eso el aviso es educado y no urgente.
+    fn open_settings(&mut self) {
+        // Al abrirse bien no se anuncia nada: la ventana que aparece es la respuesta.
+        // El anuncio es para lo que el usuario NO puede ver, que es el fallo.
+        if let Err(detalle) = ultra_ai_bus::abrir_configuracion(SERVICE_APP_ID) {
+            self.document.announce_failure("error-settings", &detalle);
         }
-
         self.sync_status();
     }
 
@@ -879,68 +801,4 @@ fn pick_media(filter_name: &str) -> Option<PathBuf> {
 /// ocurre cuando falta el entorno de ejecución de Windows App.
 pub fn run(initial: Option<PathBuf>) -> Result<(), String> {
     App::run_component::<CaptionsWindow>(initial).map_err(|error| error.to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Sin dirección se usa Whisper local, y no hace falta rellenar nada más.
-    #[test]
-    fn sin_direccion_se_usa_whisper_local() {
-        let config = CaptionsWindow::config_from_fields("", "");
-
-        assert_eq!(config.kind, ultra_ai::ProviderKind::LocalWhisper);
-        assert!(config.base_url.is_empty());
-        // Y los ajustes son válidos sin modelos, que es lo que permite guardar sin
-        // haber escrito nada: el estado de la primera vez.
-        assert!(
-            config.problems().is_empty(),
-            "unos ajustes locales no deberían tener avisos: {:?}",
-            config.problems()
-        );
-    }
-
-    /// Con dirección se usa un proveedor compatible con OpenAI.
-    #[test]
-    fn con_direccion_se_usa_un_proveedor_remoto() {
-        let config =
-            CaptionsWindow::config_from_fields("https://api.mistral.ai/v1", "voxtral-mini-latest");
-
-        assert_eq!(config.kind, ultra_ai::ProviderKind::OpenAiCompatible);
-        assert_eq!(config.base_url, "https://api.mistral.ai/v1");
-        assert_eq!(config.transcription_model, "voxtral-mini-latest");
-        // El modelo de conversación se rellena con el mismo, porque esta
-        // aplicación todavía no conversa pero los ajustes tienen que ser válidos.
-        assert_eq!(config.chat_model, "voxtral-mini-latest");
-        assert!(
-            config.problems().is_empty(),
-            "unos ajustes remotos completos no deberían tener avisos: {:?}",
-            config.problems()
-        );
-    }
-
-    /// Los espacios de más no cuentan como dirección: pegar una cadena con un
-    /// espacio delante no debe convertir en remoto un proveedor local.
-    #[test]
-    fn los_espacios_sobran() {
-        let config = CaptionsWindow::config_from_fields("   ", "  ");
-        assert_eq!(config.kind, ultra_ai::ProviderKind::LocalWhisper);
-        assert!(config.base_url.is_empty());
-
-        let config = CaptionsWindow::config_from_fields("  https://x/v1  ", "  modelo  ");
-        assert_eq!(config.base_url, "https://x/v1");
-        assert_eq!(config.transcription_model, "modelo");
-    }
-
-    /// Una dirección sin modelo no vale, y la validación tiene que decirlo: si no,
-    /// se guardaría una configuración que falla después, al transcribir.
-    #[test]
-    fn una_direccion_sin_modelo_no_vale() {
-        let config = CaptionsWindow::config_from_fields("https://x/v1", "");
-        assert!(
-            !config.problems().is_empty(),
-            "sin modelo, los ajustes remotos deberían avisar"
-        );
-    }
 }

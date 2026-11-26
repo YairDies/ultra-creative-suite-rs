@@ -33,6 +33,9 @@ ultra-ai = { workspace = true }
 # El documento y sus operaciones, con lo que esta interfaz y la de Linux hacen
 # exactamente lo mismo y se prueba una sola vez.
 ultra-ui-model = { workspace = true }
+# Para el botón que abre la configuración del servicio central: el cliente del canal
+# vive en `ultra-ai-bus`, y así las dos interfaces piden lo mismo de la misma forma.
+ultra-ai-bus = { workspace = true }
 
 # Los diálogos de fichero, que son los del sistema: es el que el usuario conoce,
 # el que su lector de pantalla ya sabe leer y el que respeta sus marcadores. La

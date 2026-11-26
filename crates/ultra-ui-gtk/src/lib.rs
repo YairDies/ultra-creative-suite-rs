@@ -39,7 +39,13 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use ultra_a11y::Priority;
-use ultra_ai::{SecretStore, build};
+
+/// El identificador con el que esta aplicación habla con el servicio central.
+///
+/// Tiene que coincidir con el que se da de alta en el catálogo del servicio: de él sale
+/// el nombre del canal, así que si no coincide, la aplicación no encuentra el servicio.
+const SERVICE_APP_ID: &str = "ultra-captions";
+use ultra_ai::build;
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -97,15 +103,11 @@ struct Widgets {
     list: ListBox,
     detail_label: Label,
     line_text: Entry,
-    settings_title: Label,
-    settings_url_label: Label,
-    settings_url: Entry,
-    settings_model_label: Label,
-    settings_model: Entry,
-    settings_key_label: Label,
-    settings_key: gtk::PasswordEntry,
+    /// El botón que abre la configuración del servicio central.
+    ///
+    /// La configuración de proveedores ya no se edita aquí: es del servicio, que la
+    /// comparte con toda la suite. Por eso no hay campos de dirección, modelo ni clave.
     settings_save: Button,
-    settings_hint: Label,
     position: Label,
     status: Label,
 }
@@ -228,30 +230,10 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         list: ListBox::new(),
         detail_label: Label::new(None),
         line_text: Entry::new(),
-        settings_title: Label::new(None),
-        settings_url_label: Label::new(None),
-        settings_url: Entry::new(),
-        settings_model_label: Label::new(None),
-        settings_model: Entry::new(),
-        settings_key_label: Label::new(None),
-        // La clave va en un campo de clave de verdad: GTK lo expone con el papel
-        // accesible que le corresponde, y así el lector lo anuncia como tal.
-        settings_key: gtk::PasswordEntry::new(),
         settings_save: Button::new(),
-        settings_hint: Label::new(None),
         position: Label::new(None),
         status: Label::new(None),
     };
-
-    // Los ajustes se muestran tal como están guardados, para que se vea lo que hay
-    // antes de cambiarlo. El fichero solo lleva lo público: la clave no está ahí.
-    {
-        let saved = ultra_ai::load().unwrap_or_else(|_| {
-            ultra_ai::ProviderConfig::for_kind(ultra_ai::ProviderKind::LocalWhisper)
-        });
-        widgets.settings_url.set_text(&saved.base_url);
-        widgets.settings_model.set_text(&saved.transcription_model);
-    }
 
     let scroller = ScrolledWindow::builder()
         .child(&widgets.list)
@@ -285,43 +267,17 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     // nombre accesible estaba puesto —el lector de pantalla lo leía—, pero en la
     // pantalla no había nada que dijera qué iba en cada caja. Se descubrió
     // ejecutando la interfaz de GTK desde Windows y mirando la ventana.
-    let url_con_rotulo = campo_con_rotulo(&widgets.settings_url_label, &widgets.settings_url);
-    url_con_rotulo.set_hexpand(true);
+    // La configuración de proveedores ya no se edita aquí: la ventana es del servicio
+    // central. Lo que queda es el botón que la abre, con su nombre accesible propio.
     let settings_row = gtk::Box::new(Orientation::Horizontal, 8);
-    settings_row.append(&url_con_rotulo);
-    settings_row.append(&campo_con_rotulo(
-        &widgets.settings_model_label,
-        &widgets.settings_model,
-    ));
-    settings_row.append(&campo_con_rotulo(
-        &widgets.settings_key_label,
-        &widgets.settings_key,
-    ));
-    // El botón se alinea con los campos, y no con sus rótulos.
-    widgets.settings_save.set_valign(gtk::Align::End);
     settings_row.append(&widgets.settings_save);
-
-    // El título de la sección va en su propia línea: al lado de los rótulos de los
-    // campos quedaba descolocado.
-    let settings_title_row = gtk::Box::new(Orientation::Horizontal, 8);
-    widgets.settings_title.set_xalign(0.0);
-    settings_title_row.append(&widgets.settings_title);
-
-    // El aviso va en su propia línea. En la misma fila que los campos, el texto se
-    // salía por el borde derecho y se leía a medias: se vio al mirar la ventana.
-    let settings_hint_row = gtk::Box::new(Orientation::Horizontal, 8);
-    widgets.settings_hint.set_xalign(0.0);
-    widgets.settings_hint.set_wrap(true);
-    settings_hint_row.append(&widgets.settings_hint);
 
     let content = gtk::Box::new(Orientation::Vertical, 12);
     content.append(&widgets.header);
     content.append(&media_row);
     content.append(&edit_row);
     content.append(&detail_row);
-    content.append(&settings_title_row);
     content.append(&settings_row);
-    content.append(&settings_hint_row);
     content.append(&scroller);
     content.append(&widgets.position);
     content.append(&widgets.status);
@@ -626,49 +582,13 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         let ui = Rc::clone(&ui);
         let widgets = widgets.clone();
         widgets.settings_save.clone().connect_clicked(move |_| {
-            // Los valores se leen de los campos y no del estado: así no queda ningún
-            // préstamo abierto mientras se decide y se guarda.
-            let url = widgets.settings_url.text().to_string();
-            let model = widgets.settings_model.text().to_string();
-            let key = widgets.settings_key.text().to_string();
-            let config = ultra_ai::ProviderConfig::from_fields(&url, &model);
-            let remote = config.kind != ultra_ai::ProviderKind::LocalWhisper;
-
-            if remote && key.trim().is_empty() {
+            // Pide al servicio central que abra su ventana de configuración. Al abrirse
+            // bien no se anuncia nada: la ventana es la respuesta. El anuncio es para lo
+            // que el usuario NO puede ver, que es el fallo.
+            if let Err(detalle) = ultra_ai_bus::abrir_configuracion(SERVICE_APP_ID) {
                 ui.borrow_mut()
                     .document
-                    .announce_urgent("error-missing-key");
-                announce(&ui, &widgets.status);
-                return;
-            }
-
-            // Primero la clave, al almacén del sistema; después lo público, al
-            // fichero. La clave no se escribe nunca en el fichero.
-            let problem = if remote {
-                ultra_ai::SystemStore
-                    .set(&config.account, key.trim())
-                    .err()
-                    .map(|error| error.to_string())
-            } else {
-                None
-            }
-            .or_else(|| ultra_ai::save(&config).err().map(|error| error.to_string()));
-
-            // Se mira antes de consumirlo: el `match` de abajo se queda con el
-            // detalle, así que después ya no se puede preguntar si había problema.
-            let saved = problem.is_none();
-
-            {
-                let mut ui = ui.borrow_mut();
-                match problem {
-                    Some(detail) => ui.document.announce_failure("error-settings", &detail),
-                    None => ui.document.announce_settings_saved(),
-                }
-            }
-
-            if saved {
-                // La clave no se queda en el campo: ya está donde tiene que estar.
-                widgets.settings_key.set_text("");
+                    .announce_failure("error-settings", &detalle);
             }
             announce(&ui, &widgets.status);
         });
@@ -1274,46 +1194,14 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
         .line_text
         .update_property(&[accessible::Property::Label(&texts.detail_help)]);
 
-    widgets.settings_title.set_text(&texts.settings_title);
-    widgets.settings_save.set_label(&texts.settings_save);
-    // Con nombre explícito, igual que el resto de los botones: si dependiera solo de
-    // la relación con su rótulo, la auditoría no tendría nada que comprobar.
+    // El botón que abre la configuración del servicio: el rótulo visible y el nombre
+    // accesible llevan **la misma** cadena, que es lo que pide WCAG 2.5.3 («label in
+    // name») y evita que quien mira la pantalla y quien usa un lector oigan cosas
+    // distintas.
+    widgets.settings_save.set_label(&texts.settings_title);
     widgets
         .settings_save
-        .update_property(&[accessible::Property::Label(&texts.settings_save)]);
-
-    // El rótulo visible y el nombre accesible de cada campo llevan **la misma**
-    // cadena: es lo que pide WCAG 2.5.3 («label in name») y evita que quien mira la
-    // pantalla y quien usa un lector oigan cosas distintas.
-    widgets
-        .settings_url_label
-        .set_text(&texts.settings_base_url);
-    widgets
-        .settings_url
-        .update_property(&[accessible::Property::Label(&texts.settings_base_url)]);
-    widgets.settings_model_label.set_text(&texts.settings_model);
-    widgets
-        .settings_model
-        .update_property(&[accessible::Property::Label(&texts.settings_model)]);
-    widgets.settings_key_label.set_text(&texts.settings_api_key);
-    widgets
-        .settings_key
-        .update_property(&[accessible::Property::Label(&texts.settings_api_key)]);
-    widgets.settings_hint.set_text(&texts.settings_hint);
-}
-
-/// Un campo con su rótulo visible encima.
-///
-/// El rótulo es un widget de verdad —no solo el nombre accesible— porque quien mira
-/// la pantalla también tiene que saber qué va en cada caja. Se une al campo con
-/// `mnemonic_widget`, que es como GTK asocia un rótulo con su campo.
-fn campo_con_rotulo<W: IsA<gtk::Widget>>(rotulo: &Label, campo: &W) -> gtk::Box {
-    rotulo.set_xalign(0.0);
-    rotulo.set_mnemonic_widget(Some(campo));
-    let caja = gtk::Box::new(Orientation::Vertical, 2);
-    caja.append(rotulo);
-    caja.append(campo);
-    caja
+        .update_property(&[accessible::Property::Label(&texts.settings_title)]);
 }
 
 /// Vuelve a llenar la lista con las filas indicadas.
