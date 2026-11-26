@@ -8,5 +8,7 @@
 //! * la ventana, cuando se monte, será otro consumidor de esto y no al revés.
 pub mod i18n;
 pub mod model;
+pub mod vista;
 pub use i18n::{idioma_del_sistema, idiomas_disponibles, textos};
 pub use model::{Ajustes, ErrorDeEdicion};
+pub use vista::{Accion, FilaProveedor, SeccionCadena, Vista};
