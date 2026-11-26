@@ -1,11 +1,10 @@
 # Traducción automática asistida por el agente (DeepSeek 4.1 Flash), para Romanian (ro).
 # Fecha: 2026-11-25. Traducida directamente, sin scripts ni servicios externos.
 # Las frases mejorables se corrigen con el tiempo: se agradecen las correcciones.
-# Plurales con estructura inglesa (one/other). El rumano tiene tres formas (one/few/other), pero
-# aquí solo hay una rama para todo lo que no es 1, así que el texto está escrito en la forma que
-# corresponde de 2 a 19 —la más frecuente—: «3 rânduri». Lo imperfecto es lo de 20 o más, que en
-# rumano pide la preposición «de»: se leerá «1.234 rânduri» donde tocaría «1.234 de rânduri».
-# Las formas rumanas completas (few/other con «de») son mejora futura.
+# Plurales completos: one/few/other. La rama [few] cubre el 0 y los números de 2 a 19 —y los
+# acabados en 02-19—, que en rumano no llevan preposición: «3 rânduri», «19 rânduri». La rama por
+# defecto cubre de 20 en adelante, que es justo donde el rumano pide «de»: «20 de rânduri»,
+# «1.234 de rânduri». Comprobado con 20 y con 101.
 
 app-name = Ultra Captions
 app-description = Un editor de subtitrări accesibil, care îmbină transcrierea automată cu Whisper local și setarea timpilor de la tastatură. Parte din familia Ultra de programe accesibile.
@@ -19,17 +18,20 @@ status-transcription-failed = Transcrierea a eșuat: { $error }
 
 status-transcription-done = { $count ->
     [one] Transcriere terminată: { $count_text } rând. Verifică și ajustează timpii dacă e nevoie.
-   *[other] Transcriere terminată: { $count_text } rânduri. Verifică și ajustează timpii dacă e nevoie.
+    [few] Transcriere terminată: { $count_text } rânduri. Verifică și ajustează timpii dacă e nevoie.
+   *[other] Transcriere terminată: { $count_text } de rânduri. Verifică și ajustează timpii dacă e nevoie.
 }
 
 status-imported = { $count ->
     [one] { $count_text } rând importat din { $file }.
-   *[other] { $count_text } rânduri importate din { $file }.
+    [few] { $count_text } rânduri importate din { $file }.
+   *[other] { $count_text } de rânduri importate din { $file }.
 }
 
 status-exported = { $count ->
     [one] { $count_text } rând exportat în { $file }.
-   *[other] { $count_text } rânduri exportate în { $file }.
+    [few] { $count_text } rânduri exportate în { $file }.
+   *[other] { $count_text } de rânduri exportate în { $file }.
 }
 
 error-whisper-not-found = Whisper nu a fost găsit. Instalează-l cu: pip install openai-whisper (necesită Python + ffmpeg).
@@ -120,7 +122,8 @@ settings-hint = Lasă adresa goală pentru a folosi Whisper local.
 status-settings-saved = Setări salvate.
 status-line-count = { $count ->
     [one] { $count_text } rând de subtitrare
-   *[other] { $count_text } rânduri de subtitrare
+    [few] { $count_text } rânduri de subtitrare
+   *[other] { $count_text } de rânduri de subtitrare
 }
 error-missing-key = Un furnizor la distanță are nevoie de o cheie API.
 error-settings = Setările nu au putut fi salvate: { $error }

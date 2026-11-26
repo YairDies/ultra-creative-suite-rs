@@ -407,7 +407,9 @@ impl Document {
 
     /// Cambia al idioma siguiente en el ciclo y lo anuncia.
     ///
-    /// El ciclo de tres es lo que queda del botón que iba rotando; el selector no lo usa.
+    /// Es lo que queda del botón que iba rotando; el selector de la interfaz no lo usa,
+    /// pero el ciclo es el del registro entero: pasar de alemán lleva a griego, no al
+    /// serbio, que era lo que hacía cuando el ciclo eran tres idiomas fijos.
     pub fn cycle_language(&mut self) {
         let next = self.translator.language().next();
         self.set_language(next);

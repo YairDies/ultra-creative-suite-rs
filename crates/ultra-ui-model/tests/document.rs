@@ -243,7 +243,7 @@ fn lo_que_se_exporta_es_lo_que_hay() {
 /// La guía de apoyo sale entera, con los datos de verdad y en los tres idiomas.
 #[test]
 fn la_guia_de_apoyo_lleva_las_direcciones_y_la_cuenta() {
-    for language in Language::ALL {
+    for language in Language::available() {
         let guia = Document::new(language).support_guide();
 
         assert!(
@@ -281,7 +281,7 @@ fn la_guia_de_apoyo_lleva_las_direcciones_y_la_cuenta() {
 /// Ningún hueco sin rellenar: un hueco a la vista acaba en la boca de un lector.
 #[test]
 fn la_guia_de_apoyo_no_deja_huecos() {
-    for language in Language::ALL {
+    for language in Language::available() {
         let guia = Document::new(language).support_guide();
 
         assert!(!guia.contains("{$"), "{language:?}: hueco sin rellenar");

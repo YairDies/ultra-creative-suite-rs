@@ -45,7 +45,7 @@ fn en_ingles_y_en_serbio_abrir_es_ctrl_o() {
 /// Lo que no depende de la palabra es igual en los tres idiomas.
 #[test]
 fn ir_a_la_lista_y_al_texto_no_depende_del_idioma() {
-    for language in Language::ALL {
+    for language in Language::available() {
         let lista = chord(language, Action::FocusList);
         assert_eq!(lista.key, Key::Letter('l'), "{language:?}");
         assert!(lista.control && lista.alt, "{language:?}");
@@ -60,7 +60,7 @@ fn ir_a_la_lista_y_al_texto_no_depende_del_idioma() {
 /// tecla. La aplicación haría una de las dos cosas y nadie sabría por qué.
 #[test]
 fn ningun_atajo_choca_con_otro_en_el_mismo_idioma() {
-    for language in Language::ALL {
+    for language in Language::available() {
         let mut vistas = Vec::new();
 
         for action in ACCIONES {

@@ -99,12 +99,6 @@ impl Language {
         native_name: "Español",
     };
 
-    /// Todos los idiomas, en el orden en que los recorre el botón de cambio.
-    ///
-    /// Es provisional: cuando el selector se alimente de la tabla del registro
-    /// ([`locales::all`]), el ciclo la recorrerá a ella y esta lista sobrará.
-    pub const ALL: [Language; 3] = [Language::EN, Language::SR, Language::ES];
-
     /// Etiqueta BCP-47 completa, que es la que entienden Fluent e ICU4X.
     pub fn tag(self) -> &'static str {
         self.tag
@@ -157,9 +151,22 @@ impl Language {
         self.native_name
     }
 
-    /// El idioma siguiente en el ciclo, para el botón que va rotando.
+    /// El idioma siguiente en el ciclo del botón de idioma.
+    ///
+    /// Recorre **los idiomas que existen hoy** (`Language::available`), no una lista
+    /// fija: mientras esto miraba una constante de tres, en alemán el botón decía que
+    /// cambiaría a «Srpski», porque el alemán no estaba en esa lista y caía en la
+    /// primera posición. Con 74 traducciones, un ciclo de tres no es un ciclo: es un
+    /// error que solo se nota en el idioma que no lo dice.
+    ///
+    /// El orden del ciclo es el del registro, que es el mismo que enseña el selector.
     pub fn next(self) -> Language {
-        let all = Language::ALL;
+        let all = Language::available();
+        if all.is_empty() {
+            // No puede pasar —el inglés siempre tiene fichero—, pero un ciclo sin
+            // elementos no debe dividir por cero: se queda donde está.
+            return self;
+        }
         let position = all.iter().position(|l| *l == self).unwrap_or(0);
         all[(position + 1) % all.len()]
     }

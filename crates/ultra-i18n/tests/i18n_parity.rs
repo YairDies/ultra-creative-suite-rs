@@ -268,12 +268,14 @@ fn todos_los_idiomas_tienen_exactamente_los_mismos_mensajes() {
 }
 
 #[test]
-fn los_tres_idiomas_compilan_sin_errores_de_sintaxis() {
+fn todos_los_idiomas_compilan_sin_errores_de_sintaxis() {
     // `Translator::new` compila los mensajes; un `.ftl` mal escrito hace fallar
     // esta prueba en vez de aparecer como un hueco en la interfaz.
-    for language in Language::ALL {
+    //
+    // Antes recorría `Language::ALL`, que eran tres: cubría tres de los setenta y cuatro.
+    for language in Language::available() {
         let translator = Translator::new(language);
-        assert_eq!(translator.language(), language);
+        assert_eq!(translator.language(), language, "{}", language.tag());
     }
 }
 
@@ -443,6 +445,26 @@ fn resuelve_las_formas_que_no_ven_1_3_y_1234() {
             2,
             "Importuotos 2 eilutės iš a.srt.",
             "2 subtitrų eilutės",
+        ),
+        // El rumano pide «de» de 20 en adelante, y no con 1 ni con 2-19. Las dos pruebas
+        // están puestas a los dos lados del umbral.
+        (
+            "ro",
+            2,
+            "2 rânduri importate din a.srt.",
+            "2 rânduri de subtitrare",
+        ),
+        (
+            "ro",
+            20,
+            "20 de rânduri importate din a.srt.",
+            "20 de rânduri de subtitrare",
+        ),
+        (
+            "ro",
+            101,
+            "101 de rânduri importate din a.srt.",
+            "101 de rânduri de subtitrare",
         ),
         // El maltés tiene cuatro formas y es lengua semítica: [few] cubre el 0 y el 2-10 (ahí va
         // el plural «linji»), y el 11 y el 20 vuelven al singular «linja». Las tres pruebas están
@@ -777,11 +799,39 @@ fn negocia_con_la_configuracion_regional_del_sistema() {
     assert_eq!(Language::from_system_locale(""), Language::EN);
 }
 
+/// El ciclo del botón de idioma recorre **el registro entero**, y vuelve al principio.
+///
+/// Es la prueba que impide que esto vuelva a ser un ciclo de tres: mientras lo fue, en
+/// alemán el control decía que cambiaría a «Srpski», porque el alemán no estaba en la
+/// lista y caía en su primera posición.
 #[test]
-fn el_boton_de_idioma_recorre_los_tres() {
-    assert_eq!(Language::EN.next(), Language::SR);
-    assert_eq!(Language::SR.next(), Language::ES);
-    assert_eq!(Language::ES.next(), Language::EN);
+fn el_boton_de_idioma_recorre_todos_los_idiomas_y_vuelve_al_principio() {
+    let todos = Language::available();
+    assert!(
+        todos.len() > 3,
+        "si esto falla es que el ciclo volvió a mirar una lista corta: hay {} idiomas",
+        todos.len()
+    );
+
+    // Desde cada uno, el siguiente es el que va detrás en el registro.
+    for (posicion, language) in todos.iter().enumerate() {
+        let siguiente = todos[(posicion + 1) % todos.len()];
+        assert_eq!(
+            language.next(),
+            siguiente,
+            "desde {} el ciclo no va a {}",
+            language.tag(),
+            siguiente.tag()
+        );
+    }
+
+    // Y dar la vuelta completa devuelve al punto de partida.
+    let primera = todos[0];
+    let mut actual = primera;
+    for _ in 0..todos.len() {
+        actual = actual.next();
+    }
+    assert_eq!(actual, primera, "el ciclo no cierra");
 }
 
 #[test]
