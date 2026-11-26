@@ -1,6 +1,6 @@
 [package]
 name = "ultra-ai-bus"
-description = "Adaptador del canal local entre las aplicaciones y el servicio central, sobre memoria compartida."
+description = "Canal local entre las aplicaciones y el servicio central: transporte nativo y slotbus opcional."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,16 +9,20 @@ authors.workspace = true
 repository.workspace = true
 
 [features]
-# APAGADO por defecto, y no por gusto: ver el aviso de `src/lib.rs`. Con `slotbus`
-# enlazado, el binario de pruebas de este crate se cae con STATUS_ACCESS_VIOLATION
-# (0xc0000005) en Windows ANTES de ejecutar la primera prueba, aunque la prueba no llame
-# a la biblioteca. El plan de canales y el contrato no dependen de ella, así que el
-# workspace compila y se prueba con la feature apagada.
+#`slotbus` queda como backend OPCIONAL y apagado, por dos motivos medidos en este
+# equipo: en el binario de pruebas de este crate provoca STATUS_ACCESS_VIOLATION
+# (0xc0000005) al ejecutar la primera prueba, y `SlotBus::create` devuelve
+# «os error 5» (ACCESS_DENIED). El transporte por defecto es el nativo de aquí abajo.
 slotbus = ["dep:slotbus"]
 
 [dependencies]
 thiserror = "2.0.17"
 ultra-ai-config = { workspace = true }
+ultra-ai-proto = { workspace = true }
+# Sockets locales: en Windows se resuelven con named pipes y en Linux y macOS con
+# sockets de dominio Unix, con el mismo tipo en las dos puntas.
+interprocess = "2.4.10"
+serde_json = "1.0.154"
 slotbus = { workspace = true, optional = true }
 
 [lints]

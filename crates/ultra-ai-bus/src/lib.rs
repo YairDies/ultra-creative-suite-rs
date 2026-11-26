@@ -50,6 +50,8 @@
 //! el daemon cerraría sus canales al salir, y por eso esto se documenta: un
 //! `rm /dev/shm/slotbus-*` es el remedio, y sin saberlo parece un fallo aleatorio.
 use ultra_ai_config::{AppId, AppRegistry, SuiteConfig};
+
+pub mod native;
 /// Nombre de una región de memoria compartida.
 ///
 /// Se construye solo a partir de un [`AppId`] ya validado, así que no puede llegar
@@ -109,6 +111,12 @@ pub enum BusError {
     /// El transporte no está compilado en este binario.
     #[error("este binario se compiló sin el transporte de memoria compartida")]
     TransportNotBuilt,
+    /// El otro lado cortó o mandó algo que no se entiende.
+    #[error("el canal falló: {detalle}")]
+    Protocol {
+        /// Qué pasó.
+        detalle: String,
+    },
 }
 /// Crea la región de un canal.
 ///

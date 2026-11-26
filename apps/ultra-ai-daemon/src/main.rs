@@ -13,7 +13,8 @@
 //!   daemon que se niega a arrancar por una credencial deja a las ocho aplicaciones sin
 //!   servicio por un problema de una.
 use std::process::ExitCode;
-use ultra_ai_bus::{BusError, channel_plan, create_channel};
+use ultra_ai_bus::native::Server;
+use ultra_ai_bus::{BusError, channel_plan};
 use ultra_ai_config::SuiteConfig;
 use ultra_ai_providers::prepare;
 use ultra_ai_tray::{TrayMenu, TrayUnavailable, attach};
@@ -64,10 +65,15 @@ fn main() -> ExitCode {
         }
     }
     let mut abiertos = 0usize;
+    // El transporte por defecto es el nativo del sistema (named pipes en Windows,
+    // sockets de dominio Unix en Linux), no la memoria compartida: ver el aviso de
+    // `ultra-ai-bus`.
+    let mut servidores = Vec::new();
     for canal in channel_plan(&config) {
-        match create_channel(canal.clone()) {
-            Ok(canal) => {
-                println!("canal abierto: {} ({})", canal.name(), canal.region_name());
+        match Server::bind(&canal) {
+            Ok(servidor) => {
+                println!("canal abierto: {}", servidor.name());
+                servidores.push(servidor);
                 abiertos += 1;
             }
             Err(BusError::NotYetAvailable { canal }) => {

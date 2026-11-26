@@ -24,6 +24,45 @@ pub mod rutas {
     /// Comprobar que el servicio está vivo.
     pub const SALUD: &str = "/v1/health";
 }
+
+/// El sobre que viaja por el canal local, con la misma forma que una petición HTTP.
+///
+/// Se eligió esta forma por dos razones: es la que usa el transporte de memoria compartida
+/// que `slotbus` expone (método, ruta, cuerpo → estado, cuerpo), y permite servir el mismo
+/// enrutado por HTTP real sin cambiar el contrato ni los mensajes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Envelope {
+    /// Método: `GET` o `POST`, como en HTTP.
+    pub method: String,
+    /// Ruta, de las de [`rutas`].
+    pub path: String,
+    /// Cuerpo, ya serializado por quien manda.
+    #[serde(default)]
+    pub body: Vec<u8>,
+}
+
+impl Envelope {
+    /// Una petición sin cuerpo.
+    #[must_use]
+    pub fn get(path: &str) -> Self {
+        Self {
+            method: "GET".to_string(),
+            path: path.to_string(),
+            body: Vec::new(),
+        }
+    }
+
+    /// Una petición con cuerpo.
+    #[must_use]
+    pub fn post(path: &str, body: Vec<u8>) -> Self {
+        Self {
+            method: "POST".to_string(),
+            path: path.to_string(),
+            body,
+        }
+    }
+}
+
 /// Petición de inferencia tal como la manda una aplicación.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InferenceRequest {
