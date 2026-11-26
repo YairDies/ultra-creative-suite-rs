@@ -31,13 +31,15 @@ fn ayuda() {
     println!("  plan  [ruta]   enseña, capacidad por capacidad, qué proveedores se probarían");
     println!("  ayuda          esto mismo");
     println!();
-    println!("Sin ruta se usa ultra-ai.toml en el directorio actual.");
+    println!("Sin ruta se usa la del usuario: %APPDATA%`ultra-ai`ultra-ai.toml en Windows.");
 }
 /// La ruta que se pidió, o la de por defecto.
 fn ruta(pedida: Option<&String>) -> String {
-    pedida
-        .cloned()
-        .unwrap_or_else(|| "ultra-ai.toml".to_string())
+    pedida.cloned().unwrap_or_else(|| {
+        // La misma ruta que el daemon y la ventana: si la consola mirara otro fichero,
+        // comprobaría algo distinto de lo que se está sirviendo.
+        ultra_ai_config::ruta_efectiva().display().to_string()
+    })
 }
 /// Lee y valida. Devuelve `None` ya con el código de salida decidido.
 fn cargar(pedida: Option<&String>) -> Option<SuiteConfig> {

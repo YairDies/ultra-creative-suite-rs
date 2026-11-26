@@ -9,6 +9,12 @@
 //!
 //! Eso se traduce aquí en que **no tener bandeja no es un error del servicio**: es una
 //! variante propia, [`TrayUnavailable::NoDesktop`], que el daemon apunta y sigue.
+/// Un evento de la bandeja, reexportado de `ldtray`.
+///
+/// Se reexporta para que quien monte la bandeja no tenga que depender de `ldtray` por su
+/// cuenta: el daemon habla con este crate y nada más.
+pub use ldtray::Event;
+
 /// Lo que la bandeja ofrece. Sin nombres de interfaz: los textos vienen de fuera.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TrayMenu {

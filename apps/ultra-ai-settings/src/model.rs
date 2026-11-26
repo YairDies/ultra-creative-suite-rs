@@ -245,6 +245,16 @@ impl Ajustes {
         let texto = toml::to_string_pretty(&self.config)
             .map_err(|error| format!("no se pudo serializar la configuración: {error}"))?;
 
+        // La carpeta puede no existir todavía: es el caso de la primera vez. Se crea,
+        // porque si no, guardar fallaría justo cuando el usuario acaba de configurarlo
+        // todo y no sabría por qué.
+        if let Some(carpeta) = ruta.parent()
+            && !carpeta.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(carpeta)
+                .map_err(|error| format!("no se pudo crear {}: {error}", carpeta.display()))?;
+        }
+
         let temporal = ruta.with_extension("toml.nuevo");
         std::fs::write(&temporal, texto)
             .map_err(|error| format!("no se pudo escribir {}: {error}", temporal.display()))?;

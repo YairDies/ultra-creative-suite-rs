@@ -19,8 +19,7 @@ use ultra_ai_config::SuiteConfig;
 use ultra_ai_daemon::{ServiceState, preparar_proveedores, servir};
 use ultra_ai_providers::SinAdaptador;
 use ultra_ai_tray::{TrayMenu, TrayUnavailable, attach};
-/// Dónde se busca la configuración si no se dice otra cosa.
-const CONFIG_POR_DEFECTO: &str = "ultra-ai.toml";
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let valor_de = |bandera: &str| -> Option<String> {
@@ -29,7 +28,11 @@ fn main() -> ExitCode {
             .and_then(|i| args.get(i + 1))
             .cloned()
     };
-    let ruta = valor_de("--config").unwrap_or_else(|| CONFIG_POR_DEFECTO.to_string());
+    let ruta = valor_de("--config").unwrap_or_else(|| {
+        // La ruta de usuario y no el directorio actual: el daemon se abre desde la bandeja
+        // y desde un servicio, donde ese directorio es cualquiera.
+        ultra_ai_config::ruta_efectiva().display().to_string()
+    });
     let una_vez = args.iter().any(|a| a == "--una-vez");
     println!("ultra-ai-daemon: configuración en {ruta}");
     let Ok(texto) = std::fs::read_to_string(&ruta) else {
@@ -87,13 +90,38 @@ fn main() -> ExitCode {
         quit_label: "Salir".to_string(),
         tooltip: "Ultra IA".to_string(),
     };
-    match attach(&menu) {
-        Ok(_tray) => println!("bandeja montada"),
+    // La bandeja se monta con su manejador de eventos. `spawn` y no `run`: `run`
+    // se queda el hilo principal, y el daemon lo necesita para servir.
+    //
+    // Esto **no** es adorno: sin consumir los eventos, el icono aparece y no hace nada al
+    // pulsarlo, que es peor que no tener bandeja.
+    let bandeja = match attach(&menu) {
+        Ok(bandeja) => match bandeja.spawn(|evento| match evento {
+            ultra_ai_tray::Event::Menu(id) => atender_bandeja(id.0),
+            // Pulsar el icono abre la configuración, que es lo que espera cualquiera.
+            ultra_ai_tray::Event::LeftClick | ultra_ai_tray::Event::DoubleClick => {
+                atender_bandeja(ultra_ai_tray::opciones::AJUSTES);
+            }
+            _ => {}
+        }) {
+            Ok(mango) => {
+                println!("bandeja montada");
+                Some(mango)
+            }
+            Err(error) => {
+                println!("sin bandeja: {error}");
+                None
+            }
+        },
         Err(TrayUnavailable::NoDesktop { detalle }) => {
             // Es el caso del servidor: se apunta y se sigue.
             println!("sin bandeja: {detalle}");
+            None
         }
-    }
+    };
+    // El mango se guarda para que la bandeja siga viva mientras el servicio sirve: al
+    // soltarlo, se retira el icono.
+    let _bandeja = bandeja;
     if una_vez {
         println!("montaje terminado (--una-vez: no se queda sirviendo)");
         return ExitCode::SUCCESS;
@@ -119,6 +147,25 @@ fn main() -> ExitCode {
         let _ = hilo.join();
     }
     ExitCode::SUCCESS
+}
+
+/// Atiende una opción del menú de la bandeja.
+///
+/// Qué hacer con cada identificador lo decide `ultra-ai-tray` (`TrayAction::from_id`),
+/// que es donde está probado: un identificador que no conocemos no hace nada, en vez de
+/// que el servicio adivine.
+fn atender_bandeja(id: u32) {
+    match ultra_ai_tray::TrayAction::from_id(id) {
+        Some(ultra_ai_tray::TrayAction::OpenSettings) => match abrir_ajustes() {
+            Ok(donde) => println!("configuración abierta: {donde}"),
+            Err(motivo) => eprintln!("no se pudo abrir la configuración: {motivo}"),
+        },
+        Some(ultra_ai_tray::TrayAction::Quit) => {
+            println!("cerrando por petición de la bandeja");
+            std::process::exit(0);
+        }
+        None => {}
+    }
 }
 
 /// Abre la interfaz de ajustes en un proceso aparte.

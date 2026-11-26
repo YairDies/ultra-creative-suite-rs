@@ -12,8 +12,7 @@
 use std::process::ExitCode;
 use ultra_ai_config::SuiteConfig;
 use ultra_ai_settings::{Ajustes, idioma_del_sistema, idiomas_disponibles, textos};
-/// Dónde se busca la configuración si no se dice otra cosa.
-const CONFIG_POR_DEFECTO: &str = "ultra-ai.toml";
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let valor_de = |bandera: &str| -> Option<String> {
@@ -22,7 +21,9 @@ fn main() -> ExitCode {
             .and_then(|i| args.get(i + 1))
             .cloned()
     };
-    let ruta = valor_de("--config").unwrap_or_else(|| CONFIG_POR_DEFECTO.to_string());
+    // La misma ruta que usa el daemon, para que las dos hablen del mismo fichero.
+    let ruta = valor_de("--config")
+        .unwrap_or_else(|| ultra_ai_config::ruta_efectiva().display().to_string());
     let solo_modelo = args.iter().any(|a| a == "--modelo");
 
     // El idioma se elige antes de leer nada, porque los mensajes de error también se

@@ -18,6 +18,7 @@ pub mod capability;
 pub mod fallback;
 pub mod provider;
 pub mod suite;
+pub mod ubicacion;
 
 pub use app::{AppId, AppRecord, AppRegistry};
 pub use capability::{Capability, TimestampNeed};
@@ -27,3 +28,4 @@ pub use provider::{
     default_timeout_seconds,
 };
 pub use suite::{ConfigError, SuiteConfig};
+pub use ubicacion::{carpeta, ruta_efectiva, ruta_por_defecto};
