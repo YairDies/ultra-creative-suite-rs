@@ -152,10 +152,20 @@ Tres cosas que ahorran el margen:
 2. **El resto de los sitios son un renombrado mecánico**: `Language::En` → `Language::EN`, y
    lo mismo con `Sr` y `Es`. Se puede hacer de una pasada con una expresión que respete el
    límite de palabra (`Language::En\b`), y conviene revisar que no caiga en documentación.
-3. **Las pruebas de resolución no se tocan todavía.** `fr-FR`, `de` y `ja-JP` siguen cayendo en
-   inglés **después** del 2.2, y es correcto: el idioma de la interfaz solo ofrece lo que tiene
-   traducción, y esos ficheros aún no existen. Se invierten en el 2.6, cuando existan. Cambiarlas
-   antes sería invertir una prueba que sigue diciendo la verdad.
+3. **Las pruebas de resolución, invertidas al final del trabajo.** Mientras solo había tres
+   idiomas, `fr-FR`, `de` y `ja-JP` caían en inglés, y la prueba lo afirmaba. El día que esos
+   ficheros existieron, la afirmación dejó de ser verdad y se cambió: ahora `de-DE` resuelve al
+   alemán, y quien comprueba que un idioma ausente cae en inglés usa lenguas que de verdad no
+   están en la lista —el hebreo, el árabe y el persa, excluidos a propósito por escribirse de
+   derecha a izquierda—. Una prueba que se invierte «cuando toque» sin decirlo es una prueba que
+   acaba afirmando lo contrario de lo que dice el código.
+
+4. **La negociación con el sistema consulta el registro.** `try_from_system_locale` miraba solo
+   `en`, `sr` y `es`, así que un Windows en alemán arrancaba en inglés aunque `de.ftl` llevara
+   tiempo en el repositorio: 70 traducciones que la aplicación no llegaba a usar por sí sola.
+   Ahora busca el **idioma principal** de la etiqueta en el registro y exige fichero, con lo que
+   `de-DE`, `fr_FR.UTF-8` o `ja-JP` se reconocen solos, y `pt_PT` y `zh-TW` se resuelven por el
+   principal a `pt-BR` y `zh-CN`, que son los únicos que hay de cada uno.
 
 Y el criterio concreto de que el registro sirve ya está puesto en `locales.rs`: cada código del
 registro se resuelve a sí mismo —lo que caza las colisiones de normalización, como `pt-BR` y
@@ -211,16 +221,30 @@ Tres casos merecen decirse en voz alta porque son **observaciones, no hechos ver
   sus cabeceras como observado. Si alguien lo comprueba y resulta ser la biblioteca, ese arreglo
   es de otra naturaleza.
 - **Las ramas `[two]` (dual) de irlandés, gaélico y esloveno y la `[many]` del irlandés** están
-  escritas con criterio pero **no se han visto funcionar**: la comprobación de la aplicación solo
-  pasa 1, 3 y 1234 por cada mensaje. Se verán en cuanto haya una prueba que use 2 y 7.
+  escritas con criterio y, al principio, sin verlas funcionar: la comprobación de la aplicación
+  solo pasaba 1, 3 y 1234 por cada mensaje. **Ya no es así**: la prueba de `i18n_parity.rs` pasa
+  0, 2, 7 y 11 por los cuatro mensajes con plural de **todos** los idiomas, así que el dual
+  irlandés, gaélico y esloveno, el «zero» letón y las cuatro formas del maltés están vistos
+  funcionar con su número. Esa prueba destapó de paso que el separador de millares del lituano es
+  un espacio duro (U+00A0) y no el de la barra espaciadora.
 - **`chr` (cheroqui) y `qu` (quechua) no se han traducido** a propósito. Escribir sus 88 líneas
   con una terminología de interfaz que no se puede respaldar sería peor que el inglés: en esta
   aplicación un texto así no se lee, **se oye** por un lector de pantalla, y quien lo oye depende
   de él. Quedan para quien hable esas lenguas.
 
 Lo que sí es deuda cerrada: `de`, `fr` e `it` rehicieron sus cuatro mensajes con plural a mano,
-y el plural de `ru`, `pl`, `uk`, `cs`, `sk`, `be`, `hr`, `bs`, `lt`, `ga`, `gd`, `sl` y `lv`
-se completó con sus formas propias. El detalle de cada lengua está en la cabecera de su `.ftl`.
+y el plural se completó con sus formas propias en `ru`, `pl`, `uk`, `cs`, `sk`, `be`, `hr`, `bs`,
+`lt`, `ga`, `gd`, `sl`, `lv` y `mt`. El detalle de cada lengua está en la cabecera de su `.ftl`.
+
+### Estado final
+
+**74 idiomas traducidos de los 76 de la lista**, y ninguno a medias: las 88 claves del inglés, en su
+orden, con los 25 marcadores intactos. Los dos que faltan, `chr` y `qu`, no están por decisión, no
+por olvido, y el motivo está escrito arriba.
+
+Queda una limpieza menor para el día que se dé la lista por cerrada: `Language::ALL` y el ciclo de
+tres idiomas del botón siguen siendo los de antes, y el selector debería alimentarse solo del
+registro. El idioma del sistema, en cambio, ya se negocia contra el registro entero.
 
 El selector de la ventana de Windows es un `ComboBox` de WinUI con los nombres de los
 idiomas. Su **búsqueda por teclado** (`IsTextSearchEnabled`, activada por defecto) salta al

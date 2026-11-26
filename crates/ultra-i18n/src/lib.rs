@@ -199,18 +199,40 @@ impl Language {
     /// es lo que permite distinguir «el sistema está en inglés» de «el sistema está
     /// en un idioma que no tengo». Con una sola etiqueta daba igual; con una lista de
     /// preferencias, no: hay que poder pasar a la siguiente.
+    ///
+    /// Mira el **idioma principal** de la etiqueta y lo busca en el registro, exigiendo
+    /// fichero de mensajes: así un Windows en alemán arranca en alemán y no en inglés.
+    /// Los tres idiomas de siempre se devuelven como sus constantes, para que
+    /// `from_system_locale("sr_RS")` siga siendo exactamente `Language::SR`.
     pub fn try_from_system_locale(tag: &str) -> Option<Language> {
         let primary = tag
             .split(['-', '_'])
             .next()
             .unwrap_or_default()
             .to_ascii_lowercase();
-        match primary.as_str() {
-            "en" => Some(Language::EN),
-            "sr" => Some(Language::SR),
-            "es" => Some(Language::ES),
-            _ => None,
+        if primary.is_empty() {
+            return None;
         }
+        match primary.as_str() {
+            "en" => return Some(Language::EN),
+            "sr" => return Some(Language::SR),
+            "es" => return Some(Language::ES),
+            _ => {}
+        }
+        // Los idiomas que llegaron después: se busca el principal en el registro.
+        // El orden del registro decide cuando hay varios con el mismo principal —
+        // portugués solo tiene «pt-BR», y chino solo «zh-CN»—, y `from_locale` exige
+        // que el idioma tenga fichero, que es la misma condición de siempre.
+        locales::all()
+            .iter()
+            .filter(|locale| {
+                locale
+                    .code
+                    .split(['-', '_'])
+                    .next()
+                    .is_some_and(|parte| parte == primary)
+            })
+            .find_map(|locale| Language::from_locale(locale.code))
     }
 
     /// El texto de los mensajes de este idioma, incrustado en el binario.

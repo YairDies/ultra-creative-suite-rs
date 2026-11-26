@@ -74,10 +74,34 @@ fn reconoce_las_etiquetas_que_da_linux() {
 fn un_idioma_que_no_esta_en_el_catalogo_cae_en_ingles() {
     // Es lo que pidió el usuario: si el sistema está en un idioma que no tenemos, se
     // presenta en inglés en vez de quedarse en blanco o en un idioma a medias.
-    assert_eq!(Language::from_system_locale("fr-FR"), Language::EN);
-    assert_eq!(Language::from_system_locale("de"), Language::EN);
-    assert_eq!(Language::from_system_locale("ja-JP"), Language::EN);
+    //
+    // Los ejemplos son lenguas que NO están en la lista de las 76: el hebreo, el árabe y
+    // el persa se quedaron fuera a propósito por escribir de derecha a izquierda. Antes
+    // esta prueba usaba el francés, el alemán y el japonés, y dejó de valer el día que
+    // esos tres se tradujeron: por eso ahora comprueba lo contrario unas líneas más
+    // abajo.
+    assert_eq!(Language::from_system_locale("he-IL"), Language::EN);
+    assert_eq!(Language::from_system_locale("ar"), Language::EN);
+    assert_eq!(Language::from_system_locale("fa-IR"), Language::EN);
     assert_eq!(Language::from_system_locale(""), Language::EN);
+}
+
+#[test]
+fn un_idioma_traducido_del_sistema_se_reconoce() {
+    // El otro lado de la moneda, y el motivo de que `try_from_system_locale` consulte el
+    // registro: mientras solo miraba `en`/`sr`/`es`, un Windows en alemán arrancaba en
+    // inglés aunque `de.ftl` estuviera ahí desde hace tiempo.
+    let aleman = Language::from_locale("de").expect("el alemán tiene fichero");
+    let frances = Language::from_locale("fr").expect("el francés tiene fichero");
+    let japones = Language::from_locale("ja").expect("el japonés tiene fichero");
+    assert_eq!(Language::from_system_locale("de"), aleman);
+    assert_eq!(Language::from_system_locale("de-DE"), aleman);
+    assert_eq!(Language::from_system_locale("fr-FR"), frances);
+    assert_eq!(Language::from_system_locale("ja-JP"), japones);
+    // Y las que se resuelven por el idioma principal, aunque la región no coincida:
+    // el portugués solo tiene «pt-BR» y el chino solo «zh-CN».
+    assert_eq!(Language::from_system_locale("pt_PT").tag(), "pt-BR");
+    assert_eq!(Language::from_system_locale("zh-TW").tag(), "zh-CN");
 }
 
 #[test]
@@ -108,8 +132,13 @@ fn distingue_el_ingles_de_no_tener_el_idioma() {
     );
     assert_eq!(
         Language::try_from_system_locale("fr-FR"),
+        Language::from_locale("fr"),
+        "el francés está traducido, así que se reconoce"
+    );
+    assert_eq!(
+        Language::try_from_system_locale("he-IL"),
         None,
-        "el francés no está, y eso no es lo mismo que ser inglés"
+        "el hebreo no está, y eso no es lo mismo que ser inglés"
     );
 }
 
@@ -118,14 +147,23 @@ fn se_usa_la_primera_lengua_del_sistema_que_exista() {
     // El caso que importa, y el que motivó este cambio: el usuario prefiere un idioma
     // que no está traducido, pero detrás tiene otro que sí. Mirar solo la primera
     // acababa en inglés teniendo traducción disponible.
-    let preferencias = ["fr-FR", "es-ES", "en-US"];
+    let preferencias = ["he-IL", "es-ES", "en-US"];
     let elegido = preferencias
         .iter()
         .find_map(|tag| Language::try_from_system_locale(tag));
     assert_eq!(elegido, Some(Language::ES));
 
+    // Y si la primera sí está traducida, se queda con ella sin mirar más.
+    let primera_valida = ["de-DE", "es-ES", "en-US"];
+    assert_eq!(
+        primera_valida
+            .iter()
+            .find_map(|tag| Language::try_from_system_locale(tag)),
+        Language::from_locale("de")
+    );
+
     // Y si ninguna está, no hay elección: inglés.
-    let ninguna = ["fr-FR", "de-DE", "ja-JP"];
+    let ninguna = ["he-IL", "ar-SA", "fa-IR"];
     assert_eq!(
         ninguna
             .iter()
@@ -406,6 +444,47 @@ fn resuelve_las_formas_que_no_ven_1_3_y_1234() {
             "Importuotos 2 eilutės iš a.srt.",
             "2 subtitrų eilutės",
         ),
+        // El maltés tiene cuatro formas y es lengua semítica: [few] cubre el 0 y el 2-10 (ahí va
+        // el plural «linji»), y el 11 y el 20 vuelven al singular «linja». Las tres pruebas están
+        // puestas a propósito en categorías distintas.
+        (
+            "mt",
+            0,
+            "0 linji impurtati minn a.srt.",
+            "0 linji ta' sottotitlu",
+        ),
+        (
+            "mt",
+            2,
+            "2 linji impurtati minn a.srt.",
+            "2 linji ta' sottotitlu",
+        ),
+        (
+            "mt",
+            11,
+            "11 linja impurtata minn a.srt.",
+            "11 linja ta' sottotitlu",
+        ),
+        // Filipino, gallego y georgiano, que no flexionan tras un numeral: se fijan para que la
+        // tabla cubra también a los últimos idiomas que entraron.
+        (
+            "fil",
+            2,
+            "2 linya ang na-import mula sa a.srt.",
+            "2 linya ng subtitle",
+        ),
+        (
+            "gl",
+            2,
+            "2 liñas importadas de a.srt.",
+            "2 liñas de subtítulo",
+        ),
+        (
+            "ka",
+            2,
+            "2 სტრიქონი იმპორტირდა a.srt-დან.",
+            "2 სუბტიტრის სტრიქონი",
+        ),
         // El serbio, en las dos escrituras, que es el idioma de origen de este proyecto.
         ("sr-Latn", 2, "Uvezene 2 linije iz a.srt.", "2 linije titla"),
         ("sr-Latn", 7, "Uvezeno 7 linija iz a.srt.", "7 linija titla"),
@@ -684,10 +763,17 @@ fn reconoce_los_codigos_guardados() {
 
 #[test]
 fn negocia_con_la_configuracion_regional_del_sistema() {
+    // Los tres de siempre, que devuelven sus constantes.
     assert_eq!(Language::from_system_locale("sr_RS"), Language::SR);
     assert_eq!(Language::from_system_locale("sr-Latn-RS"), Language::SR);
     assert_eq!(Language::from_system_locale("es_CO.UTF-8"), Language::ES);
-    assert_eq!(Language::from_system_locale("de_DE"), Language::EN);
+    // Y los que llegaron después, que se resuelven por el idioma principal. Antes estas
+    // dos líneas afirmaban `Language::EN`: la negociación no miraba el registro.
+    assert_eq!(
+        Language::from_system_locale("de_DE"),
+        Language::from_locale("de").expect("el alemán tiene fichero")
+    );
+    assert_eq!(Language::from_system_locale("fr_FR.UTF-8").tag(), "fr");
     assert_eq!(Language::from_system_locale(""), Language::EN);
 }
 
