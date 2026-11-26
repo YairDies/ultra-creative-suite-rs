@@ -142,5 +142,9 @@ jobs:
         run: |
           ffmpeg -y -v error -f lavfi -i sine=frequency=440:duration=1 -ar 48000 -ac 2 target/tono-de-prueba.wav
           cargo run --quiet --locked -p ultra-captions -- --lang es probe target/tono-de-prueba.wav
-          cargo run --quiet --locked -p ultra-captions -- providers
+          # El servicio central no está levantado en la CI, y estas dos órdenes tienen
+          # que funcionar igual: la aplicación se abre sin él y lo cuenta. Es la
+          # comprobación de que un escritorio recién encendido no se rompe.
+          cargo run --quiet --locked -p ultra-captions -- servicio
+          cargo run --quiet --locked -p ultra-captions -- ajustes
           cargo run --quiet --locked -p ultra-captions -- a11y
