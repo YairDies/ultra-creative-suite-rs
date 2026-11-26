@@ -1,0 +1,17 @@
+[package]
+name = "ultra-ai-ports"
+description = "Los traits que las aplicaciones de la suite ven del servicio central: nada más."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.17"
+ultra-ai-proto = { workspace = true }
+ultra-ai-config = { workspace = true }
+
+[lints]
+workspace = true

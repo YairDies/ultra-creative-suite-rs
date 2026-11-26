@@ -2,7 +2,22 @@
 resolver = "3"
 members = [
     "apps/ultra-captions",
+    # Servicio central de configuración y enrutado de IA: el daemon y su consola.
+    "apps/ultra-ai-ctl",
+    "apps/ultra-ai-daemon",
     "crates/ultra-ai",
+    # Librerías del servicio central. La regla que lo mantiene desacoplado: las
+    # aplicaciones de la suite dependen de `ultra-ai-proto` (el contrato) y, si
+    # necesitan la interfaz de cliente, de `ultra-ai-ports`. Ninguna ve slotbus,
+    # ldtray ni ningún proveedor.
+    "crates/ultra-ai-bus",
+    "crates/ultra-ai-config",
+    "crates/ultra-ai-ports",
+    "crates/ultra-ai-proto",
+    "crates/ultra-ai-providers",
+    "crates/ultra-ai-router",
+    "crates/ultra-ai-secrets",
+    "crates/ultra-ai-tray",
     "crates/ultra-a11y",
     "crates/ultra-core",
     "crates/ultra-i18n",
@@ -29,6 +44,25 @@ ultra-a11y = { path = "crates/ultra-a11y" }
 ultra-ui-win = { path = "crates/ultra-ui-win" }
 ultra-ui-model = { path = "crates/ultra-ui-model" }
 ultra-ui-gtk = { path = "crates/ultra-ui-gtk" }
+
+# --- Servicio central de IA -------------------------------------------------
+ultra-ai-proto = { path = "crates/ultra-ai-proto" }
+ultra-ai-config = { path = "crates/ultra-ai-config" }
+# `ultra-ai-ports` NO va aquí todavía: ninguna aplicación del workspace la usa aún,
+# y una dependencia de workspace que nadie usa es un aviso, que en este proyecto es un
+# error. La primera aplicación que necesite la interfaz de cliente la añade aquí y en
+# su manifiesto, que es una línea.
+ultra-ai-router = { path = "crates/ultra-ai-router" }
+ultra-ai-bus = { path = "crates/ultra-ai-bus" }
+ultra-ai-tray = { path = "crates/ultra-ai-tray" }
+ultra-ai-providers = { path = "crates/ultra-ai-providers" }
+ultra-ai-secrets = { path = "crates/ultra-ai-secrets" }
+
+# Transporte local (memoria compartida) y bandeja. Versiones fijadas a lo que hay
+# publicado hoy: slotbus 0.2.1 pide Rust 1.75 y ldtray 0.1.2 pide 1.88, los dos por
+# debajo del 1.95 del workspace.
+slotbus = "0.2.1"
+ldtray = "0.1.2"
 # Todos los crates del workspace están ya en uso, así que no queda ninguno
 # declarado sin usar: una dependencia de workspace que nadie usa es un aviso, y
 # los avisos son errores en el flujo de integración continua.

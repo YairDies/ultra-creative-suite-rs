@@ -1,0 +1,25 @@
+[package]
+name = "ultra-ai-bus"
+description = "Adaptador del canal local entre las aplicaciones y el servicio central, sobre memoria compartida."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+# APAGADO por defecto, y no por gusto: ver el aviso de `src/lib.rs`. Con `slotbus`
+# enlazado, el binario de pruebas de este crate se cae con STATUS_ACCESS_VIOLATION
+# (0xc0000005) en Windows ANTES de ejecutar la primera prueba, aunque la prueba no llame
+# a la biblioteca. El plan de canales y el contrato no dependen de ella, así que el
+# workspace compila y se prueba con la feature apagada.
+slotbus = ["dep:slotbus"]
+
+[dependencies]
+thiserror = "2.0.17"
+ultra-ai-config = { workspace = true }
+slotbus = { workspace = true, optional = true }
+
+[lints]
+workspace = true

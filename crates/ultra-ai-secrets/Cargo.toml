@@ -1,0 +1,19 @@
+[package]
+name = "ultra-ai-secrets"
+description = "Resuelve las referencias a credenciales del servicio central: variable de entorno o almacén del sistema."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.17"
+ultra-ai-config = { workspace = true }
+# Se reutiliza el almacén de credenciales que ya usa la aplicación, en vez de
+# abrir un segundo camino al `keyring` con sus propias reglas.
+ultra-ai = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "ultra-ai-daemon"
+description = "Servicio central de configuración y enrutado de IA de la suite Ultra."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ultra-ai-daemon"
+path = "src/main.rs"
+
+[dependencies]
+ultra-ai-bus = { workspace = true }
+ultra-ai-config = { workspace = true }
+ultra-ai-providers = { workspace = true }
+ultra-ai-router = { workspace = true }
+ultra-ai-tray = { workspace = true }
+
+[lints]
+workspace = true

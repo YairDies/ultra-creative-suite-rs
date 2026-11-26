@@ -1,0 +1,16 @@
+[package]
+name = "ultra-ai-proto"
+description = "Contrato de mensajes entre las aplicaciones de la suite y el servicio central de IA."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.17"
+
+[lints]
+workspace = true

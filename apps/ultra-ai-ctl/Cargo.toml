@@ -1,0 +1,22 @@
+[package]
+name = "ultra-ai-ctl"
+description = "Consola del servicio central de IA: comprobar la configuración y ver el plan de enrutado."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ultra-ai-ctl"
+path = "src/main.rs"
+
+[dependencies]
+ultra-ai-bus = { workspace = true }
+ultra-ai-config = { workspace = true }
+ultra-ai-providers = { workspace = true }
+ultra-ai-router = { workspace = true }
+
+[lints]
+workspace = true

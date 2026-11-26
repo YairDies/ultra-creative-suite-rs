@@ -1,0 +1,18 @@
+[package]
+name = "ultra-ai-providers"
+description = "Adaptadores de proveedor del servicio central, detrás de los traits propios."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.17"
+ultra-ai-config = { workspace = true }
+ultra-ai-router = { workspace = true }
+ultra-ai-secrets = { workspace = true }
+
+[lints]
+workspace = true

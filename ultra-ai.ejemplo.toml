@@ -1,0 +1,54 @@
+# Ejemplo de configuración del servicio central.
+# Las claves NO van aquí: se referencian (variable de entorno o almacén del sistema).
+
+# Voz a texto con marcas por palabra: Groq primero, local de reserva.
+[[chains]]
+capability = { kind = "speech-to-text", timestamps = "word" }
+
+[[chains.steps]]
+provider = "groq"
+
+[[chains.steps]]
+provider = "whisper-local"
+
+[[chains.steps]]
+provider = "mistral"
+
+# Texto: Mistral primero, y el 429 también conmuta aquí porque hay cuota de sobra.
+[[chains]]
+capability = { kind = "text-generation" }
+
+[[chains.steps]]
+provider = "mistral"
+model = "mistral-small-latest"
+
+[[chains.steps]]
+provider = "groq"
+on = { server_error = true, network = true, timeout = true, unhealthy = true, rate_limited = true }
+
+[providers.groq]
+display_name = "Groq"
+capabilities = [{ kind = "speech-to-text", timestamps = "word" }, { kind = "text-generation" }]
+credential = { from = "env-var", name = "GROQ_API_KEY" }
+location = { where = "remote-api", base_url = "https://api.groq.com/openai/v1", flavour = "groq" }
+timeout_seconds = 300
+
+[providers.mistral]
+display_name = "Mistral"
+capabilities = [{ kind = "speech-to-text", timestamps = "word" }, { kind = "text-generation" }]
+credential = { from = "keyring", entry = "ultra-ai/mistral" }
+location = { where = "remote-api", base_url = "https://api.mistral.ai/v1", flavour = "mistral" }
+
+[providers.whisper-local]
+display_name = "Whisper en este equipo"
+capabilities = [{ kind = "speech-to-text", timestamps = "word" }]
+credential = { from = "none" }
+location = { where = "local", runtime = "whisper", weights = "ready" }
+
+[apps.ultra-captions]
+display_name = "Ultra Captions"
+capabilities = [{ kind = "speech-to-text", timestamps = "word" }]
+
+[apps.ultra-doblaje]
+display_name = "Ultra Doblaje"
+capabilities = [{ kind = "text-to-speech", voice_cloning = false }]

@@ -1,0 +1,17 @@
+[package]
+name = "ultra-ai-router"
+description = "Resolución de la cadena de respaldo y conmutación ante fallos, sin red ni estado global."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.17"
+ultra-ai-config = { workspace = true }
+ultra-ai-proto = { workspace = true }
+
+[lints]
+workspace = true

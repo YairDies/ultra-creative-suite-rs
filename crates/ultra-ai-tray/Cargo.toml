@@ -1,0 +1,16 @@
+[package]
+name = "ultra-ai-tray"
+description = "Bandeja del sistema del servicio central, con degradación limpia cuando no hay escritorio."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.17"
+ldtray = { workspace = true }
+
+[lints]
+workspace = true
