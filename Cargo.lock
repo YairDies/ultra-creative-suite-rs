@@ -3060,6 +3060,7 @@ dependencies = [
  "ultra-ai-config",
  "ultra-ai-secrets",
  "ultra-i18n",
+ "windows-reactor",
 ]
 
 [[package]]

@@ -70,12 +70,16 @@ fn main() -> ExitCode {
         };
     }
 
-    // En Windows la ventana nativa es lo siguiente; mientras llega, este binario sigue
-    // sirviendo en modo de texto, que ya comprueba y enseña la configuración.
     #[cfg(windows)]
     {
-        println!("en Windows, usa --modelo mientras se monta la ventana nativa");
-        return ExitCode::SUCCESS;
+        let destino = std::path::PathBuf::from(&ruta);
+        return match ultra_ai_settings::win_ui::arrancar(ajustes, destino) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(motivo) => {
+                eprintln!("no se pudo abrir la ventana: {motivo}");
+                ExitCode::FAILURE
+            }
+        };
     }
 
     // Sin una de las dos interfaces compiladas queda el modo de texto, que sigue

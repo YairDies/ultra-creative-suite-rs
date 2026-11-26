@@ -31,5 +31,11 @@ toml = "0.9.8"
 # necesita la 4.10 y `announce` (el anuncio al lector sin mover el foco) la 4.14.
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
 
+# La ventana de Windows, con la misma división por plataforma. Se toma del repositorio
+# oficial y **fijada a una revisión**, igual que hace `ultra-ui-win`: Reactor es
+# preliminar y su API cambia entre revisiones, así que actualizar es un acto deliberado.
+[target."cfg(windows)".dependencies]
+windows-reactor = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+
 [lints]
 workspace = true

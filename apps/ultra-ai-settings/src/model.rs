@@ -34,7 +34,11 @@ pub enum ErrorDeEdicion {
     Incoherente(String),
 }
 /// El estado de la ventana de configuración.
-#[derive(Debug, Clone)]
+///
+/// `PartialEq` no es un capricho: el componente de la ventana de Windows compara la
+/// entrada para decidir si hay que volver a pintar, y por eso el tipo tiene que poder
+/// compararse.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Ajustes {
     config: SuiteConfig,
     idioma: Language,

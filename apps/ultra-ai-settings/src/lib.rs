@@ -14,6 +14,11 @@ pub mod vista;
 // crate se construye en Windows sin arrastrar nada de C.
 #[cfg(target_os = "linux")]
 pub mod gtk_ui;
+
+// La ventana de Windows, y solo para Windows: fuera de ahí no se compila ni el módulo
+// ni WinUI.
+#[cfg(windows)]
+pub mod win_ui;
 pub use i18n::{idioma_del_sistema, idiomas_disponibles, textos};
 pub use model::{Ajustes, ErrorDeEdicion};
 pub use vista::{Accion, FilaProveedor, SeccionCadena, Vista};
