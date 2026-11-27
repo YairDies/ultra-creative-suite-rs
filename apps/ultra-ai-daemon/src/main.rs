@@ -41,6 +41,17 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
+    // Elevación: el icono de la bandeja necesita integridad media o más para alcanzar el
+    // área de notificación, y este entorno arranca los procesos por debajo. Si no estamos
+    // elevados, se relanza el mismo ejecutable pidiendo elevación y este sale en paz: el
+    // proceso elevado toma el relevo.
+    //
+    // **El diagnóstico va antes a propósito**: es lo que se ejecuta para averiguar en qué
+    // integridad estamos, y elevarlo lo volvería inútil —diría siempre «alta»—.
+    if let Some(codigo) = elevar_si_hace_falta(&args) {
+        return codigo;
+    }
+
     println!("ultra-ai-daemon: configuración en {ruta}");
     let Ok(texto) = std::fs::read_to_string(&ruta) else {
         // Sin configuración no hay ninguna capacidad que cubrir, y eso sí es un error de
@@ -164,6 +175,132 @@ fn main() -> ExitCode {
         let _ = hilo.join();
     }
     ExitCode::SUCCESS
+}
+
+/// Se eleva si hace falta, y devuelve el código con el que debe salir este proceso.
+///
+/// `None` significa «sigue tú»: ya estamos elevados.
+///
+/// En Windows se pide con el verbo `runas` (la biblioteca lo hace por dentro con
+/// `ShellExecuteExW`), que muestra el aviso de UAC **una sola vez**. Si el usuario dice que
+/// no, se cuenta y se sale: reintentar en bucle sería peor que quedarse sin icono.
+#[cfg(windows)]
+fn elevar_si_hace_falta(args: &[String]) -> Option<ExitCode> {
+    // Si ya venimos del relanzamiento, se sigue adelante aunque no estemos elevados. Es la
+    // guarda que impide el bucle: si el sistema acepta la petición pero el hijo tampoco
+    // queda elevado, sin esta marca cada copia relanzaría otra y ninguna llegaría a
+    // arrancar. Se vio de verdad: el padre salía con 0 y no quedaba ningún servicio.
+    if args.iter().any(|a| a == "--elevado") {
+        return None;
+    }
+
+    // Frontera con la API del sistema, acotada a esta función.
+    #[allow(unsafe_code)]
+    unsafe {
+        if esta_elevado() {
+            return None;
+        }
+
+        let exe = std::env::current_exe().ok()?.display().to_string();
+        match relanzar_elevado(&exe) {
+            // El proceso elevado ya está en marcha: este se retira sin ruido.
+            Ok(()) => Some(ExitCode::SUCCESS),
+            Err(motivo) => {
+                eprintln!("{motivo}");
+                Some(ExitCode::FAILURE)
+            }
+        }
+    }
+}
+
+/// Si este proceso corre con permisos de administrador.
+///
+/// Se pregunta por el **token del proceso** (`TokenElevation`) y no por la pertenencia a un
+/// grupo: un administrador con el aviso de UAC sin aceptar sigue siendo administrador y aun
+/// así no puede tocar el área de notificación. La pregunta útil es si el token está elevado
+/// *ahora*.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+unsafe fn esta_elevado() -> bool {
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows_sys::Win32::Security::{
+        GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation,
+    };
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+
+    unsafe {
+        let mut testigo: HANDLE = std::ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut testigo) == 0 {
+            return false;
+        }
+
+        let mut elevacion: TOKEN_ELEVATION = std::mem::zeroed();
+        let mut devuelto = 0u32;
+        let tamano = std::mem::size_of::<TOKEN_ELEVATION>() as u32;
+        let ok = GetTokenInformation(
+            testigo,
+            TokenElevation,
+            (&raw mut elevacion).cast(),
+            tamano,
+            &mut devuelto,
+        );
+        CloseHandle(testigo);
+        ok != 0 && elevacion.TokenIsElevated != 0
+    }
+}
+
+/// Relanza este ejecutable pidiendo elevación.
+///
+/// `runas` es el verbo que muestra el aviso de UAC. `SEE_MASK_NOCLOSEPROCESS` hace que se
+/// devuelva el proceso creado, que se cierra aquí mismo: no se espera a que el servicio
+/// termine, y soltar el asa evita dejar una referencia viva mientras corre.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+unsafe fn relanzar_elevado(exe: &str) -> Result<(), String> {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::UI::Shell::{
+        SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+    // Las cadenas de la API son UTF-16 terminadas en cero.
+    let verbo: Vec<u16> = "runas\0".encode_utf16().collect();
+    let fichero: Vec<u16> = exe.encode_utf16().chain(std::iter::once(0)).collect();
+    // El marcador viaja como argumento: el hijo sabrá que ya se intentó.
+    let parametros: Vec<u16> = "--elevado\0".encode_utf16().collect();
+
+    let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
+    info.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+    info.fMask = SEE_MASK_NOCLOSEPROCESS;
+    info.lpVerb = verbo.as_ptr();
+    info.lpFile = fichero.as_ptr();
+    info.lpParameters = parametros.as_ptr();
+    info.nShow = SW_SHOWNORMAL;
+
+    if unsafe { ShellExecuteExW(&raw mut info) } == 0 {
+        let codigo = std::io::Error::last_os_error();
+        // El 5 es «el usuario dijo que no» en este contexto, y merece su propia frase.
+        return Err(if codigo.raw_os_error() == Some(5) {
+            "sin elevación: se canceló el aviso de Windows; el servicio no arranca".to_string()
+        } else {
+            format!("no se pudo pedir elevación: {codigo}")
+        });
+    }
+
+    if !info.hProcess.is_null() {
+        unsafe { CloseHandle(info.hProcess) };
+    }
+    Ok(())
+}
+
+/// En el resto de plataformas no se eleva.
+///
+/// En Linux la bandeja del usuario no necesita root —la pone el propio escritorio—, y pedirlo
+/// sería empeorar la seguridad para nada. Si algún día hace falta un privilegio concreto, el
+/// camino es polkit, que pide solo ese permiso y no la cuenta entera.
+#[cfg(not(windows))]
+fn elevar_si_hace_falta(_args: &[String]) -> Option<ExitCode> {
+    None
 }
 
 /// Atiende una opción del menú de la bandeja.

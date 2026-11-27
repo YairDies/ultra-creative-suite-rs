@@ -30,3 +30,20 @@ ultra-ai-tray = { workspace = true }
 embed-manifest = "1.5.1"
 [lints]
 workspace = true
+
+[target."cfg(windows)".dependencies]
+# La elevación se hace aquí, con la API del sistema, y no con una biblioteca: las que hay
+# para esto arrastran una herramienta gráfica entera (FLTK) que hay que compilar con CMake,
+# y eso es una dependencia frágil por cuarenta líneas de código. Se usan las mismas
+# features que la bandeja, que ya habla con esta API.
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Security",
+    "Win32_System_Threading",
+    # `ShellExecuteExW` y `SHELLEXECUTEINFOW` están detrás de esta feature en windows-sys
+    # 0.61 (`cfg(feature = "Win32_System_Registry")`), aunque no tenga que ver con el
+    # registro: es cómo la crate agrupa la parte de la API de shell que los necesita.
+    "Win32_System_Registry",
+] }

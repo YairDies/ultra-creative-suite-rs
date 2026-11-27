@@ -3021,6 +3021,8 @@ dependencies = [
  "thiserror 2.0.21",
  "ultra-ai-config",
  "ultra-ai-proto",
+ "widestring",
+ "windows-sys",
 ]
 
 [[package]]
@@ -3057,6 +3059,7 @@ dependencies = [
  "ultra-ai-router",
  "ultra-ai-secrets",
  "ultra-ai-tray",
+ "windows-sys",
 ]
 
 [[package]]

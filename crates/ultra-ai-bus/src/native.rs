@@ -24,6 +24,8 @@ use crate::{BusError, ChannelName};
 use interprocess::local_socket::{
     GenericFilePath, GenericNamespaced, Listener, ListenerOptions, Stream, prelude::*,
 };
+#[cfg(windows)]
+use interprocess::os::windows::local_socket::ListenerOptionsExt;
 use std::io::{Read, Write};
 use ultra_ai_proto::Envelope;
 /// Tamaño máximo de un mensaje.
@@ -107,6 +109,76 @@ fn recibir(stream: &mut Stream) -> Result<Envelope, BusError> {
         detalle: format!("el sobre no se entiende: {error}"),
     })
 }
+/// Si este proceso corre con permisos de administrador.
+///
+/// Se pregunta por el token (`TokenElevation`) y no por la pertenencia a un grupo: importa
+/// si el token está elevado **ahora**, que es lo que decide si se puede escribir una SACL.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn proceso_elevado() -> bool {
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows_sys::Win32::Security::{
+        GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation,
+    };
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+
+    unsafe {
+        let mut testigo: HANDLE = std::ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut testigo) == 0 {
+            return false;
+        }
+        let mut elevacion: TOKEN_ELEVATION = std::mem::zeroed();
+        let mut devuelto = 0u32;
+        let ok = GetTokenInformation(
+            testigo,
+            TokenElevation,
+            (&raw mut elevacion).cast(),
+            std::mem::size_of::<TOKEN_ELEVATION>() as u32,
+            &mut devuelto,
+        );
+        CloseHandle(testigo);
+        ok != 0 && elevacion.TokenIsElevated != 0
+    }
+}
+
+/// El descriptor de seguridad con el que se crea el canal.
+///
+/// # Por qué hace falta uno explícito
+///
+/// Si el servicio corre **elevado**, el canal hereda la etiqueta de integridad del proceso:
+/// Alta. Un objeto con etiqueta Alta y política de no escribir hacia arriba deja fuera a las
+/// aplicaciones que lo consumen, que van a integridad Media —las lanza el usuario, no un
+/// administrador—, y la aplicación se quedaría sin poder hablar con su propio servicio justo
+/// en el caso en que el servicio funciona mejor.
+///
+/// Por eso el canal se crea con la etiqueta en **Media** y política de no escribir hacia
+/// arriba (`S:(ML;;NW;;;ME)`): quien va a Media o más puede hablar, quien va por debajo no.
+/// La misma descripción sirve cuando el servicio no está elevado, porque entonces la etiqueta
+/// ya sería Media: declararla no cambia nada y evita que el comportamiento dependa de cómo se
+/// arrancó el proceso.
+///
+/// El control de acceso (`D:(A;;GA;;;WD)`) es deliberadamente amplio: el canal es local y de
+/// un solo usuario, y cerrarlo más con el identificador del usuario exigiría resolverlo en
+/// tiempo de ejecución para ganar poco. Quien pueda abrir el canal sigue necesitando saber qué
+/// pedir. Se deja dicho para que nadie lo copie en un canal que cruce máquinas.
+#[cfg(windows)]
+fn descriptor_del_canal()
+-> Result<interprocess::os::windows::security_descriptor::SecurityDescriptor, BusError> {
+    let sddl =
+        widestring::U16CString::from_str("D:(A;;GA;;;WD)S:(ML;;NW;;;ME)").map_err(|error| {
+            BusError::Open {
+                canal: "(descriptor de seguridad)".to_string(),
+                origen: error.to_string(),
+            }
+        })?;
+    interprocess::os::windows::security_descriptor::SecurityDescriptor::deserialize(&sddl).map_err(
+        |error| BusError::Open {
+            canal: "(descriptor de seguridad)".to_string(),
+            origen: error.to_string(),
+        },
+    )
+}
+
 /// El lado que escucha.
 pub struct Server {
     canal: ChannelName,
@@ -120,13 +192,24 @@ impl Server {
     /// [`BusError::Open`] si el nombre no vale o el canal ya está tomado.
     pub fn bind(canal: &ChannelName) -> Result<Self, BusError> {
         let nombre = endpoint(canal)?;
-        let listener = ListenerOptions::new()
-            .name(nombre)
-            .create_sync()
-            .map_err(|error| BusError::Open {
-                canal: canal.to_string(),
-                origen: error.to_string(),
-            })?;
+        let mut opciones = ListenerOptions::new().name(nombre);
+
+        #[cfg(windows)]
+        {
+            // Solo se declara la etiqueta cuando el proceso va elevado. Escribir una SACL
+            // exige `SeSecurityPrivilege`, que un proceso sin elevar no tiene: pedirla
+            // entonces falla con «el cliente no dispone de un privilegio requerido» (1314) y
+            // el canal no se crea. Y no hace falta: sin elevar, la etiqueta del canal ya es
+            // la Media que queremos.
+            if proceso_elevado() {
+                opciones = opciones.security_descriptor(descriptor_del_canal()?);
+            }
+        }
+
+        let listener = opciones.create_sync().map_err(|error| BusError::Open {
+            canal: canal.to_string(),
+            origen: error.to_string(),
+        })?;
         Ok(Self {
             canal: canal.clone(),
             listener,
