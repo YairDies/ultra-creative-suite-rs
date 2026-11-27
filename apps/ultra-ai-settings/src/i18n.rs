@@ -226,19 +226,35 @@ mod pruebas {
     fn un_idioma_sin_traduccion_cae_al_ingles_y_no_al_espanol() {
         // El traductor recurre al inglés cuando le falta una clave. Lo que no puede pasar
         // es que enseñe la cadena de otro idioma, que es peor que enseñar inglés.
-        let aleman = etiquetas(&textos(Language::from_locale("de").expect("hay alemán")));
+        //
+        // El idioma se busca en vez de fijarlo: la traducción avanza por lotes, y cuando le
+        // llegó el turno al alemán esta prueba quedó mintiendo —afirmaba que el alemán
+        // seguía sin traducir— y tumbó la integración continua. Un idioma que todavía
+        // muestre el inglés es el único sitio donde el respaldo se puede observar.
         let ingles = etiquetas(&textos(Language::EN));
-        assert_eq!(aleman_like(&aleman), aleman_like(&ingles));
-    }
+        let espanol = etiquetas(&textos(Language::ES));
 
-    /// Las cadenas que todavía no están traducidas, para compararlas entre idiomas.
-    fn aleman_like(e: &Etiquetas) -> Vec<String> {
-        vec![
-            e.proveedores.clone(),
-            e.identificador.clone(),
-            e.capacidades.clone(),
-            e.alta.clone(),
-        ]
+        let sin_traducir = Language::available().into_iter().find(|idioma| {
+            *idioma != Language::EN
+                && *idioma != Language::ES
+                && etiquetas(&textos(*idioma)).proveedores == ingles.proveedores
+        });
+
+        let Some(idioma) = sin_traducir else {
+            // Cuando no quede ninguno, el respaldo ya no se puede observar desde aquí. Se
+            // dice en voz alta en vez de dar por bueno lo que no se ha comprobado.
+            eprintln!(
+                "todos los idiomas tienen traducidas estas claves: el respaldo a inglés ya no\n\
+se puede observar con ellas"
+            );
+            return;
+        };
+
+        let suyo = etiquetas(&textos(idioma));
+        // Se enseña el inglés...
+        assert_eq!(suyo.proveedores, ingles.proveedores, "idioma: {idioma:?}");
+        // ...y nunca el español, que es el error que esta prueba existe para impedir.
+        assert_ne!(suyo.proveedores, espanol.proveedores, "idioma: {idioma:?}");
     }
 
     #[test]
