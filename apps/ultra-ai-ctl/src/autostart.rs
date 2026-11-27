@@ -93,15 +93,18 @@ pub fn ruta_del_servicio() -> Result<PathBuf, String> {
 }
 
 /// El fichero de escritorio de Linux.
+///
+/// Recibe la **orden** y no la ruta porque también lleva `--oculto`: en Linux el servicio
+/// tampoco debe enseñar nada al iniciar sesión, y así la orden es la misma que en Windows.
 #[must_use]
-pub fn fichero_de_escritorio(exe: &str) -> String {
+pub fn fichero_de_escritorio(orden: &str) -> String {
     let mut texto = String::new();
     texto.push_str("[Desktop Entry]\r\n");
     texto.push_str("Type=Application\r\n");
     texto.push_str("Name=Ultra IA\r\n");
     texto.push_str("Comment=Servicio central de configuración y enrutado de IA\r\n");
     texto.push_str("Exec=");
-    texto.push_str(exe);
+    texto.push_str(orden);
     texto.push_str("\r\n");
     // Sin terminal: si lo abriera, el arranque enseñaría una ventana al iniciar sesión.
     texto.push_str("Terminal=false\r\n");
@@ -234,11 +237,13 @@ pub fn activar(con_tarea: bool) -> Result<String, String> {
 
     #[cfg(not(windows))]
     {
+        // La tarea programada es cosa de Windows; aquí el fichero de escritorio ya basta.
+        let _ = con_tarea;
         let destino = carpeta_de_autostart().ok_or("no se sabe dónde está ~/.config")?;
         std::fs::create_dir_all(&destino)
             .map_err(|error| format!("no se pudo crear {}: {error}", destino.display()))?;
         let fichero = destino.join("ultra-ai-daemon.desktop");
-        std::fs::write(&fichero, fichero_de_escritorio(&exe))
+        std::fs::write(&fichero, fichero_de_escritorio(&orden))
             .map_err(|error| format!("no se pudo escribir {}: {error}", fichero.display()))?;
         Ok(format!(
             "arranque registrado en {}\n  → {exe}",
@@ -309,10 +314,10 @@ mod pruebas {
 
     #[test]
     fn el_fichero_de_escritorio_es_el_que_espera_el_escritorio() {
-        let texto = fichero_de_escritorio("/usr/local/bin/ultra-ai-daemon");
+        let texto = fichero_de_escritorio("/usr/local/bin/ultra-ai-daemon --oculto");
         assert!(texto.starts_with("[Desktop Entry]"));
         assert!(texto.contains("Type=Application"));
-        assert!(texto.contains("Exec=/usr/local/bin/ultra-ai-daemon"));
+        assert!(texto.contains("Exec=/usr/local/bin/ultra-ai-daemon --oculto"));
         // Sin terminal: si lo abriera, el arranque enseñaría una ventana al iniciar sesión.
         assert!(texto.contains("Terminal=false"));
     }
