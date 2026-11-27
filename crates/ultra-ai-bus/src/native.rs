@@ -192,19 +192,26 @@ impl Server {
     /// [`BusError::Open`] si el nombre no vale o el canal ya está tomado.
     pub fn bind(canal: &ChannelName) -> Result<Self, BusError> {
         let nombre = endpoint(canal)?;
-        let mut opciones = ListenerOptions::new().name(nombre);
-
+        // Las opciones se arman en el sitio y no se van mutando: en Linux no hay nada que
+        // cambiar después, y una variable declarada como mutable para no mutarla es un aviso
+        // que la comprobación estática rechaza con razón.
         #[cfg(windows)]
-        {
+        let opciones = {
             // Solo se declara la etiqueta cuando el proceso va elevado. Escribir una SACL
             // exige `SeSecurityPrivilege`, que un proceso sin elevar no tiene: pedirla
             // entonces falla con «el cliente no dispone de un privilegio requerido» (1314) y
             // el canal no se crea. Y no hace falta: sin elevar, la etiqueta del canal ya es
             // la Media que queremos.
+            let base = ListenerOptions::new().name(nombre);
             if proceso_elevado() {
-                opciones = opciones.security_descriptor(descriptor_del_canal()?);
+                base.security_descriptor(descriptor_del_canal()?)
+            } else {
+                base
             }
-        }
+        };
+
+        #[cfg(not(windows))]
+        let opciones = ListenerOptions::new().name(nombre);
 
         let listener = opciones.create_sync().map_err(|error| BusError::Open {
             canal: canal.to_string(),
