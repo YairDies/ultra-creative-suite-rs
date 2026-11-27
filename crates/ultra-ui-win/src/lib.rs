@@ -35,12 +35,6 @@ use std::time::Duration;
 use ultra_a11y::Priority;
 use ultra_ai::build;
 
-/// El identificador con el que esta aplicación habla con el servicio central.
-///
-/// Tiene que coincidir con el que se da de alta en el catálogo del servicio: de él sale
-/// el nombre del canal, así que si no coincide, la aplicación no encuentra el servicio y
-/// lo dirá en vez de quedarse callada.
-const SERVICE_APP_ID: &str = "ultra-captions";
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
@@ -724,7 +718,7 @@ impl CaptionsWindow {
     fn open_settings(&mut self) {
         // Al abrirse bien no se anuncia nada: la ventana que aparece es la respuesta.
         // El anuncio es para lo que el usuario NO puede ver, que es el fallo.
-        if let Err(detalle) = ultra_ai_bus::abrir_configuracion(SERVICE_APP_ID) {
+        if let Err(detalle) = ultra_ai_bus::servicio::abrir_ventana_de_ajustes() {
             self.document.announce_failure("error-settings", &detalle);
         }
         self.sync_status();

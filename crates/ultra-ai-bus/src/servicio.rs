@@ -129,6 +129,52 @@ pub fn asegurar() -> Result<Arranque, String> {
     ))
 }
 
+/// Abre la ventana de configuración del servicio, lanzándola desde aquí.
+///
+/// # Por qué la abre la aplicación y no el servicio
+///
+/// Porque el servicio va **elevado** y la integridad se hereda: si la abriera él, la interfaz
+/// de configuración saldría con permisos de administrador sin necesitarlos. Una interfaz no
+/// debe tener más permisos que el usuario que la usa.
+///
+/// El camino al revés —quitarle la elevación a un proceso ya elevado— es difícil y a menudo
+/// equivocado, porque el proceso elevado puede estar corriendo como otro usuario. Lo simple y
+/// correcto es que abra la ventana el lado que no está elevado, que es este.
+///
+/// La configuración sigue siendo una sola —la ventana es la misma y el fichero el mismo—; lo
+/// único que cambia es quién la abre.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no se encuentra el ejecutable de la ventana.
+pub fn abrir_ventana_de_ajustes() -> Result<String, String> {
+    let propia =
+        std::env::current_exe().map_err(|error| format!("no sé qué ejecutable soy: {error}"))?;
+    let carpeta = propia
+        .parent()
+        .ok_or_else(|| "el ejecutable no está en ninguna carpeta".to_string())?;
+    let nombre = if cfg!(windows) {
+        "ultra-ai-settings.exe"
+    } else {
+        "ultra-ai-settings"
+    };
+    let ventana = carpeta.join(nombre);
+    if !ventana.exists() {
+        return Err(format!("no está {}", ventana.display()));
+    }
+
+    // Sin esperar ni heredar la entrada y la salida: la ventana vive por su cuenta y esta
+    // aplicación no se queda colgada detrás de ella.
+    Command::new(&ventana)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| format!("no se pudo abrir {}: {error}", ventana.display()))?;
+
+    Ok(ventana.display().to_string())
+}
+
 /// Espera a que el canal de una aplicación esté abierto, y devuelve el cliente ya conectado.
 ///
 /// Hace falta porque **que el proceso exista no significa que el canal esté abierto**: el

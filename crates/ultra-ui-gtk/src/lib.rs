@@ -40,11 +40,6 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use ultra_a11y::Priority;
 
-/// El identificador con el que esta aplicación habla con el servicio central.
-///
-/// Tiene que coincidir con el que se da de alta en el catálogo del servicio: de él sale
-/// el nombre del canal, así que si no coincide, la aplicación no encuentra el servicio.
-const SERVICE_APP_ID: &str = "ultra-captions";
 use ultra_ai::build;
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
@@ -585,7 +580,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             // Pide al servicio central que abra su ventana de configuración. Al abrirse
             // bien no se anuncia nada: la ventana es la respuesta. El anuncio es para lo
             // que el usuario NO puede ver, que es el fallo.
-            if let Err(detalle) = ultra_ai_bus::abrir_configuracion(SERVICE_APP_ID) {
+            if let Err(detalle) = ultra_ai_bus::servicio::abrir_ventana_de_ajustes() {
                 ui.borrow_mut()
                     .document
                     .announce_failure("error-settings", &detalle);

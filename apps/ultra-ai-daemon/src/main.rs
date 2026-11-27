@@ -52,6 +52,13 @@ fn main() -> ExitCode {
         return codigo;
     }
 
+    // El servicio vive en la bandeja: una ventana de consola abierta detrás no aporta nada y
+    // estorba. Se oculta **después** de elevar, porque el proceso elevado es el que acaba
+    // sirviendo y es su ventana la que queda a la vista.
+    if !args.iter().any(|a| a == "--consola") {
+        ocultar_consola();
+    }
+
     println!("ultra-ai-daemon: configuración en {ruta}");
     let Ok(texto) = std::fs::read_to_string(&ruta) else {
         // Sin configuración no hay ninguna capacidad que cubrir, y eso sí es un error de
@@ -176,6 +183,40 @@ fn main() -> ExitCode {
     }
     ExitCode::SUCCESS
 }
+
+/// Esconde la ventana de consola de este proceso.
+///
+/// # Por qué una bandera y no siempre
+///
+/// `GetConsoleWindow` devuelve la consola **que este proceso tiene**, y si el servicio se
+/// lanzó desde una terminal, esa consola es la del usuario: ocultarla le escondería su propia
+/// ventana, que no es lo que pidió nadie. El caso normal —el servicio arrancado por una
+/// aplicación, y luego relanzado elevado— tiene consola propia, y esconderla es justo lo que
+/// hace falta. Quien quiera ver la salida pasa `--consola`.
+#[cfg(windows)]
+fn ocultar_consola() {
+    #[allow(unsafe_code)]
+    unsafe {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetConsoleWindow() -> *mut core::ffi::c_void;
+        }
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn ShowWindow(ventana: *mut core::ffi::c_void, orden: i32) -> i32;
+        }
+
+        let ventana = GetConsoleWindow();
+        if !ventana.is_null() {
+            // 0 es SW_HIDE.
+            ShowWindow(ventana, 0);
+        }
+    }
+}
+
+/// En el resto de plataformas no hay ventana que esconder.
+#[cfg(not(windows))]
+fn ocultar_consola() {}
 
 /// Se eleva si hace falta, y devuelve el código con el que debe salir este proceso.
 ///
