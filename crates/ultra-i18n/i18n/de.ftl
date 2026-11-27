@@ -134,32 +134,29 @@ media-has-video = Videospur: vorhanden
 media-no-video = Videospur: nicht vorhanden
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
-# PENDIENTE DE TRADUCIR. Estas claves están en inglés a propósito: el traductor
-# recurre al inglés cuando falta una clave, y la prueba de paridad exige que todos
-# los idiomas tengan las mismas. Se traducen por tandas.
-settings-providers = Providers
-settings-provider = Provider
-settings-identifier = Identifier
+settings-providers = Anbieter
+settings-provider = Anbieter
+settings-identifier = Kennung
 settings-name = Name
-settings-api-flavour = API dialect
-settings-credential-kind = Credential type
-settings-credential-env = Environment variable
-settings-credential-keyring = System keyring
-settings-credential-none = None (local service)
-settings-credential-name = Variable or keyring entry name
-settings-credential-missing = The credential name is missing.
-settings-capabilities = Capabilities
-settings-add-provider = Add provider
-settings-edit = Edit
-settings-remove = Remove
-settings-move-up = Move up
-settings-move-down = Move down
-settings-add-to-chain = Add to chain
-settings-no-chain = No chain: nobody serves it yet
-settings-ready = Ready
-settings-unavailable = Not available: { $reason }
-settings-status = Configuration status
-settings-saved = Configuration saved.
-settings-provider-saved = Provider saved.
-settings-provider-removed = Provider removed.
-settings-done = Done.
+settings-api-flavour = API-Dialekt
+settings-credential-kind = Typ der Anmeldedaten
+settings-credential-env = Umgebungsvariable
+settings-credential-keyring = Systemschlüsselbund
+settings-credential-none = Keine (lokaler Dienst)
+settings-credential-name = Name der Variable oder des Schlüsselbund-Eintrags
+settings-credential-missing = Der Name der Anmeldedaten fehlt.
+settings-capabilities = Fähigkeiten
+settings-add-provider = Anbieter hinzufügen
+settings-edit = Bearbeiten
+settings-remove = Entfernen
+settings-move-up = Nach oben verschieben
+settings-move-down = Nach unten verschieben
+settings-add-to-chain = Zur Kette hinzufügen
+settings-no-chain = Keine Kette: noch bedient sie niemand
+settings-ready = Bereit
+settings-unavailable = Nicht verfügbar: { $reason }
+settings-status = Status der Einstellungen
+settings-saved = Einstellungen gespeichert.
+settings-provider-saved = Anbieter gespeichert.
+settings-provider-removed = Anbieter entfernt.
+settings-done = Fertig.
