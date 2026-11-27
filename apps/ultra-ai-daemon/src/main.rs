@@ -34,13 +34,6 @@ fn main() -> ExitCode {
         ultra_ai_config::ruta_efectiva().display().to_string()
     });
     let una_vez = args.iter().any(|a| a == "--una-vez");
-    // `--oculto`: esconde la ventana de consola. Lo usa el arranque automático, porque un
-    // programa de consola lanzado al iniciar sesión abriría una ventana en mitad del
-    // escritorio. Se esconde antes que nada para que no llegue a verse.
-    if args.iter().any(|a| a == "--oculto") {
-        ocultar_consola();
-    }
-
     // Diagnóstico de la bandeja: se atiende antes que nada, porque sirve justo cuando el
     // servicio arranca pero el icono no aparece.
     if args.iter().any(|a| a == "--bandeja-diagnostico") {
@@ -172,37 +165,6 @@ fn main() -> ExitCode {
     }
     ExitCode::SUCCESS
 }
-
-/// Esconde la ventana de consola de este proceso.
-///
-/// En Windows un programa de consola lanzado al iniciar sesión abre una ventana, y eso no
-/// es lo que espera nadie de un servicio en segundo plano. Ocultarla desde dentro evita el
-/// lanzador intermedio, que era otra pieza que podía fallar.
-#[cfg(windows)]
-fn ocultar_consola() {
-    // Frontera con la API del sistema, y acotada a esta función.
-    #[allow(unsafe_code)]
-    unsafe {
-        #[link(name = "kernel32")]
-        unsafe extern "system" {
-            fn GetConsoleWindow() -> *mut core::ffi::c_void;
-        }
-        #[link(name = "user32")]
-        unsafe extern "system" {
-            fn ShowWindow(ventana: *mut core::ffi::c_void, orden: i32) -> i32;
-        }
-
-        let ventana = GetConsoleWindow();
-        if !ventana.is_null() {
-            // 0 es SW_HIDE.
-            ShowWindow(ventana, 0);
-        }
-    }
-}
-
-/// En el resto de plataformas no hay ventana que esconder.
-#[cfg(not(windows))]
-fn ocultar_consola() {}
 
 /// Atiende una opción del menú de la bandeja.
 ///
