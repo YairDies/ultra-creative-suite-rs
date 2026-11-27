@@ -148,3 +148,33 @@ media-audio = Audio: { $channels } channels at { $rate } Hz
 media-no-audio = No audio track
 media-has-video = Video track: present
 media-no-video = Video track: absent
+# ── Ventana de configuración del servicio de IA ─────────────────────────────
+# Son las cadenas de @@ultra-ai-settings@@, que es un programa aparte: aquí van las que
+# necesita su ventana, para que el idioma elegido cambie TODA la ventana y no solo el
+# botón de guardar.
+settings-providers = Providers
+settings-provider = Provider
+settings-identifier = Identifier
+settings-name = Name
+settings-api-flavour = API dialect
+settings-credential-kind = Credential type
+settings-credential-env = Environment variable
+settings-credential-keyring = System keyring
+settings-credential-none = None (local service)
+settings-credential-name = Variable or keyring entry name
+settings-credential-missing = The credential name is missing.
+settings-capabilities = Capabilities
+settings-add-provider = Add provider
+settings-edit = Edit
+settings-remove = Remove
+settings-move-up = Move up
+settings-move-down = Move down
+settings-add-to-chain = Add to chain
+settings-no-chain = No chain: nobody serves it yet
+settings-ready = Ready
+settings-unavailable = Not available: { $reason }
+settings-status = Configuration status
+settings-saved = Configuration saved.
+settings-provider-saved = Provider saved.
+settings-provider-removed = Provider removed.
+settings-done = Done.

@@ -21,7 +21,7 @@ use gtk::prelude::*;
 use gtk::{Orientation, accessible};
 use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
 
-use crate::i18n;
+use crate::i18n::{self, etiquetas, no_disponible};
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
@@ -252,9 +252,13 @@ fn repintar(ui: &Rc<Ui>) {
     }
 
     let vista = vista::componer(&ui.estado.borrow().ajustes);
+    let textos = i18n::textos(ui.estado.borrow().ajustes.idioma());
+    // Todas las cadenas salen del catálogo: si solo saliera el título y el botón de
+    // guardar, cambiar de idioma no cambiaría la ventana.
+    let e = etiquetas(&textos);
 
     // Proveedores.
-    let titulo_proveedores = gtk::Label::new(Some("Proveedores"));
+    let titulo_proveedores = gtk::Label::new(Some(&e.proveedores));
     titulo_proveedores.set_xalign(0.0);
     titulo_proveedores.add_css_class("heading");
     ui.cuerpo.append(&titulo_proveedores);
@@ -271,11 +275,11 @@ fn repintar(ui: &Rc<Ui>) {
         // El estado se dice con palabras, no con un icono: un icono sin texto no dice
         // nada a quien usa un lector, y el motivo es lo que hace falta para arreglarlo.
         let estado = if fila.listo {
-            "listo".to_string()
+            e.listo.clone()
         } else {
             match &fila.detalle {
-                Some(detalle) => format!("no disponible: {detalle}"),
-                None => "no disponible".to_string(),
+                Some(detalle) => no_disponible(&textos, detalle),
+                None => no_disponible(&textos, &e.listo),
             }
         };
         let etiqueta = gtk::Label::new(Some(&format!(
@@ -290,20 +294,21 @@ fn repintar(ui: &Rc<Ui>) {
         ))]);
         caja.append(&etiqueta);
 
-        let editar = gtk::Button::with_label("Editar");
+        let editar = gtk::Button::with_label(&e.editar);
+        // El nombre accesible dice qué hace y sobre qué, con el verbo traducido.
         editar.update_property(&[accessible::Property::Label(&format!(
-            "editar {}",
-            fila.nombre
+            "{} {}",
+            e.editar, fila.nombre
         ))]);
         let ui_editar = Rc::clone(ui);
         let id_editar = fila.id.clone();
         editar.connect_clicked(move |_| cargar_en_formulario(&ui_editar, &id_editar));
         caja.append(&editar);
 
-        let quitar = gtk::Button::with_label("Quitar");
+        let quitar = gtk::Button::with_label(&e.quitar);
         quitar.update_property(&[accessible::Property::Label(&format!(
-            "quitar {}",
-            fila.nombre
+            "{} {}",
+            e.quitar, fila.nombre
         ))]);
         let ui_quitar = Rc::clone(ui);
         let id_quitar = fila.id.clone();
@@ -325,7 +330,7 @@ fn repintar(ui: &Rc<Ui>) {
         caja.append(&titulo);
 
         if !seccion.enrutable {
-            let vacio = gtk::Label::new(Some("sin cadena: nadie la atiende todavía"));
+            let vacio = gtk::Label::new(Some(&e.sin_cadena));
             vacio.set_xalign(0.0);
             vacio.update_property(&[accessible::Property::Label(&format!(
                 "{} sin cadena: nadie la atiende todavía",
@@ -348,21 +353,21 @@ fn repintar(ui: &Rc<Ui>) {
 
             for (rotulo, accion) in [
                 (
-                    "Subir",
+                    &e.subir,
                     Accion::SubirEscalon {
                         capacidad: seccion.capacidad.clone(),
                         posicion,
                     },
                 ),
                 (
-                    "Bajar",
+                    &e.bajar,
                     Accion::BajarEscalon {
                         capacidad: seccion.capacidad.clone(),
                         posicion,
                     },
                 ),
                 (
-                    "Quitar",
+                    &e.quitar,
                     Accion::QuitarEscalon {
                         capacidad: seccion.capacidad.clone(),
                         posicion,
@@ -401,10 +406,10 @@ fn repintar(ui: &Rc<Ui>) {
                 "proveedor para añadir a {}",
                 seccion.capacidad
             ))]);
-            let anadir = gtk::Button::with_label("Añadir a la cadena");
+            let anadir = gtk::Button::with_label(&e.anadir_a_cadena);
             anadir.update_property(&[accessible::Property::Label(&format!(
-                "añadir el proveedor elegido a {}",
-                seccion.capacidad
+                "{}: {}",
+                e.anadir_a_cadena, seccion.capacidad
             ))]);
             let ui_anadir = Rc::clone(ui);
             let capacidad = seccion.capacidad.clone();
@@ -443,6 +448,7 @@ fn repintar(ui: &Rc<Ui>) {
 /// botón de abajo lo reemplaza, porque el modelo da de alta o reemplaza con la misma
 /// operación.
 fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
+    let e = etiquetas(textos);
     let caja = gtk::Box::new(Orientation::Vertical, 8);
     let titulo = gtk::Label::new(Some(&textos.text("settings-title")));
     titulo.set_xalign(0.0);
@@ -450,25 +456,22 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
     caja.append(&titulo);
 
     for (rotulo, entrada) in [
-        ("identificador", &ui.entrada_id),
-        ("nombre", &ui.entrada_nombre),
-        ("dirección de la API", &ui.entrada_url),
+        (&*e.identificador, &ui.entrada_id),
+        (&*e.nombre, &ui.entrada_nombre),
+        (&*e.direccion, &ui.entrada_url),
     ] {
         entrada.update_property(&[accessible::Property::Label(rotulo)]);
         caja.append(&fila_con_rotulo(rotulo, entrada));
     }
 
-    caja.append(&fila_con_rotulo("dialecto de la API", &ui.dialecto));
-    caja.append(&fila_con_rotulo(
-        "tipo de credencial (nunca se guarda la clave, solo dónde está)",
-        &ui.tipo_credencial,
-    ));
+    caja.append(&fila_con_rotulo(&e.dialecto, &ui.dialecto));
+    caja.append(&fila_con_rotulo(&e.tipo_credencial, &ui.tipo_credencial));
     ui.entrada_credencial
         .update_property(&[accessible::Property::Label(
             "nombre de la variable o de la entrada del almacén",
         )]);
     caja.append(&fila_con_rotulo(
-        "nombre de la variable o de la entrada del almacén",
+        &e.nombre_credencial,
         &ui.entrada_credencial,
     ));
 
@@ -476,10 +479,10 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
     for (_, casilla) in &ui.capacidades {
         capacidades.append(casilla);
     }
-    caja.append(&fila_con_rotulo("capacidades que cubre", &capacidades));
+    caja.append(&fila_con_rotulo(&e.capacidades, &capacidades));
 
-    let guardar = gtk::Button::with_label("Dar de alta el proveedor");
-    guardar.update_property(&[accessible::Property::Label("dar de alta el proveedor")]);
+    let guardar = gtk::Button::with_label(&e.alta);
+    guardar.update_property(&[accessible::Property::Label(&e.alta)]);
     let ui_guardar = Rc::clone(ui);
     guardar.connect_clicked(move |_| aplicar_formulario(&ui_guardar));
     caja.append(&guardar);
@@ -514,7 +517,10 @@ fn aplicar_formulario(ui: &Rc<Ui>) {
     };
 
     if !matches!(referencia, CredentialRef::None) && credencial.trim().is_empty() {
-        anunciar(ui, "falta el nombre de la credencial");
+        anunciar(
+            ui,
+            &etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma())).falta_credencial,
+        );
         return;
     }
 
@@ -531,7 +537,10 @@ fn aplicar_formulario(ui: &Rc<Ui>) {
 
     match resultado {
         Ok(_) => {
-            anunciar(ui, "proveedor guardado");
+            anunciar(
+                ui,
+                &etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma())).proveedor_guardado,
+            );
             repintar(ui);
         }
         Err(error) => anunciar(ui, &error.to_string()),
@@ -591,7 +600,10 @@ fn ejecutar(ui: &Rc<Ui>, accion: &Accion) {
         match estado.ajustes.guardar(&estado.ruta) {
             Ok(()) => {
                 drop(estado);
-                anunciar(ui, "configuración guardada");
+                anunciar(
+                    ui,
+                    &etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma())).guardada,
+                );
             }
             Err(motivo) => {
                 drop(estado);

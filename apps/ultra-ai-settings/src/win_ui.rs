@@ -30,7 +30,7 @@ use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
 use ultra_i18n::Arg;
 use windows_reactor::*;
 
-use crate::i18n;
+use crate::i18n::{self, etiquetas, no_disponible};
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
@@ -117,13 +117,6 @@ const DIALECTOS: [(&str, ApiFlavour); 5] = [
     ("Mistral", ApiFlavour::Mistral),
 ];
 
-/// Las formas de referenciar una credencial. Nunca se escribe la clave.
-const TIPOS: [&str; 3] = [
-    "variable de entorno",
-    "almacén del sistema",
-    "ninguna (servicio local)",
-];
-
 impl Component for AjustesWindow {
     type Input = (Ajustes, PathBuf);
     type Message = Message;
@@ -170,9 +163,10 @@ impl Component for AjustesWindow {
             }
             Message::Editar(id) => self.cargar(&id),
             Message::Quitar(id) => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 if let Some(id) = ultra_ai_config::ProviderId::new(id) {
                     self.ajustes.quitar_proveedor(&id);
-                    self.mensaje = "proveedor quitado".to_string();
+                    self.mensaje = e.proveedor_quitado.clone();
                 }
             }
             Message::Alta => self.dar_de_alta(),
@@ -188,6 +182,9 @@ impl Component for AjustesWindow {
 
     fn view(&self, _input: &Self::Input, context: &mut ViewContext<Self>) -> View {
         let textos = i18n::textos(self.ajustes.idioma());
+        // Todas las cadenas salen del catálogo: si solo saliera el título y el botón de
+        // guardar, cambiar de idioma no cambiaría la ventana, que es justo lo que pasaba.
+        let e = etiquetas(&textos);
         let vista = vista::componer(&self.ajustes);
 
         // Todo se junta en una lista y se pasa a `children` UNA vez: esa función fija los
@@ -213,12 +210,13 @@ impl Component for AjustesWindow {
         );
 
         // Los proveedores, con el estado en palabras.
-        piezas.push(TextBlock::new().text("Proveedores").into());
+        piezas.push(TextBlock::new().text(e.proveedores.clone()).into());
         for fila in &vista.proveedores {
             let estado = match (&fila.detalle, fila.listo) {
-                (_, true) => "listo".to_string(),
-                (Some(detalle), false) => format!("no disponible: {detalle}"),
-                (None, false) => "no disponible".to_string(),
+                (_, true) => e.listo.clone(),
+                (Some(detalle), false) => no_disponible(&textos, detalle),
+                // Sin motivo no se puede decir más, y decir menos sería mentir.
+                (None, false) => no_disponible(&textos, &e.listo),
             };
             piezas.push(
                 TextBlock::new()
@@ -232,7 +230,7 @@ impl Component for AjustesWindow {
                     .children((
                         Button::new()
                             .automation_name(format!("editar el proveedor {}", fila.nombre))
-                            .content("Editar")
+                            .content(e.editar.clone())
                             .on_click(context.message(Message::Editar(fila.id.clone()))),
                         Button::new()
                             .automation_name(format!("quitar el proveedor {}", fila.nombre))
@@ -248,11 +246,7 @@ impl Component for AjustesWindow {
         for seccion in &vista.cadenas {
             piezas.push(TextBlock::new().text(seccion.capacidad.clone()).into());
             if !seccion.enrutable {
-                piezas.push(
-                    TextBlock::new()
-                        .text("sin cadena: nadie la atiende todavía")
-                        .into(),
-                );
+                piezas.push(TextBlock::new().text(e.sin_cadena.clone()).into());
             }
             for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
                 let capacidad = seccion.capacidad.clone();
@@ -268,7 +262,7 @@ impl Component for AjustesWindow {
                         .children((
                             Button::new()
                                 .automation_name(format!("subir {proveedor} en {capacidad}"))
-                                .content("Subir")
+                                .content(e.subir.clone())
                                 .on_click(context.message(Message::Escalon(
                                     Accion::SubirEscalon {
                                         capacidad: capacidad.clone(),
@@ -277,7 +271,7 @@ impl Component for AjustesWindow {
                                 ))),
                             Button::new()
                                 .automation_name(format!("bajar {proveedor} en {capacidad}"))
-                                .content("Bajar")
+                                .content(e.bajar.clone())
                                 .on_click(context.message(Message::Escalon(
                                     Accion::BajarEscalon {
                                         capacidad: capacidad.clone(),
@@ -313,7 +307,7 @@ impl Component for AjustesWindow {
                         .automation_name(format!(
                             "añadir el proveedor {primero} a la cadena de {capacidad}"
                         ))
-                        .content("Añadir a la cadena")
+                        .content(e.anadir_a_cadena.clone())
                         .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
                             capacidad: capacidad.clone(),
                             proveedor: primero,
@@ -345,34 +339,34 @@ impl Component for AjustesWindow {
             StackPanel::new()
                 .spacing(8.0)
                 .children((
-                    TextBlock::new().text("Proveedor"),
+                    TextBlock::new().text(e.proveedor.clone()),
                     TextBox::new()
-                        .header("identificador")
-                        .automation_name("identificador del proveedor")
+                        .header(e.identificador.clone())
+                        .automation_name(format!("{}: {}", e.proveedor, e.identificador))
                         .text(self.formulario.id.clone())
                         .on_text_changed(context.callback(Message::EditId)),
                     TextBox::new()
-                        .header("nombre")
-                        .automation_name("nombre del proveedor")
+                        .header(e.nombre.clone())
+                        .automation_name(format!("{}: {}", e.proveedor, e.nombre))
                         .text(self.formulario.nombre.clone())
                         .on_text_changed(context.callback(Message::EditNombre)),
                     TextBox::new()
-                        .header("dirección de la API")
-                        .automation_name("dirección de la API del proveedor")
+                        .header(e.direccion.clone())
+                        .automation_name(format!("{}: {}", e.proveedor, e.direccion))
                         .text(self.formulario.url.clone())
                         .on_text_changed(context.callback(Message::EditUrl)),
                     ComboBox::new()
-                        .automation_name("tipo de credencial")
-                        .items_source(TIPOS.to_vec())
+                        .automation_name(e.tipo_credencial.clone())
+                        .items_source(e.tipos.to_vec())
                         .selected_index(Some(self.formulario.tipo))
                         .on_selection_changed(context.callback(Message::CambiarTipo)),
                     TextBox::new()
-                        .header("nombre de la variable o de la entrada del almacén")
-                        .automation_name("nombre de la variable o de la entrada del almacén")
+                        .header(e.nombre_credencial.clone())
+                        .automation_name(e.nombre_credencial.clone())
                         .text(self.formulario.credencial.clone())
                         .on_text_changed(context.callback(Message::EditCredencial)),
                     ComboBox::new()
-                        .automation_name("dialecto de la API")
+                        .automation_name(e.dialecto.clone())
                         .items_source(
                             DIALECTOS
                                 .iter()
@@ -383,8 +377,8 @@ impl Component for AjustesWindow {
                         .on_selection_changed(context.callback(Message::CambiarDialecto)),
                     capacidades,
                     Button::new()
-                        .automation_name("dar de alta el proveedor del formulario")
-                        .content("Dar de alta")
+                        .automation_name(e.alta.clone())
+                        .content(e.alta.clone())
                         .on_click(context.message(Message::Alta)),
                 ))
                 .into(),
@@ -394,15 +388,15 @@ impl Component for AjustesWindow {
         // lector la lea cuando cambia.
         piezas.push(
             TextBlock::new()
-                .automation_name("estado de la configuración")
+                .automation_name(e.estado.clone())
                 .text(self.mensaje.clone())
                 .automation_live_setting(AutomationLiveSetting::Polite)
                 .into(),
         );
         piezas.push(
             Button::new()
-                .automation_name(textos.text("settings-save"))
-                .content(textos.text("settings-save"))
+                .automation_name(e.guardar.clone())
+                .content(e.guardar.clone())
                 .on_click(context.message(Message::Guardar))
                 .into(),
         );
@@ -415,8 +409,9 @@ impl Component for AjustesWindow {
 impl AjustesWindow {
     /// Aplica una acción del núcleo y deja el resultado en la región viva.
     fn aplicar_accion(&mut self, accion: &Accion) {
+        let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
         match vista::aplicar(&mut self.ajustes, accion) {
-            Ok(()) => self.mensaje = "hecho".to_string(),
+            Ok(()) => self.mensaje = e.hecho.clone(),
             Err(motivo) => self.mensaje = motivo,
         }
     }
@@ -474,7 +469,9 @@ impl AjustesWindow {
         if !matches!(referencia, CredentialRef::None)
             && self.formulario.credencial.trim().is_empty()
         {
-            self.mensaje = "falta el nombre de la credencial".to_string();
+            self.mensaje = etiquetas(&i18n::textos(self.ajustes.idioma()))
+                .falta_credencial
+                .clone();
             return;
         }
 
@@ -503,11 +500,12 @@ impl AjustesWindow {
             capacidades,
         );
 
+        let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
         match self
             .ajustes
             .guardar_proveedor(&self.formulario.id, proveedor)
         {
-            Ok(_) => self.mensaje = "proveedor guardado".to_string(),
+            Ok(_) => self.mensaje = e.proveedor_guardado.clone(),
             Err(error) => self.mensaje = error.to_string(),
         }
     }
@@ -515,7 +513,11 @@ impl AjustesWindow {
     /// Guarda la configuración y lo cuenta.
     fn guardar(&mut self) {
         match self.ajustes.guardar(&self.ruta) {
-            Ok(()) => self.mensaje = "configuración guardada".to_string(),
+            Ok(()) => {
+                self.mensaje = etiquetas(&i18n::textos(self.ajustes.idioma()))
+                    .guardada
+                    .clone();
+            }
             Err(motivo) => self.mensaje = motivo,
         }
     }

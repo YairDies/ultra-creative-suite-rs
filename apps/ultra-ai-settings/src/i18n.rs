@@ -9,7 +9,7 @@
 //! * un traductor que arregle una cadena en un idioma la arregla para las dos
 //!   aplicaciones de una vez, en vez de descubrir a mitad de camino que la misma frase
 //!   estaba mal escrita en dos sitios.
-use ultra_i18n::{Language, Translator};
+use ultra_i18n::{Arg, Language, Translator};
 /// El idioma con el que arranca la interfaz.
 ///
 /// El del sistema si hay traducción para él, y si no el de reserva del catálogo. Es lo
@@ -32,6 +32,112 @@ pub fn idiomas_disponibles() -> Vec<Language> {
 #[must_use]
 pub fn textos(idioma: Language) -> Translator {
     Translator::new(idioma)
+}
+/// Todas las cadenas que la ventana usa, resueltas de una vez.
+///
+/// Existe para que las dos interfaces no repitan la lista de identificadores ni puedan
+/// discrepar sobre cuál se usa para qué: piden campos de aquí y ya está. Y si a un idioma
+/// le falta una clave, el traductor cae al inglés —el respaldo de @@ultra-i18n@@—, así que
+/// una traducción incompleta deja **inglés**, nunca la cadena de otro idioma.
+#[derive(Debug, Clone)]
+pub struct Etiquetas {
+    /// Título de la ventana.
+    pub titulo: String,
+    /// Encabezado de la lista de proveedores.
+    pub proveedores: String,
+    /// Encabezado del formulario.
+    pub proveedor: String,
+    /// Rótulo del identificador.
+    pub identificador: String,
+    /// Rótulo del nombre.
+    pub nombre: String,
+    /// Rótulo de la dirección.
+    pub direccion: String,
+    /// Rótulo del dialecto de la API.
+    pub dialecto: String,
+    /// Rótulo del tipo de credencial.
+    pub tipo_credencial: String,
+    /// Rótulo del nombre de la credencial.
+    pub nombre_credencial: String,
+    /// Rótulo de las capacidades.
+    pub capacidades: String,
+    /// Botón que da de alta el proveedor.
+    pub alta: String,
+    /// Botón de editar.
+    pub editar: String,
+    /// Botón de quitar.
+    pub quitar: String,
+    /// Botón de subir un escalón.
+    pub subir: String,
+    /// Botón de bajar un escalón.
+    pub bajar: String,
+    /// Botón de añadir un proveedor a la cadena.
+    pub anadir_a_cadena: String,
+    /// Aviso de una capacidad sin cadena.
+    pub sin_cadena: String,
+    /// Estado de un proveedor que puede atender.
+    pub listo: String,
+    /// Nombre de la región viva del estado.
+    pub estado: String,
+    /// Botón de guardar.
+    pub guardar: String,
+    /// Los tres tipos de credencial, en el orden del desplegable.
+    pub tipos: [String; 3],
+
+    // Mensajes de resultado, que van a la región viva.
+    /// Configuración guardada.
+    pub guardada: String,
+    /// Proveedor guardado.
+    pub proveedor_guardado: String,
+    /// Proveedor quitado.
+    pub proveedor_quitado: String,
+    /// Acción hecha.
+    pub hecho: String,
+    /// Falta la credencial.
+    pub falta_credencial: String,
+}
+
+/// Resuelve todas las etiquetas para un idioma.
+#[must_use]
+pub fn etiquetas(textos: &Translator) -> Etiquetas {
+    Etiquetas {
+        titulo: textos.text("settings-title"),
+        proveedores: textos.text("settings-providers"),
+        proveedor: textos.text("settings-provider"),
+        identificador: textos.text("settings-identifier"),
+        nombre: textos.text("settings-name"),
+        direccion: textos.text("settings-base-url"),
+        dialecto: textos.text("settings-api-flavour"),
+        tipo_credencial: textos.text("settings-credential-kind"),
+        nombre_credencial: textos.text("settings-credential-name"),
+        capacidades: textos.text("settings-capabilities"),
+        alta: textos.text("settings-add-provider"),
+        editar: textos.text("settings-edit"),
+        quitar: textos.text("settings-remove"),
+        subir: textos.text("settings-move-up"),
+        bajar: textos.text("settings-move-down"),
+        anadir_a_cadena: textos.text("settings-add-to-chain"),
+        sin_cadena: textos.text("settings-no-chain"),
+        listo: textos.text("settings-ready"),
+        estado: textos.text("settings-status"),
+        guardar: textos.text("settings-save"),
+        tipos: [
+            textos.text("settings-credential-env"),
+            textos.text("settings-credential-keyring"),
+            textos.text("settings-credential-none"),
+        ],
+        guardada: textos.text("settings-saved"),
+        proveedor_guardado: textos.text("settings-provider-saved"),
+        proveedor_quitado: textos.text("settings-provider-removed"),
+        hecho: textos.text("settings-done"),
+        falta_credencial: textos.text("settings-credential-missing"),
+    }
+}
+
+/// El aviso de un proveedor que no puede atender, con su motivo.
+#[must_use]
+pub fn no_disponible(textos: &Translator, motivo: &str) -> String {
+    textos.format("settings-unavailable", &[("reason", Arg::Text(motivo))])
 }
 #[cfg(test)]
 mod pruebas {
@@ -56,6 +162,85 @@ mod pruebas {
         let idioma = idioma_del_sistema();
         assert!(idiomas_disponibles().contains(&idioma));
     }
+    #[test]
+    fn cambiar_de_idioma_cambia_la_ventana_entera_y_no_solo_un_boton() {
+        // Este es el fallo que se vio usando la ventana: al cambiar de idioma solo se
+        // traducía el botón de guardar, porque el resto de las cadenas estaban escritas a
+        // mano en español. La prueba compara las etiquetas campo a campo: si alguna
+        // volviera a quedar fija, esta prueba se cae.
+        let espanol = etiquetas(&textos(Language::from_locale("es").expect("hay español")));
+        let ingles = etiquetas(&textos(Language::EN));
+
+        let distintos = [
+            (espanol.titulo != ingles.titulo, "titulo"),
+            (espanol.proveedores != ingles.proveedores, "proveedores"),
+            (espanol.proveedor != ingles.proveedor, "proveedor"),
+            (
+                espanol.identificador != ingles.identificador,
+                "identificador",
+            ),
+            (espanol.nombre != ingles.nombre, "nombre"),
+            (espanol.direccion != ingles.direccion, "direccion"),
+            (espanol.dialecto != ingles.dialecto, "dialecto"),
+            (
+                espanol.tipo_credencial != ingles.tipo_credencial,
+                "tipo_credencial",
+            ),
+            (
+                espanol.nombre_credencial != ingles.nombre_credencial,
+                "nombre_credencial",
+            ),
+            (espanol.capacidades != ingles.capacidades, "capacidades"),
+            (espanol.alta != ingles.alta, "alta"),
+            (espanol.editar != ingles.editar, "editar"),
+            (espanol.quitar != ingles.quitar, "quitar"),
+            (espanol.subir != ingles.subir, "subir"),
+            (espanol.bajar != ingles.bajar, "bajar"),
+            (
+                espanol.anadir_a_cadena != ingles.anadir_a_cadena,
+                "anadir_a_cadena",
+            ),
+            (espanol.sin_cadena != ingles.sin_cadena, "sin_cadena"),
+            (espanol.listo != ingles.listo, "listo"),
+            (espanol.estado != ingles.estado, "estado"),
+            (espanol.guardar != ingles.guardar, "guardar"),
+            (espanol.guardada != ingles.guardada, "guardada"),
+            (
+                espanol.falta_credencial != ingles.falta_credencial,
+                "falta_credencial",
+            ),
+        ];
+
+        let iguales: Vec<&str> = distintos
+            .iter()
+            .filter(|(cambia, _)| !cambia)
+            .map(|(_, nombre)| *nombre)
+            .collect();
+        assert!(
+            iguales.is_empty(),
+            "estas cadenas NO cambian con el idioma: {iguales:?}"
+        );
+    }
+
+    #[test]
+    fn un_idioma_sin_traduccion_cae_al_ingles_y_no_al_espanol() {
+        // El traductor recurre al inglés cuando le falta una clave. Lo que no puede pasar
+        // es que enseñe la cadena de otro idioma, que es peor que enseñar inglés.
+        let aleman = etiquetas(&textos(Language::from_locale("de").expect("hay alemán")));
+        let ingles = etiquetas(&textos(Language::EN));
+        assert_eq!(aleman_like(&aleman), aleman_like(&ingles));
+    }
+
+    /// Las cadenas que todavía no están traducidas, para compararlas entre idiomas.
+    fn aleman_like(e: &Etiquetas) -> Vec<String> {
+        vec![
+            e.proveedores.clone(),
+            e.identificador.clone(),
+            e.capacidades.clone(),
+            e.alta.clone(),
+        ]
+    }
+
     #[test]
     fn los_textos_de_ajustes_llegan_en_el_idioma_pedido() {
         // Se comprueban las cadenas que usa esta aplicación, para que un cambio en el

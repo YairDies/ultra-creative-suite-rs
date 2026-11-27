@@ -40,6 +40,10 @@ use windows_sys::Win32::Graphics::Gdi::{
     BITMAPINFO, CreateBitmap, CreateDIBSection, DIB_RGB_COLORS, DeleteObject,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::RemoteDesktop::{
+    ProcessIdToSessionId, WTSGetActiveConsoleSessionId,
+};
+use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::Shell::{
     NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW, Shell_NotifyIconW,
 };
@@ -148,7 +152,7 @@ impl Tray {
 
             if Shell_NotifyIconW(NIM_ADD, &datos) == 0 {
                 let codigo = std::io::Error::last_os_error();
-                return Err(format!("Shell_NotifyIcon(NIM_ADD) falló: {codigo}"));
+                return Err(explicar(codigo));
             }
 
             let _ = ESTADO.set(());
@@ -232,6 +236,48 @@ unsafe fn crear_icono() -> HICON {
     DeleteObject(color as _);
     DeleteObject(mascara as _);
     icono
+}
+
+/// La sesión en la que corre este proceso.
+unsafe fn sesion_actual() -> Option<u32> {
+    let mut sesion = 0u32;
+    let ok = ProcessIdToSessionId(GetCurrentProcessId(), &mut sesion);
+    (ok != 0).then_some(sesion)
+}
+
+/// La sesión del escritorio que el usuario está viendo.
+///
+/// Es la de la consola, que es donde vive el Explorador con su área de notificación.
+unsafe fn sesion_del_escritorio() -> Option<u32> {
+    let consola = WTSGetActiveConsoleSessionId();
+    // `0xFFFF_FFFF` significa que no hay sesión de consola interactiva.
+    (consola != u32::MAX).then_some(consola)
+}
+
+/// Explica el fallo de `Shell_NotifyIcon` con lo que de verdad le pasa al usuario.
+///
+/// El caso que importa es el del proceso que corre **en otra sesión** que el escritorio: el
+/// área de notificación pertenece a la sesión de la consola, y Windows no deja que un
+/// proceso de otra sesión coloque nada allí. Devuelve acceso denegado, y sin esta
+/// explicación parece un fallo del programa.
+unsafe fn explicar(codigo: std::io::Error) -> String {
+    let propia = sesion_actual().map_or_else(|| "?".to_string(), |n| n.to_string());
+
+    // Se nombra la sesión en la que corremos porque es el dato que hace falta para
+    // compararlo con la del Explorador. Compararla aquí no serviría: `WTSGetActiveConsoleSessionId`
+    // devuelve la de la consola, y en este equipo el Explorador puede estar en otra
+    // desconectada, que es justo el caso que rompe el icono.
+    match (sesion_del_escritorio(), codigo.raw_os_error()) {
+        // Acceso denegado es, con diferencia, el caso de «otra sesión».
+        (_, Some(5)) => format!(
+            "Shell_NotifyIcon(NIM_ADD) devolvió acceso denegado. Este proceso corre en la
+ sesión {propia}; el área de notificación pertenece a la sesión del escritorio (la del
+ Explorador). Si el Explorador está en otra sesión, ningún icono puesto desde aquí existe
+ para nadie. Compruébalo con: Get-Process explorer | Select-Object Id,SessionId. Y lanza
+ el servicio desde una consola de la sesión del escritorio."
+        ),
+        _ => format!("Shell_NotifyIcon(NIM_ADD) falló en la sesión {propia}: {codigo}"),
+    }
 }
 
 /// Copia un texto a un búfer ancho, sin pasarse.

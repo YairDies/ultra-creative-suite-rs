@@ -19,6 +19,8 @@ pub mod gtk_ui;
 // ni WinUI.
 #[cfg(windows)]
 pub mod win_ui;
-pub use i18n::{idioma_del_sistema, idiomas_disponibles, textos};
+pub use i18n::{
+    Etiquetas, etiquetas, idioma_del_sistema, idiomas_disponibles, no_disponible, textos,
+};
 pub use model::{Ajustes, ErrorDeEdicion};
 pub use vista::{Accion, FilaProveedor, SeccionCadena, Vista};
