@@ -138,13 +138,29 @@ jobs:
       - name: Compilación
         run: cargo build --workspace --locked
 
+      # Ningún ejecutable de Windows debe salir sin manifiesto: sin él es asInvoker de
+      # facto y casi todo parece bien, hasta que la interfaz se ve borrosa en una pantalla
+      # de alta densidad o un antivirus se queja de un binario sin declarar. Se comprueba
+      # aquí, y no de vez en cuando, porque el fallo no se nota al usarlo.
+      - name: Manifiestos de Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -File scripts/verificar-manifiestos.ps1 -Carpeta target/debug
+
       - name: Comprobación de extremo a extremo
+        env:
+          ULTRA_AI_SIN_ARRANQUE: '1'
         run: |
           ffmpeg -y -v error -f lavfi -i sine=frequency=440:duration=1 -ar 48000 -ac 2 target/tono-de-prueba.wav
           cargo run --quiet --locked -p ultra-captions -- --lang es probe target/tono-de-prueba.wav
           # El servicio central no está levantado en la CI, y estas dos órdenes tienen
           # que funcionar igual: la aplicación se abre sin él y lo cuenta. Es la
           # comprobación de que un escritorio recién encendido no se rompe.
+          #
+          # ULTRA_AI_SIN_ARRANQUE desactiva el arranque automático (lo pone el paso, en
+          # `env:`, que funciona igual en los dos sistemas): aquí no hay configuración del
+          # servicio, así que arrancarlo solo serviría para esperar en vano. Lo que se
+          # prueba es el camino de «no hay servicio», no el de lanzarlo.
           cargo run --quiet --locked -p ultra-captions -- servicio
           cargo run --quiet --locked -p ultra-captions -- ajustes
           cargo run --quiet --locked -p ultra-captions -- a11y

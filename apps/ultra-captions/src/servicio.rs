@@ -95,6 +95,14 @@ fn conectar(canal: &ChannelName) -> Result<Client, String> {
 /// Nunca es un error que impida seguir: si no se puede arrancar, se cuenta y la aplicación
 /// continúa sin servicio, que es el caso normal en un escritorio recién encendido.
 pub fn asegurar_en_marcha() -> String {
+    // Hay comprobaciones que necesitan un escritorio **sin** servicio: la de la integración
+    // continua es la principal, porque ahí no hay configuración y el servicio saldría con
+    // error. Se les deja pedirlo por el entorno en vez de que esas pruebas dependan de que
+    // nadie arranque nada.
+    if std::env::var_os("ULTRA_AI_SIN_ARRANQUE").is_some() {
+        return "servicio: arranque automático desactivado por el entorno".to_string();
+    }
+
     match ultra_ai_bus::servicio::asegurar() {
         Ok(ultra_ai_bus::servicio::Arranque::YaEstaba) => {
             "servicio: ya estaba corriendo".to_string()

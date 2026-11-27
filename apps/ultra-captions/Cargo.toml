@@ -34,5 +34,10 @@ ultra-ui-win = { workspace = true }
 [target.'cfg(target_os = "linux")'.dependencies]
 ultra-ui-gtk = { workspace = true }
 
+[build-dependencies]
+# Incrusta en el ejecutable el manifiesto de Windows de `app.manifest`: asInvoker y
+# conciencia de DPI. No depende de herramientas externas (ni `rc.exe` ni `windres`), y
+# funciona igual en MSVC que en GNU.
+embed-manifest = "1.5.1"
 [lints]
 workspace = true

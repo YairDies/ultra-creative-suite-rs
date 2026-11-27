@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  Manifiesto de Windows de toda la suite.
+
+  Uno solo y compartido: lo que declara es idéntico para las cuatro aplicaciones, y tener
+  cuatro copias garantiza que un día se separen.
+
+  asInvoker es una decisión, no una omisión: ninguna aplicación nace elevada, porque la
+  elevación pide UAC en cada arranque y no hace falta para trabajar. Cuando haga falta de
+  verdad se pide en tiempo de ejecución, no al abrir el programa.
+
+  Los dos ajustes de DPI se declaran porque cubren sistemas distintos: dpiAware (2005) es lo
+  que entiende Windows 10, y dpiAwareness (2016) lo que entiende Windows 11. Sin ellos la
+  interfaz se ve borrosa en pantallas de alta densidad, y con uno solo se arregla una
+  generación y se deja la otra igual de mal.
+-->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="UltraCreativeSuite" version="1.0.0.0" processorArchitecture="*" />
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+    </windowsSettings>
+  </application>
+</assembly>
