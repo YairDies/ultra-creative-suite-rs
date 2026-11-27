@@ -35,15 +35,16 @@ use std::rc::Rc;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows_sys::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, POINT, SetLastError, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{
     BITMAPINFO, CreateBitmap, CreateDIBSection, DIB_RGB_COLORS, DeleteObject,
 };
+use windows_sys::Win32::Security::{GetTokenInformation, TOKEN_QUERY, TokenIntegrityLevel};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows_sys::Win32::System::RemoteDesktop::{
-    ProcessIdToSessionId, WTSGetActiveConsoleSessionId,
+use windows_sys::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows_sys::Win32::System::Threading::{
+    GetCurrentProcess, GetCurrentProcessId, OpenProcessToken,
 };
-use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::Shell::{
     NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW, Shell_NotifyIconW,
 };
@@ -80,9 +81,11 @@ thread_local! {
     static ESTADO_DEL_HILO: RefCell<Option<Rc<Estado>>> = const { RefCell::new(None) };
 }
 /// La bandeja ya montada.
+///
+/// No guarda el estado: lo tiene la variable de hilo, que es de donde lo coge el
+/// procedimiento de ventana. Aquí solo va lo que hace falta para retirar el icono.
 pub struct Tray {
     hwnd: HWND,
-    estado: Rc<Estado>,
 }
 impl Tray {
     /// Crea la ventana oculta y añade el icono.
@@ -110,7 +113,16 @@ impl Tray {
             wc.hInstance = instancia;
             wc.lpszClassName = clase.as_ptr();
             // Registrar dos veces devuelve error, y no es un problema: la clase ya está.
-            RegisterClassExW(&wc);
+            // Se mira de todas formas, porque un fallo real aquí se notaría después, en la
+            // creación de la ventana, y el mensaje culparía al sitio equivocado.
+            SetLastError(0);
+            if RegisterClassExW(&wc) == 0 {
+                let codigo = std::io::Error::last_os_error();
+                if codigo.raw_os_error() != Some(1410) {
+                    // 1410 es «la clase ya existe»: eso no es un fallo.
+                    return Err(describir("RegisterClassExW"));
+                }
+            }
 
             let titulo: Vec<u16> = "Ultra IA\0".encode_utf16().collect();
             let hwnd = CreateWindowExW(
@@ -128,7 +140,7 @@ impl Tray {
                 std::ptr::null(),
             );
             if hwnd.is_null() {
-                return Err("CreateWindowExW falló".to_string());
+                return Err(describir("CreateWindowExW"));
             }
 
             VENTANA.store(hwnd as usize as u32, Ordering::Relaxed);
@@ -150,13 +162,16 @@ impl Tray {
             datos.hIcon = icono;
             copiar(&mut datos.szTip, &menu.tooltip);
 
+            // Se pone el último error a cero **antes** de la llamada: si la función falla sin
+            // fijarlo, leer el anterior da una causa falsa, y eso ya nos costó dos hipótesis
+            // equivocadas (la sesión y el escritorio).
+            SetLastError(0);
             if Shell_NotifyIconW(NIM_ADD, &datos) == 0 {
-                let codigo = std::io::Error::last_os_error();
-                return Err(explicar(codigo));
+                return Err(describir("Shell_NotifyIcon(NIM_ADD)"));
             }
 
             let _ = ESTADO.set(());
-            Ok(Self { hwnd, estado })
+            Ok(Self { hwnd })
         }
     }
 
@@ -168,20 +183,31 @@ impl Tray {
     pub fn run(self) -> Result<(), String> {
         unsafe {
             let mut mensaje: MSG = std::mem::zeroed();
+            // El bucle termina cuando se destruye la ventana, cosa que hace `Drop`.
             while GetMessageW(&mut mensaje, std::ptr::null_mut(), 0, 0) > 0 {
                 TranslateMessage(&mensaje);
                 DispatchMessageW(&mensaje);
             }
+        }
+        Ok(())
+    }
+}
 
+impl Drop for Tray {
+    /// Retira el icono y destruye la ventana.
+    ///
+    /// Vive en `Drop` y no al final de `run` para que el icono desaparezca **pase lo que
+    /// pase**: si el bucle sale por un error, o si el servicio se cierra por cualquier otra
+    /// vía, un icono sin dueño se queda en la bandeja hasta que el usuario pasa por encima.
+    fn drop(&mut self) {
+        unsafe {
             let mut datos: NOTIFYICONDATAW = std::mem::zeroed();
             datos.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
             datos.hWnd = self.hwnd;
             datos.uID = ID_ICONO;
             Shell_NotifyIconW(NIM_DELETE, &datos);
             DestroyWindow(self.hwnd);
-            let _ = &self.estado;
         }
-        Ok(())
     }
 }
 
@@ -238,6 +264,18 @@ unsafe fn crear_icono() -> HICON {
     icono
 }
 
+/// El nombre de un error de Win32, para no tener que buscarlo.
+fn nombre_del_error(codigo: i32) -> &'static str {
+    match codigo {
+        0 => "sin error",
+        5 => "ERROR_ACCESS_DENIED",
+        87 => "ERROR_INVALID_PARAMETER",
+        1400 => "ERROR_INVALID_WINDOW_HANDLE",
+        1460 => "ERROR_TIMEOUT",
+        _ => "otro",
+    }
+}
+
 /// La sesión en la que corre este proceso.
 unsafe fn sesion_actual() -> Option<u32> {
     let mut sesion = 0u32;
@@ -245,39 +283,84 @@ unsafe fn sesion_actual() -> Option<u32> {
     (ok != 0).then_some(sesion)
 }
 
-/// La sesión del escritorio que el usuario está viendo.
+/// El nivel de integridad del proceso.
 ///
-/// Es la de la consola, que es donde vive el Explorador con su área de notificación.
-unsafe fn sesion_del_escritorio() -> Option<u32> {
-    let consola = WTSGetActiveConsoleSessionId();
-    // `0xFFFF_FFFF` significa que no hay sesión de consola interactiva.
-    (consola != u32::MAX).then_some(consola)
+/// Es el dato que explica el acceso denegado de verdad: **UIPI** no deja que un proceso de
+/// integridad baja envíe mensajes a una ventana de integridad media, y el área de
+/// notificación es del Explorador, que va a media. Con la sesión y el escritorio correctos,
+/// y la ventana creada, sigue fallando por esto.
+unsafe fn integridad() -> Option<u32> {
+    let mut testigo: HANDLE = std::ptr::null_mut();
+    if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut testigo) == 0 {
+        return None;
+    }
+
+    let mut tamano = 0u32;
+    GetTokenInformation(
+        testigo,
+        TokenIntegrityLevel,
+        std::ptr::null_mut(),
+        0,
+        &mut tamano,
+    );
+    if tamano == 0 {
+        return None;
+    }
+    let mut buffer = vec![0u8; tamano as usize];
+    if GetTokenInformation(
+        testigo,
+        TokenIntegrityLevel,
+        buffer.as_mut_ptr().cast(),
+        tamano,
+        &mut tamano,
+    ) == 0
+    {
+        return None;
+    }
+
+    // `TOKEN_MANDATORY_LABEL` es { PSID, atributos }; el nivel es la ÚLTIMA subautoridad
+    // del SID: revisión, cuántas subautoridades, autoridad de 6 bytes, y luego valores de
+    // 4 en 4. Leer el campo de al lado da un número que lo parece y no lo es.
+    let sid = *(buffer.as_ptr() as *const *const u8);
+    let cuantas = *sid.add(1) as usize;
+    ((sid.add(8 + (cuantas - 1) * 4)) as *const u32)
+        .read_unaligned()
+        .into()
 }
 
-/// Explica el fallo de `Shell_NotifyIcon` con lo que de verdad le pasa al usuario.
+/// Explica un fallo con lo que hace falta para entenderlo: la operación, el código exacto de
+/// Win32, y las tres cosas que pueden impedir un icono aunque todo lo demás esté bien.
 ///
-/// El caso que importa es el del proceso que corre **en otra sesión** que el escritorio: el
-/// área de notificación pertenece a la sesión de la consola, y Windows no deja que un
-/// proceso de otra sesión coloque nada allí. Devuelve acceso denegado, y sin esta
-/// explicación parece un fallo del programa.
-unsafe fn explicar(codigo: std::io::Error) -> String {
-    let propia = sesion_actual().map_or_else(|| "?".to_string(), |n| n.to_string());
+/// Se lee el último error aquí, de modo que quien llama tiene que haber llamado justo antes.
+unsafe fn describir(operacion: &str) -> String {
+    let codigo = std::io::Error::last_os_error();
+    let numero = codigo.raw_os_error().unwrap_or(0);
+    let sesion = sesion_actual().map_or_else(|| "?".to_string(), |n| n.to_string());
+    let nivel = match integridad() {
+        Some(0x1000) => "BAJA".to_string(),
+        Some(0x2000) => "media".to_string(),
+        Some(0x3000) => "alta".to_string(),
+        Some(otro) => format!("0x{otro:x}"),
+        None => "?".to_string(),
+    };
 
-    // Se nombra la sesión en la que corremos porque es el dato que hace falta para
-    // compararlo con la del Explorador. Compararla aquí no serviría: `WTSGetActiveConsoleSessionId`
-    // devuelve la de la consola, y en este equipo el Explorador puede estar en otra
-    // desconectada, que es justo el caso que rompe el icono.
-    match (sesion_del_escritorio(), codigo.raw_os_error()) {
-        // Acceso denegado es, con diferencia, el caso de «otra sesión».
-        (_, Some(5)) => format!(
-            "Shell_NotifyIcon(NIM_ADD) devolvió acceso denegado. Este proceso corre en la
- sesión {propia}; el área de notificación pertenece a la sesión del escritorio (la del
- Explorador). Si el Explorador está en otra sesión, ningún icono puesto desde aquí existe
- para nadie. Compruébalo con: Get-Process explorer | Select-Object Id,SessionId. Y lanza
- el servicio desde una consola de la sesión del escritorio."
-        ),
-        _ => format!("Shell_NotifyIcon(NIM_ADD) falló en la sesión {propia}: {codigo}"),
+    let mut texto = format!(
+        "{operacion} falló: {numero} ({}) en la sesión {sesion}, integridad {nivel}",
+        nombre_del_error(numero)
+    );
+
+    // La explicación se añade solo cuando encaja con el código, porque una causa inventada
+    // es peor que ninguna: ya se perdieron dos hipótesis (la sesión y el escritorio) por
+    // suponer en vez de medir.
+    if numero == 5 && nivel == "BAJA" {
+        texto.push_str(
+            ". El proceso corre con integridad BAJA y el área de notificación es del
+ Explorador, que va a integridad media: UIPI no deja enviarle el mensaje, y eso da acceso
+ denegado aunque la sesión y el escritorio sean los correctos. Lánzalo desde una consola
+ normal, sin sandbox ni elevación restringida.",
+        );
     }
+    texto
 }
 
 /// Copia un texto a un búfer ancho, sin pasarse.
