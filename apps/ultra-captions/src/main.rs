@@ -101,6 +101,13 @@ fn main() -> ExitCode {
             // Sin orden que ejecutar, la aplicación hace lo que se espera de
             // ella: abrir su ventana. Donde todavía no hay interfaz, muestra la
             // ayuda en vez de no hacer nada.
+            //
+            // Y antes de abrirla se asegura de que el servicio esté: la ventana trabaja con
+            // los proveedores que él configura, así que tenerla abierta sin servicio es
+            // tenerla a medias, y su botón de proveedores no tendría con quién hablar. Se
+            // hace aquí y no dentro de la ventana para que el aviso de Windows salga antes
+            // de que aparezca nada, y no delante de una ventana que aún no puede trabajar.
+            println!("{}", servicio::asegurar_en_marcha());
             #[cfg(windows)]
             {
                 match ultra_ui_win::run(open_path.clone()) {

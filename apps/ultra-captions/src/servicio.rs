@@ -81,7 +81,14 @@ pub fn ruta_de_transcripcion() -> Result<Vec<String>, String> {
 /// sus canales, y conectarse en ese hueco falla con «el archivo especificado no existe». Se
 /// le da un margen corto, el mismo que tarda en arrancar de verdad.
 fn conectar(canal: &ChannelName) -> Result<Client, String> {
-    ultra_ai_bus::servicio::esperar_cliente(canal, std::time::Duration::from_secs(5))
+    // Antes de esperar el canal, se asegura de que el servicio exista: el botón de
+    // proveedores tiene que valer por sí solo, aunque nadie haya arrancado el servicio antes.
+    let _ = ultra_ai_bus::servicio::asegurar();
+
+    // El margen es amplio a propósito: si el servicio tiene que elevarse, aquí se está
+    // esperando a que alguien conteste al aviso de Windows, y eso tarda más que un programa
+    // en arrancar. Cinco segundos se quedaban cortos con el UAC delante.
+    ultra_ai_bus::servicio::esperar_cliente(canal, std::time::Duration::from_secs(30))
         .map_err(|error| format!("sin servicio: {error}"))
 }
 
