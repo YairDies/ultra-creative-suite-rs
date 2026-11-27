@@ -10,7 +10,24 @@ repository.workspace = true
 
 [dependencies]
 thiserror = "2.0.17"
+
+# En Linux y macOS se usa `ldtray`, que carga el juego de herramientas del sistema en
+# tiempo de ejecución y degrada limpiamente en un servidor sin escritorio.
+[target.'cfg(not(windows))'.dependencies]
 ldtray = { workspace = true }
+
+# En Windows **no**: `ldtray 0.1.2` devuelve error de `Shell_NotifyIcon(NIM_ADD)` desde
+# la propia biblioteca (comprobado, ver la nota de `windows_native`), así que el icono no
+# aparece nunca. Aquí se habla con la API del sistema directamente, que es lo único que
+# permite además contar el error en vez de tragárselo.
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+] }
 
 [lints]
 workspace = true

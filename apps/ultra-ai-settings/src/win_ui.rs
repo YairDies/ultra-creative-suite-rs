@@ -4,23 +4,36 @@
 //! manda [`Accion`]es a [`aplicar`] y vuelve a pintar. Que las dos partan del mismo
 //! sitio es lo que impide que Windows y Linux acaben comportándose distinto.
 //!
+//! # Un detalle de Reactor que costó una ventana a medias
+//!
+//! `StackPanel::children` **fija** los hijos, no los acumula: cada llamada sustituye lo
+//! anterior. Construir el panel con llamadas sucesivas —como se haría con un contenedor
+//! normal— deja en pantalla solo lo último que se añadió, y fue exactamente lo que hizo
+//! desaparecer el desplegable de idioma. Por eso aquí se junta todo en un `Vec<View>` y se
+//! llama a `children` **una sola vez**.
+//!
 //! # Accesibilidad
 //!
 //! Cada control lleva su `automation_name`, y **cada botón el suyo**: «Subir» repetido en
 //! veinte filas no distingue nada al recorrer con el lector, así que el nombre dice qué
 //! escalón y de qué capacidad. Los campos llevan su rótulo en `header`, que es como WinUI
-//! asocia el rótulo con el campo. La línea de estado es la **región viva**, y su prioridad
-//! se declara con `automation_live_setting`: Windows no entrega el anuncio con urgencia
-//! como `announce` en GTK, sino que marca la región.
+//! asocia el rótulo con el campo. La línea de estado es la **región viva**, declarada con
+//! `automation_live_setting`: Windows no entrega el anuncio con urgencia como `announce`
+//! en GTK, sino que marca la región. Y el desplegable de idioma se anuncia con el **mismo
+//! mensaje** que el de la ventana de subtítulos —«Idioma: X»—, no con el título de la
+//! ventana, que no diría qué es ese control.
+
 use std::path::PathBuf;
 use std::rc::Rc;
 
 use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
+use ultra_i18n::Arg;
 use windows_reactor::*;
 
 use crate::i18n;
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
+
 /// Lo que la ventana se dice a sí misma.
 #[derive(Debug, Clone)]
 enum Message {
@@ -36,7 +49,7 @@ enum Message {
     EditNombre(Rc<str>),
     /// La dirección de la API escrita en el formulario.
     EditUrl(Rc<str>),
-    /// El nombre de la credencial escrito en el formulario.
+    /// El nombre de la credencial escrita en el formulario.
     EditCredencial(Rc<str>),
     /// El tipo de credencial elegido.
     CambiarTipo(Option<usize>),
@@ -51,6 +64,7 @@ enum Message {
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
 }
+
 /// Lo que hay escrito en el formulario, que todavía no es configuración.
 #[derive(Debug, Clone)]
 struct Formulario {
@@ -62,6 +76,7 @@ struct Formulario {
     dialecto: usize,
     capacidades: Vec<bool>,
 }
+
 /// La ventana.
 struct AjustesWindow {
     ajustes: Ajustes,
@@ -70,6 +85,7 @@ struct AjustesWindow {
     /// Lo que dice la región viva.
     mensaje: String,
 }
+
 /// Las capacidades que se pueden marcar en el formulario.
 fn capacidades_ofrecidas() -> Vec<Capability> {
     vec![
@@ -91,6 +107,7 @@ fn capacidades_ofrecidas() -> Vec<Capability> {
         Capability::Embeddings,
     ]
 }
+
 /// Los dialectos de API que se ofrecen.
 const DIALECTOS: [(&str, ApiFlavour); 5] = [
     ("OpenAI compatible", ApiFlavour::OpenAiCompatible),
@@ -99,12 +116,14 @@ const DIALECTOS: [(&str, ApiFlavour); 5] = [
     ("Groq", ApiFlavour::Groq),
     ("Mistral", ApiFlavour::Mistral),
 ];
+
 /// Las formas de referenciar una credencial. Nunca se escribe la clave.
 const TIPOS: [&str; 3] = [
     "variable de entorno",
     "almacén del sistema",
     "ninguna (servicio local)",
 ];
+
 impl Component for AjustesWindow {
     type Input = (Ajustes, PathBuf);
     type Message = Message;
@@ -133,8 +152,8 @@ impl Component for AjustesWindow {
             Message::EditUrl(texto) => self.formulario.url = texto.to_string(),
             Message::EditCredencial(texto) => self.formulario.credencial = texto.to_string(),
             Message::CambiarTipo(indice) => {
-                // El tipo de credencial no es parte de la configuración hasta que se da
-                // de alta el proveedor: aquí solo se recuerda lo elegido.
+                // El tipo de credencial no es parte de la configuración hasta que se da de
+                // alta el proveedor: aquí solo se recuerda lo elegido.
                 if let Some(indice) = indice {
                     self.formulario.tipo = indice;
                 }
@@ -159,7 +178,6 @@ impl Component for AjustesWindow {
             Message::Alta => self.dar_de_alta(),
             Message::Guardar => self.guardar(),
             Message::ElegirIdioma(indice) => {
-                // El desplegable deja elegir; la acción la aplica el núcleo.
                 if let Some(indice) = indice {
                     self.aplicar_accion(&Accion::ElegirIdioma(indice));
                 }
@@ -172,27 +190,42 @@ impl Component for AjustesWindow {
         let textos = i18n::textos(self.ajustes.idioma());
         let vista = vista::componer(&self.ajustes);
 
-        let idiomas = ComboBox::new()
-            .automation_name(textos.text("settings-title"))
-            .items_source(vista.idiomas.clone())
-            .selected_index(Some(vista.idioma))
-            .on_selection_changed(context.callback(Message::ElegirIdioma));
+        // Todo se junta en una lista y se pasa a `children` UNA vez: esa función fija los
+        // hijos en lugar de acumularlos, así que llamarla varias veces deja en pantalla
+        // solo lo último.
+        let mut piezas: Vec<View> = Vec::new();
 
-        let mut panel = StackPanel::new().spacing(8.0).children((
-            TextBlock::new().text(textos.text("settings-title")),
-            idiomas,
-        ));
+        // El idioma, con el nombre accesible que ya usa la ventana de subtítulos: dice qué
+        // es el control y cuál está puesto. El título de la ventana no serviría para eso.
+        let idioma_actual = self.ajustes.idioma().native_name().to_string();
+        let nombre_del_idioma = textos.format(
+            "language-announce",
+            &[("language", Arg::Text(&idioma_actual))],
+        );
+        piezas.push(TextBlock::new().text(nombre_del_idioma.clone()).into());
+        piezas.push(
+            ComboBox::new()
+                .automation_name(nombre_del_idioma)
+                .items_source(vista.idiomas.clone())
+                .selected_index(Some(vista.idioma))
+                .on_selection_changed(context.callback(Message::ElegirIdioma))
+                .into(),
+        );
 
-        // Los proveedores, con el estado en palabras: un icono sin texto no dice nada a
-        // quien usa un lector, y el motivo es lo que hace falta para arreglarlo.
+        // Los proveedores, con el estado en palabras.
+        piezas.push(TextBlock::new().text("Proveedores").into());
         for fila in &vista.proveedores {
             let estado = match (&fila.detalle, fila.listo) {
                 (_, true) => "listo".to_string(),
                 (Some(detalle), false) => format!("no disponible: {detalle}"),
                 (None, false) => "no disponible".to_string(),
             };
-            panel = panel.children((
-                TextBlock::new().text(format!("{} — {} — {estado}", fila.nombre, fila.donde)),
+            piezas.push(
+                TextBlock::new()
+                    .text(format!("{} — {} — {estado}", fila.nombre, fila.donde))
+                    .into(),
+            );
+            piezas.push(
                 StackPanel::new()
                     .orientation(Orientation::Horizontal)
                     .spacing(8.0)
@@ -205,22 +238,30 @@ impl Component for AjustesWindow {
                             .automation_name(format!("quitar el proveedor {}", fila.nombre))
                             .content("Quitar")
                             .on_click(context.message(Message::Quitar(fila.id.clone()))),
-                    )),
-            ));
+                    ))
+                    .into(),
+            );
         }
 
         // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
         // que falta, en vez de solo lo que hay.
         for seccion in &vista.cadenas {
-            panel = panel.children((TextBlock::new().text(seccion.capacidad.clone()),));
+            piezas.push(TextBlock::new().text(seccion.capacidad.clone()).into());
             if !seccion.enrutable {
-                panel = panel
-                    .children((TextBlock::new().text("sin cadena: nadie la atiende todavía"),));
+                piezas.push(
+                    TextBlock::new()
+                        .text("sin cadena: nadie la atiende todavía")
+                        .into(),
+                );
             }
             for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
                 let capacidad = seccion.capacidad.clone();
-                panel = panel.children((
-                    TextBlock::new().text(format!("{}. {proveedor}", posicion + 1)),
+                piezas.push(
+                    TextBlock::new()
+                        .text(format!("{}. {proveedor}", posicion + 1))
+                        .into(),
+                );
+                piezas.push(
                     StackPanel::new()
                         .orientation(Orientation::Horizontal)
                         .spacing(8.0)
@@ -252,11 +293,12 @@ impl Component for AjustesWindow {
                                         posicion,
                                     },
                                 ))),
-                        )),
-                ));
+                        ))
+                        .into(),
+                );
             }
 
-            // Añadir un escalón: un desplegable con los proveedores y un botón.
+            // Añadir un escalón.
             let ids: Vec<String> = self
                 .ajustes
                 .config()
@@ -264,21 +306,20 @@ impl Component for AjustesWindow {
                 .keys()
                 .map(ToString::to_string)
                 .collect();
-            if !ids.is_empty() {
+            if let Some(primero) = ids.first().cloned() {
                 let capacidad = seccion.capacidad.clone();
-                let ids_para_el_boton: Vec<String> = ids.clone();
-                panel = panel.children((StackPanel::new()
-                    .orientation(Orientation::Horizontal)
-                    .spacing(8.0)
-                    .children((Button::new()
+                piezas.push(
+                    Button::new()
                         .automation_name(format!(
-                            "añadir el primer proveedor de la lista a {capacidad}"
+                            "añadir el proveedor {primero} a la cadena de {capacidad}"
                         ))
                         .content("Añadir a la cadena")
                         .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
                             capacidad: capacidad.clone(),
-                            proveedor: ids_para_el_boton.first().cloned().unwrap_or_default(),
-                        }))),)),));
+                            proveedor: primero,
+                        })))
+                        .into(),
+                );
             }
         }
 
@@ -300,69 +341,73 @@ impl Component for AjustesWindow {
                 .on_click(context.message(Message::AlternarCapacidad(indice))),));
         }
 
-        let formulario = StackPanel::new().spacing(8.0).children((
-            TextBlock::new().text("proveedor"),
-            TextBox::new()
-                .header("identificador")
-                .automation_name("identificador del proveedor")
-                .text(self.formulario.id.clone())
-                .on_text_changed(context.callback(Message::EditId)),
-            TextBox::new()
-                .header("nombre")
-                .automation_name("nombre del proveedor")
-                .text(self.formulario.nombre.clone())
-                .on_text_changed(context.callback(Message::EditNombre)),
-            TextBox::new()
-                .header("dirección de la API")
-                .automation_name("dirección de la API del proveedor")
-                .text(self.formulario.url.clone())
-                .on_text_changed(context.callback(Message::EditUrl)),
-            TextBox::new()
-                .header("nombre de la variable o de la entrada del almacén")
-                .automation_name("nombre de la variable o de la entrada del almacén")
-                .text(self.formulario.credencial.clone())
-                .on_text_changed(context.callback(Message::EditCredencial)),
-            // El tipo de credencial y el dialecto se eligen con desplegables: escribir
-            // un nombre de dialecto a mano es una fuente de erratas que no se ven hasta
-            // que el proveedor falla.
-            ComboBox::new()
-                .automation_name("tipo de credencial")
-                .items_source(TIPOS.to_vec())
-                .selected_index(Some(self.formulario.tipo))
-                .on_selection_changed(context.callback(Message::CambiarTipo)),
-            ComboBox::new()
-                .automation_name("dialecto de la API")
-                .items_source(
-                    DIALECTOS
-                        .iter()
-                        .map(|(nombre, _)| *nombre)
-                        .collect::<Vec<_>>(),
-                )
-                .selected_index(Some(self.formulario.dialecto))
-                .on_selection_changed(context.callback(Message::CambiarDialecto)),
-            capacidades,
-            Button::new()
-                .automation_name("dar de alta el proveedor del formulario")
-                .content("Dar de alta")
-                .on_click(context.message(Message::Alta)),
-        ));
+        piezas.push(
+            StackPanel::new()
+                .spacing(8.0)
+                .children((
+                    TextBlock::new().text("Proveedor"),
+                    TextBox::new()
+                        .header("identificador")
+                        .automation_name("identificador del proveedor")
+                        .text(self.formulario.id.clone())
+                        .on_text_changed(context.callback(Message::EditId)),
+                    TextBox::new()
+                        .header("nombre")
+                        .automation_name("nombre del proveedor")
+                        .text(self.formulario.nombre.clone())
+                        .on_text_changed(context.callback(Message::EditNombre)),
+                    TextBox::new()
+                        .header("dirección de la API")
+                        .automation_name("dirección de la API del proveedor")
+                        .text(self.formulario.url.clone())
+                        .on_text_changed(context.callback(Message::EditUrl)),
+                    ComboBox::new()
+                        .automation_name("tipo de credencial")
+                        .items_source(TIPOS.to_vec())
+                        .selected_index(Some(self.formulario.tipo))
+                        .on_selection_changed(context.callback(Message::CambiarTipo)),
+                    TextBox::new()
+                        .header("nombre de la variable o de la entrada del almacén")
+                        .automation_name("nombre de la variable o de la entrada del almacén")
+                        .text(self.formulario.credencial.clone())
+                        .on_text_changed(context.callback(Message::EditCredencial)),
+                    ComboBox::new()
+                        .automation_name("dialecto de la API")
+                        .items_source(
+                            DIALECTOS
+                                .iter()
+                                .map(|(nombre, _)| *nombre)
+                                .collect::<Vec<_>>(),
+                        )
+                        .selected_index(Some(self.formulario.dialecto))
+                        .on_selection_changed(context.callback(Message::CambiarDialecto)),
+                    capacidades,
+                    Button::new()
+                        .automation_name("dar de alta el proveedor del formulario")
+                        .content("Dar de alta")
+                        .on_click(context.message(Message::Alta)),
+                ))
+                .into(),
+        );
 
         // La línea de estado es la región viva: declararla educada es lo que hace que el
         // lector la lea cuando cambia.
-        let estado = TextBlock::new()
-            .automation_name("estado de la configuración")
-            .text(self.mensaje.clone())
-            .automation_live_setting(AutomationLiveSetting::Polite);
+        piezas.push(
+            TextBlock::new()
+                .automation_name("estado de la configuración")
+                .text(self.mensaje.clone())
+                .automation_live_setting(AutomationLiveSetting::Polite)
+                .into(),
+        );
+        piezas.push(
+            Button::new()
+                .automation_name(textos.text("settings-save"))
+                .content(textos.text("settings-save"))
+                .on_click(context.message(Message::Guardar))
+                .into(),
+        );
 
-        let guardar = Button::new()
-            .automation_name(textos.text("settings-save"))
-            .content(textos.text("settings-save"))
-            .on_click(context.message(Message::Guardar));
-
-        let cuerpo = StackPanel::new()
-            .spacing(12.0)
-            .children((panel, formulario, estado, guardar));
-
+        let cuerpo = StackPanel::new().spacing(12.0).children(piezas);
         context.window_frame(textos.text("settings-title"), cuerpo)
     }
 }

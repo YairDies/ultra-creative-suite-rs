@@ -143,7 +143,14 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         .collect();
     let referencias: Vec<&str> = nombres.iter().map(String::as_str).collect();
     let idiomas = gtk::DropDown::from_strings(&referencias);
-    idiomas.update_property(&[accessible::Property::Label(&textos.text("settings-title"))]);
+    // El mismo nombre accesible que usa el desplegable de la ventana de subtítulos: dice
+    // qué es el control y cuál está puesto. El título de la ventana no serviría para eso.
+    let idioma_actual = estado.borrow().ajustes.idioma().native_name().to_string();
+    let nombre_del_idioma = textos.format(
+        "language-announce",
+        &[("language", ultra_i18n::Arg::Text(&idioma_actual))],
+    );
+    idiomas.update_property(&[accessible::Property::Label(&nombre_del_idioma)]);
 
     let entrada_id = gtk::Entry::new();
     let entrada_nombre = gtk::Entry::new();
@@ -192,10 +199,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     contenido.set_margin_start(12);
     contenido.set_margin_end(12);
 
-    contenido.append(&fila_con_rotulo(
-        &textos.text("settings-title"),
-        &ui.idiomas,
-    ));
+    contenido.append(&fila_con_rotulo(&nombre_del_idioma, &ui.idiomas));
 
     let desplazable = gtk::ScrolledWindow::builder()
         .child(&ui.cuerpo)

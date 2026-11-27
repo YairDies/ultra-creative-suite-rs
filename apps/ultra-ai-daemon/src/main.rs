@@ -90,29 +90,39 @@ fn main() -> ExitCode {
         quit_label: "Salir".to_string(),
         tooltip: "Ultra IA".to_string(),
     };
-    // La bandeja se monta con su manejador de eventos. `spawn` y no `run`: `run`
-    // se queda el hilo principal, y el daemon lo necesita para servir.
+    // La bandeja se monta con su manejador de eventos, en **su propio hilo** y con `run`
+    // en vez de `spawn`. La diferencia no es de estilo: `spawn` descarta el error del
+    // bucle (`let _ = event_loop(...)` dentro de la biblioteca), así que si el icono no
+    // se puede añadir a la bandeja nadie se entera. Con `run` en un hilo propio, el fallo
+    // se cuenta y deja de ser invisible.
     //
-    // Esto **no** es adorno: sin consumir los eventos, el icono aparece y no hace nada al
+    // Tampoco es adorno consumir los eventos: sin eso el icono aparece y no hace nada al
     // pulsarlo, que es peor que no tener bandeja.
     let bandeja = match attach(&menu) {
-        Ok(bandeja) => match bandeja.spawn(|evento| match evento {
-            ultra_ai_tray::Event::Menu(id) => atender_bandeja(id.0),
-            // Pulsar el icono abre la configuración, que es lo que espera cualquiera.
-            ultra_ai_tray::Event::LeftClick | ultra_ai_tray::Event::DoubleClick => {
-                atender_bandeja(ultra_ai_tray::opciones::AJUSTES);
-            }
-            _ => {}
-        }) {
-            Ok(mango) => {
-                println!("bandeja montada");
-                Some(mango)
-            }
-            Err(error) => {
-                println!("sin bandeja: {error}");
-                None
-            }
-        },
+        Ok(bandeja) => {
+            let hilo = thread::spawn(move || {
+                let resultado = bandeja.run(
+                    |evento| match evento {
+                        ultra_ai_tray::Event::Menu(id) => atender_bandeja(id.0),
+                        // Pulsar el icono abre la configuración, que es lo que espera
+                        // cualquiera.
+                        ultra_ai_tray::Event::LeftClick | ultra_ai_tray::Event::DoubleClick => {
+                            atender_bandeja(ultra_ai_tray::opciones::AJUSTES);
+                        }
+                        _ => {}
+                    },
+                    // Solo se dice «montada» cuando el icono está de verdad en la bandeja.
+                    |al_montar| match al_montar {
+                        Ok(()) => println!("bandeja montada"),
+                        Err(motivo) => eprintln!("sin bandeja: {motivo}"),
+                    },
+                );
+                if let Err(error) = resultado {
+                    eprintln!("la bandeja se cerró: {error}");
+                }
+            });
+            Some(hilo)
+        }
         Err(TrayUnavailable::NoDesktop { detalle }) => {
             // Es el caso del servidor: se apunta y se sigue.
             println!("sin bandeja: {detalle}");
