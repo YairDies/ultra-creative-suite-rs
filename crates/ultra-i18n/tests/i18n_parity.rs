@@ -210,9 +210,11 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "status-loaded",
     "status-mark-end",
     "status-mark-start",
+    // La ventana de configuración del servicio de IA: lleva el motivo del fallo.
     "status-transcription-done",
     "status-transcription-failed",
     "support-intro",
+    "settings-unavailable",
 ];
 
 #[test]

@@ -135,3 +135,34 @@ media-audio = Аудио: каналов — { $channels }, { $rate } Гц
 media-no-audio = Аудиодорожки нет
 media-has-video = Видеодорожка: есть
 media-no-video = Видеодорожка: нет
+
+# ── Ventana de configuración del servicio de IA ──────────────────────────────
+# PENDIENTE DE TRADUCIR. Estas claves están en inglés a propósito: el traductor
+# recurre al inglés cuando falta una clave, y la prueba de paridad exige que todos
+# los idiomas tengan las mismas. Se traducen por tandas.
+settings-providers = Providers
+settings-provider = Provider
+settings-identifier = Identifier
+settings-name = Name
+settings-api-flavour = API dialect
+settings-credential-kind = Credential type
+settings-credential-env = Environment variable
+settings-credential-keyring = System keyring
+settings-credential-none = None (local service)
+settings-credential-name = Variable or keyring entry name
+settings-credential-missing = The credential name is missing.
+settings-capabilities = Capabilities
+settings-add-provider = Add provider
+settings-edit = Edit
+settings-remove = Remove
+settings-move-up = Move up
+settings-move-down = Move down
+settings-add-to-chain = Add to chain
+settings-no-chain = No chain: nobody serves it yet
+settings-ready = Ready
+settings-unavailable = Not available: { $reason }
+settings-status = Configuration status
+settings-saved = Configuration saved.
+settings-provider-saved = Provider saved.
+settings-provider-removed = Provider removed.
+settings-done = Done.
