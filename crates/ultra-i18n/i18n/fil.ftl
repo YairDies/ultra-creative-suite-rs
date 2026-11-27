@@ -132,32 +132,29 @@ media-has-video = Video track: mayroon
 media-no-video = Video track: wala
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
-# PENDIENTE DE TRADUCIR. Estas claves están en inglés a propósito: el traductor
-# recurre al inglés cuando falta una clave, y la prueba de paridad exige que todos
-# los idiomas tengan las mismas. Se traducen por tandas.
-settings-providers = Providers
+settings-providers = Mga provider
 settings-provider = Provider
 settings-identifier = Identifier
-settings-name = Name
-settings-api-flavour = API dialect
-settings-credential-kind = Credential type
-settings-credential-env = Environment variable
-settings-credential-keyring = System keyring
-settings-credential-none = None (local service)
-settings-credential-name = Variable or keyring entry name
-settings-credential-missing = The credential name is missing.
-settings-capabilities = Capabilities
-settings-add-provider = Add provider
-settings-edit = Edit
-settings-remove = Remove
-settings-move-up = Move up
-settings-move-down = Move down
-settings-add-to-chain = Add to chain
-settings-no-chain = No chain: nobody serves it yet
-settings-ready = Ready
-settings-unavailable = Not available: { $reason }
-settings-status = Configuration status
-settings-saved = Configuration saved.
-settings-provider-saved = Provider saved.
-settings-provider-removed = Provider removed.
-settings-done = Done.
+settings-name = Pangalan
+settings-api-flavour = Dialect ng API
+settings-credential-kind = Uri ng credential
+settings-credential-env = Variable ng kapaligiran
+settings-credential-keyring = Keyring ng system
+settings-credential-none = Wala (lokal na serbisyo)
+settings-credential-name = Pangalan ng variable o entry sa keyring
+settings-credential-missing = Kulang ang pangalan ng credential.
+settings-capabilities = Mga kakayahan
+settings-add-provider = Magdagdag ng provider
+settings-edit = I-edit
+settings-remove = Alisin
+settings-move-up = Ilipat pataas
+settings-move-down = Ilipat pababa
+settings-add-to-chain = Idagdag sa chain
+settings-no-chain = Walang chain: wala pang nagsisilbi nito
+settings-ready = Handa
+settings-unavailable = Hindi available: { $reason }
+settings-status = Katayuan ng mga setting
+settings-saved = Nai-save ang mga setting.
+settings-provider-saved = Nai-save ang provider.
+settings-provider-removed = Naalis ang provider.
+settings-done = Tapos na.
