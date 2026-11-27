@@ -46,17 +46,19 @@ use windows_sys::Win32::System::StationsAndDesktops::{
     GetProcessWindowStation, GetThreadDesktop, GetUserObjectInformationW, UOI_NAME,
 };
 use windows_sys::Win32::System::Threading::{
-    GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenProcessToken,
+    GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenProcess, OpenProcessToken,
+    PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows_sys::Win32::UI::Shell::{
     NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW, Shell_NotifyIconW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreateIconIndirect, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu,
-    DestroyWindow, DispatchMessageW, GetCursorPos, GetMessageW, HICON, HMENU, ICONINFO,
-    MF_SEPARATOR, MF_STRING, MSG, PostMessageW, PostQuitMessage, RegisterClassExW,
-    SetForegroundWindow, TPM_RETURNCMD, TrackPopupMenu, TranslateMessage, WM_APP, WM_DESTROY,
-    WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSEXW, WS_OVERLAPPED,
+    DestroyWindow, DispatchMessageW, GetCursorPos, GetMessageW, GetShellWindow,
+    GetWindowThreadProcessId, HICON, HMENU, ICONINFO, MF_SEPARATOR, MF_STRING, MSG, PostMessageW,
+    PostQuitMessage, RegisterClassExW, SetForegroundWindow, TPM_RETURNCMD, TrackPopupMenu,
+    TranslateMessage, WM_APP, WM_DESTROY, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSEXW,
+    WS_OVERLAPPED,
 };
 
 use crate::{Event, MenuId, TrayMenu, entries};
@@ -297,7 +299,11 @@ unsafe fn integridad() -> Option<u32> {
     if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut testigo) == 0 {
         return None;
     }
+    integridad_del_testigo(testigo)
+}
 
+/// El nivel de integridad de un testigo de acceso.
+unsafe fn integridad_del_testigo(testigo: HANDLE) -> Option<u32> {
     let mut tamano = 0u32;
     GetTokenInformation(
         testigo,
@@ -322,13 +328,45 @@ unsafe fn integridad() -> Option<u32> {
     }
 
     // `TOKEN_MANDATORY_LABEL` es { PSID, atributos }; el nivel es la ÚLTIMA subautoridad
-    // del SID: revisión, cuántas subautoridades, autoridad de 6 bytes, y luego valores de
-    // 4 en 4. Leer el campo de al lado da un número que lo parece y no lo es.
+    // del SID. Leer el campo de al lado da un número que lo parece y no lo es, que es el
+    // error que cometí la primera vez.
     let sid = *(buffer.as_ptr() as *const *const u8);
     let cuantas = *sid.add(1) as usize;
-    ((sid.add(8 + (cuantas - 1) * 4)) as *const u32)
-        .read_unaligned()
-        .into()
+    Some(((sid.add(8 + (cuantas - 1) * 4)) as *const u32).read_unaligned())
+}
+
+/// El nivel de integridad de otro proceso, si se deja leer.
+///
+/// Sirve para comparar con el nuestro: la integridad **se hereda** del proceso padre, así que
+/// un programa lanzado desde una consola restringida nace bajo aunque el escritorio vaya a
+/// media. Verlo escrito evita seguir buscando en el sitio equivocado.
+unsafe fn integridad_de(pid: u32) -> Option<u32> {
+    let proceso = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+    if proceso.is_null() {
+        return None;
+    }
+    let mut testigo: HANDLE = std::ptr::null_mut();
+    if OpenProcessToken(proceso, TOKEN_QUERY, &mut testigo) == 0 {
+        return None;
+    }
+    integridad_del_testigo(testigo)
+}
+
+/// El identificador del proceso del Explorador, que es quien pone el área de notificación.
+///
+/// Se pregunta por la ventana del escritorio —que es suya— y no recorriendo la lista de
+/// procesos: es una llamada en vez de un recorrido, y funciona igual desde un proceso de
+/// integridad baja, que es justo el caso que hay que diagnosticar.
+unsafe fn pid_del_explorador() -> Option<u32> {
+    let escritorio = GetShellWindow();
+    if escritorio.is_null() {
+        return None;
+    }
+    let mut pid = 0u32;
+    if GetWindowThreadProcessId(escritorio, &mut pid) == 0 {
+        return None;
+    }
+    (pid != 0).then_some(pid)
 }
 
 /// Explica un fallo con lo que hace falta para entenderlo: la operación, el código exacto de
@@ -356,11 +394,15 @@ unsafe fn describir(operacion: &str) -> String {
     // es peor que ninguna: ya se perdieron dos hipótesis (la sesión y el escritorio) por
     // suponer en vez de medir.
     if numero == 5 && nivel == "BAJA" {
+        // La integridad se hereda: si la consola desde la que se lanzó es baja, el proceso
+        // nace bajo. No se puede arreglar desde dentro —sería una escalada de privilegios—,
+        // así que lo único útil es decir exactamente cómo arrancarlo bien.
         texto.push_str(
             ". El proceso corre con integridad BAJA y el área de notificación es del
- Explorador, que va a integridad media: UIPI no deja enviarle el mensaje, y eso da acceso
- denegado aunque la sesión y el escritorio sean los correctos. Lánzalo desde una consola
- normal, sin sandbox ni elevación restringida.",
+ Explorador, que va a integridad media: UIPI no deja enviarle el mensaje. La integridad se
+ hereda del proceso padre, así que no se arregla desde dentro. Ciérralo y arráncalo desde
+ el Explorador (doble clic en iniciar-daemon.cmd o en el .exe) o desde Inicio > Ejecutar,
+ que nacen a integridad media.",
         );
     }
     texto
@@ -389,6 +431,22 @@ pub fn diagnostico() -> String {
                 None => "no se pudo leer".to_string(),
             }
         ));
+
+        // La comparación que de verdad explica el acceso denegado: el Explorador pone el
+        // área de notificación, y si él va a media y nosotros a baja, UIPI no deja hablarle.
+        match pid_del_explorador() {
+            Some(pid) => informe.push_str(&format!(
+                "Explorador (pid {pid}), integridad: {}\n",
+                match integridad_de(pid) {
+                    Some(0x1000) => "BAJA".to_string(),
+                    Some(0x2000) => "media".to_string(),
+                    Some(0x3000) => "alta".to_string(),
+                    Some(otro) => format!("0x{otro:x}"),
+                    None => "no se dejó leer el testigo".to_string(),
+                }
+            )),
+            None => informe.push_str("no se encontró el proceso del Explorador para comparar\n"),
+        }
 
         // Estación y escritorio: dos procesos pueden estar en la misma sesión y en
         // escritorios distintos, y entonces tampoco se alcanza el área de notificación.

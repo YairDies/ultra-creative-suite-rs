@@ -1,0 +1,10 @@
+sesión del proceso: 1
+nivel de integridad: BAJA — UIPI impide alcanzar el área de notificación
+estación de ventanas: WinSta0
+escritorio: Default
+tamaño de NOTIFYICONDATAW: 976
+añadir el icono: Shell_NotifyIcon(NIM_ADD) falló: 5 (ERROR_ACCESS_DENIED) en la sesión 1, integridad BAJA. El proceso corre con integridad BAJA y el área de notificación es del
+ Explorador, que va a integridad media: UIPI no deja enviarle el mensaje, y eso da acceso
+ denegado aunque la sesión y el escritorio sean los correctos. Lánzalo desde una consola
+ normal, sin sandbox ni elevación restringida.
+
