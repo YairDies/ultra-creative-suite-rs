@@ -34,6 +34,13 @@ fn main() -> ExitCode {
         ultra_ai_config::ruta_efectiva().display().to_string()
     });
     let una_vez = args.iter().any(|a| a == "--una-vez");
+    // Diagnóstico de la bandeja: se atiende antes que nada, porque sirve justo cuando el
+    // servicio arranca pero el icono no aparece.
+    if args.iter().any(|a| a == "--bandeja-diagnostico") {
+        println!("{}", ultra_ai_tray::diagnostico());
+        return ExitCode::SUCCESS;
+    }
+
     println!("ultra-ai-daemon: configuración en {ruta}");
     let Ok(texto) = std::fs::read_to_string(&ruta) else {
         // Sin configuración no hay ninguna capacidad que cubrir, y eso sí es un error de

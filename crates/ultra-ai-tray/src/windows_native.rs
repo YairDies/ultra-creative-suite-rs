@@ -42,8 +42,11 @@ use windows_sys::Win32::Graphics::Gdi::{
 use windows_sys::Win32::Security::{GetTokenInformation, TOKEN_QUERY, TokenIntegrityLevel};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows_sys::Win32::System::StationsAndDesktops::{
+    GetProcessWindowStation, GetThreadDesktop, GetUserObjectInformationW, UOI_NAME,
+};
 use windows_sys::Win32::System::Threading::{
-    GetCurrentProcess, GetCurrentProcessId, OpenProcessToken,
+    GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenProcessToken,
 };
 use windows_sys::Win32::UI::Shell::{
     NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW, Shell_NotifyIconW,
@@ -361,6 +364,78 @@ unsafe fn describir(operacion: &str) -> String {
         );
     }
     texto
+}
+
+/// Informe de diagnóstico de la bandeja, para cuando el icono no aparece.
+///
+/// Dice todo lo que hace falta para saber por qué: la sesión, el nivel de integridad, la
+/// estación y el escritorio, y el resultado exacto de añadir el icono. Es lo que distingue
+/// «el código está mal» de «este entorno no deja».
+#[must_use]
+pub fn diagnostico() -> String {
+    let mut informe = String::new();
+    unsafe {
+        informe.push_str(&format!(
+            "sesión del proceso: {}\n",
+            sesion_actual().map_or_else(|| "?".to_string(), |n| n.to_string())
+        ));
+        informe.push_str(&format!(
+            "nivel de integridad: {}\n",
+            match integridad() {
+                Some(0x1000) => "BAJA — UIPI impide alcanzar el área de notificación".to_string(),
+                Some(0x2000) => "media (normal)".to_string(),
+                Some(0x3000) => "alta (elevada)".to_string(),
+                Some(otro) => format!("0x{otro:x}"),
+                None => "no se pudo leer".to_string(),
+            }
+        ));
+
+        // Estación y escritorio: dos procesos pueden estar en la misma sesión y en
+        // escritorios distintos, y entonces tampoco se alcanza el área de notificación.
+        for (titulo, objeto) in [
+            ("estación de ventanas", GetProcessWindowStation()),
+            ("escritorio", GetThreadDesktop(GetCurrentThreadId())),
+        ] {
+            let mut buffer = vec![0u16; 256];
+            let mut devuelto = 0u32;
+            let nombre = if objeto.is_null() {
+                "(nulo)".to_string()
+            } else if GetUserObjectInformationW(
+                objeto,
+                UOI_NAME,
+                buffer.as_mut_ptr().cast(),
+                (buffer.len() * 2) as u32,
+                &mut devuelto,
+            ) != 0
+            {
+                let fin = buffer.iter().position(|c| *c == 0).unwrap_or(buffer.len());
+                String::from_utf16_lossy(&buffer[..fin])
+            } else {
+                "(no se pudo leer)".to_string()
+            };
+            informe.push_str(&format!("{titulo}: {nombre}\n"));
+        }
+
+        informe.push_str(&format!(
+            "tamaño de NOTIFYICONDATAW: {}\n",
+            std::mem::size_of::<NOTIFYICONDATAW>()
+        ));
+
+        // Y el intento de verdad, con su código exacto.
+        let menu = TrayMenu {
+            settings_label: String::new(),
+            quit_label: String::new(),
+            tooltip: "diagnóstico".to_string(),
+        };
+        match Tray::nuevo(&menu, Box::new(|_| {})) {
+            Ok(tray) => {
+                informe.push_str("añadir el icono: correcto (y se retira ahora)\n");
+                drop(tray);
+            }
+            Err(motivo) => informe.push_str(&format!("añadir el icono: {motivo}\n")),
+        }
+    }
+    informe
 }
 
 /// Copia un texto a un búfer ancho, sin pasarse.

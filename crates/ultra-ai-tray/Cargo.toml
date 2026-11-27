@@ -27,15 +27,13 @@ windows-sys = { version = "0.61.2", features = [
     "Win32_UI_Shell",
     "Win32_Graphics_Gdi",
     "Win32_System_LibraryLoader",
-    # Para poder decir POR QUÉ falla el icono cuando el proceso corre en otra sesión que
-    # el escritorio: es el caso que devuelve «acceso denegado» y parece un fallo del
-    # programa.
+    # Para poder decir POR QUÉ falla el icono: la sesión, el nivel de integridad (que es la
+    # causa de verdad del acceso denegado: UIPI no deja que un proceso de integridad baja
+    # alcance el área de notificación), la estación de ventanas y el escritorio.
     "Win32_System_RemoteDesktop",
-    "Win32_Security",
     "Win32_System_Threading",
-    "Win32_System_JobObjects",
-    "Win32_Security",
     "Win32_System_StationsAndDesktops",
+    "Win32_Security",
 ] }
 
 [lints]

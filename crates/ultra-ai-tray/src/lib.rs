@@ -145,6 +145,26 @@ impl fmt::Display for MenuId {
 #[cfg(windows)]
 mod windows_native;
 
+/// Informe de diagnóstico de la bandeja.
+///
+/// Existe porque este fallo se cobró dos diagnósticos equivocados: el icono no aparecía y no
+/// había forma de saber si era el código o el entorno. Con esto se ve de un vistazo.
+///
+/// En Windows dice la sesión, el nivel de integridad (la causa de verdad del acceso
+/// denegado), la estación, el escritorio y el resultado de añadir el icono. En el resto de
+/// plataformas, donde la bandeja la pone `ldtray`, no hay nada que diagnosticar.
+#[must_use]
+pub fn diagnostico() -> String {
+    #[cfg(windows)]
+    {
+        windows_native::diagnostico()
+    }
+    #[cfg(not(windows))]
+    {
+        "el diagnóstico de la bandeja solo aplica a Windows".to_string()
+    }
+}
+
 /// Monta la bandeja y **no** la corre: eso lo hace [`Tray::run`] donde convenga.
 ///
 /// # Errors
