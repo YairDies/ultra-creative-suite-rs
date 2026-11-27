@@ -40,7 +40,7 @@ fn canal() -> Option<ChannelName> {
 /// entiende. En los dos casos la aplicación sigue sin él.
 pub fn ruta_de_transcripcion() -> Result<Vec<String>, String> {
     let canal = canal().ok_or("el identificador de la aplicación no vale")?;
-    let mut cliente = Client::connect(&canal).map_err(|error| format!("sin servicio: {error}"))?;
+    let mut cliente = conectar(&canal)?;
 
     let respuesta = cliente
         .request(&Envelope::post(
@@ -75,6 +75,37 @@ pub fn ruta_de_transcripcion() -> Result<Vec<String>, String> {
         })
         .collect())
 }
+/// Se conecta al canal, esperando un poco a que el servicio lo abra.
+///
+/// La espera no es un adorno: el servicio que se acaba de lanzar tarda un instante en crear
+/// sus canales, y conectarse en ese hueco falla con «el archivo especificado no existe». Se
+/// le da un margen corto, el mismo que tarda en arrancar de verdad.
+fn conectar(canal: &ChannelName) -> Result<Client, String> {
+    ultra_ai_bus::servicio::esperar_cliente(canal, std::time::Duration::from_secs(5))
+        .map_err(|error| format!("sin servicio: {error}"))
+}
+
+/// Se asegura de que el servicio esté en marcha, lanzándolo si hace falta.
+///
+/// La aplicación es la dueña natural del servicio: solo se usa mientras se trabaja con ella,
+/// así que si no está, se arranca; y si ya está, no se toca. Devuelve una línea contando lo
+/// que pasó, apta para enseñar tal cual —es lo que hace que la prueba de aceptación se pueda
+/// leer sin adivinar—.
+///
+/// Nunca es un error que impida seguir: si no se puede arrancar, se cuenta y la aplicación
+/// continúa sin servicio, que es el caso normal en un escritorio recién encendido.
+pub fn asegurar_en_marcha() -> String {
+    match ultra_ai_bus::servicio::asegurar() {
+        Ok(ultra_ai_bus::servicio::Arranque::YaEstaba) => {
+            "servicio: ya estaba corriendo".to_string()
+        }
+        Ok(ultra_ai_bus::servicio::Arranque::Lanzado) => {
+            "servicio: no estaba, se ha arrancado".to_string()
+        }
+        Err(motivo) => format!("servicio: no se pudo arrancar ({motivo})"),
+    }
+}
+
 /// Pide al servicio que abra la ventana de configuración.
 ///
 /// # Errors
@@ -82,7 +113,7 @@ pub fn ruta_de_transcripcion() -> Result<Vec<String>, String> {
 /// Devuelve el motivo si el servicio no está o no pudo abrirla.
 pub fn abrir_configuracion() -> Result<String, String> {
     let canal = canal().ok_or("el identificador de la aplicación no vale")?;
-    let mut cliente = Client::connect(&canal).map_err(|error| format!("sin servicio: {error}"))?;
+    let mut cliente = conectar(&canal)?;
 
     let respuesta = cliente
         .request(&Envelope::post(rutas::ABRIR_AJUSTES, Vec::new()))

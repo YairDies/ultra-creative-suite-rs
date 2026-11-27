@@ -1,0 +1,192 @@
+//! Detección y lanzamiento del servicio central.
+//!
+//! # Por qué lo lanza la aplicación y no el sistema
+//!
+//! El servicio solo se usa mientras se trabaja con una de las aplicaciones de la suite, así
+//! que su dueño natural es la aplicación que lo necesita: si no está, lo arranca; si está, se
+//! conecta y no hace nada más. Eso evita tener un proceso permanentemente en marcha y evita
+//! que el usuario tenga que acordarse de arrancarlo.
+//!
+//! # Y por qué **sin** elevar
+//!
+//! La integridad de un proceso se hereda del que lo lanza. Lanzado desde una aplicación de
+//! escritorio normal, el servicio nace con integridad media, que es la misma que la del
+//! Explorador y por tanto la que necesita el área de notificación: UIPI no bloquea lo que está
+//! al mismo nivel. Elevarlo no hace falta para el icono, y además tiene un precio: un servicio
+//! elevado (integridad alta) y una aplicación sin elevar (media) quedan separados por UIPI en
+//! sentido contrario, y el canal entre ellos puede dejar de funcionar. Todo lo que se pueda
+//! resolver sin elevar, se resuelve sin elevar.
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use sysinfo::{ProcessesToUpdate, System};
+
+/// El nombre del ejecutable del servicio, tal como lo ve el sistema.
+///
+/// En Windows lleva extensión porque así lo devuelve el sistema al listar procesos; en el
+/// resto de plataformas no la lleva. Compararlo con la extensión puesta en Linux no
+/// encontraría nunca nada.
+#[must_use]
+pub fn nombre_del_servicio() -> &'static str {
+    if cfg!(windows) {
+        "ultra-ai-daemon.exe"
+    } else {
+        "ultra-ai-daemon"
+    }
+}
+
+/// Si el servicio está corriendo ahora mismo.
+///
+/// Se pregunta al sistema por el nombre del ejecutable, no por el canal: un servicio que
+/// acaba de arrancar tarda un momento en abrir el canal, y confundir «no ha abierto el canal»
+/// con «no está» llevaría a lanzar una segunda copia.
+#[must_use]
+pub fn esta_corriendo() -> bool {
+    // En sysinfo 0.40 el sistema se construye con un resultado: si el sistema no se deja
+    // consultar, se responde que no está. Se prefiere eso a entrar en pánico, porque quien
+    // llama tiene que poder seguir sin servicio.
+    let Ok(mut sistema) = System::new() else {
+        return false;
+    };
+    sistema.refresh_processes(ProcessesToUpdate::All, true);
+    let nombre = std::ffi::OsStr::new(nombre_del_servicio());
+    sistema.processes_by_exact_name(nombre).next().is_some()
+}
+
+/// La ruta del servicio, buscándolo junto a la aplicación que lo pide.
+///
+/// Al lado del ejecutable que corre y no en el `PATH`: en una instalación portátil no hay
+/// `PATH` que valga, y es el servicio que viene con la aplicación el que debe arrancar.
+///
+/// # Errors
+///
+/// Devuelve el motivo si no se puede saber dónde está la aplicación.
+pub fn ruta_del_servicio() -> Result<PathBuf, String> {
+    let propia =
+        std::env::current_exe().map_err(|error| format!("no sé qué ejecutable soy: {error}"))?;
+    let carpeta = propia
+        .parent()
+        .ok_or_else(|| "el ejecutable no está en ninguna carpeta".to_string())?;
+    Ok(carpeta.join(nombre_del_servicio()))
+}
+
+/// Lo que pasó al asegurar el servicio, para poder contarlo sin adornos.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Arranque {
+    /// Ya estaba corriendo: no se tocó nada.
+    YaEstaba,
+    /// Se lanzó y contestó.
+    Lanzado,
+}
+
+/// Se asegura de que el servicio esté corriendo, lanzándolo si hace falta.
+///
+/// Se espera a que el proceso exista de verdad antes de devolver: quien llama va a intentar
+/// conectarse justo después, y devolver «lanzado» cuando el proceso aún no ha nacido le haría
+/// fallar la primera conexión por una carrera.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no se pudo lanzar. Nunca entra en pánico: la
+/// aplicación que llama tiene que poder seguir sin servicio, que es el caso normal en un
+/// escritorio recién encendido.
+pub fn asegurar() -> Result<Arranque, String> {
+    if esta_corriendo() {
+        return Ok(Arranque::YaEstaba);
+    }
+
+    let ruta = ruta_del_servicio()?;
+    if !ruta.exists() {
+        return Err(format!(
+            "no está {}: la aplicación no puede arrancar el servicio por su cuenta",
+            ruta.display()
+        ));
+    }
+
+    // Sin heredar la entrada y la salida: el servicio vive en segundo plano y su salida no
+    // debe acabar mezclada con la de la aplicación que lo lanzó.
+    Command::new(&ruta)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| format!("no se pudo lanzar {}: {error}", ruta.display()))?;
+
+    // Se espera a que exista. Se le da un margen corto: si no aparece, algo va mal y es
+    // mejor decirlo que colgar la aplicación esperando.
+    let limite = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < limite {
+        if esta_corriendo() {
+            return Ok(Arranque::Lanzado);
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+
+    Err(format!(
+        "se lanzó {} pero no apareció en cinco segundos",
+        ruta.display()
+    ))
+}
+
+/// Espera a que el canal de una aplicación esté abierto, y devuelve el cliente ya conectado.
+///
+/// Hace falta porque **que el proceso exista no significa que el canal esté abierto**: el
+/// servicio tarda un momento en arrancar y en crear sus canales, y conectarse justo después
+/// de lanzarlo falla con «el archivo especificado no existe» (os error 2). Pasó de verdad en
+/// la primera prueba de aceptación: el proceso estaba vivo y la conexión falló.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si el canal no aparece dentro del plazo.
+pub fn esperar_cliente(
+    canal: &crate::ChannelName,
+    plazo: Duration,
+) -> Result<crate::native::Client, String> {
+    let limite = Instant::now() + plazo;
+    loop {
+        // El motivo del último intento se guarda solo para el mensaje final: si el canal
+        // aparece, no hace falta.
+        let ultimo = match crate::native::Client::connect(canal) {
+            Ok(cliente) => return Ok(cliente),
+            Err(error) => error.to_string(),
+        };
+        if Instant::now() >= limite {
+            return Err(format!(
+                "el canal {} no se abrió en {} segundos: {ultimo}",
+                canal.as_str(),
+                plazo.as_secs()
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn el_nombre_lleva_extension_solo_donde_la_tiene() {
+        // En Windows el sistema lista los procesos con extensión; en Linux no. Comparar con
+        // la forma equivocada devuelve siempre «no está» y lanzaría copias de más.
+        let nombre = nombre_del_servicio();
+        if cfg!(windows) {
+            assert!(nombre.ends_with(".exe"), "{nombre}");
+        } else {
+            assert!(!nombre.ends_with(".exe"), "{nombre}");
+        }
+        assert!(nombre.starts_with("ultra-ai-daemon"));
+    }
+
+    #[test]
+    fn la_ruta_apunta_junto_al_ejecutable_que_corre() {
+        let ruta = ruta_del_servicio().expect("debería saberse");
+        assert_eq!(
+            ruta.file_name().and_then(|n| n.to_str()),
+            Some(nombre_del_servicio())
+        );
+        let propia = std::env::current_exe().expect("hay ejecutable");
+        assert_eq!(ruta.parent(), propia.parent());
+    }
+}

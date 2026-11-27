@@ -339,6 +339,7 @@ fn run_probe(translator: &Translator, args: &[String]) -> ExitCode {
 /// Si el servicio no está, se dice y se sigue: en un escritorio recién encendido es lo
 /// normal, y la aplicación tiene que poder abrirse sin él.
 fn run_servicio() -> ExitCode {
+    println!("{}", servicio::asegurar_en_marcha());
     match servicio::ruta_de_transcripcion() {
         Ok(pasos) if pasos.is_empty() => {
             // Contestó, pero no hay cadena para esta capacidad. Es distinto de «no está»,
@@ -368,6 +369,7 @@ fn run_servicio() -> ExitCode {
 /// configura proveedores, solo manda abrir la ventana de quien los configura. Así hay una
 /// sola configuración para las ocho aplicaciones, y no ocho copias que se desincronizan.
 fn run_ajustes() -> ExitCode {
+    println!("{}", servicio::asegurar_en_marcha());
     match servicio::abrir_configuracion() {
         Ok(detalle) => {
             println!("configuración del servicio abierta: {detalle}");

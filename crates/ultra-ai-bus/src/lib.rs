@@ -52,6 +52,7 @@
 use ultra_ai_config::{AppId, AppRegistry, SuiteConfig};
 
 pub mod native;
+pub mod servicio;
 /// Nombre de una región de memoria compartida.
 ///
 /// Se construye solo a partir de un [`AppId`] ya validado, así que no puede llegar
