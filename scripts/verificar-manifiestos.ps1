@@ -37,17 +37,37 @@ if ($exes.Count -eq 0) {
 }
 
 # mt.exe vive en el SDK de Windows y no siempre está en el PATH.
+#
+# Y no basta con coger el primero que aparezca: el SDK trae una copia por arquitectura
+# (x64, x86, arm64), y lanzar la de arm64 en un equipo x64 falla con «no es una aplicación
+# válida para esta plataforma». Pasó en la integración continua, no aquí, porque esta máquina
+# tenía la x64 primero. Se elige por arquitectura, de la más a la menos capaz de correr aquí.
 function Buscar-Mt {
     $enPath = Get-Command 'mt.exe' -ErrorAction SilentlyContinue
     if ($enPath) { return $enPath.Source }
+
+    $preferidas = switch ($env:PROCESSOR_ARCHITECTURE) {
+        'AMD64' { @('x64', 'x86') }
+        'ARM64' { @('arm64', 'x64', 'x86') }
+        default { @('x86', 'x64') }
+    }
+
     $raices = @(
         (Join-Path "${env:ProgramFiles(x86)}" 'Windows Kits/10/bin'),
         (Join-Path "${env:ProgramFiles}" 'Windows Kits/10/bin')
     ) | Where-Object { $_ -and (Test-Path $_) }
+
     foreach ($raiz in $raices) {
-        $encontrado = Get-ChildItem -Path $raiz -Filter 'mt.exe' -Recurse -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-        if ($encontrado) { return $encontrado.FullName }
+        # La versión más nueva del SDK primero: recorrer todo en orden alfabético puede
+        # encontrar una 8.x vieja antes que la 10.0 actual.
+        $versiones = Get-ChildItem -Path $raiz -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending
+        foreach ($version in $versiones) {
+            foreach ($arq in $preferidas) {
+                $candidato = Join-Path $version.FullName "$arq/mt.exe"
+                if (Test-Path $candidato) { return $candidato }
+            }
+        }
     }
     return $null
 }
