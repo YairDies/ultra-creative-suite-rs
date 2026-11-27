@@ -320,7 +320,7 @@ mod pruebas {
                 Ajustes::proveedor_remoto(
                     "Groq",
                     "https://api.groq.com/openai/v1",
-                    ApiFlavour::Groq,
+                    ApiFlavour::OpenAiCompatible,
                     CredentialRef::None,
                     vec![Capability::SpeechToText {
                         timestamps: TimestampNeed::Word,

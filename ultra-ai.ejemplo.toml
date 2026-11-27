@@ -30,14 +30,16 @@ on = { server_error = true, network = true, timeout = true, unhealthy = true, ra
 display_name = "Groq"
 capabilities = [{ kind = "speech-to-text", timestamps = "word" }, { kind = "text-generation" }]
 credential = { from = "env-var", name = "GROQ_API_KEY" }
-location = { where = "remote-api", base_url = "https://api.groq.com/openai/v1", flavour = "groq" }
+# Groq habla el dialecto de OpenAI (su propia documentación lo dice), así que no tiene
+# dialecto propio: lo que lo distingue es su dirección y su credencial.
+location = { where = "remote-api", base_url = "https://api.groq.com/openai/v1", flavour = "open-ai-compatible" }
 timeout_seconds = 300
 
 [providers.mistral]
 display_name = "Mistral"
 capabilities = [{ kind = "speech-to-text", timestamps = "word" }, { kind = "text-generation" }]
 credential = { from = "keyring", entry = "ultra-ai/mistral" }
-location = { where = "remote-api", base_url = "https://api.mistral.ai/v1", flavour = "mistral" }
+location = { where = "remote-api", base_url = "https://api.mistral.ai/v1", flavour = "open-ai-compatible" }
 
 [providers.whisper-local]
 display_name = "Whisper en este equipo"

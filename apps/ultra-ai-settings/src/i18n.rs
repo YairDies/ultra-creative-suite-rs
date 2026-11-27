@@ -12,13 +12,17 @@
 use ultra_i18n::{Arg, Language, Translator};
 /// El idioma con el que arranca la interfaz.
 ///
-/// El del sistema si hay traducción para él, y si no el de reserva del catálogo. Es lo
-/// que espera cualquiera: abrir la configuración y encontrarla en su idioma.
+/// Se usa **la misma función** que la ventana de subtítulos, y no una consulta propia al
+/// sistema. No es un detalle: antes cada aplicación resolvía el idioma por su cuenta, y el
+/// resultado era que la misma persona veía una en español y la otra en un idioma que había
+/// elegido meses antes en la aplicación de subtítulos. Una preferencia es una, y con dos
+/// caminos deja de serlo.
+///
+/// El orden lo decide `ultra-i18n`: lo que se pase explícito, luego lo que el usuario eligió
+/// la última vez, y luego el idioma del sistema.
 #[must_use]
 pub fn idioma_del_sistema() -> Language {
-    ultra_i18n::system_locale_tag()
-        .and_then(|etiqueta| Language::try_from_system_locale(&etiqueta))
-        .unwrap_or_else(|| Language::from_system_locale("en"))
+    ultra_i18n::resolve_language(None)
 }
 /// Los idiomas que se ofrecen en el desplegable.
 ///
@@ -161,6 +165,16 @@ mod pruebas {
         // interfaz sigue teniendo textos.
         let idioma = idioma_del_sistema();
         assert!(idiomas_disponibles().contains(&idioma));
+    }
+    #[test]
+    fn la_configuracion_y_los_subtitulos_eligen_el_idioma_igual() {
+        // Este es el fallo que se vio usando las dos aplicaciones: la de subtítulos salía en
+        // el idioma que el usuario había elegido en su selector y la de configuración en el
+        // del sistema, así que la misma persona veía dos idiomas en la misma suite.
+        //
+        // Ahora las dos preguntan a `ultra-i18n`, y esta prueba fija el contrato: si alguien
+        // vuelve a resolverlo por su cuenta, deja de cumplirse.
+        assert_eq!(idioma_del_sistema(), ultra_i18n::resolve_language(None));
     }
     #[test]
     fn cambiar_de_idioma_cambia_la_ventana_entera_y_no_solo_un_boton() {

@@ -57,16 +57,26 @@ impl std::fmt::Display for ProviderId {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ApiFlavour {
-    /// El dialecto de OpenAI, que es el que imitan casi todos.
+    /// El dialecto de OpenAI, que es el que hablan casi todos.
+    ///
+    /// Incluye a los proveedores que lo imitan, y por eso no tienen entrada propia:
+    /// **Groq** y **Mistral** se usan por aquí. Groq lo dice en su documentación —«we
+    /// designed Groq API to be mostly compatible with OpenAI's client libraries»— y ofrece
+    /// el mismo esquema en `/openai/v1`; Mistral documenta «OpenAI compatibility» para las
+    /// peticiones de conversación. Sus diferencias están en funciones de más (endpoints
+    /// propios, parámetros suyos), no en la forma del mensaje que se envía, que es lo único
+    /// que este campo decide.
+    ///
+    /// Antes había una entrada por cada uno, y no valía de nada: **ningún sitio del código
+    /// las distinguía**. Eran una promesa que el código no cumplía, y en el desplegable se
+    /// veían como tres formas de decir lo mismo. Lo que separa a dos proveedores aquí es su
+    /// dirección base, su credencial y sus modelos, no esto.
+    #[serde(alias = "groq", alias = "mistral")]
     OpenAiCompatible,
     /// La API de Anthropic.
     Anthropic,
     /// La API de Google.
     Google,
-    /// Groq.
-    Groq,
-    /// Mistral.
-    Mistral,
 }
 
 /// Motor de ejecución local.

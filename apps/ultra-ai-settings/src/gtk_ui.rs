@@ -74,13 +74,11 @@ fn capacidades_ofrecidas() -> Vec<Capability> {
 }
 
 /// Los dialectos de API que se ofrecen.
-fn dialectos_ofrecidos() -> [(&'static str, ApiFlavour); 5] {
+fn dialectos_ofrecidos() -> [(&'static str, ApiFlavour); 3] {
     [
         ("OpenAI compatible", ApiFlavour::OpenAiCompatible),
         ("Anthropic", ApiFlavour::Anthropic),
         ("Google", ApiFlavour::Google),
-        ("Groq", ApiFlavour::Groq),
-        ("Mistral", ApiFlavour::Mistral),
     ]
 }
 

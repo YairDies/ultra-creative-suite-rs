@@ -109,12 +109,13 @@ fn capacidades_ofrecidas() -> Vec<Capability> {
 }
 
 /// Los dialectos de API que se ofrecen.
-const DIALECTOS: [(&str, ApiFlavour); 5] = [
+///
+/// Son tres y no cinco: Groq y Mistral hablan el dialecto de OpenAI, así que elegirlos aparte
+/// no cambiaba nada y hacía creer que sí.
+const DIALECTOS: [(&str, ApiFlavour); 3] = [
     ("OpenAI compatible", ApiFlavour::OpenAiCompatible),
     ("Anthropic", ApiFlavour::Anthropic),
     ("Google", ApiFlavour::Google),
-    ("Groq", ApiFlavour::Groq),
-    ("Mistral", ApiFlavour::Mistral),
 ];
 
 impl Component for AjustesWindow {
