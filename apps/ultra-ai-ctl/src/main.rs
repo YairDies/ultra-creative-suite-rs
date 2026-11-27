@@ -13,6 +13,7 @@ fn main() -> ExitCode {
     match args.first().map(String::as_str) {
         Some("check") => check(args.get(1)),
         Some("plan") => plan(args.get(1)),
+        Some("autostart") => autostart(args.get(1), args.get(2)),
         Some("ayuda") | Some("--help") | Some("-h") | None => {
             ayuda();
             ExitCode::SUCCESS
@@ -29,10 +30,78 @@ fn ayuda() {
     println!();
     println!("  check [ruta]   lee la configuración y dice si se sostiene");
     println!("  plan  [ruta]   enseña, capacidad por capacidad, qué proveedores se probarían");
+    println!("  autostart estado                dice si el servicio arranca al iniciar sesión");
+    println!("  autostart activar [--tarea]     lo registra (--tarea, además, como tarea)");
+    println!("  autostart desactivar            lo quita");
     println!("  ayuda          esto mismo");
     println!();
     println!("Sin ruta se usa la del usuario: %APPDATA%`ultra-ai`ultra-ai.toml en Windows.");
 }
+/// Arranque automático al iniciar sesión.
+///
+/// Vive aquí y no en el daemon porque hay que poder **comprobarlo y quitarlo** sin arrancar
+/// nada. Y el detalle que importa: en Windows se registra en la clave `Run` del usuario,
+/// que es la que ejecuta el Explorador —integridad media y tu misma sesión—, que es justo
+/// lo que necesita el icono de la bandeja. Una tarea con disparador «al iniciar sesión» pide
+/// administrador, porque vale para cualquier usuario.
+fn autostart(orden: Option<&String>, extra: Option<&String>) -> ExitCode {
+    match orden.map(String::as_str) {
+        Some("estado") | None => match ultra_ai_ctl::autostart::estado() {
+            Ok(estado) => {
+                println!("servicio:  {}", estado.exe);
+                println!("orden:     {}", estado.orden);
+                println!(
+                    "registrado al iniciar sesión: {}",
+                    if estado.registrado { "sí" } else { "no" }
+                );
+                if estado.tarea {
+                    println!("además, como tarea programada: sí");
+                }
+                if !estado.registrado {
+                    println!();
+                    println!("para activarlo: ultra-ai-ctl autostart activar");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(motivo) => {
+                eprintln!("no se pudo consultar: {motivo}");
+                ExitCode::FAILURE
+            }
+        },
+        Some("activar") => {
+            let con_tarea = extra.is_some_and(|valor| valor == "--tarea");
+            match ultra_ai_ctl::autostart::activar(con_tarea) {
+                Ok(hecho) => {
+                    println!("{hecho}");
+                    println!();
+                    println!("el servicio arrancará solo al iniciar sesión, en tu escritorio.");
+                    println!("para comprobarlo: ultra-ai-daemon.exe --bandeja-diagnostico");
+                    ExitCode::SUCCESS
+                }
+                Err(motivo) => {
+                    eprintln!("no se pudo activar: {motivo}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        Some("desactivar") => match ultra_ai_ctl::autostart::desactivar() {
+            Ok(hecho) => {
+                println!("{hecho}");
+                ExitCode::SUCCESS
+            }
+            Err(motivo) => {
+                eprintln!("no se pudo desactivar: {motivo}");
+                ExitCode::FAILURE
+            }
+        },
+        Some(otra) => {
+            eprintln!("orden de autostart desconocida: {otra}");
+            eprintln!("usa: estado, activar [--tarea] o desactivar");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 /// La ruta que se pidió, o la de por defecto.
 fn ruta(pedida: Option<&String>) -> String {
     pedida.cloned().unwrap_or_else(|| {
