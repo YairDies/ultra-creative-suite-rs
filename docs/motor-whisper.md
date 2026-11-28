@@ -88,8 +88,11 @@ sintético puede transcribirse como nada y falsear el resultado.
 |---|---|---|
 | **Groq** | `verbose_json` **y** `timestamp_granularities[]=word`; con `response_format=json` el campo `words` no aparece | Documentado por Groq |
 | **OpenAI** | `verbose_json` **y** `timestamp_granularities=["word"]`, **fijando `whisper-1`**: es el único modelo que acepta granularidades | Documentado por OpenAI |
-| **Mistral** | Se desconoce si devuelve `words` con `start`/`end` | **Sin medir** |
+| **Mistral** | Se desconoce si devuelve `words` con `start`/`end` | **Sin medir: la cuenta no tiene facturación de transcripción** |
 | **Whisper local** | **No las da**: el `.srt` lleva un principio y un final **por línea** | Medido: es su formato |
+
+La tabla de arriba es lo que dice la documentación. Lo que se **midió** está abajo, y no
+coincide del todo con ella.
 
 Dos consecuencias que no se dejan implícitas:
 
@@ -106,17 +109,30 @@ Dos consecuencias que no se dejan implícitas:
 
 ### Estado de la medición
 
-**Pendiente. No ejecutada todavía.**
+**Medida el 28 de noviembre de 2026**, con audio real (el fragmento de 13,86 MB) y las claves
+del entorno, ejecutando el arnés.
 
-La última vez que se intentó, `GROQ_API_KEY`, `MISTRAL_API_KEY` y `TOKENHARBOR_API_KEY`
-**no estaban en el entorno**: el arnés lo dice («ausente: no se mide») y no falla, que es el
-comportamiento correcto. En ese mismo entorno sí había un `OPENAI_BASE_URL` apuntando a un
-servicio compatible de terceros, que respondió **401** sin clave.
+| Proveedor | Resultado medido |
+|---|---|
+| **Groq** (`whisper-large-v3`) | ✅ **200**, **1527 palabras** con `start` y `end`; la primera fue «En» |
+| **Mistral** (Voxtral) | ⚠️ **402** `billing_no_api_budget_configured` (código 2314) en todos sus modelos de transcripción |
+| **Whisper local** | ❌ Su `.srt` no lleva marcas por palabra (formato, no defecto) |
+| **OpenAI** | No medido: la cuenta no tiene clave de OpenAI |
 
-Cuando se ejecute, el resultado se escribe **aquí y en el registro de proveedores**, con la
-fecha. Si Mistral no devuelve `words`, queda fuera de la cadena `+word` y se dice; si
-resulta que la cadena `+word` se queda con un solo proveedor, también se dice, porque una
-capacidad que solo puede atender uno no es una capacidad de respaldo.
+**Consecuencia, y esta es la parte que importa:** la cadena `speech-to-text+word` tiene
+**un solo proveedor: Groq**. Una capacidad que solo puede atender uno **no tiene respaldo**, y
+eso no es un detalle: si Groq falla, no hay `+word`. Quien la pida tiene que poder saberlo, y
+la aplicación debe decir «sin respaldo» en vez de fingir una cadena de dos.
+
+**Sobre Mistral, con precisión.** El 402 **no** significa «no da marcas por palabra»: significa
+que la llamada no llegó a transcribir. La cuenta **ve** los 17 modelos Voxtral —se comprobó
+listándolos— pero el extremo de transcripción exige una suscripción que esta clave no tiene.
+Así que Mistral queda **fuera de la cadena por no poder medirse**, que es distinto de quedar
+fuera por no saber hacerlo, y no se puede afirmar ni lo uno ni lo otro hasta que la cuenta
+tenga presupuesto de transcripción.
+
+**Lo que falta para cerrarlo del todo:** repetir la medición de Mistral con una cuenta con
+facturación de audio. El arnés ya está; es el mismo comando.
 
 ## Qué haría falta para pasar a un motor enlazado (Opción D)
 
