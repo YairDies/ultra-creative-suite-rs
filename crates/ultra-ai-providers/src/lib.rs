@@ -18,6 +18,7 @@
 //! ```
 pub mod adaptador;
 pub mod local;
+pub mod repartidor;
 
 use ultra_ai_config::{Provider, ProviderId, ProviderLocation, SuiteConfig};
 use ultra_ai_router::{Backend, BackendError, BackendResult};

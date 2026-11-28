@@ -17,7 +17,7 @@ use ultra_ai_bus::channel_plan;
 use ultra_ai_bus::native::Server;
 use ultra_ai_config::SuiteConfig;
 use ultra_ai_daemon::{ServiceState, preparar_proveedores, servir};
-use ultra_ai_providers::SinAdaptador;
+
 use ultra_ai_tray::{TrayMenu, TrayUnavailable, attach};
 
 fn main() -> ExitCode {
@@ -105,10 +105,18 @@ fn main() -> ExitCode {
         }
     }
     println!("canales abiertos: {}", servidores.len());
-    // Sin adaptador de proveedor conectado todavía: pedir una inferencia devolverá un
-    // error limpio con los intentos que se hicieron, que es la verdad.
+    // El repartidor de verdad: manda cada escalón a quien le toca —HTTP al remoto, un
+    // proceso al motor local— y el daemon no necesita saber cuál es cuál.
+    let repartidor = ultra_ai_providers::repartidor::Repartidor::con_sistema(&config);
+    if repartidor.motor_local_disponible() {
+        println!("motor local: encontrado");
+    } else {
+        // Se dice al arrancar y no se falla: un servicio sin motor local sigue pudiendo
+        // atender con los remotos, y avisar aquí ahorra una llamada que falle después.
+        println!("motor local: no encontrado (solo se atenderá con proveedores remotos)");
+    }
     let ajustes = Arc::new(abrir_ajustes);
-    let state = Arc::new(ServiceState::new(config, ajustes, Arc::new(SinAdaptador)));
+    let state = Arc::new(ServiceState::new(config, ajustes, Arc::new(repartidor)));
     println!("revisión de la configuración: {}", state.revision());
     let menu = TrayMenu {
         settings_label: "Configuración".to_string(),
