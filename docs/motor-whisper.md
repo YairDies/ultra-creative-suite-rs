@@ -134,6 +134,64 @@ tenga presupuesto de transcripción.
 **Lo que falta para cerrarlo del todo:** repetir la medición de Mistral con una cuenta con
 facturación de audio. El arnés ya está; es el mismo comando.
 
+## El interruptor de la aplicación, y lo que bloquea
+
+La aplicación de subtítulos pide al servicio la capacidad `speech-to-text+word` y hoy la
+obtiene de Groq. Al conectar ese camino —paso 2.4— aparecieron **dos hechos** que hay que
+resolver antes de dar el paso por bueno, y ninguno es de fontanería.
+
+### 1. El modelo de datos no puede llevar las palabras
+
+`CaptionEntry`, la línea de subtítulo de todo el programa, tiene **un inicio y un final, y
+nada más** (`crates/ultra-core/src/caption.rs`). No hay dónde guardar una marca por palabra.
+
+Consecuencia, dicha sin rodeos: si la aplicación pide `+word`, el servicio devuelve las
+palabras —Groq devuelve 1527 en la medición— y la aplicación **las tira** al aplanar a líneas,
+entonces la capacidad elegida **no cambia nada de lo que el usuario ve**. Pedir un dato para
+descartarlo no es un respaldo: es una ilusión de respaldo.
+
+Hay dos salidas y son una decisión de producto, no de implementación:
+
+* **Aplanar a propósito**, y decirlo así: la aplicación pide `+word` porque el proveedor que
+  usa lo da y sus segmentos son mejores, pero el editor sigue trabajando por líneas. Se
+  documenta la limitación en la interfaz y no se promete nada que no se cumpla;
+* **Llevar las palabras hasta el modelo de datos**: un campo de marcas por palabra en
+  `CaptionEntry` —o un tipo aparte— y las herramientas de edición que lo aprovechen. Es más
+  trabajo, toca el núcleo y afecta al editor, pero es lo único que hace real la capacidad.
+
+### 2. El respaldo de `+word` es de un solo proveedor
+
+Groq es el único que las da hoy. Dentro de Groq sí hay **dos modelos** que las aceptan, lo que
+da un respaldo parcial y conviene escribirlo con precisión:
+
+| Modelo de Groq | Precio/hora | Velocidad | Tasa de error | Granularidades |
+|---|---|---|---|---|
+| `whisper-large-v3` | $0.111 | 189x | 10,3 % | segment, **word** |
+| `whisper-large-v3-turbo` | $0.04 | 216x | 12 % | segment, **word** |
+
+Son **el mismo proveedor con dos modelos**, así que no protegen contra que Groq falle o cambie
+de condiciones: protegen contra que un modelo concreto desaparezca. Llamarlo «dos proveedores»
+sería falso, y por eso la aplicación debe decir **«sin respaldo externo»** cuando la cadena
+`+word` se apoya en un solo proveedor.
+
+Un límite de Groq que hay que respetar: **25 MB por fichero** en el plan gratuito y 100 MB en el
+de pago. El fragmento de prueba son 13,86 MB, así que cabe; un audio largo habría que partirlo,
+y eso es trabajo pendiente, no un detalle.
+
+### 3. La compatibilidad, con fecha
+
+El camino antiguo —`providers.json` y el crate `ultra-ai`— **sigue funcionando** mientras se
+conecta el nuevo. Se queda como **modo de compatibilidad hasta el 31 de marzo de 2027**, y el
+acuerdo es este:
+
+* la aplicación intenta **primero** el servicio central;
+* si no está, y la fecha no ha pasado, usa el camino antiguo y **lo dice** en el estado: no es
+  lo mismo «transcrito por el servicio» que «transcrito por el camino antiguo, que se retira»;
+* pasada la fecha, el camino antiguo **deja de intentarse** y el mensaje explica qué hacer.
+
+Una fecha y no un «por si acaso»: un modo de compatibilidad sin caducidad es un segundo camino
+que nadie retira.
+
 ## Qué haría falta para pasar a un motor enlazado (Opción D)
 
 1. **Decidir que se acepta compilar C y C++**, y escribirlo: hoy la decisión contraria está

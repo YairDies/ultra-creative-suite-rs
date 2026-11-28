@@ -15,6 +15,7 @@
 
 pub mod app;
 pub mod capability;
+pub mod disponibilidad;
 pub mod fallback;
 pub mod provider;
 pub mod suite;
@@ -22,6 +23,7 @@ pub mod ubicacion;
 
 pub use app::{AppId, AppRecord, AppRegistry};
 pub use capability::{Capability, TimestampNeed};
+pub use disponibilidad::{Disponibilidad, disponibilidad, satisface};
 pub use fallback::{ChainStep, FailureKind, FailureSet, FallbackChain};
 pub use provider::{
     ApiFlavour, CredentialRef, LocalRuntime, Provider, ProviderId, ProviderLocation, WeightsState,
