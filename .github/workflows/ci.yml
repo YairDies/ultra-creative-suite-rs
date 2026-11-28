@@ -84,8 +84,30 @@ jobs:
           #
           # Se elige la variante LGPL, que es la que declara el README, y no la
           # GPL: no hace falta ningún códec GPL para leer audio.
-          $asset = "ffmpeg-n9.0-latest-win64-lgpl-shared-9.0.zip"
+          #
+          # El nombre del fichero **no se escribe aquí**. Antes estaba fijado a
+          # «ffmpeg-n9.0-…-shared-9.0.zip» y un día ese nombre dejó de existir: la
+          # publicación «latest» rota sus compilaciones y el trabajo se puso rojo con un
+          # 404 que no tenía nada que ver con el código. Ahora se pregunta por la lista de
+          # ficheros de la publicación y se elige el que encaja, así que un salto de
+          # versión —n9.0 a n10.0— no requiere tocar el flujo de trabajo.
           $base = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest"
+          $asset = $null
+          try {
+            $publicacion = Invoke-RestMethod -Uri "https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases/tags/latest" -Headers @{ 'User-Agent' = 'ultra-suite-ci' }
+            # Ojo: «lgpl» contiene «gpl», así que excluir por «gpl» se lleva por delante la
+            # variante que se busca. Se pide la lgpl-shared y nada más.
+            $asset = ($publicacion.assets | Where-Object { $_.name -match 'win64-lgpl-shared.*\.zip$' } | Select-Object -First 1).name
+          } catch {
+            Write-Warning "No se pudo consultar la publicación: $($_.Exception.Message)"
+          }
+          if (-not $asset) {
+            # Si la consulta falla, se intenta el nombre más probable hoy y se avisa, para que
+            # el rojo diga «cambió el nombre» y no «no hay red».
+            $asset = "ffmpeg-master-latest-win64-lgpl-shared.zip"
+            Write-Warning "No se resolvió el fichero desde la publicación; se prueba $asset"
+          }
+          Write-Host "FFmpeg a descargar: $asset"
           $zip = Join-Path $env:RUNNER_TEMP $asset
           $dest = Join-Path $env:RUNNER_TEMP "ffmpeg"
 
