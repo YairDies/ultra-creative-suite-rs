@@ -1,0 +1,182 @@
+//! Leer la respuesta de un proveedor de transcripción.
+//!
+//! # Por qué vive aquí y no en el adaptador
+//!
+//! La respuesta trae las líneas **y las palabras**, y las dos cosas son `CaptionEntry` y
+//! `CaptionWord`. Si el analizador viviera en el cliente de cada interfaz, habría dos copias
+//! que se separarían: la de Windows aprendería a leer un campo nuevo y la de Linux no. Aquí hay
+//! una, y todos la usan.
+//!
+//! # Lo que se acepta
+//!
+//! El dialecto de OpenAI con `response_format=verbose_json`: `segments` con `start` y
+//! `end`, y opcionalmente `words` con tiempos **absolutos** al audio. Si no hay segmentos
+//! pero sí texto, se devuelve una línea sin tiempos: es peor que con ellos, y mucho mejor que
+//! perder la transcripción.
+use std::time::Duration;
+
+use serde::Deserialize;
+
+use ultra_core::{CaptionEntry, CaptionWord};
+
+#[derive(Debug, Deserialize)]
+struct Respuesta {
+    text: Option<String>,
+    segments: Option<Vec<Segmento>>,
+    #[serde(default)]
+    words: Vec<Palabra>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Segmento {
+    start: f64,
+    end: f64,
+    text: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct Palabra {
+    word: String,
+    start: f64,
+    end: f64,
+}
+
+/// Convierte la respuesta de un proveedor en líneas de subtítulo.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si el cuerpo no es JSON válido o no trae ni segmentos ni
+/// texto, que son las dos formas de no tener nada que enseñar.
+pub fn a_entradas(cuerpo: &str) -> Result<Vec<CaptionEntry>, String> {
+    let parseada: Respuesta =
+        serde_json::from_str(cuerpo).map_err(|error| format!("respuesta ilegible: {error}"))?;
+
+    if let Some(segmentos) = parseada.segments.filter(|lista| !lista.is_empty()) {
+        // Las palabras vienen con tiempos absolutos y ordenadas, así que se reparten en un
+        // solo recorrido: no hace falta comparar cada palabra con cada segmento.
+        let mut palabras = parseada.words.into_iter().peekable();
+        return Ok(segmentos
+            .into_iter()
+            .map(|segmento| {
+                let desde = segundos(segmento.start);
+                let hasta = segundos(segmento.end);
+                let mut suyas = Vec::new();
+                while let Some(palabra) = palabras.peek() {
+                    let principio = segundos(palabra.start);
+                    if principio < desde {
+                        // Una palabra anterior a esta línea ya se quedó sin sitio: se
+                        // descarta en vez de acumularse en la primera.
+                        let _ = palabras.next();
+                        continue;
+                    }
+                    if principio > hasta {
+                        break;
+                    }
+                    if let Some(palabra) = palabras.next() {
+                        let texto = palabra.word.trim();
+                        if !texto.is_empty() {
+                            suyas.push(CaptionWord::new(
+                                segundos(palabra.start),
+                                segundos(palabra.end),
+                                texto,
+                            ));
+                        }
+                    }
+                }
+                // La palabra va a la línea donde **empieza** a decirse, que es lo que ve quien
+                // lee: una que cruza el corte se queda con la de antes.
+                CaptionEntry::new(desde, hasta, segmento.text.trim()).con_palabras(suyas)
+            })
+            .collect());
+    }
+
+    match parseada.text.filter(|texto| !texto.trim().is_empty()) {
+        // Sin tiempos, pero con texto: una línea sola. Es lo que hay, y callarlo sería peor.
+        Some(texto) => Ok(vec![CaptionEntry::new(
+            Duration::ZERO,
+            Duration::ZERO,
+            texto.trim(),
+        )]),
+        None => Err("la respuesta no traía ni segmentos ni texto".to_string()),
+    }
+}
+
+/// Segundos decimales a duración, sin admitir valores imposibles.
+fn segundos(valor: f64) -> Duration {
+    if valor.is_finite() && valor > 0.0 {
+        Duration::from_secs_f64(valor)
+    } else {
+        Duration::ZERO
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn las_palabras_se_reparten_entre_las_lineas() {
+        // Dos líneas y tres palabras: la primera se queda dos, la segunda una.
+        let cuerpo = r#"{
+            "segments": [
+                {"start": 0.0, "end": 2.0, "text": "hola qué"},
+                {"start": 2.0, "end": 3.0, "text": "tal"}
+            ],
+            "words": [
+                {"word": "hola", "start": 0.0, "end": 0.4},
+                {"word": "qué", "start": 0.5, "end": 0.9},
+                {"word": "tal", "start": 2.1, "end": 2.8}
+            ]
+        }"#;
+        let lineas = a_entradas(cuerpo).expect("se entiende");
+        assert_eq!(lineas.len(), 2);
+        assert_eq!(lineas[0].words.len(), 2);
+        assert_eq!(lineas[1].words.len(), 1);
+        assert_eq!(lineas[1].words[0].text, "tal");
+    }
+
+    #[test]
+    fn sin_palabras_las_lineas_valen_igual() {
+        // Es el caso de un proveedor que no las da: las líneas salen y has_words dice que no.
+        let cuerpo = r#"{"segments": [{"start": 1.0, "end": 2.0, "text": "hola"}]}"#;
+        let lineas = a_entradas(cuerpo).expect("se entiende");
+        assert_eq!(lineas.len(), 1);
+        assert!(!lineas[0].has_words());
+        assert_eq!(lineas[0].start, Duration::from_millis(1000));
+    }
+
+    #[test]
+    fn sin_segmentos_pero_con_texto_no_se_pierde_nada() {
+        let cuerpo = r#"{"text": "hola"}"#;
+        let lineas = a_entradas(cuerpo).expect("se entiende");
+        assert_eq!(lineas.len(), 1);
+        assert_eq!(lineas[0].text, "hola");
+    }
+
+    #[test]
+    fn una_respuesta_vacia_lo_dice() {
+        let error = a_entradas(r#"{}"#).expect_err("no hay nada");
+        assert!(error.contains("ni segmentos ni texto"));
+    }
+
+    #[test]
+    fn un_cuerpo_que_no_es_json_no_rompe() {
+        let error = a_entradas("no soy json").expect_err("no se entiende");
+        assert!(error.contains("ilegible"));
+    }
+
+    #[test]
+    fn una_palabra_anterior_a_su_linea_se_descarta() {
+        // No debe acumularse en la primera línea: eso adelantaría el corte sin motivo.
+        let cuerpo = r#"{
+            "segments": [{"start": 1.0, "end": 2.0, "text": "hola"}],
+            "words": [
+                {"word": "antes", "start": 0.1, "end": 0.5},
+                {"word": "hola", "start": 1.1, "end": 1.8}
+            ]
+        }"#;
+        let lineas = a_entradas(cuerpo).expect("se entiende");
+        assert_eq!(lineas[0].words.len(), 1);
+        assert_eq!(lineas[0].words[0].text, "hola");
+    }
+}

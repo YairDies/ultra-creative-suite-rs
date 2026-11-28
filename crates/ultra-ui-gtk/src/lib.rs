@@ -1231,17 +1231,73 @@ fn set_rows(rows: &[String], selected: Option<usize>, list: &ListBox) {
     }
 }
 
-/// Transcribe un medio con el proveedor configurado.
+/// La fecha hasta la que se sigue usando el camino antiguo.
 ///
-/// La configuración se lee del disco en cada intento, y no se guarda en memoria al
-/// arrancar: así, cambiarla surte efecto sin reiniciar. La clave la pone el almacén
-/// del sistema; el fichero solo lleva la dirección, los modelos y la cuenta.
-fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
-    let config = ultra_ai::load().map_err(|error| error.to_string())?;
-    let provider =
-        build(config, Arc::new(ultra_ai::SystemStore)).map_err(|error| error.to_string())?;
+/// Un modo de compatibilidad sin caducidad es un segundo camino que nadie retira.
+const COMPATIBILIDAD_HASTA: (i32, u32, u32) = (2027, 3, 31);
 
-    provider
-        .transcribe(path, None)
-        .map_err(|error| error.to_string())
+/// Si el camino antiguo sigue vigente hoy.
+fn compatibilidad_vigente() -> bool {
+    let Ok(ahora) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) else {
+        return false;
+    };
+    let (mut anio, mut dias) = (1970_i64, 0_i64);
+    let (limite_anio, limite_mes, limite_dia) = COMPATIBILIDAD_HASTA;
+    while anio < i64::from(limite_anio) {
+        dias += if bisiesto(anio) { 366 } else { 365 };
+        anio += 1;
+    }
+    let meses = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    for (indice, dias_del_mes) in meses.iter().enumerate() {
+        if indice + 1 < limite_mes as usize {
+            dias += i64::from(*dias_del_mes);
+        }
+    }
+    if bisiesto(i64::from(limite_anio)) && limite_mes > 2 {
+        dias += 1;
+    }
+    dias += i64::from(limite_dia);
+    let hoy = i64::try_from(ahora.as_secs() / 86_400).unwrap_or(i64::MAX);
+    hoy <= dias
+}
+
+/// Si un año es bisiesto.
+fn bisiesto(anio: i64) -> bool {
+    (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0
+}
+
+/// Transcribe un medio por el servicio central, que es el camino nuevo.
+fn transcribir_por_el_servicio(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+    let audio =
+        std::fs::read(path).map_err(|error| format!("no se pudo leer el audio: {error}"))?;
+    let nombre = path
+        .file_name()
+        .map_or_else(|| "audio".to_string(), |n| n.to_string_lossy().into_owned());
+    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, None, true)
+}
+
+/// Transcribe un medio: primero el servicio, y mientras dure, el camino antiguo.
+///
+/// El mensaje dice por dónde fue cuando falla, porque no es lo mismo no tener servicio que
+/// tener el camino antiguo retirado.
+fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+    match transcribir_por_el_servicio(path) {
+        Ok(entradas) => Ok(entradas),
+        Err(motivo_servicio) => {
+            if !compatibilidad_vigente() {
+                return Err(format!(
+                    "{motivo_servicio}. El camino antiguo se retiró el 31 de marzo de 2027: \
+                     revisa la configuración del servicio"
+                ));
+            }
+            let config = ultra_ai::load().map_err(|error| {
+                format!("{motivo_servicio}. Y el camino antiguo tampoco: {error}")
+            })?;
+            let provider = build(config, Arc::new(ultra_ai::SystemStore))
+                .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))?;
+            provider
+                .transcribe(path, None)
+                .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))
+        }
+    }
 }

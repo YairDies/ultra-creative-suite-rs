@@ -51,7 +51,9 @@
 //! `rm /dev/shm/slotbus-*` es el remedio, y sin saberlo parece un fallo aleatorio.
 use ultra_ai_config::{AppId, AppRegistry, SuiteConfig};
 
+pub mod inferencia;
 pub mod native;
+pub mod respuesta;
 pub mod servicio;
 /// Nombre de una región de memoria compartida.
 ///

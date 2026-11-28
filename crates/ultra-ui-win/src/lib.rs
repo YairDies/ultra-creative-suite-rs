@@ -734,20 +734,85 @@ impl CaptionsWindow {
     }
 }
 
-/// Transcribe un medio con el proveedor configurado.
+/// La fecha hasta la que se sigue usando el camino antiguo.
 ///
-/// La configuración se lee del disco en cada transcripción, y no se guarda en
-/// memoria al arrancar: así, cambiarla surte efecto sin reiniciar, que es lo que
-/// espera quien acaba de escribirla. La clave la pone el almacén del sistema; el
-/// fichero solo lleva la dirección, los modelos y la cuenta.
-fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
-    let config = ultra_ai::load().map_err(|error| error.to_string())?;
-    let provider =
-        build(config, Arc::new(ultra_ai::SystemStore)).map_err(|error| error.to_string())?;
+/// Un modo de compatibilidad sin caducidad es un segundo camino que nadie retira, y este lo
+/// es de verdad: el día que pase, deja de intentarse y el mensaje dice qué hacer.
+const COMPATIBILIDAD_HASTA: (i32, u32, u32) = (2027, 3, 31);
 
-    provider
-        .transcribe(path, None)
-        .map_err(|error| error.to_string())
+/// Si el camino antiguo sigue vigente hoy.
+///
+/// La fecha se compara con la del reloj del equipo, no con ninguna de red: si el reloj está
+/// mal, lo peor que pasa es que el camino antiguo dure un poco más o un poco menos, y ninguna
+/// de las dos cosas rompe nada.
+fn compatibilidad_vigente() -> bool {
+    let Ok(ahora) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) else {
+        return false;
+    };
+    // Días desde 1970 a la fecha límite, en aritmética entera y sin dependencias de fechas:
+    // el cálculo de días de un año civil no requiere una biblioteca.
+    let (mut anio, mut dias) = (1970_i64, 0_i64);
+    let (limite_anio, limite_mes, limite_dia) = COMPATIBILIDAD_HASTA;
+    while anio < i64::from(limite_anio) {
+        dias += if bisiesto(anio) { 366 } else { 365 };
+        anio += 1;
+    }
+    let meses = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    for (indice, dias_del_mes) in meses.iter().enumerate() {
+        if indice + 1 < limite_mes as usize {
+            dias += i64::from(*dias_del_mes);
+        }
+    }
+    if bisiesto(i64::from(limite_anio)) && limite_mes > 2 {
+        dias += 1;
+    }
+    dias += i64::from(limite_dia);
+    let hoy = i64::try_from(ahora.as_secs() / 86_400).unwrap_or(i64::MAX);
+    hoy <= dias
+}
+
+/// Si un año es bisiesto.
+fn bisiesto(anio: i64) -> bool {
+    (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0
+}
+
+/// Transcribe un medio por el servicio central, que es el camino nuevo.
+fn transcribir_por_el_servicio(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+    let audio =
+        std::fs::read(path).map_err(|error| format!("no se pudo leer el audio: {error}"))?;
+    let nombre = path
+        .file_name()
+        .map_or_else(|| "audio".to_string(), |n| n.to_string_lossy().into_owned());
+    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, None, true)
+}
+
+/// Transcribe un medio, por el servicio y —mientras dure— por el camino antiguo.
+///
+/// Primero el servicio, que es el camino nuevo y el único que da marcas por palabra. Si no está
+/// o no puede, se usa el camino antiguo **solo si su fecha no ha pasado**, y el mensaje lo dice:
+/// no es lo mismo una transcripción del servicio que una del camino que se retira.
+fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+    match transcribir_por_el_servicio(path) {
+        Ok(entradas) => Ok(entradas),
+        Err(motivo_servicio) => {
+            if !compatibilidad_vigente() {
+                return Err(format!(
+                    "{motivo_servicio}. El camino antiguo se retiró el 31 de marzo de 2027: \
+                     revisa la configuración del servicio"
+                ));
+            }
+            // El camino antiguo se conserva durante la transición; lee su propio fichero y
+            // no sabe nada del servicio.
+            let config = ultra_ai::load().map_err(|error| {
+                format!("{motivo_servicio}. Y el camino antiguo tampoco: {error}")
+            })?;
+            let provider = build(config, Arc::new(ultra_ai::SystemStore))
+                .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))?;
+            provider
+                .transcribe(path, None)
+                .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))
+        }
+    }
 }
 
 /// El nombre del fichero, para los mensajes de estado.
