@@ -25,12 +25,17 @@
 
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::Duration;
 
 use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
 use ultra_i18n::Arg;
 use windows_reactor::*;
 
-use crate::i18n::{self, Etiquetas, etiquetas, no_disponible, textos_con_ruta};
+use crate::i18n::{
+    self, Etiquetas, etiquetas, no_disponible, textos_con_porcentaje, textos_con_ruta,
+};
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
@@ -75,6 +80,8 @@ enum Message {
     DescargarModelo(String),
     /// Lo que va diciendo el trabajo de un modelo, que corre en otro hilo.
     AvisoModelo(String, Aviso),
+    /// Un latido del temporizador: toca leer el porcentaje y, si sigue, volver a latir.
+    Latido,
 }
 
 /// Lo que un trabajo de descarga cuenta mientras va.
@@ -95,28 +102,18 @@ enum Aviso {
     Fallo(String),
 }
 
-/// Traduce el avance de la crate al aviso de la ventana.
-///
-/// Son dos tipos a propósito: la crate no sabe nada de interfaces, y la ventana no tiene por
-/// qué conocer los detalles de la descarga.
-fn aviso_de(progreso: ultra_tools::ffmpeg::Progreso) -> Aviso {
-    use ultra_tools::ffmpeg::Progreso;
-    match progreso {
-        Progreso::Descargando { total } => Aviso::Empezando(total),
-        Progreso::Avance { hechos, total } => Aviso::Avance(hechos, total),
-        Progreso::Descomprimiendo => Aviso::Descomprimiendo,
-        Progreso::Instalado(_) => Aviso::Terminado,
-    }
-}
-
 impl Aviso {
-    /// El texto que se enseña y se anuncia, ya resuelto.
-    ///
     /// El porcentaje se calcula solo si el total se conoce: inventarlo cuando no se sabe sería
     /// mentir en la barra y en el anuncio del lector de pantalla.
     fn texto(&self, e: &Etiquetas) -> String {
         match self {
-            Self::Empezando(_) | Self::Avance(_, _) => e.ffmpeg_descargando.clone(),
+            // Con porcentaje se dice cuánto falta; sin él, solo que empezó. El porcentaje es
+            // el dato que necesita quien no ve la barra.
+            Self::Avance(_, _) => textos_con_porcentaje(
+                &e.ffmpeg_progreso,
+                self.porcentaje().unwrap_or(0.0).round() as u32,
+            ),
+            Self::Empezando(_) => textos_con_porcentaje(&e.ffmpeg_progreso, 0),
             Self::Descomprimiendo => e.ffmpeg_descomprimiendo.clone(),
             Self::Terminado => e.ffmpeg_terminado.clone(),
             Self::Fallo(motivo) => motivo.clone(),
@@ -161,6 +158,14 @@ struct AjustesWindow {
     modelo_en_curso: Option<String>,
     /// Lo que va diciendo esa descarga.
     aviso_modelo: Aviso,
+    /// El porcentaje que escribe el hilo de descarga y lee el latido.
+    ///
+    /// Es un atómico y no un mensaje porque el mensaje tendría que cruzar de hilo, y el canal
+    /// de esta ventana no es `Send`. El hilo escribe, el latido lee, y la ventana se entera
+    /// por su propio hilo: nadie toca la interfaz desde fuera.
+    progreso: Arc<AtomicU32>,
+    /// El total de la descarga en curso, si el servidor lo dijo.
+    total_descarga: Option<u64>,
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -221,6 +226,8 @@ impl Component for AjustesWindow {
             aviso_ffmpeg: Aviso::Terminado,
             modelo_en_curso: None,
             aviso_modelo: Aviso::Terminado,
+            progreso: Arc::new(AtomicU32::new(0)),
+            total_descarga: None,
         }
     }
 
@@ -280,16 +287,30 @@ impl Component for AjustesWindow {
                     // suelto: así se cancela al cerrarla, y un cierre a mitad de descarga no
                     // deja un proceso escribiendo en el disco de nadie.
                     self.aviso_ffmpeg = Aviso::Empezando(None);
-                    context.spawn_background(|_| {
-                        let mut aviso = Aviso::Empezando(None);
-                        let resultado = ultra_tools::ffmpeg::instalar(&mut |progreso| {
-                            aviso = aviso_de(progreso);
+                    self.progreso.store(0, Ordering::Relaxed);
+                    let progreso = Arc::clone(&self.progreso);
+                    self.total_descarga = None;
+                    context.spawn_background(move |_| {
+                        let resultado = ultra_tools::ffmpeg::instalar(&mut |aviso| {
+                            // El hilo de descarga solo escribe un número. No toca la
+                            // interfaz ni manda mensajes: la ventana se entera por su
+                            // latido, en su propio hilo.
+                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                                && let Some(total) = total
+                                && total > 0
+                            {
+                                let porcentaje = (hechos * 100 / total) as u32;
+                                progreso.store(porcentaje.min(100), Ordering::Relaxed);
+                            }
                         });
                         match resultado {
                             Ok(_) => Message::AvisoFfmpeg(Aviso::Terminado),
                             Err(error) => Message::AvisoFfmpeg(Aviso::Fallo(error.to_string())),
                         }
                     });
+                    // El latido se arma ya: tardará un cuarto de segundo, y lo que hace es
+                    // leer el porcentaje y volver a armarse mientras la descarga siga.
+                    self.latir(context);
                 }
             }
             Message::AvisoFfmpeg(aviso) => {
@@ -310,10 +331,18 @@ impl Component for AjustesWindow {
                 self.modelo_en_curso = Some(id.clone());
                 self.aviso_modelo = Aviso::Empezando(None);
                 let id_trabajo = id.clone();
+                self.progreso.store(0, Ordering::Relaxed);
+                let progreso = Arc::clone(&self.progreso);
+                self.total_descarga = None;
                 context.spawn_background(move |_| {
-                    let mut aviso = Aviso::Empezando(None);
-                    let resultado = ultra_tools::modelos::descargar(&id_trabajo, &mut |progreso| {
-                        aviso = aviso_de(progreso);
+                    let resultado = ultra_tools::modelos::descargar(&id_trabajo, &mut |aviso| {
+                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                            && let Some(total) = total
+                            && total > 0
+                        {
+                            let porcentaje = (hechos * 100 / total) as u32;
+                            progreso.store(porcentaje.min(100), Ordering::Relaxed);
+                        }
                     });
                     let final_aviso = match resultado {
                         Ok(_) => Aviso::Terminado,
@@ -321,6 +350,29 @@ impl Component for AjustesWindow {
                     };
                     Message::AvisoModelo(id_trabajo, final_aviso)
                 });
+                self.latir(context);
+            }
+            Message::Latido => {
+                // Se lee el atómico en el hilo de la ventana y se actualiza el estado, que es
+                // de donde salen **a la vez** la barra y el texto que se anuncia.
+                let porcentaje = self.progreso.load(Ordering::Relaxed);
+                let en_marcha = matches!(
+                    self.aviso_ffmpeg,
+                    Aviso::Empezando(_) | Aviso::Avance(_, _) | Aviso::Descomprimiendo
+                );
+                if en_marcha {
+                    // Al llegar al 100 % la descarga ha terminado y empieza a descomprimir,
+                    // que también tarda y también hay que contar: si no, el usuario ve el
+                    // 100 % quieto y cree que se ha colgado.
+                    self.aviso_ffmpeg = if porcentaje >= 100 {
+                        Aviso::Descomprimiendo
+                    } else {
+                        Aviso::Avance(porcentaje as u64, Some(100))
+                    };
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    self.mensaje = self.aviso_ffmpeg.texto(&e);
+                    self.latir(context);
+                }
             }
             Message::AvisoModelo(id, aviso) => {
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
@@ -570,10 +622,7 @@ impl Component for AjustesWindow {
                 .automation_live_setting(AutomationLiveSetting::Polite)
                 .into(),
         );
-        let en_marcha = matches!(
-            self.aviso_ffmpeg,
-            Aviso::Empezando(_) | Aviso::Avance(_, _) | Aviso::Descomprimiendo
-        );
+
         piezas.push(
             StackPanel::new()
                 .orientation(Orientation::Horizontal)
@@ -587,9 +636,10 @@ impl Component for AjustesWindow {
                         .minimum(0.0)
                         .maximum(100.0)
                         .value(self.aviso_ffmpeg.porcentaje().unwrap_or(0.0))
-                        // Indeterminada mientras no se sepa el total: una barra quieta en 0
-                        // parece un fallo, y una que finge avanzar es peor.
-                        .is_indeterminate(self.aviso_ffmpeg.porcentaje().is_none() && en_marcha),
+                        // Determinada siempre que haya descarga en curso: el porcentaje lo
+                        // escribe el hilo y lo lee el latido, así que se sabe. La barra
+                        // indeterminada se descartó por accesibilidad: no dice cuánto falta.
+                        .is_indeterminate(false),
                 ))
                 .into(),
         );
@@ -638,7 +688,8 @@ impl Component for AjustesWindow {
                         .minimum(0.0)
                         .maximum(100.0)
                         .value(self.aviso_modelo.porcentaje().unwrap_or(0.0))
-                        .is_indeterminate(self.aviso_modelo.porcentaje().is_none())
+                        // Determinada: el porcentaje llega por el latido, igual que en FFmpeg.
+                        .is_indeterminate(false)
                         .into(),
                 );
             } else {
@@ -679,6 +730,18 @@ impl Component for AjustesWindow {
 }
 
 impl AjustesWindow {
+    /// Arma el siguiente latido.
+    ///
+    /// Cuatro veces por segundo: lo bastante para que el porcentaje se mueva a la vista y en el
+    /// oído, y lo bastante espaciado para que el lector no interrumpa lo que está diciendo. Un
+    /// anuncio cada cien milisegundos sería información que nadie puede seguir.
+    ///
+    /// El temporizador entrega el mensaje en el hilo de la ventana, así que aquí no hay nada
+    /// que cruce de hilo: el hilo de descarga solo ha escrito un número.
+    fn latir(&mut self, context: &ComponentContext<Self>) {
+        let _ = context.set_timeout(Duration::from_millis(250), Message::Latido);
+    }
+
     /// Lo que se enseña del estado de FFmpeg: la etapa, o dónde quedó si ya está.
     ///
     /// Cuando está instalado se enseña **la ruta**, que es el dato útil: «instalado» a secas no

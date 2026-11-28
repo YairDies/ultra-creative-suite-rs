@@ -194,4 +194,5 @@ settings-models = GGML models
 settings-model-download = Download
 settings-model-cached = In cache
 settings-model-downloading = Downloading...
+settings-ffmpeg-progress = Downloading: { $percent }%
 

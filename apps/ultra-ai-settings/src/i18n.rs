@@ -113,8 +113,10 @@ pub struct Etiquetas {
     pub ffmpeg_instalado: String,
     /// No se encontró.
     pub ffmpeg_no_encontrado: String,
-    /// Se está descargando.
+    /// Se está descargando, sin porcentaje.
     pub ffmpeg_descargando: String,
+    /// Se está descargando, con el porcentaje dentro.
+    pub ffmpeg_progreso: String,
     /// Se está descomprimiendo.
     pub ffmpeg_descomprimiendo: String,
     /// Terminó bien.
@@ -179,6 +181,7 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         ffmpeg_instalado: textos.text("settings-ffmpeg-installed"),
         ffmpeg_no_encontrado: textos.text("settings-ffmpeg-missing"),
         ffmpeg_descargando: textos.text("settings-ffmpeg-downloading"),
+        ffmpeg_progreso: textos.text("settings-ffmpeg-progress"),
         ffmpeg_descomprimiendo: textos.text("settings-ffmpeg-unpacking"),
         // Terminado no tiene clave propia: cuando acaba, lo que se enseña es dónde quedó, que
         // es la información útil. El texto de la etapa sirve para las que sí lo son.
@@ -192,6 +195,15 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         modelo_descargar: textos.text("settings-model-download"),
         modelo_en_cache: textos.text("settings-model-cached"),
     }
+}
+
+/// Un mensaje con un porcentaje dentro, ya sustituido.
+///
+/// El porcentaje se enseña **y se anuncia**: una barra que solo cambia no dice cuánto falta a
+/// quien no la ve, y para eso está el texto de la región viva.
+#[must_use]
+pub fn textos_con_porcentaje(plantilla: &str, porcentaje: u32) -> String {
+    plantilla.replace("{ $percent }", &porcentaje.to_string())
 }
 
 /// Un mensaje con una ruta dentro, ya sustituida.

@@ -180,6 +180,7 @@ settings-ffmpeg-install = Verificar o instalar FFmpeg
 settings-ffmpeg-installed = Instalado en { $path }
 settings-ffmpeg-missing = No encontrado
 settings-ffmpeg-downloading = Descargando...
+settings-ffmpeg-progress = Descargando: { $percent }%
 settings-ffmpeg-unpacking = Descomprimiendo...
 settings-whisper-engine = Motor de Whisper
 settings-whisper-path = Ruta al ejecutable
