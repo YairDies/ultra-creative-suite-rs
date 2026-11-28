@@ -21,7 +21,7 @@ use gtk::prelude::*;
 use gtk::{Orientation, accessible};
 use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
 
-use crate::i18n::{self, etiquetas, no_disponible};
+use crate::i18n::{self, etiquetas, no_disponible, textos_con_porcentaje, textos_con_ruta};
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
@@ -206,6 +206,9 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     contenido.append(&desplazable);
 
     contenido.append(&formulario(&ui, &textos));
+    // Los componentes locales van antes del botón de guardar porque es otra cosa: aquí no se
+    // configura el servicio, se instalan las herramientas que la aplicación necesita.
+    contenido.append(&componentes_locales(&ui.ventana, &textos));
     contenido.append(&ui.linea);
 
     let guardar = gtk::Button::with_label(&textos.text("settings-save"));
@@ -623,4 +626,259 @@ fn anunciar(ui: &Rc<Ui>, mensaje: &str) {
     // urgente: lo que se anuncia es el resultado de algo que el usuario acaba de pedir.
     ui.linea
         .announce(mensaje, gtk::AccessibleAnnouncementPriority::Medium);
+}
+
+/// La sección de componentes locales: FFmpeg, el motor externo y los modelos.
+///
+/// # Cómo se sigue la descarga sin romper GTK
+///
+/// Los objetos de GTK **no se pueden tocar desde otro hilo**, así que el hilo que descarga no
+/// toca ninguno: escribe el porcentaje en un atómico y termina. El hilo de la interfaz lo lee con
+/// un temporizador de GLib, y es ahí donde se actualiza la barra y se anuncia. Es el mismo reparto
+/// que en la ventana de Windows, por la misma razón.
+///
+/// Y no basta con mover la barra: una barra no habla. El texto «Descargando: 45 %» se anuncia con
+/// `announce`, que es la vía de GTK 4.14 para hablar sin mover el foco.
+fn componentes_locales(
+    ventana: &gtk::ApplicationWindow,
+    textos: &ultra_i18n::Translator,
+) -> gtk::Box {
+    use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    let e = etiquetas(textos);
+    let caja = gtk::Box::new(Orientation::Vertical, 8);
+
+    let titulo = gtk::Label::new(Some(&e.locales));
+    titulo.set_xalign(0.0);
+    titulo.add_css_class("heading");
+    caja.append(&titulo);
+    let intro = gtk::Label::new(Some(&e.locales_intro));
+    intro.set_xalign(0.0);
+    intro.set_wrap(true);
+    caja.append(&intro);
+
+    // ── FFmpeg ──────────────────────────────────────────────────────────────
+    let ffmpeg_titulo = gtk::Label::new(Some(&e.ffmpeg));
+    ffmpeg_titulo.set_xalign(0.0);
+    ffmpeg_titulo.add_css_class("heading");
+    caja.append(&ffmpeg_titulo);
+    let necesario = gtk::Label::new(Some(&e.ffmpeg_necesario));
+    necesario.set_xalign(0.0);
+    necesario.set_wrap(true);
+    caja.append(&necesario);
+
+    let estado = gtk::Label::new(Some(&texto_de_ffmpeg(&e)));
+    estado.set_xalign(0.0);
+    estado.set_wrap(true);
+    // El nombre accesible del estado no es su texto, que cambia: es lo que el control es.
+    estado.update_property(&[accessible::Property::Label(&e.ffmpeg)]);
+    caja.append(&estado);
+
+    let barra = gtk::ProgressBar::new();
+    barra.set_show_text(true);
+    barra.set_visible(false);
+    barra.update_property(&[accessible::Property::Label(&e.ffmpeg_progreso)]);
+    caja.append(&barra);
+
+    let instalar = gtk::Button::with_label(&e.ffmpeg_boton);
+    instalar.update_property(&[accessible::Property::Label(&e.ffmpeg_boton)]);
+    caja.append(&instalar);
+
+    {
+        let estado = estado.clone();
+        let barra = barra.clone();
+        let instalar_para_el_clic = instalar.clone();
+        let e = e.clone();
+        instalar.connect_clicked(move |_| {
+            // Si ya está, no hay nada que bajar: contestar eso no cuesta ninguna descarga.
+            if ultra_tools::ffmpeg::esta_instalado() {
+                let texto = texto_de_ffmpeg(&e);
+                estado.set_text(&texto);
+                estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                return;
+            }
+            instalar_para_el_clic.set_sensitive(false);
+            barra.set_visible(true);
+            barra.set_fraction(0.0);
+            barra.set_text(Some(&textos_con_porcentaje(&e.ffmpeg_progreso, 0)));
+
+            let porcentaje = Arc::new(AtomicU32::new(0));
+            let terminado = Arc::new(AtomicBool::new(false));
+            let fallo = Arc::new(Mutex::new(None::<String>));
+            {
+                let porcentaje = Arc::clone(&porcentaje);
+                let terminado = Arc::clone(&terminado);
+                let fallo = Arc::clone(&fallo);
+                std::thread::spawn(move || {
+                    let resultado = ultra_tools::ffmpeg::instalar(&mut |aviso| {
+                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                            && let Some(total) = total
+                            && total > 0
+                        {
+                            let valor = (hechos * 100 / total).min(100) as u32;
+                            porcentaje.store(valor, Ordering::Relaxed);
+                        }
+                    });
+                    if let Err(error) = resultado
+                        && let Ok(mut hueco) = fallo.lock()
+                    {
+                        *hueco = Some(error.to_string());
+                    }
+                    terminado.store(true, Ordering::Relaxed);
+                });
+            }
+
+            {
+                let estado = estado.clone();
+                let barra = barra.clone();
+                let instalar = instalar_para_el_clic.clone();
+                let e = e.clone();
+                let porcentaje = Arc::clone(&porcentaje);
+                let terminado = Arc::clone(&terminado);
+                let fallo = Arc::clone(&fallo);
+                // Cuatro veces por segundo: lo justo para que el porcentaje se mueva a la vista
+                // y en el oído, y lo bastante espaciado para no interrumpir lo que se está
+                // diciendo.
+                gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
+                    let valor = porcentaje.load(Ordering::Relaxed);
+                    barra.set_fraction(f64::from(valor) / 100.0);
+                    let texto = textos_con_porcentaje(&e.ffmpeg_progreso, valor);
+                    barra.set_text(Some(&texto));
+                    estado.set_text(&texto);
+                    estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                    if terminado.load(Ordering::Relaxed) {
+                        let motivo = fallo.lock().ok().and_then(|hueco| hueco.clone());
+                        match motivo {
+                            Some(motivo) => estado.set_text(&motivo),
+                            None => estado.set_text(&texto_de_ffmpeg(&e)),
+                        }
+                        barra.set_visible(false);
+                        instalar.set_sensitive(true);
+                        return gtk::glib::ControlFlow::Break;
+                    }
+                    gtk::glib::ControlFlow::Continue
+                });
+            }
+        });
+    }
+
+    // ── El motor de Whisper ─────────────────────────────────────────────────
+    let motor_titulo = gtk::Label::new(Some(&e.motor));
+    motor_titulo.set_xalign(0.0);
+    motor_titulo.add_css_class("heading");
+    caja.append(&motor_titulo);
+    let ayuda = gtk::Label::new(Some(&e.motor_ayuda));
+    ayuda.set_xalign(0.0);
+    ayuda.set_wrap(true);
+    caja.append(&ayuda);
+
+    let ruta_motor = gtk::Entry::new();
+    ruta_motor.update_property(&[accessible::Property::Label(&e.motor_ruta)]);
+    caja.append(&fila_con_rotulo(&e.motor_ruta, &ruta_motor));
+
+    let examinar = gtk::Button::with_label(&e.motor_examinar);
+    examinar.update_property(&[accessible::Property::Label(&e.motor_examinar)]);
+    caja.append(&examinar);
+    {
+        let ruta_motor = ruta_motor.clone();
+        let e = e.clone();
+        let ventana = ventana.clone();
+        examinar.connect_clicked(move |_| {
+            // `FileDialog` y no `FileChooserNative`: el segundo está obsoleto desde GTK 4.10,
+            // y con los avisos como errores eso no compila.
+            let dialogo = gtk::FileDialog::builder()
+                .title(&e.motor_examinar)
+                .modal(true)
+                .build();
+            let ruta_motor = ruta_motor.clone();
+            dialogo.open(
+                Some(&ventana),
+                gtk::gio::Cancellable::NONE,
+                move |resultado| {
+                    // Que se cierre sin elegir no es un error y no se cuenta como tal.
+                    if let Ok(archivo) = resultado
+                        && let Some(ruta) = archivo.path()
+                    {
+                        ruta_motor.set_text(&ruta.display().to_string());
+                    }
+                },
+            );
+        });
+    }
+
+    // ── Los modelos ─────────────────────────────────────────────────────────
+    let modelos_titulo = gtk::Label::new(Some(&e.modelos));
+    modelos_titulo.set_xalign(0.0);
+    modelos_titulo.add_css_class("heading");
+    caja.append(&modelos_titulo);
+    for modelo in ultra_tools::modelos::catalogo() {
+        let fila = gtk::Box::new(Orientation::Horizontal, 8);
+        let descripcion = gtk::Label::new(Some(&format!(
+            "{} — {} MB — {}",
+            modelo.nombre,
+            modelo.megabytes(),
+            modelo.nota
+        )));
+        descripcion.set_xalign(0.0);
+        descripcion.set_wrap(true);
+        fila.append(&descripcion);
+        if ultra_tools::modelos::esta_en_cache(modelo.id) {
+            let en_cache = gtk::Label::new(Some(&e.modelo_en_cache));
+            en_cache.update_property(&[accessible::Property::Label(&e.modelo_en_cache)]);
+            fila.append(&en_cache);
+        } else {
+            let boton = gtk::Button::with_label(&e.modelo_descargar);
+            let nombre = modelo.nombre;
+            boton.update_property(&[accessible::Property::Label(&format!(
+                "{} {nombre}",
+                e.modelo_descargar
+            ))]);
+            let id = modelo.id;
+            let e_boton = e.clone();
+            boton.connect_clicked(move |boton| {
+                boton.set_sensitive(false);
+                let porcentaje = Arc::new(AtomicU32::new(0));
+                {
+                    let porcentaje = Arc::clone(&porcentaje);
+                    std::thread::spawn(move || {
+                        let _ = ultra_tools::modelos::descargar(id, &mut |aviso| {
+                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                                && let Some(total) = total
+                                && total > 0
+                            {
+                                let valor = (hechos * 100 / total).min(100) as u32;
+                                porcentaje.store(valor, Ordering::Relaxed);
+                            }
+                        });
+                    });
+                }
+                let boton = boton.clone();
+                let e = e_boton.clone();
+                gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
+                    let valor = porcentaje.load(Ordering::Relaxed);
+                    boton.set_label(&textos_con_porcentaje(&e.modelo_descargar, valor));
+                    if ultra_tools::modelos::esta_en_cache(id) {
+                        boton.set_label(&e.modelo_en_cache);
+                        boton.set_sensitive(false);
+                        return gtk::glib::ControlFlow::Break;
+                    }
+                    gtk::glib::ControlFlow::Continue
+                });
+            });
+            fila.append(&boton);
+        }
+        caja.append(&fila);
+    }
+    caja
+}
+
+/// Lo que se dice de FFmpeg: la ruta si está, y si no que no está.
+fn texto_de_ffmpeg(e: &crate::i18n::Etiquetas) -> String {
+    if ultra_tools::ffmpeg::esta_instalado()
+        && let Ok(ruta) = ultra_tools::ffmpeg::ffmpeg_instalado()
+    {
+        return textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+    }
+    e.ffmpeg_no_encontrado.clone()
 }
