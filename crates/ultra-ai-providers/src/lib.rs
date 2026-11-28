@@ -17,6 +17,7 @@
 //!                                   para el caso multimodal (voz y texto juntos).
 //! ```
 pub mod adaptador;
+pub mod local;
 
 use ultra_ai_config::{Provider, ProviderId, ProviderLocation, SuiteConfig};
 use ultra_ai_router::{Backend, BackendError, BackendResult};

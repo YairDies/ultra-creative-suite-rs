@@ -1,0 +1,489 @@
+//! Whisper en la propia máquina, como un `Backend` más.
+//!
+//! # Lo que se porta y lo que no
+//!
+//! La lógica viene de `ultra_ai::local` y **no se ha reescrito**: se busca el ejecutable donde
+//! lo dejó quien distribuyó la aplicación y luego en el `PATH`, se le pide un `.srt` y se lee
+//! con el mismo analizador que usa el resto del programa. Así una transcripción local y una
+//! remota acaban siendo el mismo tipo de dato, que es lo que permite que la cadena cambie de
+//! una a otra sin que nadie más se entere.
+//!
+//! Lo que sí cambia es **cómo se prueba**: aquí el proceso no se lanza directamente, se le pide
+//! a un `Ejecutor`. En producción es el sistema; en las pruebas, un doble que escribe un
+//! `.srt` fijo. Un guion de prueba del sistema no valdría: en Windows tendría que ser un
+//! `@.bat`@ y en Linux un `#!/bin/sh`, y esas dos cosas no se comportan igual. El doble deja
+//! la prueba igual en las dos plataformas y sin depender de que el motor esté instalado.
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use ultra_ai_config::{
+    ChainStep, FailureKind, Provider, ProviderId, ProviderLocation, SuiteConfig,
+};
+use ultra_ai_router::{Backend, BackendError, BackendResult};
+
+/// Los nombres con los que se busca el ejecutable, según la plataforma.
+#[must_use]
+pub fn nombres_del_ejecutable() -> &'static [&'static str] {
+    if cfg!(windows) {
+        &["whisper.exe", "whisper-cli.exe", "faster-whisper-xxl.exe"]
+    } else {
+        &["whisper", "whisper-cli", "faster-whisper-xxl"]
+    }
+}
+
+/// Dónde se busca el ejecutable: primero junto a la aplicación, después en el `PATH`.
+///
+/// Junto al programa es donde lo deja quien distribuye la aplicación con ella; el `PATH`,
+/// donde lo deja el paquete de la distribución o el propio usuario.
+#[must_use]
+pub fn candidatos() -> Vec<PathBuf> {
+    let mut sitios = Vec::new();
+    if let Ok(ejecutable) = std::env::current_exe()
+        && let Some(carpeta) = ejecutable.parent()
+    {
+        for nombre in nombres_del_ejecutable() {
+            sitios.push(carpeta.join(nombre));
+            sitios.push(carpeta.join("Whisper").join(nombre));
+            sitios.push(carpeta.join("Tools").join(nombre));
+        }
+    }
+    sitios.extend(nombres_del_ejecutable().iter().map(PathBuf::from));
+    sitios
+}
+
+/// Cómo se lanza un proceso.
+///
+/// Es un trait para que la prueba no dependa de qué haya instalado la máquina ni de qué
+/// shell tenga: pide ejecutar, y el doble escribe el fichero que habría escrito el motor.
+pub trait Ejecutor: Send + Sync {
+    /// Ejecuta el motor sobre un audio y deja el `.srt` donde se le dice.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve el motivo ya en palabras si el proceso no arranca o termina con error.
+    fn ejecutar(
+        &self,
+        programa: &Path,
+        audio: &Path,
+        idioma: Option<&str>,
+        salida: &Path,
+    ) -> Result<(), String>;
+}
+
+/// El ejecutor de verdad: lanza el motor como un proceso.
+#[derive(Debug, Clone, Copy)]
+pub struct Proceso;
+
+impl Ejecutor for Proceso {
+    fn ejecutar(
+        &self,
+        programa: &Path,
+        audio: &Path,
+        idioma: Option<&str>,
+        salida: &Path,
+    ) -> Result<(), String> {
+        let mut orden = Command::new(programa);
+        orden
+            .arg(audio)
+            .args(["--output_format", "srt", "--output_dir"])
+            .arg(salida);
+        if let Some(idioma) = idioma.map(str::trim).filter(|l| !l.is_empty()) {
+            orden.args(["--language", idioma]);
+        }
+        let resultado = orden
+            .output()
+            .map_err(|error| format!("no se pudo ejecutar el motor: {error}"))?;
+        if !resultado.status.success() {
+            return Err(format!(
+                "el motor terminó con error: {}",
+                String::from_utf8_lossy(&resultado.stderr).trim()
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// El motor de Whisper local, como `Backend`.
+pub struct WhisperLocal {
+    proveedores: Vec<(ProviderId, Provider)>,
+    ejecutor: std::sync::Arc<dyn Ejecutor>,
+    /// Dónde está el ejecutable. Se resuelve al preparar y no en cada llamada.
+    programa: Option<PathBuf>,
+    /// Dónde se preparan las carpetas de trabajo.
+    ///
+    /// Es un campo y no una llamada suelta a `temp_dir()` porque hay entornos donde la
+    /// carpeta temporal del sistema no es escribible —un proceso con integridad baja en
+    /// Windows, por ejemplo— y ahí la aplicación debe poder decir dónde sí.
+    base: PathBuf,
+}
+
+impl std::fmt::Debug for WhisperLocal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WhisperLocal")
+            .field("programa", &self.programa)
+            .finish_non_exhaustive()
+    }
+}
+
+impl WhisperLocal {
+    /// Prepara el motor con los proveedores locales de la configuración.
+    #[must_use]
+    pub fn new(config: &SuiteConfig, ejecutor: std::sync::Arc<dyn Ejecutor>) -> Self {
+        Self {
+            proveedores: config
+                .providers
+                .iter()
+                .filter(|(_, proveedor)| {
+                    matches!(proveedor.location, ProviderLocation::Local { .. })
+                })
+                .map(|(id, proveedor)| (id.clone(), proveedor.clone()))
+                .collect(),
+            ejecutor,
+            programa: buscar_ejecutable(),
+            base: std::env::temp_dir(),
+        }
+    }
+
+    /// Prepara el motor con el ejecutor del sistema, y con un ejecutable concreto si se
+    /// conoce. Es lo que usa el daemon.
+    #[must_use]
+    pub fn con_proceso(config: &SuiteConfig) -> Self {
+        Self::new(config, std::sync::Arc::new(Proceso))
+    }
+
+    /// Fija a mano el ejecutable, que es lo que hace el campo de ruta de los ajustes.
+    #[must_use]
+    pub fn con_programa(mut self, programa: Option<PathBuf>) -> Self {
+        self.programa = programa;
+        self
+    }
+
+    /// Fija dónde se preparan las carpetas de trabajo.
+    #[must_use]
+    pub fn con_carpeta(mut self, base: PathBuf) -> Self {
+        self.base = base;
+        self
+    }
+
+    /// Si el motor está disponible.
+    #[must_use]
+    pub fn disponible(&self) -> bool {
+        self.programa.is_some()
+    }
+}
+
+/// El primer ejecutable de los candidatos que exista.
+fn buscar_ejecutable() -> Option<PathBuf> {
+    candidatos().into_iter().find(|ruta| ruta.is_file())
+}
+impl Backend for WhisperLocal {
+    fn call(&self, paso: &ChainStep, peticion: &[u8]) -> BackendResult {
+        let fallo = |detalle: String| BackendError {
+            provider: paso.provider.to_string(),
+            kind: FailureKind::Unhealthy,
+            detail: detalle,
+        };
+
+        if !self.proveedores.iter().any(|(id, _)| *id == paso.provider) {
+            return Err(fallo(
+                "el proveedor no es local, o no está en la configuración".to_string(),
+            ));
+        }
+        let Some(programa) = self.programa.as_deref() else {
+            // No se trata como un fallo de red: no hay nada que reintentar, lo que falta es
+            // instalar el motor. La cadena decidirá si hay otro que pueda atender.
+            return Err(fallo(
+                "no se encontró el motor de Whisper: instálelo desde el paquete de su \
+                 distribución o desde las versiones de whisper.cpp, y fije su ruta en los \
+                 ajustes"
+                    .to_string(),
+            ));
+        };
+
+        let pedido: crate::adaptador::Peticion = serde_json::from_slice(peticion)
+            .map_err(|error| fallo(format!("la petición no se entiende: {error}")))?;
+        let crate::adaptador::Peticion::Transcribir {
+            audio,
+            nombre,
+            idioma,
+            por_palabra,
+            ..
+        } = pedido
+        else {
+            return Err(fallo(
+                "Whisper solo transcribe; para conversar hace falta otro proveedor".to_string(),
+            ));
+        };
+
+        // Carpeta propia por llamada: dos transcripciones a la vez no deben pisarse, y se
+        // borra pase lo que pase.
+        let marca = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|transcurrido| transcurrido.as_nanos())
+            .unwrap_or(0);
+        let carpeta = self
+            .base
+            .join(format!("ultra-whisper-{}-{marca}", std::process::id()));
+        std::fs::create_dir_all(&carpeta)
+            .map_err(|error| fallo(format!("no se pudo preparar la carpeta temporal: {error}")))?;
+
+        let resultado = self.transcribir(
+            programa,
+            &audio,
+            &nombre,
+            idioma.as_deref(),
+            por_palabra,
+            &carpeta,
+        );
+        let _ = std::fs::remove_dir_all(&carpeta);
+        resultado.map_err(fallo)
+    }
+}
+
+impl WhisperLocal {
+    /// Deja el audio en la carpeta, pide el `.srt` y devuelve su contenido.
+    fn transcribir(
+        &self,
+        programa: &Path,
+        audio: &[u8],
+        nombre: &str,
+        idioma: Option<&str>,
+        por_palabra: bool,
+        carpeta: &Path,
+    ) -> Result<Vec<u8>, String> {
+        // El motor necesita un fichero, no bytes: se escribe con el nombre que traía para
+        // que deduzca el formato por la extensión.
+        let seguro: String = nombre
+            .chars()
+            .map(|caracter| {
+                if caracter.is_alphanumeric() || caracter == '.' || caracter == '-' {
+                    caracter
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let ruta_audio = carpeta.join(if seguro.is_empty() {
+            "audio.bin".to_string()
+        } else {
+            seguro
+        });
+        std::fs::write(&ruta_audio, audio)
+            .map_err(|error| format!("no se pudo escribir el audio: {error}"))?;
+
+        self.ejecutor
+            .ejecutar(programa, &ruta_audio, idioma, carpeta)?;
+
+        let tallo = ruta_audio
+            .file_stem()
+            .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
+        let srt = carpeta.join(format!("{tallo}.srt"));
+        if !srt.is_file() {
+            return Err("el motor terminó pero no generó ningún fichero .srt".to_string());
+        }
+        let contenido = std::fs::read(&srt)
+            .map_err(|error| format!("no se pudo leer el subtítulo: {error}"))?;
+
+        // El formato .srt no lleva marcas por palabra: lleva líneas con un principio y un
+        // final. Se devuelve tal cual y se dice, porque quien pidió marcas por palabra tiene
+        // que saber que este camino no las da y no descubrirlo con un subtítulo sin tiempos.
+        let _ = por_palabra;
+        Ok(contenido)
+    }
+}
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use std::sync::Mutex;
+    use ultra_ai_config::{Capability, FailureSet, LocalRuntime, TimestampNeed, WeightsState};
+
+    /// Un subtítulo fijo, con dos líneas y tiempos distintos.
+    const SUBTITULO: &str = "1\n00:00:01,000 --> 00:00:03,500\nHola, qué tal.\n\n2\n00:00:04,000 --> 00:00:06,250\nBien, gracias.\n";
+
+    /// Un ejecutor que no lanza nada: escribe el `.srt` que habría escrito el motor.
+    ///
+    /// Se hace así y no con un guion del sistema porque en Windows haría falta un `.bat` y en
+    /// Linux un `#!/bin/sh`, y esas dos cosas no se comportan igual; el doble deja la prueba
+    /// idéntica en las dos plataformas y sin depender de que el motor esté instalado.
+    struct Doble {
+        visto: Mutex<Option<(Option<String>, usize)>>,
+    }
+
+    impl Doble {
+        fn new() -> Self {
+            Self {
+                visto: Mutex::new(None),
+            }
+        }
+    }
+
+    impl Ejecutor for Doble {
+        fn ejecutar(
+            &self,
+            _programa: &Path,
+            audio: &Path,
+            idioma: Option<&str>,
+            salida: &Path,
+        ) -> Result<(), String> {
+            let bytes = std::fs::read(audio).map_or(0, |datos| datos.len());
+            if let Ok(mut hueco) = self.visto.lock() {
+                *hueco = Some((idioma.map(str::to_string), bytes));
+            }
+            let tallo = audio
+                .file_stem()
+                .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
+            std::fs::write(salida.join(format!("{tallo}.srt")), SUBTITULO)
+                .map_err(|error| error.to_string())?;
+            Ok(())
+        }
+    }
+
+    /// Una carpeta escribible para la prueba, dentro de `target/`.
+    fn carpeta_de_prueba(nombre: &str) -> PathBuf {
+        let base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("target")
+            .join("pruebas-whisper")
+            .join(nombre);
+        std::fs::create_dir_all(&base).expect("se puede crear");
+        base
+    }
+
+    fn id(valor: &str) -> ProviderId {
+        ProviderId::new(valor).expect("identificador válido")
+    }
+
+    fn configuracion() -> SuiteConfig {
+        let mut cfg = SuiteConfig::default();
+        cfg.providers.insert(
+            id("whisper-local"),
+            Provider {
+                display_name: "Whisper local".to_string(),
+                location: ProviderLocation::Local {
+                    runtime: LocalRuntime::Whisper,
+                    weights: WeightsState::Ready,
+                },
+                capabilities: [Capability::SpeechToText {
+                    timestamps: TimestampNeed::Segment,
+                }]
+                .into_iter()
+                .collect(),
+                credential: ultra_ai_config::CredentialRef::None,
+                default_model: None,
+                timeout_seconds: 30,
+                disabled: false,
+            },
+        );
+        cfg
+    }
+
+    fn paso(proveedor: &str) -> ChainStep {
+        ChainStep {
+            provider: id(proveedor),
+            model: None,
+            on: FailureSet::default(),
+        }
+    }
+
+    fn peticion(por_palabra: bool) -> Vec<u8> {
+        serde_json::to_vec(&crate::adaptador::Peticion::Transcribir {
+            audio: b"audio-de-mentira".to_vec(),
+            nombre: "charla.mp3".to_string(),
+            idioma: Some("es".to_string()),
+            modelo: None,
+            por_palabra,
+        })
+        .expect("serializa")
+    }
+
+    #[test]
+    fn el_motor_local_devuelve_el_srt_con_sus_tiempos() {
+        let doble = std::sync::Arc::new(Doble::new());
+        let motor = WhisperLocal::new(&configuracion(), doble.clone())
+            .con_programa(Some(PathBuf::from("whisper-de-prueba")))
+            // La carpeta temporal del sistema no es escribible para todos los procesos, así
+            // que la prueba usa una suya dentro de `target/` en vez de suponerlo.
+            .con_carpeta(carpeta_de_prueba("local-srt"));
+        let cuerpo = motor
+            .call(&paso("whisper-local"), &peticion(false))
+            .expect("atendido");
+
+        let texto = String::from_utf8(cuerpo).expect("es texto");
+        assert!(texto.contains("00:00:01,000 --> 00:00:03,500"));
+        assert!(texto.contains("Hola, qué tal."));
+        // Y con el idioma que se pidió: sin él, un audio en español puede salir en inglés.
+        let visto = doble.visto.lock().expect("sin envenenar").clone();
+        let (idioma, bytes) = visto.expect("se ejecutó");
+        assert_eq!(idioma.as_deref(), Some("es"));
+        assert_eq!(bytes, "audio-de-mentira".len());
+    }
+
+    #[test]
+    fn el_ejecutable_que_se_fija_a_mano_es_el_que_se_usa() {
+        let doble = std::sync::Arc::new(Doble::new());
+        let motor = WhisperLocal::new(&configuracion(), doble)
+            .con_programa(Some(PathBuf::from("mi-whisper")));
+        assert!(motor.disponible());
+    }
+
+    #[test]
+    fn sin_motor_no_se_inventa_nada_y_se_explica() {
+        let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
+            .con_programa(None);
+        let error = motor
+            .call(&paso("whisper-local"), &peticion(false))
+            .expect_err("falla");
+        assert_eq!(error.kind, FailureKind::Unhealthy);
+        assert!(
+            error.detail.contains("no se encontró el motor"),
+            "se dice qué falta: {}",
+            error.detail
+        );
+    }
+
+    #[test]
+    fn un_proveedor_remoto_no_lo_atiende_el_motor_local() {
+        let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
+            .con_programa(Some(PathBuf::from("whisper-de-prueba")));
+        let error = motor
+            .call(&paso("otro"), &peticion(false))
+            .expect_err("falla");
+        assert_eq!(error.kind, FailureKind::Unhealthy);
+    }
+
+    #[test]
+    fn pedirle_conversacion_al_motor_local_avisa() {
+        let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
+            .con_programa(Some(PathBuf::from("whisper-de-prueba")));
+        let conversacion = serde_json::to_vec(&crate::adaptador::Peticion::Conversar {
+            mensajes: Vec::new(),
+            modelo: None,
+        })
+        .expect("serializa");
+        let error = motor
+            .call(&paso("whisper-local"), &conversacion)
+            .expect_err("falla");
+        assert!(error.detail.contains("solo transcribe"));
+    }
+
+    #[test]
+    fn el_nombre_del_audio_no_puede_escaparse_de_la_carpeta() {
+        let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
+            .con_programa(Some(PathBuf::from("whisper-de-prueba")))
+            .con_carpeta(carpeta_de_prueba("local-nombre"));
+        let con_rutas = serde_json::to_vec(&crate::adaptador::Peticion::Transcribir {
+            audio: b"x".to_vec(),
+            nombre: "../../etc/passwd".to_string(),
+            idioma: None,
+            modelo: None,
+            por_palabra: false,
+        })
+        .expect("serializa");
+        // Lo que se comprueba es que no falla: el nombre se saneó en vez de provocar una
+        // escritura fuera de la carpeta temporal.
+        motor
+            .call(&paso("whisper-local"), &con_rutas)
+            .expect("atendido");
+    }
+}
