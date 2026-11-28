@@ -181,6 +181,8 @@ settings-whisper-browse = Pārlūkot...
 settings-whisper-help = Dzinējs nav iekļauts. Instalē whisper.cpp no savas distribūcijas pakotnes vai tā laidienu lapas, un izvēlies izpildāmo failu šeit.
 settings-models = GGML modeļi
 settings-model-download = Lejupielādēt
+# «Kešatmiņa» contrastado con el glosario letón de WordPress —que traduce «Opcode cache» como
+# «Opkoda kešatmiņa»— y con opentran. No es un calco inventado: es la forma que usa el software.
 settings-model-cached = Kešatmiņā
 settings-model-downloading = Lejupielādē...
 

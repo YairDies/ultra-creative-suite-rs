@@ -181,6 +181,9 @@ settings-whisper-browse = Naršyti...
 settings-whisper-help = Variklis neįtrauktas. Įdiek whisper.cpp iš savo distribucijos paketo arba jo leidimų puslapio, ir pasirink vykdomąjį failą čia.
 settings-models = GGML modeliai
 settings-model-download = Atsisiųsti
+# «Podėlis» contrastado con el Wikcionario (en-lt de Matthias Buchmeier), que da «podėlis {m},
+# talpykla {f}» para la acepción informática. Aquí va en locativo —«podėlyje», en la caché—, que
+# es el caso que pide la frase.
 settings-model-cached = Podėlyje
 settings-model-downloading = Atsiunčiama...
 

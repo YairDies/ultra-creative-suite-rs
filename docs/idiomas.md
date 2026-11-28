@@ -250,6 +250,12 @@ Los dos marcadores —`{ $path }` y `{ $percent }`— se comprobaron **uno a uno
 tanda**, no por muestra: el del porcentaje importa especialmente, porque el texto del avance se
 anuncia y un hueco a la vista se oiría.
 
+Dos palabras quedaron sin fuente la primera vez y se contrastaron después: **letón**
+«kešatmiņa» —el glosario letón de WordPress traduce «Opcode cache» como «Opkoda kešatmiņa»— y
+**lituano** «podėlis» —el Wikcionario da «podėlis {m}, talpykla {f}» para la acepción
+informática—. Las dos eran correctas, y la fuente queda anotada en el comentario de su `.ftl`
+para que nadie tenga que volver a dudarlo.
+
 Una de ellas, `settings-ffmpeg-installed`, **lleva un valor dentro** —la ruta donde quedó
 instalada la herramienta—, así que está declarada en `NECESITAN_ARGUMENTOS`, la lista de
 mensajes que no se pueden pedir sin argumento. Si se pidiera así, el lector de pantalla
