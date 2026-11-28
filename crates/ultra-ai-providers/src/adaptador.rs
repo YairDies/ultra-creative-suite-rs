@@ -471,6 +471,15 @@ impl Backend for AdaptadorOpenAi {
                 detail: recortar(&respuesta.cuerpo),
             });
         }
+        // Se distingue del resto porque no se arregla reintentando: la clave no va a
+        // aparecer sola. La cadena sí pasa al siguiente, que puede tener otra.
+        if respuesta.estado == 401 || respuesta.estado == 403 {
+            return Err(BackendError {
+                provider: paso.provider.to_string(),
+                kind: FailureKind::Authentication,
+                detail: recortar(&respuesta.cuerpo),
+            });
+        }
         if respuesta.estado >= 500 {
             return Err(BackendError {
                 provider: paso.provider.to_string(),
@@ -798,6 +807,30 @@ mod pruebas {
             .call(&paso("groq"), &conversacion())
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::RateLimited);
+    }
+
+    #[test]
+    fn una_clave_rechazada_se_clasifica_como_autenticacion() {
+        // No se arregla reintentando, así que no puede pasar por un fallo de red ni de
+        // servidor: quien lea el error tiene que poder decir «revisa la clave».
+        let doble = Arc::new(Doble::new(401, "{\"error\":\"clave inválida\"}"));
+        let cfg = configuracion("groq", "https://api.groq.com/openai/v1", &[]);
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble);
+        let error = adaptador
+            .call(&paso("groq"), &conversacion())
+            .expect_err("falla");
+        assert_eq!(error.kind, FailureKind::Authentication);
+    }
+
+    #[test]
+    fn un_403_tambien_es_autenticacion() {
+        let doble = Arc::new(Doble::new(403, "prohibido"));
+        let cfg = configuracion("mistral", "https://api.mistral.ai/v1", &[]);
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble);
+        let error = adaptador
+            .call(&paso("mistral"), &conversacion())
+            .expect_err("falla");
+        assert_eq!(error.kind, FailureKind::Authentication);
     }
 
     #[test]

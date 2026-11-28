@@ -62,6 +62,62 @@ mirarlo de vez en cuando.
   marcas por palabra no vienen hechas: habría que implementar el alineado. Es otro proyecto, no
   una dependencia.
 
+## Las marcas por palabra: quién las da, y cómo se sabe
+
+La capacidad `speech-to-text+word` —subtítulos con tiempos **por palabra**, no por línea—
+solo la puede servir quien de verdad devuelva ese dato. Pedirlo no es tenerlo: cada proveedor
+decide si lo devuelve, y un `.srt` sin tiempos por palabra es un subtítulo que no sirve para
+lo que se le pide. Por eso esto **se mide**, no se supone.
+
+El arnés está en `crates/ultra-ai-providers/tests/marcas_por_palabra.rs`, marcado
+`#[ignore]` porque sale a internet y gasta cuota: una prueba que necesita una clave ajena y
+una red libre no es una prueba, es una lotería. Se ejecuta a mano:
+
+`@text
+cargo test -p ultra-ai-providers --test marcas_por_palabra -- --ignored --nocapture
+`@
+
+Hace la llamada real con el adaptador de verdad —no con una petición escrita a mano—, así que
+mide lo que el programa hará y no una idea de lo que hace. El audio se toma de
+`ULTRA_AI_AUDIO_PRUEBA` o del fragmento con el que se verificó, y es voz real: un tono
+sintético puede transcribirse como nada y falsear el resultado.
+
+### Lo que se sabe de cada uno
+
+| Proveedor | Cómo devuelve las palabras | Estado |
+|---|---|---|
+| **Groq** | `verbose_json` **y** `timestamp_granularities[]=word`; con `response_format=json` el campo `words` no aparece | Documentado por Groq |
+| **OpenAI** | `verbose_json` **y** `timestamp_granularities=["word"]`, **fijando `whisper-1`**: es el único modelo que acepta granularidades | Documentado por OpenAI |
+| **Mistral** | Se desconoce si devuelve `words` con `start`/`end` | **Sin medir** |
+| **Whisper local** | **No las da**: el `.srt` lleva un principio y un final **por línea** | Medido: es su formato |
+
+Dos consecuencias que no se dejan implícitas:
+
+* **El local queda fuera de la cadena `+word`** salvo que se cambie el formato de salida.
+  No es un defecto del motor: el `.srt` es el formato correcto para un subtítulo, y
+  precisamente por eso no lleva más tiempos de los que un reproductor necesita. Para entrar
+  habría que pedirle al motor `--output_format json` y leer su campo `tokens`, que sí trae
+  tiempos por token; eso es un cambio de formato, no de motor, y va anotado en
+  `ultra_ai_providers::local`;
+* **Mistral no entra hasta que se mida.** Su documentación no lo aclara, y darlo por bueno
+  por parecido con OpenAI es exactamente el fallo silencioso que esto existe para evitar: la
+  cadena `+word` se llenaría de un proveedor que devuelve segmentos, y el subtítulo saldría
+  sin marcas por palabra sin que nadie supiera por qué.
+
+### Estado de la medición
+
+**Pendiente. No ejecutada todavía.**
+
+La última vez que se intentó, `GROQ_API_KEY`, `MISTRAL_API_KEY` y `TOKENHARBOR_API_KEY`
+**no estaban en el entorno**: el arnés lo dice («ausente: no se mide») y no falla, que es el
+comportamiento correcto. En ese mismo entorno sí había un `OPENAI_BASE_URL` apuntando a un
+servicio compatible de terceros, que respondió **401** sin clave.
+
+Cuando se ejecute, el resultado se escribe **aquí y en el registro de proveedores**, con la
+fecha. Si Mistral no devuelve `words`, queda fuera de la cadena `+word` y se dice; si
+resulta que la cadena `+word` se queda con un solo proveedor, también se dice, porque una
+capacidad que solo puede atender uno no es una capacidad de respaldo.
+
 ## Qué haría falta para pasar a un motor enlazado (Opción D)
 
 1. **Decidir que se acepta compilar C y C++**, y escribirlo: hoy la decisión contraria está

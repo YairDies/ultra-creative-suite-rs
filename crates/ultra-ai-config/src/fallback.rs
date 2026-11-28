@@ -23,6 +23,13 @@ pub enum FailureKind {
     Unhealthy,
     /// Respondió 429.
     RateLimited,
+    /// La clave no vale: respondió 401 o 403.
+    ///
+    /// Es distinto de los demás porque **no se arregla reintentando**: la clave seguirá sin
+    /// valer dentro de un segundo. Conmuta por defecto, y por un motivo concreto: en una
+    /// cadena de varios proveedores lo normal es que a uno solo le falte la clave, y los
+    /// demás sí puedan atender.
+    Authentication,
 }
 
 /// Qué fallos hacen pasar al siguiente de la cadena.
@@ -44,6 +51,9 @@ pub struct FailureSet {
     pub unhealthy: bool,
     /// 429. Apagado por defecto; ver la nota del tipo.
     pub rate_limited: bool,
+    /// 401 o 403. Encendido por defecto: a un proveedor le puede faltar la clave y a los
+    /// demás no.
+    pub authentication: bool,
 }
 
 impl Default for FailureSet {
@@ -54,6 +64,7 @@ impl Default for FailureSet {
             timeout: true,
             unhealthy: true,
             rate_limited: false,
+            authentication: true,
         }
     }
 }
@@ -68,6 +79,7 @@ impl FailureSet {
             timeout: false,
             unhealthy: false,
             rate_limited: false,
+            authentication: false,
         }
     }
 
@@ -80,6 +92,7 @@ impl FailureSet {
             FailureKind::Timeout => self.timeout,
             FailureKind::Unhealthy => self.unhealthy,
             FailureKind::RateLimited => self.rate_limited,
+            FailureKind::Authentication => self.authentication,
         }
     }
 }
@@ -148,6 +161,8 @@ mod pruebas {
     fn el_limite_de_cuota_no_conmuta_salvo_que_se_pida() {
         let por_defecto = FailureSet::default();
         assert!(!por_defecto.switches_on(FailureKind::RateLimited));
+        // Una clave que no vale sí conmuta: a un proveedor le puede faltar y a los demás no.
+        assert!(por_defecto.switches_on(FailureKind::Authentication));
 
         let explicito = FailureSet {
             rate_limited: true,
