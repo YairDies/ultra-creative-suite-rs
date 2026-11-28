@@ -1,0 +1,36 @@
+[package]
+name = "ultra-tools"
+description = "Herramientas locales de la suite: descarga e instalación de FFmpeg, con Rust puro."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror = "2.0.17"
+
+# Descarga. Se usa el TLS del sistema (`native-tls`) por la misma razón que en el resto del
+# proyecto: el proveedor de `rustls` compila C, y aquí eso está descartado a propósito.
+reqwest = { version = "0.13.5", default-features = false, features = [
+    "blocking",
+    "native-tls",
+] }
+
+# Descompresión del ZIP de Windows, en Rust puro.
+#
+# `default-features = false` **no es un detalle**: las features por defecto de `zip`
+# incluyen `bzip2`, `zstd`, `xz` y `deflate64`, que envuelven bibliotecas de C. Con
+# `deflate` se usa el descompresor de `flate2`, que por defecto es `miniz_oxide` —Rust
+# puro—, y no entra ni un compilador de C en el árbol.
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[target.'cfg(unix)'.dependencies]
+# Descompresión del `.tar.xz` de Linux, también en Rust puro. Se separan por plataforma
+# porque en Windows no hacen falta y no hay motivo para arrastrarlas.
+tar = "0.4"
+lzma-rs = "0.3"
+
+[lints]
+workspace = true
