@@ -236,6 +236,21 @@ Lo que sí es deuda cerrada: `de`, `fr` e `it` rehicieron sus cuatro mensajes co
 y el plural se completó con sus formas propias en `ru`, `pl`, `uk`, `cs`, `sk`, `be`, `hr`, `bs`,
 `lt`, `ga`, `gd`, `sl`, `lv` y `mt`. El detalle de cada lengua está en la cabecera de su `.ftl`.
 
+### La ventana de componentes locales
+
+La pestaña «Componentes locales» trae **17 claves nuevas**, con prefijo `settings-local-`,
+`settings-ffmpeg-`, `settings-whisper-` y `settings-model-`.
+
+Estado: **inglés y español traducidos**; los otros 72 idiomas llevan el texto en inglés como
+marcador, puesto a propósito para que la prueba de paridad pase —exige que todos los idiomas
+tengan las mismas claves— y para que nadie vea un hueco vacío mientras tanto. **Pendientes de
+traducir**, como se hizo con las anteriores: por tandas, sin tocar una línea de código.
+
+Una de ellas, `settings-ffmpeg-installed`, **lleva un valor dentro** —la ruta donde quedó
+instalada la herramienta—, así que está declarada en `NECESITAN_ARGUMENTOS`, la lista de
+mensajes que no se pueden pedir sin argumento. Si se pidiera así, el lector de pantalla
+anunciaría el hueco a la vista.
+
 ### Estado final
 
 **74 idiomas traducidos de los 76 de la lista**, y ninguno a medias: las 88 claves del inglés, en su

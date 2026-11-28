@@ -171,3 +171,22 @@ settings-saved = Configuración guardada.
 settings-provider-saved = Proveedor guardado.
 settings-provider-removed = Proveedor quitado.
 settings-done = Hecho.
+# ── Componentes locales ────────────────────
+settings-local-components = Componentes locales
+settings-local-intro = Todo lo de esta página se descarga en tu propia carpeta. No se instala nada en el sistema.
+settings-ffmpeg = FFmpeg
+settings-ffmpeg-needed = FFmpeg hace falta para procesar audio y vídeo. Sin él, la aplicación no puede transcribir archivos de vídeo.
+settings-ffmpeg-install = Verificar o instalar FFmpeg
+settings-ffmpeg-installed = Instalado en { $path }
+settings-ffmpeg-missing = No encontrado
+settings-ffmpeg-downloading = Descargando...
+settings-ffmpeg-unpacking = Descomprimiendo...
+settings-whisper-engine = Motor de Whisper
+settings-whisper-path = Ruta al ejecutable
+settings-whisper-browse = Examinar...
+settings-whisper-help = El motor no viene incluido. Instala whisper.cpp desde el paquete de tu distribución o desde su página de versiones, y elige aquí el ejecutable.
+settings-models = Modelos GGML
+settings-model-download = Descargar
+settings-model-cached = En caché
+settings-model-downloading = Descargando...
+

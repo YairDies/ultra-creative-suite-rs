@@ -158,3 +158,22 @@ settings-saved = सेटिंग्स सांबाळ्ळ्यो.
 settings-provider-saved = पुरवपी सांबाळ्ळो.
 settings-provider-removed = पुरवपी काडलो.
 settings-done = जालें.
+# ── Componentes locales ────────────────────
+settings-local-components = Local components
+settings-local-intro = Everything on this page is downloaded to your own folder. Nothing is installed system-wide.
+settings-ffmpeg = FFmpeg
+settings-ffmpeg-needed = FFmpeg is needed to process audio and video. Without it, the application cannot transcribe video files.
+settings-ffmpeg-install = Check or install FFmpeg
+settings-ffmpeg-installed = Installed at { $path }
+settings-ffmpeg-missing = Not found
+settings-ffmpeg-downloading = Downloading...
+settings-ffmpeg-unpacking = Unpacking...
+settings-whisper-engine = Whisper engine
+settings-whisper-path = Path to the executable
+settings-whisper-browse = Browse...
+settings-whisper-help = The engine is not included. Install whisper.cpp from your distribution's package or from its releases page, then choose the executable here.
+settings-models = GGML models
+settings-model-download = Download
+settings-model-cached = In cache
+settings-model-downloading = Downloading...
+

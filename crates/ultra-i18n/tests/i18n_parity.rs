@@ -215,6 +215,9 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "status-transcription-failed",
     "support-intro",
     "settings-unavailable",
+    // La ruta donde quedó instalada una herramienta: se anuncia, así que lleva el valor
+    // dentro y no se puede pedir sin argumento.
+    "settings-ffmpeg-installed",
 ];
 
 #[test]

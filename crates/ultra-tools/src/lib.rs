@@ -21,4 +21,5 @@
 //! ni se instala nada en el sistema**: las herramientas van a la carpeta de datos del usuario y
 //! se invocan por su ruta absoluta, que es lo que permite instalarlas sin ser administrador.
 pub mod ffmpeg;
+pub mod modelos;
 pub mod ubicacion;
