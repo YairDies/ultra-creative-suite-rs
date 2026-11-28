@@ -238,13 +238,17 @@ y el plural se completó con sus formas propias en `ru`, `pl`, `uk`, `cs`, `sk`,
 
 ### La ventana de componentes locales
 
-La pestaña «Componentes locales» trae **17 claves nuevas**, con prefijo `settings-local-`,
+La pestaña «Componentes locales» trae **18 claves nuevas**, con prefijo `settings-local-`,
 `settings-ffmpeg-`, `settings-whisper-` y `settings-model-`.
 
-Estado: **inglés y español traducidos**; los otros 72 idiomas llevan el texto en inglés como
-marcador, puesto a propósito para que la prueba de paridad pase —exige que todos los idiomas
-tengan las mismas claves— y para que nadie vea un hueco vacío mientras tanto. **Pendientes de
-traducir**, como se hizo con las anteriores: por tandas, sin tocar una línea de código.
+**Estado: traducidas en los 74 idiomas.** Se hicieron en seis tandas —de diez idiomas cada una,
+y los dos últimos en la séptima— como las anteriores: sin tocar una línea de código, solo los
+ficheros `.ftl`. Mientras una tanda estaba a medias, los idiomas que aún no la tenían llevaban
+el inglés como marcador, para que la prueba de paridad pasara y nadie viera un hueco vacío.
+
+Los dos marcadores —`{ $path }` y `{ $percent }`— se comprobaron **uno a uno en cada
+tanda**, no por muestra: el del porcentaje importa especialmente, porque el texto del avance se
+anuncia y un hueco a la vista se oiría.
 
 Una de ellas, `settings-ffmpeg-installed`, **lleva un valor dentro** —la ruta donde quedó
 instalada la herramienta—, así que está declarada en `NECESITAN_ARGUMENTOS`, la lista de
