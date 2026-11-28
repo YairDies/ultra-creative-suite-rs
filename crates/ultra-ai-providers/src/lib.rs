@@ -16,6 +16,8 @@
 //! `TODO(proveedores)` aimux-core  -> LanguageModel y SpeechModel, y su RouterModel
 //!                                   para el caso multimodal (voz y texto juntos).
 //! ```
+pub mod adaptador;
+
 use ultra_ai_config::{Provider, ProviderId, ProviderLocation, SuiteConfig};
 use ultra_ai_router::{Backend, BackendError, BackendResult};
 use ultra_ai_secrets::resolve;
