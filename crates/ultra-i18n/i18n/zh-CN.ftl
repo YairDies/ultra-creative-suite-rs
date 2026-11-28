@@ -9,6 +9,7 @@ app-description = 一款无障碍字幕编辑器，结合本地 Whisper 自动�
 status-ready = 就绪。
 status-loaded = 已加载：{ $file }
 status-mark-start = 已在 { $time } 标记开始。
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = 已在 { $time } 标记结束。
 status-transcribing = 正在用 Whisper 转录——文件较长时可能需要一些时间……
 status-transcription-failed = 转录失败：{ $error }

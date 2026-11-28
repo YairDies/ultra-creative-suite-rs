@@ -9,6 +9,7 @@ app-description = Kihariri cha manukuu kinachopatikana, kinachounganisha unukuzi
 status-ready = Tayari.
 status-loaded = Imepakiwa: { $file }
 status-mark-start = Mwanzo umewekwa alama saa { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Mwisho umewekwa alama saa { $time }.
 status-transcribing = Inanukuliwa kwa Whisper — kwa faili ndefu hii inaweza kuchukua muda…
 status-transcription-failed = Unukuzi umeshindikana: { $error }

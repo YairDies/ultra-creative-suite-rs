@@ -11,6 +11,7 @@ app-description = Մատչելի ենթագրերի խմբագրիչ, որը մ�
 status-ready = Պատրաստ է։
 status-loaded = Բեռնված է՝ { $file }
 status-mark-start = Սկիզբը նշված է { $time }-ին։
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Վերջը նշված է { $time }-ին։
 status-transcribing = Whisper-ով արտագրվում է — երկար ֆայլերի դեպքում կարող է ժամանակ պահանջվել…
 status-transcription-failed = Արտագրումը ձախողվեց՝ { $error }

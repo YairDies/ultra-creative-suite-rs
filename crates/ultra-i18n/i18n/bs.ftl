@@ -11,6 +11,7 @@ app-description = Dostupan uređivač titlova koji spaja automatsku transkripcij
 status-ready = Spremno.
 status-loaded = Učitano: { $file }
 status-mark-start = Početak označen u { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Kraj označen u { $time }.
 status-transcribing = Transkripcija Whisperom u toku — kod dugih datoteka može potrajati…
 status-transcription-failed = Transkripcija nije uspjela: { $error }

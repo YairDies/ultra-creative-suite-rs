@@ -9,6 +9,7 @@ app-description = 'n Toeganklike onderskrifredigeerder wat outomatiese transkrip
 status-ready = Gereed.
 status-loaded = Gelaai: { $file }
 status-mark-start = Begin gemerk by { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Einde gemerk by { $time }.
 status-transcribing = Whisper transkribeer — by lang lêers kan dit 'n ruk duur…
 status-transcription-failed = Transkripsie het misluk: { $error }

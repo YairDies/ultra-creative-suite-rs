@@ -12,6 +12,7 @@ app-description = Prieinamas subtitrų redaktorius, jungiantis automatinį perra
 status-ready = Paruošta.
 status-loaded = Įkelta: { $file }
 status-mark-start = Pradžia pažymėta { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Pabaiga pažymėta { $time }.
 status-transcribing = Vyksta perrašymas su Whisper — ilguose failuose tai gali užtrukti…
 status-transcription-failed = Perrašymas nepavyko: { $error }

@@ -50,6 +50,8 @@ pub fn parse(input: &str) -> Vec<CaptionEntry> {
                 start,
                 end,
                 text: String::new(),
+                // Un .srt no lleva marcas por palabra: son las que el formato no tiene.
+                words: Vec::new(),
             });
             continue;
         }

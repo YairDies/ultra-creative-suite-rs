@@ -10,6 +10,7 @@ app-description = এখন সুলভ উপশিৰোনাম সম্�
 status-ready = প্ৰস্তুত।
 status-loaded = লোড হৈছে: { $file }
 status-mark-start = { $time } ত আৰম্ভণি চিহ্নিত কৰা হৈছে।
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } ত সমাপ্তি চিহ্নিত কৰা হৈছে।
 status-transcribing = Whisper ৰ সৈতে ট্ৰেন্সক্ৰাইব কৰি আছে — দীঘল ফাইলত সময় লাগিব পাৰে…
 status-transcription-failed = ট্ৰেন্সক্ৰিপশন ব্যৰ্থ: { $error }

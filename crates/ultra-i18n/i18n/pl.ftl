@@ -11,6 +11,7 @@ app-description = Dostępny edytor napisów, który łączy automatyczną transk
 status-ready = Gotowe.
 status-loaded = Wczytano: { $file }
 status-mark-start = Początek oznaczony o { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Koniec oznaczony o { $time }.
 status-transcribing = Trwa transkrypcja Whisperem — przy długich plikach może to potrwać…
 status-transcription-failed = Transkrypcja nie powiodła się: { $error }

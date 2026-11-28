@@ -11,6 +11,7 @@ app-description = An accessible subtitle/caption editor, combining local Whisper
 status-ready = Ready.
 status-loaded = Loaded: { $file }
 status-mark-start = Start marked at { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = End marked at { $time }.
 status-transcribing = Transcribing with Whisper — this can take a while for longer files...
 status-transcription-failed = Transcription failed: { $error }

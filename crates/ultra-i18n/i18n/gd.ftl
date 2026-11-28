@@ -14,6 +14,7 @@ app-description = Deasaiche fo-thiotalan ruigsinneach a tha a' càradh tar-sgrì
 status-ready = Deiseil.
 status-loaded = Luchdaichte: { $file }
 status-mark-start = Tòiseachadh air a chomharrachadh aig { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Deireadh air a chomharrachadh aig { $time }.
 status-transcribing = Tar-sgrìobhadh le Whisper — airson faidhlichean fada faodaidh seo ùine a ghabhail…
 status-transcription-failed = Dh'fhàillig an tar-sgrìobhadh: { $error }

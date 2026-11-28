@@ -338,3 +338,32 @@ fn la_cuenta_copiada_es_la_misma_sin_guiones() {
         "el número que se copia no es solo dígitos"
     );
 }
+#[test]
+fn el_corte_se_ajusta_a_la_palabra_cuando_las_hay() {
+    // Es la mejora que justifica pedir +word: el corte cae entre palabras y no a mitad de
+    // una sílaba.
+    use std::time::Duration;
+    use ultra_core::{CaptionEntry, CaptionWord};
+
+    let mut doc = Document::new(Language::EN);
+    let linea = CaptionEntry::new(
+        Duration::from_millis(0),
+        Duration::from_millis(2000),
+        "hola qué tal",
+    )
+    .con_palabras(vec![
+        CaptionWord::new(Duration::from_millis(0), Duration::from_millis(400), "hola"),
+        CaptionWord::new(
+            Duration::from_millis(500),
+            Duration::from_millis(900),
+            "qué",
+        ),
+    ]);
+    doc.adopt_transcription(vec![linea]);
+    doc.select(Some(0));
+
+    // 600 ms cae dentro de «qué» (500-900): el inicio se va a 500, no se queda en 600.
+    doc.mark(Edge::Start, Duration::from_millis(600));
+    let captions = doc.captions();
+    assert_eq!(captions[0].start, Duration::from_millis(500));
+}

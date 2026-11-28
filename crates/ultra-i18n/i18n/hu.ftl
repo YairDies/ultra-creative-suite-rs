@@ -11,6 +11,7 @@ app-description = Akadálymentes felirat-szerkesztő, amely a helyi Whisperrel v
 status-ready = Kész.
 status-loaded = Betöltve: { $file }
 status-mark-start = Kezdet megjelölve: { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Vége megjelölve: { $time }.
 status-transcribing = Átírás Whisperrel — hosszú fájloknál ez eltarthat egy ideig…
 status-transcription-failed = Az átírás nem sikerült: { $error }

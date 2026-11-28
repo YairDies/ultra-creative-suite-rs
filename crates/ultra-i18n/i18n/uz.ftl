@@ -10,6 +10,7 @@ app-description = Kirish mumkin bo'lgan subtitr muharriri: mahalliy Whisper bila
 status-ready = Tayyor.
 status-loaded = Yuklandi: { $file }
 status-mark-start = Boshlanish { $time } da belgilandi.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Oxir { $time } da belgilandi.
 status-transcribing = Whisper bilan transkripsiya qilinmoqda — uzun fayllarda vaqt olishi mumkin…
 status-transcription-failed = Transkripsiya muvaffaqiyatsiz bo'ldi: { $error }

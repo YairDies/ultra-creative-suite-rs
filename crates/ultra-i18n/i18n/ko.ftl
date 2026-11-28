@@ -10,6 +10,7 @@ app-description = 접근성 있는 자막 편집기입니다. 로컬 Whisper로 
 status-ready = 준비됨.
 status-loaded = 불러옴: { $file }
 status-mark-start = { $time }에 시작을 표시했습니다.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time }에 끝을 표시했습니다.
 status-transcribing = Whisper로 전사하는 중입니다 — 긴 파일은 시간이 걸릴 수 있습니다…
 status-transcription-failed = 전사 실패: { $error }

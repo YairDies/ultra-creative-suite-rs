@@ -9,6 +9,7 @@ app-description = En tilgængelig undertekstredigering, der kombinerer automatis
 status-ready = Klar.
 status-loaded = Indlæst: { $file }
 status-mark-start = Start markeret ved { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Slut markeret ved { $time }.
 status-transcribing = Whisper transskriberer — ved lange filer kan det tage et stykke tid…
 status-transcription-failed = Transskription mislykkedes: { $error }

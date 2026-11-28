@@ -10,6 +10,7 @@ app-description = Trình biên tập phụ đề dễ tiếp cận, kết hợp 
 status-ready = Sẵn sàng.
 status-loaded = Đã tải: { $file }
 status-mark-start = Đã đánh dấu bắt đầu tại { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Đã đánh dấu kết thúc tại { $time }.
 status-transcribing = Đang phiên âm bằng Whisper — với tệp dài có thể mất một lúc…
 status-transcription-failed = Phiên âm thất bại: { $error }

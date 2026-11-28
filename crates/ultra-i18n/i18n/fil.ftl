@@ -10,6 +10,7 @@ app-description = Isang naa-access na editor ng subtitle na pinagsasama ang awto
 status-ready = Handa na.
 status-loaded = Naikarga: { $file }
 status-mark-start = Minarkahan ang simula sa { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Minarkahan ang wakas sa { $time }.
 status-transcribing = Nagta-transcribe gamit ang Whisper — sa mahahabang file ay maaaring tumagal…
 status-transcription-failed = Nabigo ang transkripsyon: { $error }

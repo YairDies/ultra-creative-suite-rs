@@ -9,6 +9,7 @@ app-description = ተደራሽ የንዑስ ጽሑፍ አርታዒ፤ በአካ�
 status-ready = ዝግጁ።
 status-loaded = ተጭኗል: { $file }
 status-mark-start = መጀመሪያ በ{ $time } ምልክት ተደርጓል።
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = መጨረሻ በ{ $time } ምልክት ተደርጓል።
 status-transcribing = በWhisper እየተገለበጠ ነው — ለረጅም ፋይሎች ጊዜ ሊወስድ ይችላል…
 status-transcription-failed = ግልባጩ አልተሳካም: { $error }

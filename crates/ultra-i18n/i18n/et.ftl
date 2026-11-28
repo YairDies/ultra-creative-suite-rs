@@ -11,6 +11,7 @@ app-description = Juurdepääsetav subtiitrite redaktor, mis ühendab automaatse
 status-ready = Valmis.
 status-loaded = Laaditud: { $file }
 status-mark-start = Algus märgitud kohas { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Lõpp märgitud kohas { $time }.
 status-transcribing = Whisper transkribeerib — pikkade failide puhul võib see aega võtta…
 status-transcription-failed = Transkribeerimine ebaõnnestus: { $error }

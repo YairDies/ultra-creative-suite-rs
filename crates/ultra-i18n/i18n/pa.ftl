@@ -10,6 +10,7 @@ app-description = ਇੱਕ ਪਹੁੰਚਯੋਗ ਸਬਟਾਈਟਲ ਸ�
 status-ready = ਤਿਆਰ।
 status-loaded = ਲੋਡ ਹੋਇਆ: { $file }
 status-mark-start = { $time } 'ਤੇ ਸ਼ੁਰੂਆਤ ਨਿਸ਼ਾਨਿਤ ਕੀਤੀ।
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } 'ਤੇ ਅੰਤ ਨਿਸ਼ਾਨਿਤ ਕੀਤਾ।
 status-transcribing = Whisper ਨਾਲ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਹੋ ਰਿਹਾ ਹੈ — ਲੰਮੀਆਂ ਫਾਈਲਾਂ ਵਿੱਚ ਸਮਾਂ ਲੱਗ ਸਕਦਾ ਹੈ…
 status-transcription-failed = ਟ੍ਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਸਫਲ: { $error }

@@ -11,6 +11,7 @@ app-description = Əlçatan altyazı redaktoru: yerli Whisper ilə avtomatik tra
 status-ready = Hazır.
 status-loaded = Yükləndi: { $file }
 status-mark-start = Başlanğıc { $time } vaxtında işarələndi.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Son { $time } vaxtında işarələndi.
 status-transcribing = Whisper ilə transkripsiya olunur — uzun fayllarda bu bir az çəkə bilər…
 status-transcription-failed = Transkripsiya alınmadı: { $error }

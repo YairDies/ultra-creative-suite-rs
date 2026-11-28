@@ -10,6 +10,7 @@ app-description = அணுகக்கூடிய வசன வரி தொ�
 status-ready = தயார்.
 status-loaded = ஏற்றப்பட்டது: { $file }
 status-mark-start = { $time } இல் தொடக்கம் குறிக்கப்பட்டது.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } இல் முடிவு குறிக்கப்பட்டது.
 status-transcribing = Whisper மூலம் படியெடுக்கப்படுகிறது — நீண்ட கோப்புகளில் நேரம் ஆகலாம்…
 status-transcription-failed = படியெடுப்பு தோல்வியடைந்தது: { $error }

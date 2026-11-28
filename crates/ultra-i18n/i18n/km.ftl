@@ -10,6 +10,7 @@ app-description = កម្មវិធីកែសម្រួលចំណង�
 status-ready = រួចរាល់។
 status-loaded = បានផ្ទុក: { $file }
 status-mark-start = ចំណុចចាប់ផ្តើមត្រូវបានសម្គាល់នៅ { $time }។
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = ចំណុចបញ្ចប់ត្រូវបានសម្គាល់នៅ { $time }។
 status-transcribing = កំពុងចម្លងសំឡេងជាមួយ Whisper — សម្រាប់ឯកសារវែងអាចយូរ…
 status-transcription-failed = ការចម្លងសំឡេងបរាជ័យ: { $error }

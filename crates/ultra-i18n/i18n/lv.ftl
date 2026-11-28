@@ -12,6 +12,7 @@ app-description = Pieejams subtitru redaktors, kas apvieno automātisku transkri
 status-ready = Gatavs.
 status-loaded = Ielādēts: { $file }
 status-mark-start = Sākums atzīmēts { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Beigas atzīmētas { $time }.
 status-transcribing = Notiek transkribēšana ar Whisper — garos failos tas var aizņemt laiku…
 status-transcription-failed = Transkribēšana neizdevās: { $error }

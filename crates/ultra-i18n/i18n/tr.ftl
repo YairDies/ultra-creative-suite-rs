@@ -10,6 +10,7 @@ app-description = Erişilebilir bir altyazı düzenleyicisi; yerel Whisper ile o
 status-ready = Hazır.
 status-loaded = Yüklendi: { $file }
 status-mark-start = Başlangıç { $time } olarak işaretlendi.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Bitiş { $time } olarak işaretlendi.
 status-transcribing = Whisper ile deşifre ediliyor — uzun dosyalarda bu biraz sürebilir…
 status-transcription-failed = Deşifre başarısız: { $error }

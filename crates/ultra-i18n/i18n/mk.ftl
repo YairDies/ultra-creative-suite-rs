@@ -10,6 +10,7 @@ app-description = Достапен уредувач на титлови што �
 status-ready = Подготвено.
 status-loaded = Вчитано: { $file }
 status-mark-start = Почетокот е означен во { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Крајот е означен во { $time }.
 status-transcribing = Се препишува со Whisper — кај долгите датотеки може да потрае…
 status-transcription-failed = Препишувањето не успеа: { $error }

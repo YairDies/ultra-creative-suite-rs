@@ -10,6 +10,7 @@ app-description = ସୁଲଭ ସବଟାଇଟଲ ସମ୍ପାଦକ, ଯ�
 status-ready = ପ୍ରସ୍ତୁତ।
 status-loaded = ଲୋଡ ହେଲା: { $file }
 status-mark-start = { $time } ରେ ଆରମ୍ଭ ଚିହ୍ନିତ ହେଲା।
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } ରେ ଶେଷ ଚିହ୍ନିତ ହେଲା।
 status-transcribing = Whisper ସହିତ ଟ୍ରାନ୍ସକ୍ରାଇବ ହେଉଛି — ବଡ଼ ଫାଇଲରେ ସମୟ ଲାଗିପାରେ…
 status-transcription-failed = ଟ୍ରାନ୍ସକ୍ରିପସନ ବିଫଳ ହେଲା: { $error }

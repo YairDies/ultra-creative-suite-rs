@@ -14,6 +14,7 @@ app-description = Editur ta' sottotitli aċċessibbli li jgħaqqad it-traskrizzj
 status-ready = Lest.
 status-loaded = Imtellgħa: { $file }
 status-mark-start = Il-bidu mmarkat fil-{ $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = It-tmiem immarkat fil-{ $time }.
 status-transcribing = Qed isir traskrizzjoni b'Whisper — għal fajls twal dan jista' jieħu ħin…
 status-transcription-failed = It-traskrizzjoni falliet: { $error }

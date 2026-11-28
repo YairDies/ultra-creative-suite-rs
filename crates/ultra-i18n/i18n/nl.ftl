@@ -9,6 +9,7 @@ app-description = Een toegankelijke ondertitelaar die automatische transcriptie 
 status-ready = Gereed.
 status-loaded = Geladen: { $file }
 status-mark-start = Begin gemarkeerd op { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Einde gemarkeerd op { $time }.
 status-transcribing = Whisper transcribeert — bij lange bestanden kan dit even duren…
 status-transcription-failed = Transcriptie mislukt: { $error }

@@ -10,6 +10,7 @@ app-description = प्रवेशयोग्य उपशीर्षक स
 status-ready = तयार.
 status-loaded = लोड झाले: { $file }
 status-mark-start = { $time } वाजता सुरुवात चिन्हांकित केली.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } वाजता शेवट चिन्हांकित केला.
 status-transcribing = Whisper ने लिप्यंतरण सुरू आहे — मोठ्या फाइल्समध्ये वेळ लागू शकतो…
 status-transcription-failed = लिप्यंतरण अयशस्वी: { $error }

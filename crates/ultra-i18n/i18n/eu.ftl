@@ -10,6 +10,7 @@ app-description = Azpititulu editore eskuragarria: Whisper lokalarekin transkrip
 status-ready = Prest.
 status-loaded = Kargatuta: { $file }
 status-mark-start = Hasiera { $time }(e)an markatu da.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Amaiera { $time }(e)an markatu da.
 status-transcribing = Whisper bidez transkribatzen ari da — fitxategi luzeetan denbora har dezake…
 status-transcription-failed = Transkripzioak huts egin du: { $error }

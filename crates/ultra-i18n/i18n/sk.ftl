@@ -11,6 +11,7 @@ app-description = Dostupný editor titulkov, ktorý spája automatický prepis s
 status-ready = Pripravené.
 status-loaded = Načítané: { $file }
 status-mark-start = Začiatok označený v { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Koniec označený v { $time }.
 status-transcribing = Prebieha prepis pomocou Whisper — pri dlhých súboroch to môže chvíľu trvať…
 status-transcription-failed = Prepis zlyhal: { $error }

@@ -11,6 +11,7 @@ app-description = Un editor di sottotitoli accessibile, che unisce la trascrizio
 status-ready = Pronto.
 status-loaded = Caricato: { $file }
 status-mark-start = Inizio contrassegnato a { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Fine contrassegnata a { $time }.
 status-transcribing = Whisper sta trascrivendo — con i file lunghi può richiedere tempo…
 status-transcription-failed = Trascrizione non riuscita: { $error }

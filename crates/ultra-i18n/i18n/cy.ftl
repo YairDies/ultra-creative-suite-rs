@@ -16,6 +16,7 @@ app-description = Golygydd is-deitlau hygyrch sy'n cyfuno trawsgrifio awtomatig 
 status-ready = Barod.
 status-loaded = Wedi llwytho: { $file }
 status-mark-start = Dechrau wedi'i nodi am { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Diwedd wedi'i nodi am { $time }.
 status-transcribing = Wrthi'n trawsgrifio â Whisper — gall gymryd amser ar ffeiliau hir…
 status-transcription-failed = Methodd y trawsgrifio: { $error }

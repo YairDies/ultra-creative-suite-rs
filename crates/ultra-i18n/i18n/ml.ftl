@@ -10,6 +10,7 @@ app-description = സ്ഥാനിക Whisper ഉപയോഗിച്ചു�
 status-ready = തയ്യാർ.
 status-loaded = ലോഡ് ചെയ്തു: { $file }
 status-mark-start = { $time } ന് തുടക്കം അടയാളപ്പെടുത്തി.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } ന് അവസാനം അടയാളപ്പെടുത്തി.
 status-transcribing = Whisper ഉപയോഗിച്ച് ട്രാൻസ്ക്രൈബ് ചെയ്യുന്നു — വലിയ ഫയലുകളിൽ സമയമെടുത്തേക്കാം…
 status-transcription-failed = ട്രാൻസ്ക്രിപ്ഷൻ പരാജയപ്പെട്ടു: { $error }

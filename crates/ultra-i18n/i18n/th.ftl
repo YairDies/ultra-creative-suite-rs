@@ -10,6 +10,7 @@ app-description = โปรแกรมแก้ไขคำบรรยาย�
 status-ready = พร้อม
 status-loaded = โหลดแล้ว: { $file }
 status-mark-start = ทำเครื่องหมายจุดเริ่มต้นที่ { $time }
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = ทำเครื่องหมายจุดสิ้นสุดที่ { $time }
 status-transcribing = กำลังถอดเสียงด้วย Whisper — ไฟล์ยาวอาจใช้เวลาสักครู่…
 status-transcription-failed = ถอดเสียงไม่สำเร็จ: { $error }

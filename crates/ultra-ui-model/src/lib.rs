@@ -346,15 +346,30 @@ impl Document {
             return;
         };
 
+        // Si la línea trae marcas por palabra, el corte se ajusta al borde de la palabra en
+        // vez de quedar a mitad de una sílaba. Es la mejora que justifica pedir la capacidad
+        // `+word` al servicio; sin palabras, se deja el tiempo que pidió el usuario.
+        let ajustado = self.captions[index]
+            .palabra_mas_cercana(at)
+            .map(|palabra| match edge {
+                Edge::Start => palabra.start,
+                Edge::End => palabra.end,
+            });
+        let efectivo = ajustado.unwrap_or(at);
+
         match edge {
-            Edge::Start => self.captions[index].start = at,
-            Edge::End => self.captions[index].end = at,
+            Edge::Start => self.captions[index].start = efectivo,
+            Edge::End => self.captions[index].end = efectivo,
         }
 
-        let time = ultra_core::format_timestamp(at);
-        let id = match edge {
-            Edge::Start => "status-mark-start",
-            Edge::End => "status-mark-end",
+        let time = ultra_core::format_timestamp(efectivo);
+        // El mensaje cambia según si el corte se movió: decir «inicio marcado» cuando la hora
+        // no es la que se pidió sería mentir a quien escucha, y no anunciarlo dejaría al usuario
+        // sin saber que su corte se fue a otro sitio.
+        let id = match (edge, ajustado.is_some()) {
+            (Edge::Start, false) => "status-mark-start",
+            (Edge::End, false) => "status-mark-end",
+            (Edge::Start | Edge::End, true) => "status-mark-snapped",
         };
         let message = self.translator.format(id, &[("time", Arg::Text(&time))]);
         self.live.publish(message, Priority::Polite);

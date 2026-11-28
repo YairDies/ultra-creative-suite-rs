@@ -10,6 +10,7 @@ app-description = स्थानिक Whisper कडेन स्वयंच�
 status-ready = तयार.
 status-loaded = लोड जालां: { $file }
 status-mark-start = { $time } वेळार सुरवात चिन्हांकित जाली.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } वेळार शेवट चिन्हांकित जालो.
 status-transcribing = Whisper कडेन उतारा जाता — व्हड फायलींनी वेळ लागूं येता…
 status-transcription-failed = उतारा अपेस जालो: { $error }

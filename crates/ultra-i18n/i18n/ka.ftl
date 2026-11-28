@@ -10,6 +10,7 @@ app-description = ხელმისაწვდომი სუბტიტრ�
 status-ready = მზადაა.
 status-loaded = ჩატვირთულია: { $file }
 status-mark-start = დასაწყისი მონიშნულია { $time }-ზე.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = დასასრული მონიშნულია { $time }-ზე.
 status-transcribing = მიმდინარეობს ტრანსკრიფცია Whisper-ით — გრძელ ფაილებზე შეიძლება დრო დასჭირდეს…
 status-transcription-failed = ტრანსკრიფცია ვერ მოხერხდა: { $error }

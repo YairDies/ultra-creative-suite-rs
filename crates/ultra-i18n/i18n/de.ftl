@@ -12,6 +12,7 @@ app-description = Ein barrierefreier Untertitel-Editor, der die automatische Tra
 status-ready = Bereit.
 status-loaded = Geladen: { $file }
 status-mark-start = Start bei { $time } markiert.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Ende bei { $time } markiert.
 status-transcribing = Whisper transkribiert — bei längeren Dateien kann das dauern…
 status-transcription-failed = Transkription fehlgeschlagen: { $error }

@@ -9,6 +9,7 @@ app-description = Ένας προσβάσιμος επεξεργαστής υπ�
 status-ready = Έτοιμο.
 status-loaded = Φορτώθηκε: { $file }
 status-mark-start = Η αρχή σημειώθηκε στις { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Το τέλος σημειώθηκε στις { $time }.
 status-transcribing = Γίνεται μεταγραφή με το Whisper — στα μεγάλα αρχεία μπορεί να πάρει ώρα…
 status-transcription-failed = Η μεταγραφή απέτυχε: { $error }

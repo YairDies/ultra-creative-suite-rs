@@ -10,6 +10,7 @@ app-description = He ētita hauraro wātea, e hono ana i te tuhi aunoa ki te Whi
 status-ready = Rite.
 status-loaded = Kua utaina: { $file }
 status-mark-start = Kua tohua te tīmatanga i { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Kua tohua te mutunga i { $time }.
 status-transcribing = Kei te tuhi aunoa ki te Whisper — mō ngā kōnae roa ka roa pea…
 status-transcription-failed = I rahua te tuhi aunoa: { $error }

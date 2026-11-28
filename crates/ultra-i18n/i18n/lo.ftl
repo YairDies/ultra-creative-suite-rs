@@ -10,6 +10,7 @@ app-description = ໂປແກຼມແກ້ໄຂຄໍາບັນຍາຍ�
 status-ready = ພ້ອມ.
 status-loaded = ໂຫຼດແລ້ວ: { $file }
 status-mark-start = ຫມາຍຈຸດເລີ່ມຕົ້ນແລ້ວທີ່ { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = ຫມາຍຈຸດສິ້ນສຸດແລ້ວທີ່ { $time }.
 status-transcribing = ກໍາລັງຖອດຂໍ້ຄວາມດ້ວຍ Whisper — ໄຟລ໌ຍາວອາດໃຊ້ເວລາ…
 status-transcription-failed = ການຖອດຂໍ້ຄວາມລົ້ມເຫຼວ: { $error }

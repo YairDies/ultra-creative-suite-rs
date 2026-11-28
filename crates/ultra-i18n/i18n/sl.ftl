@@ -13,6 +13,7 @@ app-description = Dostopen urejevalnik podnapisov, ki združuje samodejno prepis
 status-ready = Pripravljeno.
 status-loaded = Naloženo: { $file }
 status-mark-start = Začetek označen ob { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Konec označen ob { $time }.
 status-transcribing = Prepisovanje s Whisperjem — pri dolgih datotekah lahko traja…
 status-transcription-failed = Prepisovanje ni uspelo: { $error }

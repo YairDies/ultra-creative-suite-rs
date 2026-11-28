@@ -9,6 +9,7 @@ app-description = Saavutettava tekstityksen muokkain, joka yhdistää automaatti
 status-ready = Valmis.
 status-loaded = Ladattu: { $file }
 status-mark-start = Alku merkitty kohtaan { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Loppu merkitty kohtaan { $time }.
 status-transcribing = Whisper litteroi — pitkillä tiedostoilla tämä voi kestää hetken…
 status-transcription-failed = Litterointi epäonnistui: { $error }

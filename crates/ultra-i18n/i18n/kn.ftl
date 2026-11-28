@@ -10,6 +10,7 @@ app-description = ಸ್ಥಳೀಯ Whisper ನೊಂದಿಗೆ ಸ್ವಯ�
 status-ready = ಸಿದ್ಧ.
 status-loaded = ಲೋಡ್ ಆಗಿದೆ: { $file }
 status-mark-start = { $time } ನಲ್ಲಿ ಆರಂಭ ಗುರುತಿಸಲಾಗಿದೆ.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } ನಲ್ಲಿ ಅಂತ್ಯ ಗುರುತಿಸಲಾಗಿದೆ.
 status-transcribing = Whisper ನೊಂದಿಗೆ ಲಿಪ್ಯಂತರಣ ನಡೆಯುತ್ತಿದೆ — ದೊಡ್ಡ ಫೈಲ್‌ಗಳಲ್ಲಿ ಸಮಯ ತಗಲಬಹುದು…
 status-transcription-failed = ಲಿಪ್ಯಂತರಣ ವಿಫಲವಾಯಿತು: { $error }

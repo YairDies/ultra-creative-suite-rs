@@ -9,6 +9,7 @@ app-description = Një redaktues i aksesueshëm i titrave, që bashkon transkrip
 status-ready = Gati.
 status-loaded = U ngarkua: { $file }
 status-mark-start = Fillimi u shënua në { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Fundi u shënua në { $time }.
 status-transcribing = Po transkriptohet me Whisper — për skedarë të gjatë kjo mund të zgjasë…
 status-transcription-failed = Transkriptimi dështoi: { $error }

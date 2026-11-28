@@ -10,6 +10,7 @@ app-description = Penyunting sari kata yang boleh diakses, menggabungkan transkr
 status-ready = Sedia.
 status-loaded = Dimuatkan: { $file }
 status-mark-start = Permulaan ditanda pada { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Penghujung ditanda pada { $time }.
 status-transcribing = Sedang menyalin dengan Whisper — untuk fail panjang ini mungkin mengambil masa…
 status-transcription-failed = Transkripsi gagal: { $error }

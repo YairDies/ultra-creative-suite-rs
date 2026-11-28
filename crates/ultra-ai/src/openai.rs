@@ -163,6 +163,12 @@ pub fn parse_chat_response(body: &str) -> Result<String, AiError> {
 struct TranscriptionResponse {
     text: Option<String>,
     segments: Option<Vec<Segment>>,
+    /// Las marcas por palabra, si el proveedor las devolvió.
+    ///
+    /// Vienen con tiempos **absolutos** al audio, no relativos al segmento, así que hay que
+    /// repartirlas entre las líneas por su intervalo.
+    #[serde(default)]
+    words: Vec<Word>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -170,6 +176,15 @@ struct Segment {
     start: f64,
     end: f64,
     text: String,
+}
+
+/// Una palabra con sus tiempos, tal como la devuelve el proveedor.
+#[derive(Debug, Deserialize)]
+struct Word {
+    /// El texto. Algunos servicios incluyen el espacio; se recorta.
+    word: String,
+    start: f64,
+    end: f64,
 }
 
 /// Convierte una respuesta de transcripción en líneas de subtítulo.
@@ -182,14 +197,40 @@ pub fn parse_transcription_response(body: &str) -> Result<Vec<CaptionEntry>, AiE
         .map_err(|error| AiError::Response(format!("{error}; se recibió: {body}")))?;
 
     if let Some(segments) = parsed.segments.filter(|segments| !segments.is_empty()) {
+        // Las palabras se reparten entre las líneas por su intervalo. Se recorre en orden y
+        // no se vuelve atrás: tanto los segmentos como las palabras vienen ordenados, así que
+        // es un recorrido lineal y no un producto de los dos.
+        let mut palabras = parsed.words.into_iter().peekable();
         return Ok(segments
             .into_iter()
             .map(|segment| {
-                CaptionEntry::new(
-                    seconds(segment.start),
-                    seconds(segment.end),
-                    segment.text.trim(),
-                )
+                let desde = seconds(segment.start);
+                let hasta = seconds(segment.end);
+                let mut de_esta = Vec::new();
+                while let Some(palabra) = palabras.peek() {
+                    let principio = seconds(palabra.start);
+                    // Una palabra pertenece a la línea si empieza dentro de ella. Se usa el
+                    // principio y no el centro: una palabra que cruza el corte se queda con la
+                    // línea donde empieza a decirse, que es lo que ve quien lee.
+                    if principio < desde {
+                        let _ = palabras.next();
+                        continue;
+                    }
+                    if principio > hasta {
+                        break;
+                    }
+                    if let Some(palabra) = palabras.next() {
+                        let texto = palabra.word.trim();
+                        if !texto.is_empty() {
+                            de_esta.push(ultra_core::CaptionWord::new(
+                                seconds(palabra.start),
+                                seconds(palabra.end),
+                                texto,
+                            ));
+                        }
+                    }
+                }
+                CaptionEntry::new(desde, hasta, segment.text.trim()).con_palabras(de_esta)
             })
             .collect());
     }

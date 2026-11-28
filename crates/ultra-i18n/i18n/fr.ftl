@@ -11,6 +11,7 @@ app-description = Un éditeur de sous-titres accessible, qui combine la transcri
 status-ready = Prêt.
 status-loaded = Chargé : { $file }
 status-mark-start = Début marqué à { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Fin marquée à { $time }.
 status-transcribing = Whisper transcrit — cela peut prendre du temps pour les fichiers longs…
 status-transcription-failed = Échec de la transcription : { $error }

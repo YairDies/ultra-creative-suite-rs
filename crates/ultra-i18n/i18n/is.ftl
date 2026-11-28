@@ -9,6 +9,7 @@ app-description = Aðgengilegur textaritill fyrir skjátexta sem sameinar sjálf
 status-ready = Tilbúið.
 status-loaded = Hlaðið: { $file }
 status-mark-start = Upphaf merkt á { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Lok merkt á { $time }.
 status-transcribing = Whisper er að umrita — í löngum skrám getur þetta tekið tíma…
 status-transcription-failed = Umritun mistókst: { $error }

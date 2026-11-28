@@ -219,6 +219,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // dentro y no se puede pedir sin argumento.
     "settings-ffmpeg-installed",
     "settings-ffmpeg-progress",
+    // El corte ajustado a la palabra: se anuncia con el tiempo dentro.
+    "status-mark-snapped",
 ];
 
 #[test]

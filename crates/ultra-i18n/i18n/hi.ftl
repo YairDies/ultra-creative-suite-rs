@@ -9,6 +9,7 @@ app-description = एक सुलभ उपशीर्षक संपाद�
 status-ready = तैयार।
 status-loaded = लोड किया गया: { $file }
 status-mark-start = { $time } पर शुरुआत चिह्नित की गई।
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = { $time } पर अंत चिह्नित किया गया।
 status-transcribing = Whisper से ट्रांसक्राइब किया जा रहा है — बड़ी फ़ाइलों में इसमें समय लग सकता है…
 status-transcription-failed = ट्रांसक्रिप्शन विफल: { $error }

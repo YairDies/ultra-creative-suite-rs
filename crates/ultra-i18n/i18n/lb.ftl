@@ -9,6 +9,7 @@ app-description = En zougänglechen Ënnertitel-Editeur, deen automatesch Transk
 status-ready = Bereet.
 status-loaded = Gelueden: { $file }
 status-mark-start = Ufank markéiert um { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Enn markéiert um { $time }.
 status-transcribing = Whisper transkribéiert — bei laangen Dateien kann dat eng Zäit daueren…
 status-transcription-failed = D'Transkriptioun ass feelgeschlo: { $error }

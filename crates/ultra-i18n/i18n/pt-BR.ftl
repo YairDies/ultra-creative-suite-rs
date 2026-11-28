@@ -9,6 +9,7 @@ app-description = Um editor de legendas acessível, que combina a transcrição 
 status-ready = Pronto.
 status-loaded = Carregado: { $file }
 status-mark-start = Início marcado em { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Fim marcado em { $time }.
 status-transcribing = Transcrevendo com o Whisper — em arquivos longos isso pode demorar…
 status-transcription-failed = Falha na transcrição: { $error }

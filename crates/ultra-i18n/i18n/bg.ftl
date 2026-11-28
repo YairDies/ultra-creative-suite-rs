@@ -9,6 +9,7 @@ app-description = Достъпен редактор на субтитри, ко�
 status-ready = Готово.
 status-loaded = Заредено: { $file }
 status-mark-start = Началото е отбелязано в { $time }.
+status-mark-snapped = Cut moved to the nearest word: { $time }
 status-mark-end = Краят е отбелязан в { $time }.
 status-transcribing = Транскрибиране с Whisper — при дълги файлове може да отнеме време…
 status-transcription-failed = Транскрибирането не успя: { $error }
