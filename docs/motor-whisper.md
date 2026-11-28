@@ -150,14 +150,25 @@ palabras —Groq devuelve 1527 en la medición— y la aplicación **las tira** 
 entonces la capacidad elegida **no cambia nada de lo que el usuario ve**. Pedir un dato para
 descartarlo no es un respaldo: es una ilusión de respaldo.
 
-Hay dos salidas y son una decisión de producto, no de implementación:
+**Decidido e implementado: la segunda.** Las palabras llegan al modelo.
 
-* **Aplanar a propósito**, y decirlo así: la aplicación pide `+word` porque el proveedor que
-  usa lo da y sus segmentos son mejores, pero el editor sigue trabajando por líneas. Se
-  documenta la limitación en la interfaz y no se promete nada que no se cumpla;
-* **Llevar las palabras hasta el modelo de datos**: un campo de marcas por palabra en
-  `CaptionEntry` —o un tipo aparte— y las herramientas de edición que lo aprovechen. Es más
-  trabajo, toca el núcleo y afecta al editor, pero es lo único que hace real la capacidad.
+* `CaptionEntry` tiene un campo `words` con las palabras y sus tiempos, y un tipo
+  `CaptionWord`. Está **vacío** cuando la fuente no las da, y eso es el caso normal en cuanto
+  se sale de Groq: el motor local produce un `.srt` y no las tiene.
+* El analizador de `verbose_json` **ya no las tira**: las lee y las reparte entre las líneas
+  por su intervalo —una palabra va a la línea donde **empieza** a decirse, que es lo que ve
+  quien lee—, en un recorrido lineal porque los dos vienen ordenados.
+* **La mejora que se nota**: al marcar un corte, si la línea trae palabras el tiempo se ajusta
+  al borde de la palabra más cercana, así que el corte cae en el silencio entre palabras y
+  nunca a mitad de una sílaba. Se **anuncia** con su hora: `status-mark-snapped`.
+
+Lo que **no** cambia: el `.srt` exportado sigue llevando un inicio y un final por línea,
+porque es lo que el formato tiene. Las palabras se usan para editar, no se escriben a disco, y
+no hay cambio de formato ni de compatibilidad.
+
+La vía descartada, y por qué: **aplanar a propósito** habría dejado la capacidad `+word`
+pedida y luego tirada —el servicio devolviendo 1527 palabras para que el editor las ignorara—,
+que es justo la ilusión de respaldo que este paso tenía que eliminar.
 
 ### 2. El respaldo de `+word` es de un solo proveedor
 
