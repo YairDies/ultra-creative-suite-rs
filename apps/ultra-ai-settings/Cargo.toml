@@ -18,6 +18,8 @@ ultra-ai-config = { workspace = true }
 ultra-ai-secrets = { workspace = true }
 ultra-i18n = { workspace = true }
 toml = "0.9.8"
+# Las herramientas locales: comprobar e instalar FFmpeg, y el catálogo de modelos GGML.
+ultra-tools = { workspace = true }
 
 # La ventana de Linux, y solo para Linux: fuera de ahí el módulo no se compila, así que
 # este crate sigue construyéndose en Windows sin GTK.
@@ -36,6 +38,13 @@ gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
 # preliminar y su API cambia entre revisiones, así que actualizar es un acto deliberado.
 [target."cfg(windows)".dependencies]
 windows-reactor = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+# El diálogo de elegir ejecutable del sistema, que el toolkit no trae. Lo usa `examinar`.
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
 
 [build-dependencies]
 # Incrusta en el ejecutable el manifiesto de Windows de `app.manifest`: asInvoker y

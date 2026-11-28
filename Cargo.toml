@@ -59,9 +59,7 @@ ultra-ai-bus = { path = "crates/ultra-ai-bus" }
 ultra-ai-tray = { path = "crates/ultra-ai-tray" }
 ultra-ai-providers = { path = "crates/ultra-ai-providers" }
 ultra-ai-secrets = { path = "crates/ultra-ai-secrets" }
-# `ultra-tools` todavía no va aquí: ninguna aplicación la usa aún, y una dependencia de
-# workspace que nadie usa es un aviso, que en este proyecto es un error. La añade el primer
-# consumidor —la ventana de configuración— junto con su manifiesto.
+ultra-tools = { path = "crates/ultra-tools" }
 
 # Transporte local (memoria compartida) y bandeja. Versiones fijadas a lo que hay
 # publicado hoy: slotbus 0.2.1 pide Rust 1.75 y ldtray 0.1.2 pide 1.88, los dos por

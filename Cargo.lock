@@ -3223,7 +3223,9 @@ dependencies = [
  "ultra-ai-config",
  "ultra-ai-secrets",
  "ultra-i18n",
+ "ultra-tools",
  "windows-reactor",
+ "windows-sys",
 ]
 
 [[package]]

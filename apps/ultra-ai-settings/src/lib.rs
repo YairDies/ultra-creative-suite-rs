@@ -19,8 +19,14 @@ pub mod gtk_ui;
 // ni WinUI.
 #[cfg(windows)]
 pub mod win_ui;
+
+// El diálogo de elegir un ejecutable, que el toolkit de la ventana no trae. Solo existe
+// en Windows porque usa su diálogo clásico.
+#[cfg(windows)]
+pub mod examinar;
 pub use i18n::{
     Etiquetas, etiquetas, idioma_del_sistema, idiomas_disponibles, no_disponible, textos,
+    textos_con_ruta,
 };
 pub use model::{Ajustes, ErrorDeEdicion};
 pub use vista::{Accion, FilaProveedor, SeccionCadena, Vista};

@@ -30,7 +30,7 @@ use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
 use ultra_i18n::Arg;
 use windows_reactor::*;
 
-use crate::i18n::{self, etiquetas, no_disponible};
+use crate::i18n::{self, Etiquetas, etiquetas, no_disponible, textos_con_ruta};
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
@@ -44,13 +44,13 @@ enum Message {
     /// Cargar un proveedor en el formulario para editarlo.
     Editar(String),
     /// El identificador escrito en el formulario.
-    EditId(Rc<str>),
+    EditId(String),
     /// El nombre escrito en el formulario.
-    EditNombre(Rc<str>),
+    EditNombre(String),
     /// La dirección de la API escrita en el formulario.
-    EditUrl(Rc<str>),
+    EditUrl(String),
     /// El nombre de la credencial escrita en el formulario.
-    EditCredencial(Rc<str>),
+    EditCredencial(String),
     /// El tipo de credencial elegido.
     CambiarTipo(Option<usize>),
     /// El dialecto de API elegido.
@@ -63,6 +63,75 @@ enum Message {
     Guardar,
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
+    /// Se pulsó el botón de FFmpeg.
+    ComprobarFfmpeg,
+    /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
+    AvisoFfmpeg(Aviso),
+    /// La ruta del motor de Whisper escrita a mano.
+    EditarRutaMotor(String),
+    /// Se pulsó «Examinar» para buscar el ejecutable del motor.
+    ExaminarMotor,
+    /// Se pulsó descargar en un modelo, por su identificador.
+    DescargarModelo(String),
+    /// Lo que va diciendo el trabajo de un modelo, que corre en otro hilo.
+    AvisoModelo(String, Aviso),
+}
+
+/// Lo que un trabajo de descarga cuenta mientras va.
+///
+/// Es `Send` a propósito —todo son datos propios y ninguna referencia—: estos avisos viajan
+/// desde el hilo que descarga hasta la ventana, y con un `Rc` dentro no compilaría.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Aviso {
+    /// Empieza, con el total si el servidor lo dice.
+    Empezando(Option<u64>),
+    /// Van estos bytes.
+    Avance(u64, Option<u64>),
+    /// Se está descomprimiendo.
+    Descomprimiendo,
+    /// Terminó bien.
+    Terminado,
+    /// Falló, con el motivo en palabras.
+    Fallo(String),
+}
+
+/// Traduce el avance de la crate al aviso de la ventana.
+///
+/// Son dos tipos a propósito: la crate no sabe nada de interfaces, y la ventana no tiene por
+/// qué conocer los detalles de la descarga.
+fn aviso_de(progreso: ultra_tools::ffmpeg::Progreso) -> Aviso {
+    use ultra_tools::ffmpeg::Progreso;
+    match progreso {
+        Progreso::Descargando { total } => Aviso::Empezando(total),
+        Progreso::Avance { hechos, total } => Aviso::Avance(hechos, total),
+        Progreso::Descomprimiendo => Aviso::Descomprimiendo,
+        Progreso::Instalado(_) => Aviso::Terminado,
+    }
+}
+
+impl Aviso {
+    /// El texto que se enseña y se anuncia, ya resuelto.
+    ///
+    /// El porcentaje se calcula solo si el total se conoce: inventarlo cuando no se sabe sería
+    /// mentir en la barra y en el anuncio del lector de pantalla.
+    fn texto(&self, e: &Etiquetas) -> String {
+        match self {
+            Self::Empezando(_) | Self::Avance(_, _) => e.ffmpeg_descargando.clone(),
+            Self::Descomprimiendo => e.ffmpeg_descomprimiendo.clone(),
+            Self::Terminado => e.ffmpeg_terminado.clone(),
+            Self::Fallo(motivo) => motivo.clone(),
+        }
+    }
+
+    /// El porcentaje de avance, de 0 a 100, si se puede saber.
+    fn porcentaje(&self) -> Option<f64> {
+        match self {
+            Self::Avance(hechos, Some(total)) if *total > 0 => {
+                Some((*hechos as f64 / *total as f64) * 100.0)
+            }
+            _ => None,
+        }
+    }
 }
 
 /// Lo que hay escrito en el formulario, que todavía no es configuración.
@@ -84,6 +153,14 @@ struct AjustesWindow {
     formulario: Formulario,
     /// Lo que dice la región viva.
     mensaje: String,
+    /// La ruta del motor que el usuario ha escrito o elegido.
+    ruta_motor: String,
+    /// Lo que va diciendo la descarga de FFmpeg.
+    aviso_ffmpeg: Aviso,
+    /// El modelo que se está descargando, si hay alguno.
+    modelo_en_curso: Option<String>,
+    /// Lo que va diciendo esa descarga.
+    aviso_modelo: Aviso,
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -136,10 +213,18 @@ impl Component for AjustesWindow {
                 capacidades: vec![false; capacidades_ofrecidas().len()],
             },
             mensaje: String::new(),
+            // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
+            // aplicación encuentre por su cuenta pediría que esta ventana dependiera del
+            // descubridor del motor, y esa dependencia arrastra medio crate antiguo por un
+            // solo dato; el día que el descubridor viva en un sitio ligero, se enlaza aquí.
+            ruta_motor: String::new(),
+            aviso_ffmpeg: Aviso::Terminado,
+            modelo_en_curso: None,
+            aviso_modelo: Aviso::Terminado,
         }
     }
 
-    fn update(&mut self, message: Message, _context: &ComponentContext<Self>) {
+    fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
             Message::EditId(texto) => self.formulario.id = texto.to_string(),
             Message::EditNombre(texto) => self.formulario.nombre = texto.to_string(),
@@ -178,6 +263,76 @@ impl Component for AjustesWindow {
                 }
             }
             Message::Escalon(accion) => self.aplicar_accion(&accion),
+            Message::ComprobarFfmpeg => {
+                // Si ya está, no hay nada que descargar y se dice sin más: el botón sirve para
+                // las dos cosas y no tiene por qué bajar nada para contestar eso.
+                if ultra_tools::ffmpeg::esta_instalado() {
+                    self.aviso_ffmpeg = Aviso::Terminado;
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    self.mensaje = match ultra_tools::ffmpeg::ffmpeg_instalado() {
+                        Ok(ruta) => {
+                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
+                        }
+                        Err(error) => error.to_string(),
+                    };
+                } else {
+                    // La descarga va en el conjunto de tareas de la ventana y no en un hilo
+                    // suelto: así se cancela al cerrarla, y un cierre a mitad de descarga no
+                    // deja un proceso escribiendo en el disco de nadie.
+                    self.aviso_ffmpeg = Aviso::Empezando(None);
+                    context.spawn_background(|_| {
+                        let mut aviso = Aviso::Empezando(None);
+                        let resultado = ultra_tools::ffmpeg::instalar(&mut |progreso| {
+                            aviso = aviso_de(progreso);
+                        });
+                        match resultado {
+                            Ok(_) => Message::AvisoFfmpeg(Aviso::Terminado),
+                            Err(error) => Message::AvisoFfmpeg(Aviso::Fallo(error.to_string())),
+                        }
+                    });
+                }
+            }
+            Message::AvisoFfmpeg(aviso) => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.mensaje = aviso.texto(&e);
+                self.aviso_ffmpeg = aviso;
+            }
+            Message::EditarRutaMotor(texto) => self.ruta_motor = texto.to_string(),
+            Message::ExaminarMotor => {
+                if let Some(ruta) = crate::examinar::elegir_ejecutable(
+                    &etiquetas(&i18n::textos(self.ajustes.idioma())).motor_examinar_titulo,
+                    &self.ruta_motor,
+                ) {
+                    self.ruta_motor = ruta.display().to_string();
+                }
+            }
+            Message::DescargarModelo(id) => {
+                self.modelo_en_curso = Some(id.clone());
+                self.aviso_modelo = Aviso::Empezando(None);
+                let id_trabajo = id.clone();
+                context.spawn_background(move |_| {
+                    let mut aviso = Aviso::Empezando(None);
+                    let resultado = ultra_tools::modelos::descargar(&id_trabajo, &mut |progreso| {
+                        aviso = aviso_de(progreso);
+                    });
+                    let final_aviso = match resultado {
+                        Ok(_) => Aviso::Terminado,
+                        Err(error) => Aviso::Fallo(error.to_string()),
+                    };
+                    Message::AvisoModelo(id_trabajo, final_aviso)
+                });
+            }
+            Message::AvisoModelo(id, aviso) => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.mensaje = aviso.texto(&e);
+                self.aviso_modelo = aviso;
+                // Al terminar se suelta el modelo en curso para que la lista deje de enseñar
+                // su barra: la descarga ya no está pasando.
+                if !matches!(self.aviso_modelo, Aviso::Empezando(_) | Aviso::Avance(_, _)) {
+                    self.modelo_en_curso = None;
+                }
+                let _ = id;
+            }
         }
     }
 
@@ -345,17 +500,24 @@ impl Component for AjustesWindow {
                         .header(e.identificador.clone())
                         .automation_name(format!("{}: {}", e.proveedor, e.identificador))
                         .text(self.formulario.id.clone())
-                        .on_text_changed(context.callback(Message::EditId)),
+                        .on_text_changed(
+                            context.callback(|texto: Rc<str>| Message::EditId(texto.to_string())),
+                        ),
                     TextBox::new()
                         .header(e.nombre.clone())
                         .automation_name(format!("{}: {}", e.proveedor, e.nombre))
                         .text(self.formulario.nombre.clone())
-                        .on_text_changed(context.callback(Message::EditNombre)),
+                        .on_text_changed(
+                            context
+                                .callback(|texto: Rc<str>| Message::EditNombre(texto.to_string())),
+                        ),
                     TextBox::new()
                         .header(e.direccion.clone())
                         .automation_name(format!("{}: {}", e.proveedor, e.direccion))
                         .text(self.formulario.url.clone())
-                        .on_text_changed(context.callback(Message::EditUrl)),
+                        .on_text_changed(
+                            context.callback(|texto: Rc<str>| Message::EditUrl(texto.to_string())),
+                        ),
                     ComboBox::new()
                         .automation_name(e.tipo_credencial.clone())
                         .items_source(e.tipos.to_vec())
@@ -365,7 +527,11 @@ impl Component for AjustesWindow {
                         .header(e.nombre_credencial.clone())
                         .automation_name(e.nombre_credencial.clone())
                         .text(self.formulario.credencial.clone())
-                        .on_text_changed(context.callback(Message::EditCredencial)),
+                        .on_text_changed(
+                            context.callback(|texto: Rc<str>| {
+                                Message::EditCredencial(texto.to_string())
+                            }),
+                        ),
                     ComboBox::new()
                         .automation_name(e.dialecto.clone())
                         .items_source(
@@ -385,6 +551,111 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
+        // ── Componentes locales ─────────────────────────────────────────────
+        //
+        // Va antes del botón de guardar porque es otra cosa: aquí no se configura el servicio,
+        // se instalan las herramientas que la aplicación necesita para funcionar.
+        piezas.push(TextBlock::new().text(e.locales.clone()).into());
+        piezas.push(TextBlock::new().text(e.locales_intro.clone()).into());
+
+        // FFmpeg: el estado, el motivo, el botón y su barra.
+        piezas.push(TextBlock::new().text(e.ffmpeg.clone()).into());
+        piezas.push(TextBlock::new().text(e.ffmpeg_necesario.clone()).into());
+        piezas.push(
+            TextBlock::new()
+                .automation_name(e.ffmpeg.clone())
+                .text(self.estado_ffmpeg_texto(&e))
+                // La misma región viva que la línea de estado: es lo que hace que el lector
+                // anuncie el avance sin que el usuario tenga que ir a buscarlo.
+                .automation_live_setting(AutomationLiveSetting::Polite)
+                .into(),
+        );
+        let en_marcha = matches!(
+            self.aviso_ffmpeg,
+            Aviso::Empezando(_) | Aviso::Avance(_, _) | Aviso::Descomprimiendo
+        );
+        piezas.push(
+            StackPanel::new()
+                .orientation(Orientation::Horizontal)
+                .spacing(8.0)
+                .children((
+                    Button::new()
+                        .automation_name(e.ffmpeg_boton.clone())
+                        .content(e.ffmpeg_boton.clone())
+                        .on_click(context.message(Message::ComprobarFfmpeg)),
+                    ProgressBar::new()
+                        .minimum(0.0)
+                        .maximum(100.0)
+                        .value(self.aviso_ffmpeg.porcentaje().unwrap_or(0.0))
+                        // Indeterminada mientras no se sepa el total: una barra quieta en 0
+                        // parece un fallo, y una que finge avanzar es peor.
+                        .is_indeterminate(self.aviso_ffmpeg.porcentaje().is_none() && en_marcha),
+                ))
+                .into(),
+        );
+
+        // El motor de Whisper: ruta, examinar y la ayuda que explica que es externo.
+        piezas.push(TextBlock::new().text(e.motor.clone()).into());
+        piezas.push(TextBlock::new().text(e.motor_ayuda.clone()).into());
+        piezas.push(
+            TextBox::new()
+                .header(e.motor_ruta.clone())
+                .automation_name(e.motor_ruta.clone())
+                .text(self.ruta_motor.clone())
+                .on_text_changed(
+                    context.callback(|texto: Rc<str>| Message::EditarRutaMotor(texto.to_string())),
+                )
+                .into(),
+        );
+        piezas.push(
+            Button::new()
+                .automation_name(e.motor_examinar.clone())
+                .content(e.motor_examinar.clone())
+                .on_click(context.message(Message::ExaminarMotor))
+                .into(),
+        );
+
+        // Los modelos: uno por línea, con su tamaño y lo que se puede hacer con él.
+        piezas.push(TextBlock::new().text(e.modelos.clone()).into());
+        for modelo in ultra_tools::modelos::catalogo() {
+            let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
+            let descargando = self.modelo_en_curso.as_deref() == Some(modelo.id);
+            piezas.push(
+                TextBlock::new()
+                    .text(format!(
+                        "{} — {} MB — {}",
+                        modelo.nombre,
+                        modelo.megabytes(),
+                        modelo.nota
+                    ))
+                    .into(),
+            );
+            if en_cache {
+                piezas.push(TextBlock::new().text(e.modelo_en_cache.clone()).into());
+            } else if descargando {
+                piezas.push(
+                    ProgressBar::new()
+                        .minimum(0.0)
+                        .maximum(100.0)
+                        .value(self.aviso_modelo.porcentaje().unwrap_or(0.0))
+                        .is_indeterminate(self.aviso_modelo.porcentaje().is_none())
+                        .into(),
+                );
+            } else {
+                let nombre = modelo.nombre.to_string();
+                piezas.push(
+                    Button::new()
+                        .automation_name(format!("{} {nombre}", e.modelo_descargar))
+                        .content(e.modelo_descargar.clone())
+                        .on_click(
+                            context.callback(move |()| {
+                                Message::DescargarModelo(modelo.id.to_string())
+                            }),
+                        )
+                        .into(),
+                );
+            }
+        }
         // La línea de estado es la región viva: declararla educada es lo que hace que el
         // lector la lea cuando cambia.
         piezas.push(
@@ -408,6 +679,29 @@ impl Component for AjustesWindow {
 }
 
 impl AjustesWindow {
+    /// Lo que se enseña del estado de FFmpeg: la etapa, o dónde quedó si ya está.
+    ///
+    /// Cuando está instalado se enseña **la ruta**, que es el dato útil: «instalado» a secas no
+    /// dice dónde, y quien lo busca a mano no lo encuentra.
+    fn estado_ffmpeg_texto(&self, e: &Etiquetas) -> String {
+        match &self.aviso_ffmpeg {
+            Aviso::Fallo(motivo) => motivo.clone(),
+            Aviso::Terminado => {
+                if ultra_tools::ffmpeg::esta_instalado() {
+                    match ultra_tools::ffmpeg::ffmpeg_instalado() {
+                        Ok(ruta) => {
+                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
+                        }
+                        Err(_) => e.ffmpeg_no_encontrado.clone(),
+                    }
+                } else {
+                    e.ffmpeg_no_encontrado.clone()
+                }
+            }
+            otro => otro.texto(e),
+        }
+    }
+
     /// Aplica una acción del núcleo y deja el resultado en la región viva.
     fn aplicar_accion(&mut self, accion: &Accion) {
         let e = etiquetas(&i18n::textos(self.ajustes.idioma()));

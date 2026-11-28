@@ -99,6 +99,42 @@ pub struct Etiquetas {
     pub hecho: String,
     /// Falta la credencial.
     pub falta_credencial: String,
+    /// El título de la pestaña de componentes locales.
+    pub locales: String,
+    /// La explicación de que nada se instala en el sistema.
+    pub locales_intro: String,
+    /// La sección de FFmpeg.
+    pub ffmpeg: String,
+    /// Para qué hace falta FFmpeg.
+    pub ffmpeg_necesario: String,
+    /// El botón que comprueba o instala FFmpeg.
+    pub ffmpeg_boton: String,
+    /// Dónde quedó instalado, con la ruta sin sustituir.
+    pub ffmpeg_instalado: String,
+    /// No se encontró.
+    pub ffmpeg_no_encontrado: String,
+    /// Se está descargando.
+    pub ffmpeg_descargando: String,
+    /// Se está descomprimiendo.
+    pub ffmpeg_descomprimiendo: String,
+    /// Terminó bien.
+    pub ffmpeg_terminado: String,
+    /// La sección del motor de Whisper.
+    pub motor: String,
+    /// El rótulo del campo de ruta.
+    pub motor_ruta: String,
+    /// El botón de examinar.
+    pub motor_examinar: String,
+    /// El título del diálogo de examinar.
+    pub motor_examinar_titulo: String,
+    /// La ayuda sobre el motor externo.
+    pub motor_ayuda: String,
+    /// La sección de modelos.
+    pub modelos: String,
+    /// El botón de descargar un modelo.
+    pub modelo_descargar: String,
+    /// Un modelo que ya está.
+    pub modelo_en_cache: String,
 }
 
 /// Resuelve todas las etiquetas para un idioma.
@@ -135,7 +171,44 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         proveedor_quitado: textos.text("settings-provider-removed"),
         hecho: textos.text("settings-done"),
         falta_credencial: textos.text("settings-credential-missing"),
+        locales: textos.text("settings-local-components"),
+        locales_intro: textos.text("settings-local-intro"),
+        ffmpeg: textos.text("settings-ffmpeg"),
+        ffmpeg_necesario: textos.text("settings-ffmpeg-needed"),
+        ffmpeg_boton: textos.text("settings-ffmpeg-install"),
+        ffmpeg_instalado: textos.text("settings-ffmpeg-installed"),
+        ffmpeg_no_encontrado: textos.text("settings-ffmpeg-missing"),
+        ffmpeg_descargando: textos.text("settings-ffmpeg-downloading"),
+        ffmpeg_descomprimiendo: textos.text("settings-ffmpeg-unpacking"),
+        // Terminado no tiene clave propia: cuando acaba, lo que se enseña es dónde quedó, que
+        // es la información útil. El texto de la etapa sirve para las que sí lo son.
+        ffmpeg_terminado: textos.text("settings-done"),
+        motor: textos.text("settings-whisper-engine"),
+        motor_ruta: textos.text("settings-whisper-path"),
+        motor_examinar: textos.text("settings-whisper-browse"),
+        motor_examinar_titulo: textos.text("settings-whisper-engine"),
+        motor_ayuda: textos.text("settings-whisper-help"),
+        modelos: textos.text("settings-models"),
+        modelo_descargar: textos.text("settings-model-download"),
+        modelo_en_cache: textos.text("settings-model-cached"),
     }
+}
+
+/// Un mensaje con una ruta dentro, ya sustituida.
+///
+/// El valor va como argumento y no pegado con formato de cadena: así el traductor puede moverlo
+/// de sitio, que en algunos idiomas hace falta.
+#[must_use]
+pub fn textos_con_ruta(plantilla: &str, ruta: &str) -> String {
+    let mut salida = String::with_capacity(plantilla.len() + ruta.len());
+    let mut resto = plantilla;
+    while let Some(inicio) = resto.find("{ $path }") {
+        salida.push_str(&resto[..inicio]);
+        salida.push_str(ruta);
+        resto = &resto[inicio + "{ $path }".len()..];
+    }
+    salida.push_str(resto);
+    salida
 }
 
 /// El aviso de un proveedor que no puede atender, con su motivo.
