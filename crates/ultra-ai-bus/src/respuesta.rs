@@ -25,6 +25,27 @@ struct Respuesta {
     segments: Option<Vec<Segmento>>,
     #[serde(default)]
     words: Vec<Palabra>,
+    /// La forma del motor local: `whisper.cpp` no devuelve `segments` sino
+    /// `transcription`, con los tiempos en milisegundos y en otros nombres.
+    ///
+    /// Se acepta aquí y no en el daemon a propósito: el daemon entrega lo que el proveedor dio,
+    /// y traducir formas distintas es trabajo de quien las va a usar.
+    #[serde(default)]
+    transcription: Vec<SegmentoLocal>,
+}
+
+/// Un segmento del JSON de `whisper.cpp`.
+#[derive(Debug, Deserialize)]
+struct SegmentoLocal {
+    offsets: Desplazamientos,
+    text: String,
+}
+
+/// Los tiempos de un segmento del motor local, en milisegundos.
+#[derive(Debug, Deserialize)]
+struct Desplazamientos {
+    from: u64,
+    to: u64,
 }
 
 #[derive(Debug, Deserialize)]
@@ -50,6 +71,25 @@ struct Palabra {
 pub fn a_entradas(cuerpo: &str) -> Result<Vec<CaptionEntry>, String> {
     let parseada: Respuesta =
         serde_json::from_str(cuerpo).map_err(|error| format!("respuesta ilegible: {error}"))?;
+
+    // La forma del motor local, que no trae `segments`: se convierte a las líneas que sí
+    // entiende el resto, sin agrupar nada más.
+    if !parseada.transcription.is_empty() {
+        let lineas: Vec<CaptionEntry> = parseada
+            .transcription
+            .into_iter()
+            .map(|segmento| {
+                CaptionEntry::new(
+                    Duration::from_millis(segmento.offsets.from),
+                    Duration::from_millis(segmento.offsets.to),
+                    segmento.text.trim(),
+                )
+            })
+            // Con `--max-len 1` cada segmento es una palabra, así que se agrupan igual que las
+            // de un proveedor que devuelve solo `words`.
+            .collect();
+        return Ok(crate::respuesta::en_lineas(lineas));
+    }
 
     if let Some(segmentos) = parseada.segments.filter(|lista| !lista.is_empty()) {
         // Las palabras vienen con tiempos absolutos y ordenadas, así que se reparten en un
@@ -182,6 +222,22 @@ mod pruebas {
         let lineas = a_entradas(cuerpo).expect("se entiende");
         assert_eq!(lineas.len(), 1);
         assert_eq!(lineas[0].text, "hola");
+    }
+
+    #[test]
+    fn el_json_del_motor_local_se_entiende_y_se_agrupa() {
+        // Es la forma de `whisper.cpp` con `--output_format json`: `transcription` con
+        // `offsets` en milisegundos, y con `--max-len 1` un segmento por palabra.
+        let cuerpo = r#"{"transcription":[
+            {"offsets":{"from":0,"to":400},"text":" Hola"},
+            {"offsets":{"from":450,"to":900},"text":" que"},
+            {"offsets":{"from":3000,"to":3400},"text":" tal"}
+        ]}"#;
+        let lineas = a_entradas(cuerpo).expect("se entiende");
+        assert_eq!(lineas.len(), 2, "el hueco corta: {lineas:?}");
+        assert_eq!(lineas[0].text, "Hola que");
+        assert_eq!(lineas[0].start, Duration::ZERO);
+        assert_eq!(lineas[0].end, Duration::from_millis(900));
     }
 
     #[test]

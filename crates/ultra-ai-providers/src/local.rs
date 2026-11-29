@@ -72,6 +72,13 @@ pub trait Ejecutor: Send + Sync {
 
 /// Los argumentos con los que se invoca al motor.
 ///
+/// # Por qué JSON y no SRT
+///
+/// El daemon **no monta subtítulos**: transporta y enruta. Devolver un `.srt` sería decidir
+/// cómo se agrupan las palabras en líneas, que es una decisión de edición y corresponde a quien
+/// edita. Con `-oj` el motor devuelve su JSON —segmentos con sus tiempos— y el daemon lo
+/// entrega tal cual, igual que hace con la respuesta de un proveedor remoto.
+///
 /// # Las marcas por palabra, y por qué se piden así
 ///
 /// `--max-len 1` limita el segmento a **un carácter**, que en la práctica es una palabra, y
@@ -85,8 +92,9 @@ pub trait Ejecutor: Send + Sync {
 #[must_use]
 pub fn argumentos(por_palabra: bool, idioma: Option<&str>, salida: &Path) -> Vec<String> {
     let mut args = vec![
+        // JSON, no SRT: el daemon entrega datos, no subtítulos.
         "--output_format".to_string(),
-        "srt".to_string(),
+        "json".to_string(),
         "--output_dir".to_string(),
         salida.display().to_string(),
     ];
@@ -271,7 +279,7 @@ impl Backend for WhisperLocal {
 }
 
 impl WhisperLocal {
-    /// Deja el audio en la carpeta, pide el `.srt` y devuelve su contenido.
+    /// Deja el audio en la carpeta, pide el JSON y devuelve su contenido tal cual.
     fn transcribir(
         &self,
         programa: &Path,
@@ -307,11 +315,11 @@ impl WhisperLocal {
         let tallo = ruta_audio
             .file_stem()
             .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
-        let srt = carpeta.join(format!("{tallo}.srt"));
-        if !srt.is_file() {
-            return Err("el motor terminó pero no generó ningún fichero .srt".to_string());
+        let json = carpeta.join(format!("{tallo}.json"));
+        if !json.is_file() {
+            return Err("el motor terminó pero no generó ningún fichero .json".to_string());
         }
-        let contenido = std::fs::read(&srt)
+        let contenido = std::fs::read(&json)
             .map_err(|error| format!("no se pudo leer el subtítulo: {error}"))?;
 
         // El formato .srt no lleva marcas por palabra: lleva líneas con un principio y un
@@ -327,10 +335,16 @@ mod pruebas {
     use std::sync::Mutex;
     use ultra_ai_config::{Capability, FailureSet, LocalRuntime, TimestampNeed, WeightsState};
 
-    /// Un subtítulo fijo, con dos líneas y tiempos distintos.
-    const SUBTITULO: &str = "1\n00:00:01,000 --> 00:00:03,500\nHola, qué tal.\n\n2\n00:00:04,000 --> 00:00:06,250\nBien, gracias.\n";
+    /// El JSON que escribe el motor con `--output_format json`, recortado a dos segmentos.
+    ///
+    /// Se imita **el JSON y no un subtítulo** a propósito: el motor devuelve datos, y si el
+    /// doble devolviera un `.srt` la prueba estaría validando justo lo que hay que quitar.
+    const SUBTITULO: &str = r#"{"transcription":[
+        {"offsets":{"from":1000,"to":3500},"text":" Hola, qué tal."},
+        {"offsets":{"from":4000,"to":6250},"text":" Bien, gracias."}
+    ]}"#;
 
-    /// Un ejecutor que no lanza nada: escribe el `.srt` que habría escrito el motor.
+    /// Un ejecutor que no lanza nada: escribe el JSON que habría escrito el motor.
     ///
     /// Se hace así y no con un guion del sistema porque en Windows haría falta un `.bat` y en
     /// Linux un `#!/bin/sh`, y esas dos cosas no se comportan igual; el doble deja la prueba
@@ -362,7 +376,7 @@ mod pruebas {
             let tallo = audio
                 .file_stem()
                 .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
-            std::fs::write(salida.join(format!("{tallo}.srt")), SUBTITULO)
+            std::fs::write(salida.join(format!("{tallo}.json")), SUBTITULO)
                 .map_err(|error| error.to_string())?;
             Ok(())
         }
@@ -446,7 +460,7 @@ mod pruebas {
     }
 
     #[test]
-    fn el_motor_local_devuelve_el_srt_con_sus_tiempos() {
+    fn el_motor_local_devuelve_json_y_no_un_subtitulo() {
         let doble = std::sync::Arc::new(Doble::new());
         let motor = WhisperLocal::new(&configuracion(), doble.clone())
             .con_programa(Some(PathBuf::from("whisper-de-prueba")))
@@ -458,8 +472,17 @@ mod pruebas {
             .expect("atendido");
 
         let texto = String::from_utf8(cuerpo).expect("es texto");
-        assert!(texto.contains("00:00:01,000 --> 00:00:03,500"));
-        assert!(texto.contains("Hola, qué tal."));
+        // Lo que se comprueba es que devuelve **datos**, no un subtítulo montado: el daemon
+        // transporta y enruta, y agrupar en líneas es cosa de quien edita.
+        assert!(
+            texto.contains("\"transcription\""),
+            "no es el JSON del motor: {texto}"
+        );
+        assert!(texto.contains("\"offsets\""), "sin offsets no hay tiempos");
+        assert!(
+            !texto.contains(" --> "),
+            "el daemon no debe devolver un .srt"
+        );
         // Y con el idioma que se pidió: sin él, un audio en español puede salir en inglés.
         let visto = doble.visto.lock().expect("sin envenenar").clone();
         let (idioma, bytes) = visto.expect("se ejecutó");

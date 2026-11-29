@@ -143,8 +143,9 @@ mod pruebas {
                 .file_stem()
                 .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
             std::fs::write(
-                salida.join(format!("{tallo}.srt")),
-                "1\n00:00:01,000 --> 00:00:02,000\nHola.\n",
+                // JSON, como el motor de verdad: el daemon no monta subtítulos.
+                salida.join(format!("{tallo}.json")),
+                "{\"transcription\":[{\"offsets\":{\"from\":0,\"to\":1000},\"text\":\" Hola\"}]}",
             )
             .map_err(|error| error.to_string())
         }

@@ -240,6 +240,55 @@ acuerdo es este:
 Una fecha y no un «por si acaso»: un modo de compatibilidad sin caducidad es un segundo camino
 que nadie retira.
 
+## Quién hace qué: la frontera del servicio
+
+Hay una división que decide casi todo lo demás, y conviene tenerla escrita porque es fácil de
+romper sin darse cuenta:
+
+`@text
+ultra-ai-settings  configura
+ultra-ai-daemon    transporta y enruta
+ultra-captions     edita y exporta
+`@
+
+**El servicio no monta subtítulos.** Devuelve el cuerpo del proveedor **tal como llegó** —sus
+segmentos, sus palabras, sus tiempos— y nada más. No agrupa palabras en líneas, no decide dónde
+corta una frase y **no produce un `.srt`**. Todo eso es edición, y la edición es de la
+aplicación.
+
+Esto no es purismo: si el servicio agrupara, la decisión de cómo se lee un subtítulo viajaría al
+único sitio del que no puede salir, porque un cambio de criterio obligaría a tocar el daemon que
+comparten todas las aplicaciones.
+
+### Qué se corrigió
+
+La primera versión de este paso hacía justo lo contrario en un punto: el adaptador del motor
+local lo invocaba con `--output_format srt` y **devolvía el `.srt`** como respuesta. Eso
+ponía la agrupación en líneas dentro del servicio.
+
+Ahora:
+
+* el motor local se invoca con `--output_format json` (`-oj`), y el servicio entrega ese JSON
+  sin tocarlo;
+* los tiempos por palabra se siguen pidiendo con `--max-len 1 --split-on-word`, que además
+  **activa `token_timestamps`** en whisper.cpp;
+* **agrupar en líneas es del cliente**: `ultra_core::en_lineas`, con sus criterios —pausas de
+  700 ms, final de frase, doce palabras—, y da igual que las palabras vengan de Groq sin
+  segmentos o del motor local como un segmento por palabra;
+* **exportar a SRT es solo de la aplicación**, y solo al guardar.
+
+El contrato queda escrito en `ultra_ai_proto::TranscriptionBody`, con las dos formas que hay
+que saber leer: `OpenAiVerboseJson` (`segments` y `words`) y `WhisperCppJson`
+(`transcription` con `offsets` en milisegundos). El cliente acepta las dos.
+
+### Lo que esto deja pendiente, y es de otro sitio
+
+La interfaz de edición actual —lista de tiempos con una caja de texto por línea— está pensada
+para un subtítulo por líneas. Con marcas por palabra, el modelo editable natural sería un árbol
+—audio, segmentos, palabras—, y eso **cambia la interfaz de edición**. Es trabajo de
+ultra-captions y no del servicio: lo que el servicio debe hacer, y hace desde ahora, es entregar
+el JSON estructurado para que esa decisión se pueda tomar sin volver a tocar el transporte.
+
 ## Qué haría falta para pasar a un motor enlazado (Opción D)
 
 1. **Decidir que se acepta compilar C y C++**, y escribirlo: hoy la decisión contraria está

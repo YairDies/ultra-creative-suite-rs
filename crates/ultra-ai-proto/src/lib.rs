@@ -143,3 +143,59 @@ mod pruebas {
         assert!(texto.contains("timeout"));
     }
 }
+/// La respuesta de una transcripción, tal como llega del proveedor.
+///
+/// # Qué es y qué no es
+///
+/// Es el **cuerpo del proveedor, sin interpretar**: `body` lleva sus bytes tal cual, y esta
+/// estructura solo dice qué se puede esperar de ellos. El servicio **no lo convierte en
+/// subtítulos**: no agrupa palabras en líneas, no decide cortes y no produce `.srt`. Eso es
+/// edición, y la edición es de la aplicación.
+///
+/// # Las dos formas que hay que saber leer
+///
+/// * la de los proveedores compatibles con OpenAI, con `segments` y —si se pidieron—
+///   `words`;
+/// * la de `whisper.cpp` con `--output_format json`, que trae `transcription` con
+///   `offsets` en milisegundos.
+///
+/// El cliente acepta las dos. Aquí solo queda escrito el contrato, para que no haya que
+/// adivinarlo leyendo los adaptadores.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TranscriptionBody {
+    /// El cuerpo del proveedor, sin tocar.
+    pub body: Vec<u8>,
+    /// Qué forma tiene `body`, para que el cliente no tenga que adivinarlo.
+    pub shape: ResponseShape,
+}
+
+/// La forma del cuerpo de una transcripción.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ResponseShape {
+    /// El dialecto de OpenAI: `segments` y, si se pidieron, `words`.
+    OpenAiVerboseJson,
+    /// El JSON de `whisper.cpp`: `transcription` con `offsets`.
+    WhisperCppJson,
+    /// No se reconoce: el cliente decide qué hacer, y lo mínimo es no romperse.
+    Unknown,
+}
+
+impl TranscriptionBody {
+    /// Reconoce la forma mirando el cuerpo, sin analizarlo del todo.
+    ///
+    /// Mira si el texto trae `transcription` o `segments`: es suficiente para saber por dónde
+    /// empezar, y no cuesta analizar megabytes de audio solo para elegir el analizador.
+    #[must_use]
+    pub fn detectar(body: Vec<u8>) -> Self {
+        let texto = String::from_utf8_lossy(&body);
+        let shape = if texto.contains("\"transcription\"") {
+            ResponseShape::WhisperCppJson
+        } else if texto.contains("\"segments\"") || texto.contains("\"words\"") {
+            ResponseShape::OpenAiVerboseJson
+        } else {
+            ResponseShape::Unknown
+        };
+        Self { body, shape }
+    }
+}
