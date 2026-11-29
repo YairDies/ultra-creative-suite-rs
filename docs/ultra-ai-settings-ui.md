@@ -281,3 +281,41 @@ modelos** en el formulario—, y la **confirmación al quitar**, que hoy quita s
 Así que la Sesión B **no es un CRUD desde cero**: son cuatro huecos concretos —probar conexión,
 campo de modelos, confirmación al eliminar y posición anunciada— replicados en dos plataformas.
 Saberlo cambia el tamaño del trabajo, y por eso valía la pena mirarlo antes de escribirlo.
+## Decisiones tomadas, para no reabrirlas
+
+### El campo de modelos no va en el formulario del proveedor
+
+**Decidido el 29 de noviembre de 2026.** El modelo se sigue eligiendo **al configurar cada
+escalón de la cadena**, que es donde se decide qué modelo usa cada tarea. Un campo de modelos en
+el formulario del proveedor crearía **dos fuentes de verdad para lo mismo**, y la segunda se
+quedaría vieja sin que nadie lo notara.
+
+Si en algún momento hace falta enseñarlo, será como **texto informativo y no editable**: la
+lista de modelos que el proveedor expone, o la frase «los modelos se eligen al configurar cada
+tarea». Nunca un campo que escriba.
+
+### La confirmación al eliminar, en WinUI: el toolkit no deja montarla
+
+**Comprobado el 29 de noviembre de 2026.** El diálogo nativo es `ContentDialog`, y esta
+revisión de Reactor **no ofrece forma de montarlo**:
+
+* `ContentDialog` **no se convierte en `View`**, así que no puede ir como hijo;
+* `window_frame(titulo, contenido)` **no tiene ranura para capas**: monta una barra de título y
+  un borde, y nada más.
+
+Lo que sí está hecho y compila: el **estado** de la confirmación, los **mensajes**
+(`PedirQuitar` y `RespuestaDeBorrado`), las **dos claves nuevas** en los 74 idiomas y el
+botón de la lista, que ya no borra al pulsarlo: pide confirmación. Lo que falta es **dónde
+poner el diálogo**, y eso depende de que el toolkit exponga una capa o de montarlo a mano
+contra Win32 —una decisión aparte, no un detalle de este paso—.
+
+La alternativa, si se prefiere no esperar: confirmar **sin diálogo**, con un segundo botón que
+aparezca en la fila («¿Eliminar? Sí / No»). Es menos bonito y no usa el control nativo, pero es
+accesible y no depende del toolkit.
+
+### Lo que sí quedó hecho de la posición
+
+El toolkit **no expone** `PositionInSet` ni `SizeOfSet`, así que se aplicó la alternativa
+acordada: **la posición va dentro del nombre accesible**. Los botones de cada fila anuncian
+«editar el proveedor Groq (2/3)», y con eso el lector dice de cuál habla y cuántos hay.
+

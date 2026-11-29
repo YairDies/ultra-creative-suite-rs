@@ -223,6 +223,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "status-mark-snapped",
     // El nombre de la variable de entorno dentro del mensaje.
     "settings-api-key-from-env",
+    // La confirmación de borrado lleva el nombre del proveedor dentro.
+    "settings-remove-confirm",
 ];
 
 #[test]

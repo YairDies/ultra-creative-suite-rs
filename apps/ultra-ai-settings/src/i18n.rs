@@ -131,6 +131,10 @@ pub struct Etiquetas {
     pub motor_examinar_titulo: String,
     /// La ayuda sobre el motor externo.
     pub motor_ayuda: String,
+    /// La pregunta de confirmación antes de eliminar un proveedor.
+    pub confirmar_borrado: String,
+    /// El botón de cancelar.
+    pub cancelar: String,
     /// La sección de modelos.
     pub modelos: String,
     /// El rótulo del campo de la clave de API.
@@ -206,6 +210,8 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         clave_guardar: textos.text("settings-api-key-save"),
         clave_borrar: textos.text("settings-api-key-forget"),
         clave_guardada: textos.text("settings-api-key-stored"),
+        confirmar_borrado: textos.text("settings-remove-confirm"),
+        cancelar: textos.text("settings-cancel"),
         modelos: textos.text("settings-models"),
         modelo_descargar: textos.text("settings-model-download"),
         modelo_en_cache: textos.text("settings-model-cached"),

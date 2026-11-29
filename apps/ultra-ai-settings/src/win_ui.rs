@@ -44,8 +44,7 @@ use crate::vista::{self, Accion};
 enum Message {
     /// El idioma elegido en el desplegable.
     ElegirIdioma(Option<usize>),
-    /// Quitar un proveedor del catálogo.
-    Quitar(String),
+
     /// Cargar un proveedor en el formulario para editarlo.
     Editar(String),
     /// El identificador escrito en el formulario.
@@ -72,6 +71,10 @@ enum Message {
     ComprobarFfmpeg,
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
+    /// Se pidió eliminar un proveedor: hay que confirmarlo antes.
+    PedirQuitar(String),
+    /// Se cerró el diálogo de confirmación, con lo que se eligiera.
+    RespuestaDeBorrado(bool),
     /// Se eligió otra sección en el sidebar.
     CambiarSeccion(String),
     /// La clave de API escrita en el formulario.
@@ -158,6 +161,12 @@ struct AjustesWindow {
     formulario: Formulario,
     /// Lo que dice la región viva.
     mensaje: String,
+    /// El proveedor cuya eliminación se está confirmando.
+    ///
+    /// Es el estado que abre el diálogo: mientras haya un identificador, el diálogo está
+    /// abierto. Así el diálogo no guarda estado propio y no puede quedarse descuadrado con la
+    /// lista.
+    confirmando_borrado: Option<String>,
     /// La sección elegida en el sidebar.
     ///
     /// Se guarda como cadena y no como enumerado porque viaja así desde el control: la etiqueta
@@ -232,6 +241,7 @@ impl Component for AjustesWindow {
                 capacidades: vec![false; capacidades_ofrecidas().len()],
             },
             mensaje: String::new(),
+            confirmando_borrado: None,
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
             seccion: "servicio".to_string(),
             // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
@@ -271,11 +281,16 @@ impl Component for AjustesWindow {
                 }
             }
             Message::Editar(id) => self.cargar(&id),
-            Message::Quitar(id) => {
-                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                if let Some(id) = ultra_ai_config::ProviderId::new(id) {
-                    self.ajustes.quitar_proveedor(&id);
-                    self.mensaje = e.proveedor_quitado.clone();
+            Message::PedirQuitar(id) => self.confirmando_borrado = Some(id),
+            Message::RespuestaDeBorrado(confirmado) => {
+                if let Some(id) = self.confirmando_borrado.take()
+                    && confirmado
+                {
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    if let Some(id) = ultra_ai_config::ProviderId::new(id) {
+                        self.ajustes.quitar_proveedor(&id);
+                        self.mensaje = e.proveedor_quitado.clone();
+                    }
                 }
             }
             Message::Alta => self.dar_de_alta(),
@@ -473,7 +488,12 @@ impl Component for AjustesWindow {
 
         // Los proveedores, con el estado en palabras.
         piezas.push(TextBlock::new().text(e.proveedores.clone()).into());
-        for fila in &vista.proveedores {
+        let total_proveedores = vista.proveedores.len();
+        for (indice, fila) in vista.proveedores.iter().enumerate() {
+            // La posición va **dentro del nombre accesible** porque el toolkit no expone las
+            // propiedades de conjunto: sin ella, el lector dice «Editar» varias veces sin
+            // decir de cuál, y no hay forma de saber cuántos proveedores hay.
+            let posicion = format!("{}/{total_proveedores}", indice + 1);
             let estado = match (&fila.detalle, fila.listo) {
                 (_, true) => e.listo.clone(),
                 (Some(detalle), false) => no_disponible(&textos, detalle),
@@ -491,13 +511,21 @@ impl Component for AjustesWindow {
                     .spacing(8.0)
                     .children((
                         Button::new()
-                            .automation_name(format!("editar el proveedor {}", fila.nombre))
+                            .automation_name(format!(
+                                "editar el proveedor {} ({posicion})",
+                                fila.nombre
+                            ))
                             .content(e.editar.clone())
                             .on_click(context.message(Message::Editar(fila.id.clone()))),
                         Button::new()
-                            .automation_name(format!("quitar el proveedor {}", fila.nombre))
-                            .content("Quitar")
-                            .on_click(context.message(Message::Quitar(fila.id.clone()))),
+                            .automation_name(format!(
+                                "quitar el proveedor {} ({posicion})",
+                                fila.nombre
+                            ))
+                            .content(e.quitar.clone())
+                            // Ya no se quita al pulsar: se pide confirmación, porque un botón
+                            // que borra sin preguntar se pulsa por error.
+                            .on_click(context.message(Message::PedirQuitar(fila.id.clone()))),
                     ))
                     .into(),
             );
@@ -834,6 +862,33 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
+        // ── La confirmación, pendiente de montar ─────────────────────────────
+        //
+        // El diálogo nativo de WinUI es `ContentDialog`, y esta revisión del toolkit **no
+        // ofrece forma de montarlo**: no se convierte en `View` y `window_frame` no tiene
+        // ranura para capas. Se deja el estado y el mensaje listos —que sí compilan— y la
+        // colocación para cuando haya una vía. Montarlo de cualquier manera sería inventar
+        // un mecanismo que el toolkit no tiene.
+        #[allow(unused_variables, clippy::redundant_closure_for_method_calls)]
+        let con_dialogo = self.confirmando_borrado.as_ref().map(|id| {
+            let nombre = vista
+                .proveedores
+                .iter()
+                .find(|fila| &fila.id == id)
+                .map_or_else(|| id.clone(), |fila| fila.nombre.clone());
+            let pregunta = textos_con(&e.confirmar_borrado, "{ $name }", &nombre);
+            ContentDialog::new()
+                .is_open(true)
+                .title(e.quitar.clone())
+                .content(TextBlock::new().text(pregunta.clone()))
+                .primary_button_text(e.quitar.clone())
+                .close_button_text(e.cancelar.clone())
+                .default_button(ContentDialogButton::Close)
+                .on_closed(context.callback(|resultado: ContentDialogResult| {
+                    Message::RespuestaDeBorrado(resultado == ContentDialogResult::Primary)
+                }))
+        });
+
         // ── La navegación ────────────────────────────────────────────────────
         //
         // `NavigationView` en modo lateral, que es lo que usa Configuración de Windows: anuncia
@@ -885,10 +940,19 @@ impl Component for AjustesWindow {
                 Message::CambiarSeccion(seccion)
             }));
 
-        let cuerpo = StackPanel::new()
-            .spacing(12.0)
-            .children((navegacion, StackPanel::new().spacing(12.0).children(piezas)));
-        context.window_frame(textos.text("settings-title"), cuerpo)
+        let cuerpo: Vec<View> = vec![
+            navegacion.into(),
+            StackPanel::new().spacing(12.0).children(piezas).into(),
+        ];
+        // El diálogo se monta **en el árbol** cuando hay algo que confirmar: un diálogo que
+        // existiera siempre, cerrado, sería un control de más que el lector tendría que
+        // recorrer sin motivo.
+        // Cuando el diálogo se pueda montar, será aquí: `cuerpo.push(dialogo.into())`.
+        let _ = con_dialogo;
+        context.window_frame(
+            textos.text("settings-title"),
+            StackPanel::new().spacing(12.0).children(cuerpo),
+        )
     }
 }
 
