@@ -72,6 +72,8 @@ enum Message {
     ComprobarFfmpeg,
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
+    /// Se eligió otra sección en el sidebar.
+    CambiarSeccion(String),
     /// La clave de API escrita en el formulario.
     EditClave(String),
     /// Se pulsó guardar la clave en el llavero.
@@ -156,6 +158,11 @@ struct AjustesWindow {
     formulario: Formulario,
     /// Lo que dice la región viva.
     mensaje: String,
+    /// La sección elegida en el sidebar.
+    ///
+    /// Se guarda como cadena y no como enumerado porque viaja así desde el control: la etiqueta
+    /// del ítem es lo que `NavigationView` devuelve al cambiar de selección.
+    seccion: String,
     /// La ruta del motor que el usuario ha escrito o elegido.
     ruta_motor: String,
     /// Lo que va diciendo la descarga de FFmpeg.
@@ -225,6 +232,8 @@ impl Component for AjustesWindow {
                 capacidades: vec![false; capacidades_ofrecidas().len()],
             },
             mensaje: String::new(),
+            // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
+            seccion: "servicio".to_string(),
             // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
             // aplicación encuentre por su cuenta pediría que esta ventana dependiera del
             // descubridor del motor, y esa dependencia arrastra medio crate antiguo por un
@@ -325,6 +334,17 @@ impl Component for AjustesWindow {
                 self.mensaje = aviso.texto(&e);
                 self.aviso_ffmpeg = aviso;
             }
+            Message::CambiarSeccion(seccion) => {
+                // Se anuncia el cambio: sin esto, quien no ve la pantalla sabe que pulsó pero
+                // no qué apareció. La región viva es la misma de la línea de estado.
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.mensaje = if seccion == "componentes" {
+                    e.locales.clone()
+                } else {
+                    e.proveedores.clone()
+                };
+                self.seccion = seccion;
+            }
             Message::EditClave(texto) => self.formulario.clave = texto,
             Message::GuardarClave => {
                 let proveedor = self.formulario.id.trim();
@@ -418,6 +438,10 @@ impl Component for AjustesWindow {
         }
     }
 
+    // La vista se construye acumulando piezas en varios vectores, uno por sección: el aviso de
+    // «push inmediatamente después de crear» no aplica a una construcción larga partida en
+    // trozos, y convertirlo en literales haría ilegible el orden de la ventana.
+    #[allow(clippy::vec_init_then_push)]
     fn view(&self, _input: &Self::Input, context: &mut ViewContext<Self>) -> View {
         let textos = i18n::textos(self.ajustes.idioma());
         // Todas las cadenas salen del catálogo: si solo saliera el título y el botón de
@@ -678,6 +702,11 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
+        // Aquí se acaba lo que configura el **servicio** y empieza otra cosa: instalar las
+        // herramientas. Son dos secciones distintas del sidebar, así que se recogen aparte.
+        let piezas_servicio = piezas;
+        let mut piezas: Vec<View> = Vec::new();
+
         // ── Componentes locales ─────────────────────────────────────────────
         //
         // Va antes del botón de guardar porque es otra cosa: aquí no se configura el servicio,
@@ -782,6 +811,12 @@ impl Component for AjustesWindow {
                 );
             }
         }
+        let piezas_componentes = piezas;
+
+        // La línea de estado y el guardar son de la **ventana**, no de una sección: siguen
+        // visibles cambie la sección que cambie.
+        let mut piezas: Vec<View> = Vec::new();
+
         // La línea de estado es la región viva: declararla educada es lo que hace que el
         // lector la lea cuando cambia.
         piezas.push(
@@ -799,7 +834,60 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
-        let cuerpo = StackPanel::new().spacing(12.0).children(piezas);
+        // ── La navegación ────────────────────────────────────────────────────
+        //
+        // `NavigationView` en modo lateral, que es lo que usa Configuración de Windows: anuncia
+        // nivel y estado de expansión, y las flechas izquierda y derecha abren y cierran los
+        // ítems anidados sin que haya que escribirlo.
+        //
+        // Cada ítem lleva su nombre accesible y una `etiqueta` con el identificador de la
+        // página; al cambiar la selección, el evento trae esa etiqueta y se elige el panel.
+        let panel_servicio = StackPanel::new()
+            .spacing(12.0)
+            .automation_name(textos.text("settings-providers"))
+            .children(piezas_servicio);
+        let panel_componentes = StackPanel::new()
+            .spacing(12.0)
+            .automation_name(textos.text("settings-local-components"))
+            .children(piezas_componentes);
+
+        // El panel se cambia eligiendo cuál se pasa como contenido: Reactor no tiene un
+        // contenedor de páginas en esta revisión, y montar los dos y ocultar uno deja al lector
+        // anunciando lo que no se ve.
+        let contenido: View = if self.seccion == "componentes" {
+            panel_componentes.into()
+        } else {
+            panel_servicio.into()
+        };
+
+        let navegacion = NavigationView::new()
+            .pane_display_mode(NavigationViewPaneDisplayMode::Left)
+            .is_back_button_visible(NavigationViewBackButtonVisible::Collapsed)
+            .is_settings_visible(false)
+            .pane_title(textos.text("settings-title"))
+            .automation_name(textos.text("settings-title"))
+            .menu_items((
+                NavigationViewItem::new()
+                    .tag("servicio")
+                    .automation_name(textos.text("settings-providers"))
+                    .content(textos.text("settings-providers")),
+                NavigationViewItem::new()
+                    .tag("componentes")
+                    .automation_name(textos.text("settings-local-components"))
+                    .content(textos.text("settings-local-components")),
+            ))
+            .content(contenido)
+            // La etiqueta llega opcional porque puede no haber nada elegido; sin ella no se
+            // cambia de sección, que es lo correcto: no se ha elegido ninguna.
+            .on_selected_tag_changed(context.callback(|etiqueta: Option<Rc<str>>| {
+                let seccion =
+                    etiqueta.map_or_else(|| "servicio".to_string(), |valor| valor.to_string());
+                Message::CambiarSeccion(seccion)
+            }));
+
+        let cuerpo = StackPanel::new()
+            .spacing(12.0)
+            .children((navegacion, StackPanel::new().spacing(12.0).children(piezas)));
         context.window_frame(textos.text("settings-title"), cuerpo)
     }
 }
