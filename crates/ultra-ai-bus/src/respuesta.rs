@@ -249,19 +249,25 @@ mod pruebas {
     fn el_json_del_motor_local_se_entiende_y_se_agrupa() {
         // Es la forma de `whisper.cpp` con `--output_format json`: `transcription` con
         // `offsets` en milisegundos, y con `--max-len 1` un segmento por palabra.
-        // La forma real, anidada en `result`, como la escribe whisper.cpp:
-        // `systeminfo`, `model`, `params` y `result` con `language` y `transcription`.
-        let cuerpo = r#"{"systeminfo":"cpu","model":{"type":"large"},"params":{"model":"x"},
-            "result":{"language":"es","transcription":[
-                {"offsets":{"from":0,"to":400},"text":" Hola"},
-                {"offsets":{"from":450,"to":900},"text":" que"},
-                {"offsets":{"from":3000,"to":3400},"text":" tal"}
-            ]}}"#;
+        // La forma **real**, copiada de un `charla.json` que escribió el motor de verdad:
+        // `transcription` en la **raíz**, y `result` solo con `language`. Se comprobó
+        // ejecutándolo, después de haber supuesto mal que iba anidada.
+        let cuerpo = r#"{"systeminfo":"AVX = 1","model":{"type":"base","vocab":51864},
+            "params":{"model":"ggml-base.bin","language":"es","translate":false},
+            "result":{"language":"es"},
+            "transcription":[
+                {"timestamps":{"from":"00:00:00,000","to":"00:00:00,050"},"offsets":{"from":0,"to":50},"text":""},
+                {"timestamps":{"from":"00:00:00,050","to":"00:00:00,430"},"offsets":{"from":50,"to":430},"text":" Hola"},
+                {"timestamps":{"from":"00:00:00,430","to":"00:00:01,210"},"offsets":{"from":430,"to":1210},"text":" que"},
+                {"timestamps":{"from":"00:00:03,000","to":"00:00:03,400"},"offsets":{"from":3000,"to":3400},"text":" tal"}
+            ]}"#;
         let lineas = a_entradas(cuerpo).expect("se entiende");
+        // El primer segmento viene vacío —el motor lo deja así a veces— y no debe producir una
+        // línea en blanco ni romper nada.
         assert_eq!(lineas.len(), 2, "el hueco corta: {lineas:?}");
         assert_eq!(lineas[0].text, "Hola que");
-        assert_eq!(lineas[0].start, Duration::ZERO);
-        assert_eq!(lineas[0].end, Duration::from_millis(900));
+        assert_eq!(lineas[0].start, Duration::from_millis(50));
+        assert_eq!(lineas[0].end, Duration::from_millis(1210));
     }
 
     #[test]

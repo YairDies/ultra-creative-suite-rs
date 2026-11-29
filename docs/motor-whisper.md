@@ -289,6 +289,81 @@ para un subtítulo por líneas. Con marcas por palabra, el modelo editable natur
 ultra-captions y no del servicio: lo que el servicio debe hacer, y hace desde ahora, es entregar
 el JSON estructurado para que esa decisión se pueda tomar sin volver a tocar el transporte.
 
+## La verificación con el motor de verdad: lo que se midió, y lo que se aprendió
+
+### Cómo descargarlo, para poder repetirlo
+
+El binario y el modelo **no se versionan**: viven en `target/whisper-test/`, que ya está
+ignorado por git. Para reproducirlo:
+
+`@powershell
+New-Item -ItemType Directory -Force -Path target/whisper-test | Out-Null
+Invoke-WebRequest -Uri https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip -OutFile target/whisper-test/whisper-bin-x64.zip
+Expand-Archive target/whisper-test/whisper-bin-x64.zip -DestinationPath target/whisper-test/bin
+Invoke-WebRequest -Uri https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin -OutFile target/whisper-test/ggml-base.bin
+`@
+
+Y para transcribir:
+
+`@powershell
+target/whisper-test/bin/Release/whisper-cli.exe -m target/whisper-test/ggml-base.bin \
+  -f <audio.wav> -oj -of target/whisper-test/salida/charla -ml 1 -sow -l es
+`@
+
+Son 8,7 MB de binario y 141 MB del modelo `base`. Con el fragmento de 7m33s tardó **59,9 s** en
+un equipo sin GPU.
+
+### Dos cosas que estaban mal y se vieron al ejecutarlo
+
+**1. Las banderas de salida no son las que creía.** `--output_format json --output_dir X` **no
+existen** en el motor actual: la salida se elige con banderas booleanas (`-oj`) y el destino con
+`-of`. Con las que tenía escritas, el binario **imprime la ayuda y no escribe nada** — que es
+peor que fallar, porque parece que funciona. Corregido en el adaptador.
+
+**2. El JSON no está anidado donde supuse.** `transcription` va en la **raíz**, y `result`
+solo lleva `language`:
+
+`@json
+{"systeminfo": "...", "model": {...}, "params": {...},
+ "result": {"language": "es"},
+ "transcription": [{"timestamps": {...}, "offsets": {"from": 50, "to": 430}, "text": " En"}]}
+`@
+
+El analizador acepta **las dos formas** —la de raíz y la anidada—, y esa decisión fue la que
+salvó el paso cuando la segunda suposición resultó falsa.
+
+Los `offsets` vienen en **milisegundos** (el motor multiplica por diez unos centisegundos), y con
+`--max-len 1` hay **un segmento por palabra**: 1541 en el fragmento.
+
+### Lo medido, por los dos caminos
+
+| Camino | Lo que devuelve | Palabras | Líneas del cliente |
+|---|---|---|---|
+| **Groq** (`whisper-large-v3`) | `words` sin `segments` | 1527 | **173** |
+| **Local** (`ggml-base`, `-ml 1 -sow`) | `transcription` con 1541 segmentos | 1541 | **165** |
+
+Los dos producen líneas **con** palabras, y el número difiere —173 frente a 165— porque **la
+agrupación es del cliente** y los dos motores cortan distinto. Eso no es un fallo: es
+exactamente la frontera que se buscaba.
+
+Se comprobó además, sobre el resultado real, que **cada palabra cae dentro del intervalo de su
+línea**: si los tiempos se desplazaran mal al agrupar, eso lo delataría.
+
+### La frontera, otra vez y con datos
+
+`@text
+daemon   devuelve el JSON del proveedor, sin tocarlo  (ni líneas ni SRT)
+cliente  agrupa las palabras en líneas               (ultra_core::en_lineas)
+app      exporta a .srt                              (solo al guardar)
+`@
+
+### Lo que queda sin medir
+
+El camino local **no se ejecuta en la integración continua**: no hay binario ni modelo allí, y
+descargar 150 MB en cada compilación no es razonable. Hay una prueba que lee el JSON real si
+existe y **se salta sola si no** —así no falla por lo que no depende del código—, y la verificación
+de verdad es la de esta página, hecha a mano.
+
 ## Qué haría falta para pasar a un motor enlazado (Opción D)
 
 1. **Decidir que se acepta compilar C y C++**, y escribirlo: hoy la decisión contraria está

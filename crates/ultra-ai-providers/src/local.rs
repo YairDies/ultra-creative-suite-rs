@@ -70,6 +70,9 @@ pub trait Ejecutor: Send + Sync {
     ) -> Result<(), String>;
 }
 
+/// El nombre, sin extensión, del fichero que se le pide al motor.
+const NOMBRE_SALIDA: &str = "salida";
+
 /// Los argumentos con los que se invoca al motor.
 ///
 /// # Por qué JSON y no SRT
@@ -91,12 +94,20 @@ pub trait Ejecutor: Send + Sync {
 /// `ultra_core::en_lineas`: el motor da el dato fino, y la aplicación decide cómo se lee.
 #[must_use]
 pub fn argumentos(por_palabra: bool, idioma: Option<&str>, salida: &Path) -> Vec<String> {
+    // El nombre del fichero de salida lo elige el adaptador, no el audio: así no depende de
+    // cómo se llame el original ni de que su nombre traiga caracteres raros.
+    let tallo_salida = NOMBRE_SALIDA;
+    // JSON, no SRT: el daemon entrega datos, no subtítulos.
+    //
+    // Se usa `-oj` y `-of`, y **no** `--output_format json --output_dir`: ese par de
+    // banderas era de otra convención y en el motor actual **no existe**. Con ellas el binario
+    // imprime la ayuda y no escribe nada, que es peor que fallar: parece que funciona. Se
+    // comprobó ejecutándolo de verdad, no leyendo la documentación.
     let mut args = vec![
-        // JSON, no SRT: el daemon entrega datos, no subtítulos.
-        "--output_format".to_string(),
-        "json".to_string(),
-        "--output_dir".to_string(),
-        salida.display().to_string(),
+        "-oj".to_string(),
+        "-of".to_string(),
+        // Sin extensión: el motor la añade según el formato.
+        salida.join(tallo_salida).display().to_string(),
     ];
     if por_palabra {
         args.push("--max-len".to_string());
@@ -312,10 +323,7 @@ impl WhisperLocal {
         self.ejecutor
             .ejecutar(programa, &ruta_audio, idioma, carpeta)?;
 
-        let tallo = ruta_audio
-            .file_stem()
-            .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
-        let json = carpeta.join(format!("{tallo}.json"));
+        let json = carpeta.join(format!("{NOMBRE_SALIDA}.json"));
         if !json.is_file() {
             return Err("el motor terminó pero no generó ningún fichero .json".to_string());
         }
@@ -373,10 +381,7 @@ mod pruebas {
             if let Ok(mut hueco) = self.visto.lock() {
                 *hueco = Some((idioma.map(str::to_string), bytes));
             }
-            let tallo = audio
-                .file_stem()
-                .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
-            std::fs::write(salida.join(format!("{tallo}.json")), SUBTITULO)
+            std::fs::write(salida.join(format!("{NOMBRE_SALIDA}.json")), SUBTITULO)
                 .map_err(|error| error.to_string())?;
             Ok(())
         }

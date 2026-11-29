@@ -132,19 +132,17 @@ mod pruebas {
         fn ejecutar(
             &self,
             _programa: &std::path::Path,
-            audio: &std::path::Path,
+            _audio: &std::path::Path,
             _idioma: Option<&str>,
             salida: &std::path::Path,
         ) -> Result<(), String> {
             if let Ok(mut hueco) = self.visto.lock() {
                 *hueco += 1;
             }
-            let tallo = audio
-                .file_stem()
-                .map_or_else(|| "audio".to_string(), |t| t.to_string_lossy().into_owned());
+            // El motor escribe `salida.json`, con el nombre que se le pidió.
             std::fs::write(
                 // JSON, como el motor de verdad: el daemon no monta subtítulos.
-                salida.join(format!("{tallo}.json")),
+                salida.join("salida.json"),
                 "{\"transcription\":[{\"offsets\":{\"from\":0,\"to\":1000},\"text\":\" Hola\"}]}",
             )
             .map_err(|error| error.to_string())
