@@ -122,3 +122,53 @@ el teclado y **oír** en qué sección se está y cuántas hay, sin mirar.
 Los controles de dentro de cada sección, sus nombres accesibles y las regiones vivas. La
 navegación decide cómo se llega; lo que se encuentra al llegar ya está decidido por los criterios
 de accesibilidad de cada paso.
+## Aprobado: árbol. Y un obstáculo que hay que resolver antes de escribirlo
+
+**Decisión tomada: árbol lateral.** Lo que sigue queda como registro de lo que hay que hacer y
+de lo que se encontró al ir a hacerlo.
+
+### El obstáculo: libadwaita no está
+
+El plan era `NavigationSplitView` —de **libadwaita**— con un `TreeListModel` y un
+`TreeExpander` dentro. Al comprobarlo antes de escribir código, libadwaita **no está en ninguno
+de los dos entornos donde se compila**:
+
+| Dónde | Qué hay | libadwaita |
+|---|---|---|
+| Integración continua (Ubuntu) | `@ffmpeg libssl-dev pkg-config libgtk-4-dev libasound2-dev`@ | **no instalada** |
+| MSYS2 (chequeo local de GTK) | la carpeta de cabeceras de libadwaita-1 | **no existe** |
+
+Así que el árbol **no se puede escribir como estaba descrito** sin decidir antes qué se hace con
+la dependencia. Hay tres caminos, y elegir uno es una decisión aparte:
+
+1. **Añadir libadwaita**: la crate `libadwaita` al manifiesto, `libadwaita-1-dev` al `apt` de
+   la CI y el paquete de MSYS2. Es lo que pedía el plan; el coste es que la compilación pasa a
+   depender de un paquete más en dos entornos, y que instalarlo en MSYS2 puede no estar
+   disponible.
+2. **Hacer el árbol con GTK4 a secas**: sidebar con `gtk::Paned`, y al ancho estrecho un
+   `gtk::Stack` con botón de volver —el mismo comportamiento de NavigationSplitView, escrito a
+   mano—. Se conserva lo que da el valor: `TreeListModel`, `TreeExpander`, las flechas y el
+   anuncio de expandido/contraído, que **son de GTK y no de libadwaita**.
+3. **Aplazarlo** hasta que haya una decisión sobre meter libadwaita en el proyecto.
+
+**Lo que no depende de esta decisión**: `TreeListModel`, `TreeExpander` y `ListView`
+existen en gtk4 0.11, y `TreeExpander` anuncia EXPANDED/COLLAPSED desde la 4.12; el proyecto
+compila con la función `v4_14`, así que está cubierto. La accesibilidad del plan **no se pierde**
+con la opción 2: se pierde solo el contenedor.
+
+### Lo que falta, en cualquier caso
+
+* el árbol con sus nodos, con `AccessibleProperty::Label` en la etiqueta de cada fila, y sin
+  sobrescribir el rol de TreeExpander —que sea botón con estado EXPANDED, que es lo que Orca
+  espera—;
+* las hojas con rol de elemento de lista y sin TreeExpander;
+* flechas para mover, expandir y colapsar, y Enter o Espacio para activar;
+* el equivalente del llavero en GTK, que **no depende de esto**: la crate `keyring` ya está en
+  el manifiesto y el módulo `llavero` ya está probado contra el almacén de verdad. Falta el
+  campo en la ventana de GTK.
+
+### Verificación pendiente
+
+Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
+expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
+lector, igual que con NVDA en la ventana de Windows.
