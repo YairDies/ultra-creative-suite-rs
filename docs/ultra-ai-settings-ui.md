@@ -319,3 +319,30 @@ El toolkit **no expone** `PositionInSet` ni `SizeOfSet`, así que se aplicó la 
 acordada: **la posición va dentro del nombre accesible**. Los botones de cada fila anuncian
 «editar el proveedor Groq (2/3)», y con eso el lector dice de cuál habla y cuántos hay.
 
+### La confirmación de borrado es **inline**, no un diálogo — y por qué
+
+**Decidido el 29 de noviembre de 2026, tras una regresión.** El botón «Eliminar» llegó a
+quedar **muerto**: se cambió para pedir confirmación con un `ContentDialog`, y como ese
+diálogo no se puede montar en esta revisión del toolkit, pulsarlo no hacía nada visible. Un botón
+que no responde es peor que uno que borra sin preguntar.
+
+**Por qué el diálogo no se puede montar**, comprobado en el código del toolkit:
+
+* `ContentDialog` **no se convierte en `View`**, así que no puede ir como hijo;
+* `window_frame(titulo, contenido)` **no tiene ranura para capas**: monta una barra de título y
+  un borde, y nada más.
+
+**La alternativa adoptada, y que no hay que volver a discutir:** al pulsar «Eliminar», la fila
+se transforma en dos botones, «No» y «Sí, eliminar». Con dos decisiones que importan:
+
+* **«No» va primero**, porque en esta revisión tampoco hay forma de mover el foco por código: el
+  primer botón de la fila es el que recibe el tabulador, así que poner delante el seguro hace
+  que pulsar por inercia no borre nada;
+* **el estado se anuncia** en la región viva con el nombre del proveedor: quien no ve la
+  pantalla tiene que saber que la fila cambió y que hay un sí y un no.
+
+Los dos botones llevan nombre accesible completo («confirmar eliminación del proveedor Groq»,
+«cancelar eliminación del proveedor Groq»), porque «Sí» y «No» sueltos no dicen de qué.
+
+Si algún día el toolkit expone capas o foco programático, se puede volver al diálogo nativo;
+hasta entonces, esto es lo correcto y no un apaño.

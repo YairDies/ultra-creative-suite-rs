@@ -72,7 +72,10 @@ enum Message {
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
     /// Se pidió eliminar un proveedor: hay que confirmarlo antes.
-    PedirQuitar(String),
+    ///
+    /// Lleva el nombre además del identificador porque el anuncio tiene que decir **de quién**
+    /// se está confirmando la eliminación.
+    PedirQuitar(String, String),
     /// Se cerró el diálogo de confirmación, con lo que se eligiera.
     RespuestaDeBorrado(bool),
     /// Se eligió otra sección en el sidebar.
@@ -281,7 +284,13 @@ impl Component for AjustesWindow {
                 }
             }
             Message::Editar(id) => self.cargar(&id),
-            Message::PedirQuitar(id) => self.confirmando_borrado = Some(id),
+            Message::PedirQuitar(id, nombre) => {
+                // Se anuncia el estado y qué se puede hacer: quien no ve la pantalla tiene que
+                // saber que la fila cambió, y que hay un «sí» y un «no».
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.mensaje = format!("{} {nombre}. {} / {}.", e.quitar, e.borrar_si, e.borrar_no);
+                self.confirmando_borrado = Some(id);
+            }
             Message::RespuestaDeBorrado(confirmado) => {
                 if let Some(id) = self.confirmando_borrado.take()
                     && confirmado
@@ -505,30 +514,67 @@ impl Component for AjustesWindow {
                     .text(format!("{} — {} — {estado}", fila.nombre, fila.donde))
                     .into(),
             );
-            piezas.push(
-                StackPanel::new()
-                    .orientation(Orientation::Horizontal)
-                    .spacing(8.0)
-                    .children((
-                        Button::new()
-                            .automation_name(format!(
-                                "editar el proveedor {} ({posicion})",
-                                fila.nombre
-                            ))
-                            .content(e.editar.clone())
-                            .on_click(context.message(Message::Editar(fila.id.clone()))),
-                        Button::new()
-                            .automation_name(format!(
-                                "quitar el proveedor {} ({posicion})",
-                                fila.nombre
-                            ))
-                            .content(e.quitar.clone())
-                            // Ya no se quita al pulsar: se pide confirmación, porque un botón
-                            // que borra sin preguntar se pulsa por error.
-                            .on_click(context.message(Message::PedirQuitar(fila.id.clone()))),
-                    ))
-                    .into(),
-            );
+            // Si esta fila está esperando confirmación, en su lugar van dos botones.
+            //
+            // La confirmación es **inline y no un diálogo** porque el toolkit de esta revisión
+            // no deja montar `ContentDialog` —no se convierte en `View` y `window_frame` no
+            // tiene ranura para capas—. Un botón que no hace nada es peor que uno que
+            // pregunta, así que se pregunta aquí mismo.
+            //
+            // **«No» va primero**, y no es un detalle de estilo: no hay forma de mover el foco
+            // por código en esta revisión, así que el primer botón de la fila es el que recibe
+            // el tabulador. Poniendo primero el seguro, pulsar por inercia no borra nada.
+            let esperando = self.confirmando_borrado.as_deref() == Some(fila.id.as_str());
+            if esperando {
+                piezas.push(
+                    StackPanel::new()
+                        .orientation(Orientation::Horizontal)
+                        .spacing(8.0)
+                        .children((
+                            Button::new()
+                                .automation_name(format!(
+                                    "cancelar eliminación del proveedor {}",
+                                    fila.nombre
+                                ))
+                                .content(e.borrar_no.clone())
+                                .on_click(context.message(Message::RespuestaDeBorrado(false))),
+                            Button::new()
+                                .automation_name(format!(
+                                    "confirmar eliminación del proveedor {}",
+                                    fila.nombre
+                                ))
+                                .content(e.borrar_si.clone())
+                                .on_click(context.message(Message::RespuestaDeBorrado(true))),
+                        ))
+                        .into(),
+                );
+            } else {
+                piezas.push(
+                    StackPanel::new()
+                        .orientation(Orientation::Horizontal)
+                        .spacing(8.0)
+                        .children((
+                            Button::new()
+                                .automation_name(format!(
+                                    "editar el proveedor {} ({posicion})",
+                                    fila.nombre
+                                ))
+                                .content(e.editar.clone())
+                                .on_click(context.message(Message::Editar(fila.id.clone()))),
+                            Button::new()
+                                .automation_name(format!(
+                                    "quitar el proveedor {} ({posicion})",
+                                    fila.nombre
+                                ))
+                                .content(e.quitar.clone())
+                                .on_click(context.message(Message::PedirQuitar(
+                                    fila.id.clone(),
+                                    fila.nombre.clone(),
+                                ))),
+                        ))
+                        .into(),
+                );
+            }
         }
 
         // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
@@ -862,32 +908,10 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
-        // ── La confirmación, pendiente de montar ─────────────────────────────
-        //
-        // El diálogo nativo de WinUI es `ContentDialog`, y esta revisión del toolkit **no
-        // ofrece forma de montarlo**: no se convierte en `View` y `window_frame` no tiene
-        // ranura para capas. Se deja el estado y el mensaje listos —que sí compilan— y la
-        // colocación para cuando haya una vía. Montarlo de cualquier manera sería inventar
-        // un mecanismo que el toolkit no tiene.
-        #[allow(unused_variables, clippy::redundant_closure_for_method_calls)]
-        let con_dialogo = self.confirmando_borrado.as_ref().map(|id| {
-            let nombre = vista
-                .proveedores
-                .iter()
-                .find(|fila| &fila.id == id)
-                .map_or_else(|| id.clone(), |fila| fila.nombre.clone());
-            let pregunta = textos_con(&e.confirmar_borrado, "{ $name }", &nombre);
-            ContentDialog::new()
-                .is_open(true)
-                .title(e.quitar.clone())
-                .content(TextBlock::new().text(pregunta.clone()))
-                .primary_button_text(e.quitar.clone())
-                .close_button_text(e.cancelar.clone())
-                .default_button(ContentDialogButton::Close)
-                .on_closed(context.callback(|resultado: ContentDialogResult| {
-                    Message::RespuestaDeBorrado(resultado == ContentDialogResult::Primary)
-                }))
-        });
+        // La confirmación **no** es un diálogo: va dentro de la fila, porque el toolkit de esta
+        // revisión no deja montar `ContentDialog` —no se convierte en `View` y
+        // `window_frame` no tiene ranura para capas—. Está explicado donde se construye la
+        // fila, que es donde hay que leerlo.
 
         // ── La navegación ────────────────────────────────────────────────────
         //
@@ -947,8 +971,6 @@ impl Component for AjustesWindow {
         // El diálogo se monta **en el árbol** cuando hay algo que confirmar: un diálogo que
         // existiera siempre, cerrado, sería un control de más que el lector tendría que
         // recorrer sin motivo.
-        // Cuando el diálogo se pueda montar, será aquí: `cuerpo.push(dialogo.into())`.
-        let _ = con_dialogo;
         context.window_frame(
             textos.text("settings-title"),
             StackPanel::new().spacing(12.0).children(cuerpo),

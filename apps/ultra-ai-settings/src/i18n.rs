@@ -133,6 +133,10 @@ pub struct Etiquetas {
     pub motor_ayuda: String,
     /// La pregunta de confirmación antes de eliminar un proveedor.
     pub confirmar_borrado: String,
+    /// El botón que confirma la eliminación.
+    pub borrar_si: String,
+    /// El botón que la cancela.
+    pub borrar_no: String,
     /// El botón de cancelar.
     pub cancelar: String,
     /// La sección de modelos.
@@ -211,6 +215,8 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         clave_borrar: textos.text("settings-api-key-forget"),
         clave_guardada: textos.text("settings-api-key-stored"),
         confirmar_borrado: textos.text("settings-remove-confirm"),
+        borrar_si: textos.text("settings-remove-yes"),
+        borrar_no: textos.text("settings-remove-no"),
         cancelar: textos.text("settings-cancel"),
         modelos: textos.text("settings-models"),
         modelo_descargar: textos.text("settings-model-download"),
