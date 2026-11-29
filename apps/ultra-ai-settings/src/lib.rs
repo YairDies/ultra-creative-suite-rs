@@ -7,6 +7,7 @@
 //!   una interfaz gráfica que de verdad prueben algo;
 //! * la ventana, cuando se monte, será otro consumidor de esto y no al revés.
 pub mod i18n;
+pub mod llavero;
 pub mod model;
 pub mod vista;
 
