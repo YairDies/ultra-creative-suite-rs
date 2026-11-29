@@ -227,3 +227,57 @@ anuncios y parecería roto. Una máquina virtual con escritorio es más fiable.
 
 Lo que **no** está comprobado, y es todo lo de las listas de arriba: que el lector anuncie lo
 que el código declara.
+## Auditoría de la sección «Servicio» antes del CRUD
+
+**Fecha: 29 de noviembre de 2026.** Lo que sigue está comprobado leyendo el código de las dos
+ventanas, no de memoria: la Sesión B no debe reimplementar lo que ya existe.
+
+### WinUI (`apps/ultra-ai-settings/src/win_ui.rs`)
+
+La sección tiene **más de lo que parece**. La lista de proveedores configurados se construye
+recorriendo `vista.proveedores` y cada fila lleva estado en palabras y **dos botones**:
+`Editar` —que carga el proveedor en el formulario— y `Quitar`, ambos con nombre accesible que
+incluye el nombre del proveedor, para que el lector no diga dos veces «Editar» sin decir de
+quién. El formulario de alta está completo: identificador, nombre, dirección base, dialecto de
+API, tipo de credencial, nombre de la credencial y las casillas de capacidades, con
+`Message::Alta` al final. Existe también la edición por cadena —subir, bajar y quitar un
+escalón—, que es el orden de respaldo por capacidad. **El llavero sí está conectado al campo**:
+el `PasswordBox` lee el estado de `llavero::estado`, se bloquea cuando hay variable de
+entorno y guarda con su botón; no es solo el núcleo.
+
+**Lo que falta en WinUI**: el botón **«Probar conexión»** —no existe ninguno que haga una
+petición mínima al proveedor— y el **campo de modelos**, que no está en el formulario: el
+modelo se elige al configurar cada escalón de la cadena, no al dar de alta el proveedor. Tampoco
+hay confirmación al quitar: el botón quita directamente.
+
+### GTK4 (`apps/ultra-ai-settings/src/gtk_ui.rs`)
+
+Está **a la par con WinUI, y con los mismos huecos**. `repintar` construye la lista de
+proveedores con su estado, sus botones `Editar` y `Quitar` —con `Accion::QuitarProveedor`—
+y las filas de cada cadena con subir, bajar y quitar escalón; `formulario` monta el alta con
+los mismos campos que Windows, y `Accion::Alta` la envía. La edición de una fila carga sus
+valores con `cargar_en_formulario`. Y el llavero está conectado desde el commit de cierre de la
+Sesión A: `gtk::PasswordEntry` con su nombre accesible, el aviso de variable de entorno sin
+campo, y el botón que guarda y anuncia.
+
+**Lo que falta en GTK**: exactamente lo mismo que en WinUI —**«Probar conexión»** y el **campo de
+modelos** en el formulario—, y la **confirmación al quitar**, que hoy quita sin preguntar.
+
+### Resumen, para no duplicar trabajo en la Sesión B
+
+| Pieza | WinUI | GTK4 |
+|---|---|---|
+| Lista de proveedores con su estado | sí | sí |
+| Editar (carga en el formulario) | sí | sí |
+| Eliminar | sí | sí |
+| Confirmación al eliminar | **no** | **no** |
+| Formulario: identificador, nombre, base_url, dialecto, credencial | sí | sí |
+| Formulario: **campo de modelos** | **no** | **no** |
+| Formulario: **api_key con llavero** | sí | sí |
+| Botón **«Probar conexión»** | **no** | **no** |
+| Orden de respaldo por capacidad (subir/bajar/quitar) | sí | sí |
+| Posición anunciada en la lista («proveedor 2 de 3») | **no** | **no** |
+
+Así que la Sesión B **no es un CRUD desde cero**: son cuatro huecos concretos —probar conexión,
+campo de modelos, confirmación al eliminar y posición anunciada— replicados en dos plataformas.
+Saberlo cambia el tamaño del trabajo, y por eso valía la pena mirarlo antes de escribirlo.
