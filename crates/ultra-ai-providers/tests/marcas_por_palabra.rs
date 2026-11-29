@@ -316,3 +316,110 @@ fn el_formato_del_motor_local_no_lleva_marcas_por_palabra() {
         "hay más palabras que el doble de intervalos: el .srt no marca palabra por palabra"
     );
 }
+/// De extremo a extremo: transcribe de verdad con Groq y comprueba que el subtítulo sale con
+/// marcas por palabra, pasando por el analizador que usa la aplicación.
+///
+/// No basta con que el proveedor devuelva `words`: lo que hay que verificar es que el camino
+/// completo —adaptador, respuesta, analizador, líneas— conserva las palabras y produce un
+/// `.srt` que un reproductor puede abrir.
+#[test]
+#[ignore = "sale a internet y gasta cuota; se ejecuta a mano con las claves puestas"]
+fn extremo_a_extremo_groq_produce_un_srt_con_marcas() {
+    let Some(clave) = clave("GROQ_API_KEY") else {
+        println!("GROQ_API_KEY ausente: no se verifica");
+        return;
+    };
+    let audio = audio().expect("hace falta un audio de prueba");
+    let medida = medir(
+        "groq",
+        "https://api.groq.com/openai/v1",
+        &clave,
+        "whisper-large-v3",
+        &audio,
+    )
+    .expect("la petición se pudo hacer");
+    println!("{}", medida.resumen());
+    assert!(medida.trae_palabras, "Groq debería devolver words");
+
+    // El cuerpo que se midió se vuelve a pedir como lo pediría la aplicación, y se pasa por el
+    // analizador real: es la parte que puede tirar las palabras sin que nadie lo note.
+    let cuerpo = medir_crudo("groq", "https://api.groq.com/openai/v1", &clave, &audio)
+        .expect("la petición se pudo hacer");
+    let texto_respuesta = String::from_utf8_lossy(&cuerpo).into_owned();
+    let lineas =
+        ultra_ai_bus::respuesta::a_entradas(&texto_respuesta).expect("la respuesta se entiende");
+    let con_palabras = lineas.iter().filter(|linea| linea.has_words()).count();
+    println!("líneas: {} | con palabras: {con_palabras}", lineas.len());
+    assert!(!lineas.is_empty(), "no hay líneas");
+    assert!(con_palabras > 0, "ninguna línea conservó sus palabras");
+
+    // Y se escribe un .srt de verdad, para poder abrirlo con un reproductor.
+    // El directorio de trabajo de una prueba es el del crate, no la raíz del espacio de
+    // trabajo: se ancla a mano para que la ruta exista siempre.
+    let destino = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("target")
+        .join("prueba-extremo-a-extremo.srt");
+    ultra_core::export(&destino, &lineas).expect("se escribe");
+    let escrito = std::fs::read_to_string(&destino).expect("se lee");
+    println!(
+        "primeras líneas del .srt:\n{}",
+        escrito.lines().take(8).collect::<Vec<_>>().join("\n")
+    );
+    assert!(escrito.contains(" --> "), "el .srt no tiene tiempos");
+}
+
+/// Pide la transcripción y devuelve el cuerpo crudo, sin analizarlo.
+fn medir_crudo(
+    proveedor: &str,
+    base_url: &str,
+    clave: &str,
+    audio: &std::path::Path,
+) -> Result<Vec<u8>, String> {
+    use ultra_ai_config::CredentialRef;
+    use ultra_ai_router::Backend;
+
+    let bytes = std::fs::read(audio).map_err(|error| format!("audio: {error}"))?;
+    let nombre = audio.file_name().map_or_else(
+        || "audio.wav".to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+    let mut cfg = ultra_ai_config::SuiteConfig::default();
+    let id = ultra_ai_config::ProviderId::new(proveedor).expect("id válido");
+    cfg.providers.insert(
+        id.clone(),
+        ultra_ai_config::Provider {
+            display_name: proveedor.to_string(),
+            location: ultra_ai_config::ProviderLocation::RemoteApi {
+                base_url: base_url.to_string(),
+                flavour: ultra_ai_config::ApiFlavour::OpenAiCompatible,
+            },
+            capabilities: std::collections::BTreeSet::new(),
+            credential: CredentialRef::None,
+            default_model: Some("whisper-large-v3".to_string()),
+            timeout_seconds: 180,
+            disabled: false,
+        },
+    );
+    let adaptador = ultra_ai_providers::adaptador::AdaptadorOpenAi::new(
+        &cfg,
+        std::sync::Arc::new(Clave(clave.to_string())),
+    );
+    let paso = ultra_ai_config::ChainStep {
+        provider: id,
+        model: None,
+        on: ultra_ai_config::FailureSet::default(),
+    };
+    let peticion = serde_json::to_vec(&ultra_ai_providers::adaptador::Peticion::Transcribir {
+        audio: bytes,
+        nombre,
+        idioma: Some("es".to_string()),
+        modelo: Some("whisper-large-v3".to_string()),
+        por_palabra: true,
+    })
+    .map_err(|error| error.to_string())?;
+    adaptador
+        .call(&paso, &peticion)
+        .map_err(|error| error.detail)
+}

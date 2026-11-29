@@ -3194,9 +3194,11 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "ultra-ai-bus",
  "ultra-ai-config",
  "ultra-ai-router",
  "ultra-ai-secrets",
+ "ultra-core",
 ]
 
 [[package]]

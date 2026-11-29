@@ -25,5 +25,11 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "native-tls",
 ] }
 
+[dev-dependencies]
+# Para la verificación de extremo a extremo, que comprueba que el analizador del cliente
+# conserva las palabras. No hay ciclo: `ultra-ai-bus` no depende de este crate.
+ultra-ai-bus = { workspace = true }
+ultra-core = { workspace = true }
+
 [lints]
 workspace = true

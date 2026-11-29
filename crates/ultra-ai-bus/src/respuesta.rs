@@ -90,6 +90,30 @@ pub fn a_entradas(cuerpo: &str) -> Result<Vec<CaptionEntry>, String> {
             .collect());
     }
 
+    // Sin segmentos pero **con palabras**: es lo que hace Groq, que devuelve `segments` vacío
+    // y `words` lleno cuando se le piden granularidades por palabra. Las palabras *son* los
+    // tiempos, así que se agrupan en líneas en vez de tirarlas y devolver un bloque de texto
+    // sin referencias temporales. Sin esta rama, pedir marcas por palabra y recibirlas acababa
+    // en una sola línea sin tiempos: el fallo que la verificación de extremo a extremo cazó.
+    if !parseada.words.is_empty() {
+        let palabras: Vec<CaptionEntry> = parseada
+            .words
+            .into_iter()
+            .filter(|palabra| !palabra.word.trim().is_empty())
+            .map(|palabra| {
+                CaptionEntry::new(
+                    segundos(palabra.start),
+                    segundos(palabra.end),
+                    palabra.word.trim(),
+                )
+            })
+            .collect();
+        let lineas = crate::respuesta::en_lineas(palabras);
+        if !lineas.is_empty() {
+            return Ok(lineas);
+        }
+    }
+
     match parseada.text.filter(|texto| !texto.trim().is_empty()) {
         // Sin tiempos, pero con texto: una línea sola. Es lo que hay, y callarlo sería peor.
         Some(texto) => Ok(vec![CaptionEntry::new(
@@ -99,6 +123,13 @@ pub fn a_entradas(cuerpo: &str) -> Result<Vec<CaptionEntry>, String> {
         )]),
         None => Err("la respuesta no traía ni segmentos ni texto".to_string()),
     }
+}
+
+/// Agrupa palabras sueltas en líneas, con la regla del núcleo.
+///
+/// Se envuelve para que el resto del módulo no tenga que saber de dónde viene la regla.
+fn en_lineas(palabras: Vec<CaptionEntry>) -> Vec<CaptionEntry> {
+    ultra_core::en_lineas(palabras)
 }
 
 /// Segundos decimales a duración, sin admitir valores imposibles.
@@ -151,6 +182,28 @@ mod pruebas {
         let lineas = a_entradas(cuerpo).expect("se entiende");
         assert_eq!(lineas.len(), 1);
         assert_eq!(lineas[0].text, "hola");
+    }
+
+    #[test]
+    fn sin_segmentos_pero_con_palabras_se_agrupan_y_no_se_pierden() {
+        // Es la forma exacta en que responde Groq cuando se le piden granularidades por
+        // palabra: `segments` vacío y `words` lleno. Antes esto acababa en una sola línea sin
+        // tiempos, con las 1527 palabras tiradas: lo cazó la verificación de extremo a extremo.
+        let cuerpo = r#"{"text":"hola que tal","segments":null,"words":[
+            {"word":"hola","start":0.0,"end":0.4},
+            {"word":"que","start":0.5,"end":0.9},
+            {"word":"tal","start":3.0,"end":3.4}
+        ]}"#;
+        let lineas = a_entradas(cuerpo).expect("se entiende");
+        assert_eq!(
+            lineas.len(),
+            2,
+            "el hueco de dos segundos corta: {lineas:?}"
+        );
+        assert_eq!(lineas[0].text, "hola que");
+        assert!(lineas[0].has_words(), "las palabras no se pueden tirar");
+        assert_eq!(lineas[0].words.len(), 2);
+        assert_eq!(lineas[1].words[0].text, "tal");
     }
 
     #[test]
