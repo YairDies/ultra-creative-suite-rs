@@ -21,7 +21,9 @@ use gtk::prelude::*;
 use gtk::{Orientation, accessible};
 use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
 
-use crate::i18n::{self, etiquetas, no_disponible, textos_con_porcentaje, textos_con_ruta};
+use crate::i18n::{
+    self, etiquetas, no_disponible, textos_con, textos_con_porcentaje, textos_con_ruta,
+};
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
@@ -525,6 +527,67 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
         &e.nombre_credencial,
         &ui.entrada_credencial,
     ));
+
+    // ── La clave de API, con el llavero ─────────────────────────────────────
+    //
+    // Se decide en cada repintado y no una sola vez: el proveedor se escribe en el campo de
+    // identificador, y su variable de entorno solo se puede saber cuando eso ya está escrito.
+    let proveedor = ui.entrada_id.text().to_string();
+    let estado = crate::llavero::estado(proveedor.trim());
+    if let Some(variable) = estado.variable.clone() {
+        // Con variable de entorno no hay campo: sobrescribirla desde aquí dejaría al servicio
+        // con una clave que quien administra el equipo no puso.
+        let aviso = textos_con(&e.clave_del_entorno, "{ $name }", &variable);
+        let etiqueta = gtk::Label::new(Some(&aviso));
+        etiqueta.set_xalign(0.0);
+        etiqueta.set_wrap(true);
+        etiqueta.update_property(&[accessible::Property::Label(&aviso)]);
+        caja.append(&etiqueta);
+    } else {
+        let clave = gtk::PasswordEntry::new();
+        // El valor no se enseña en claro: la ventana flotante que GTK ofrece para mirarlo se
+        // quita, porque un campo de secreto que se puede descubrir con un botón no lo es.
+        clave.set_show_peek_icon(false);
+        let rotulo = if proveedor.trim().is_empty() {
+            e.clave.clone()
+        } else {
+            format!("{} {}", e.clave, proveedor.trim())
+        };
+        clave.update_property(&[accessible::Property::Label(&rotulo)]);
+        caja.append(&fila_con_rotulo(&rotulo, &clave));
+
+        let guardar_clave = gtk::Button::with_label(&e.clave_guardar);
+        guardar_clave.update_property(&[accessible::Property::Label(&e.clave_guardar)]);
+        let ui_boton = Rc::clone(ui);
+        let clave_para_guardar = clave.clone();
+        guardar_clave.connect_clicked(move |_| {
+            let nombre = ui_boton.entrada_id.text().to_string();
+            let proveedor = nombre.trim();
+            let textos = etiquetas(&i18n::textos(ui_boton.estado.borrow().ajustes.idioma()));
+            let mensaje = if proveedor.is_empty() {
+                textos.clave.clone()
+            } else {
+                let valor = crate::llavero::Clave::nueva(clave_para_guardar.text().to_string());
+                match crate::llavero::guardar(proveedor, &valor) {
+                    Ok(()) => {
+                        // Se vacía al guardar: dejarlo escrito mantiene el secreto en memoria
+                        // y en pantalla sin ninguna necesidad.
+                        clave_para_guardar.set_text("");
+                        textos.clave_guardada.clone()
+                    }
+                    Err(motivo) => motivo,
+                }
+            };
+            // Se anuncia además de escribirse: la línea es la región viva de esta ventana.
+            ui_boton.linea.set_text(&mensaje);
+            ui_boton
+                .linea
+                // `Medium` es la prioridad educada de este toolkit: no interrumpe lo que el
+                // lector esté diciendo, que es lo que pide un aviso de resultado.
+                .announce(&mensaje, gtk::AccessibleAnnouncementPriority::Medium);
+        });
+        caja.append(&guardar_clave);
+    }
 
     let capacidades = gtk::Box::new(Orientation::Horizontal, 8);
     for (_, casilla) in &ui.capacidades {
