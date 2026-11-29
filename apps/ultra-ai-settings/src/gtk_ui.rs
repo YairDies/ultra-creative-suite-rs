@@ -191,33 +191,83 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         capacidades,
     });
 
-    let contenido = gtk::Box::new(Orientation::Vertical, 12);
-    contenido.set_margin_top(12);
-    contenido.set_margin_bottom(12);
-    contenido.set_margin_start(12);
-    contenido.set_margin_end(12);
-
-    contenido.append(&fila_con_rotulo(&nombre_del_idioma, &ui.idiomas));
-
+    // ── Las secciones, una por página del Stack ──────────────────────────────
+    //
+    // El sidebar no es decoración: es la navegación, y su criterio de aceptación es que un
+    // lector de pantalla anuncie en qué sección está y cuántas hay. Por eso cada sección es una
+    // página y el árbol dice su nombre.
+    let pagina_servicio = gtk::Box::new(Orientation::Vertical, 12);
+    pagina_servicio.append(&fila_con_rotulo(&nombre_del_idioma, &ui.idiomas));
     let desplazable = gtk::ScrolledWindow::builder()
         .child(&ui.cuerpo)
         .vexpand(true)
         .build();
-    contenido.append(&desplazable);
+    pagina_servicio.append(&desplazable);
+    pagina_servicio.append(&formulario(&ui, &textos));
 
-    contenido.append(&formulario(&ui, &textos));
-    // Los componentes locales van antes del botón de guardar porque es otra cosa: aquí no se
-    // configura el servicio, se instalan las herramientas que la aplicación necesita.
-    contenido.append(&componentes_locales(&ui.ventana, &textos));
-    contenido.append(&ui.linea);
+    // Los componentes locales son otra cosa: aquí no se configura el servicio, se instalan las
+    // herramientas que la aplicación necesita para funcionar. Por eso son su propia sección.
+    let pagina_componentes = gtk::Box::new(Orientation::Vertical, 12);
+    pagina_componentes.append(&componentes_locales(&ui.ventana, &textos));
+
+    let paginas = gtk::Stack::new();
+    paginas.set_transition_type(gtk::StackTransitionType::Crossfade);
+    // El foco entra en la página al activarla: sin esto, elegir una sección no lleva a ninguna
+    // parte y quien usa el teclado se queda en el sidebar sin saber qué ha cambiado.
+    // La primera página que se añade queda visible: no hay que decírselo.
+    paginas.add_titled(
+        &pagina_servicio,
+        Some("servicio"),
+        &textos.text("settings-providers"),
+    );
+    paginas.add_titled(
+        &pagina_componentes,
+        Some("componentes"),
+        &textos.text("settings-local-components"),
+    );
+
+    // ── El árbol del sidebar ─────────────────────────────────────────────────
+    let secciones = [
+        crate::arbol::Seccion::hoja(&textos.text("settings-providers")),
+        crate::arbol::Seccion::hoja(&textos.text("settings-local-components")),
+    ];
+    let paginas_para_arbol = paginas.clone();
+    let arbol = crate::arbol::construir(&secciones, move |nombre| {
+        // El nombre de la sección es el que se ve; el identificador de la página es el que
+        // entiende el Stack. Se traducen aquí, en un sitio, y no en cada llamada.
+        let pagina = if nombre == "Componentes locales" {
+            "componentes"
+        } else {
+            "servicio"
+        };
+        paginas_para_arbol.set_visible_child_name(pagina);
+    });
+    arbol.update_property(&[accessible::Property::Label(&textos.text("settings-title"))]);
+
+    let lateral = gtk::Paned::new(Orientation::Horizontal);
+    lateral.set_start_child(Some(&arbol));
+    lateral.set_resize_start_child(false);
+    lateral.set_shrink_start_child(false);
+    lateral.set_position(220);
+
+    let cuerpo = gtk::Box::new(Orientation::Vertical, 12);
+    cuerpo.set_margin_top(12);
+    cuerpo.set_margin_bottom(12);
+    cuerpo.set_margin_start(12);
+    cuerpo.set_margin_end(12);
+    cuerpo.append(&lateral);
+    cuerpo.append(&paginas);
+    // La línea de estado y el guardar son de la ventana, no de una sección: siguen visibles
+    // cambie la sección que cambie.
+    cuerpo.append(&ui.linea);
 
     let guardar = gtk::Button::with_label(&textos.text("settings-save"));
     guardar.update_property(&[accessible::Property::Label(&textos.text("settings-save"))]);
     let ui_guardar = Rc::clone(&ui);
     guardar.connect_clicked(move |_| ejecutar(&ui_guardar, &Accion::Guardar));
-    contenido.append(&guardar);
+    cuerpo.append(&guardar);
 
-    ventana.set_child(Some(&contenido));
+    ventana.set_child(Some(&cuerpo));
 
     // El idioma se elige por posición, que es lo que entiende la acción.
     let ui_idioma = Rc::clone(&ui);

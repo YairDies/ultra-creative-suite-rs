@@ -6,6 +6,10 @@
 //! * se puede probar sin abrir una ventana, que es la única forma de tener pruebas de
 //!   una interfaz gráfica que de verdad prueben algo;
 //! * la ventana, cuando se monte, será otro consumidor de esto y no al revés.
+// El árbol usa GTK, así que vive bajo la misma condición que la ventana de Linux: fuera de
+// ahí ni el módulo ni GTK se compilan, y el crate sigue construyéndose en Windows.
+#[cfg(target_os = "linux")]
+pub mod arbol;
 pub mod i18n;
 pub mod llavero;
 pub mod model;

@@ -28,8 +28,6 @@
 
 #![cfg(target_os = "linux")]
 
-pub mod arbol;
-
 use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
