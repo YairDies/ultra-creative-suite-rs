@@ -521,9 +521,9 @@ impl Component for AjustesWindow {
             // tiene ranura para capas—. Un botón que no hace nada es peor que uno que
             // pregunta, así que se pregunta aquí mismo.
             //
-            // **«No» va primero**, y no es un detalle de estilo: no hay forma de mover el foco
-            // por código en esta revisión, así que el primer botón de la fila es el que recibe
-            // el tabulador. Poniendo primero el seguro, pulsar por inercia no borra nada.
+            // **El orden de añadido importa y no es el que parece**: el foco cae en el último
+            // botón, así que «No» va al final. Está explicado donde se añaden, con lo que se
+            // midió.
             let esperando = self.confirmando_borrado.as_deref() == Some(fila.id.as_str());
             if esperando {
                 piezas.push(
@@ -531,13 +531,18 @@ impl Component for AjustesWindow {
                         .orientation(Orientation::Horizontal)
                         .spacing(8.0)
                         .children((
-                            Button::new()
-                                .automation_name(format!(
-                                    "cancelar eliminación del proveedor {}",
-                                    fila.nombre
-                                ))
-                                .content(e.borrar_no.clone())
-                                .on_click(context.message(Message::RespuestaDeBorrado(false))),
+                            // **«Sí» se añade primero y «No» después, y es a propósito.**
+                            //
+                            // Medido con NVDA: en esta revisión del toolkit el foco cae en el
+                            // **último** botón añadido, no en el primero. Con «No» añadido
+                            // primero —que era lo natural de leer— el foco quedaba en «Sí,
+                            // eliminar», y un Enter por inercia borraba. Poner «No» al final
+                            // es lo único que garantiza que el foco caiga en el seguro.
+                            //
+                            // El precio: visualmente «Sí» queda a la izquierda. Se acepta y
+                            // se documenta, porque el toolkit no ofrece `TabIndex` ni
+                            // `IsDefault` —solo `IsTabStop`, que es un booleano— y no hay
+                            // forma de separar el orden visual del de tabulación.
                             Button::new()
                                 .automation_name(format!(
                                     "confirmar eliminación del proveedor {}",
@@ -545,6 +550,13 @@ impl Component for AjustesWindow {
                                 ))
                                 .content(e.borrar_si.clone())
                                 .on_click(context.message(Message::RespuestaDeBorrado(true))),
+                            Button::new()
+                                .automation_name(format!(
+                                    "cancelar eliminación del proveedor {}",
+                                    fila.nombre
+                                ))
+                                .content(e.borrar_no.clone())
+                                .on_click(context.message(Message::RespuestaDeBorrado(false))),
                         ))
                         .into(),
                 );

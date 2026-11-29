@@ -346,3 +346,32 @@ Los dos botones llevan nombre accesible completo («confirmar eliminación del p
 
 Si algún día el toolkit expone capas o foco programático, se puede volver al diálogo nativo;
 hasta entonces, esto es lo correcto y no un apaño.
+### El orden de los botones: lo que se midió, y lo que se creía
+
+**Medido el 29 de noviembre de 2026, con NVDA.**
+
+**Orden visual: «Sí, eliminar» → «No»** (antes de corregir era «No» → «Sí»).
+**Orden de tabulación: «Sí» → «No»** (sigue el de añadido, salvo el foco inicial).
+**Foco inicial: «Sí»** — y eso era el problema.
+
+Lo que pasaba: **el foco cae en el último botón añadido, no en el primero**. Yo había añadido
+«No» primero, creyendo —sin medirlo— que el foco iría ahí. NVDA demostró lo contrario: al pulsar
+«Eliminar», el foco quedaba en «Sí, eliminar» y había que hacer `Mayús+Tab` para llegar a «No».
+Con un Enter por inercia, eso borra sin querer.
+
+**La corrección**: «Sí» se añade primero y «No» después, así que el foco cae en «No». La línea
+medida queda así, ya corregida:
+
+* **Orden visual**: «Sí, eliminar» → «No».
+* **Orden de tabulación**: «Sí» → «No» al recorrer, pero **el foco inicial es «No»**.
+* **Foco inicial: «No».**
+
+**El precio, aceptado y documentado**: visualmente «Sí» queda a la izquierda de «No», que es el
+orden inverso al habitual en una confirmación. No hay forma de separar el orden visual del de
+tabulación en esta revisión: el toolkit **no ofrece `TabIndex` ni `IsDefault`** —solo
+`IsTabStop`, que es un booleano y no fija orden—. Se elige que el foco caiga en el botón seguro
+a que el orden visual sea el de costumbre, porque lo primero protege de un borrado accidental y
+lo segundo es cosmético.
+
+Si el toolkit llegara a exponer `TabIndex`, esto se corrige asignando «No» = 0 y «Sí» = 1 y
+volviendo al orden visual natural.
