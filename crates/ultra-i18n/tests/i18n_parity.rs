@@ -221,6 +221,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-ffmpeg-progress",
     // El corte ajustado a la palabra: se anuncia con el tiempo dentro.
     "status-mark-snapped",
+    // El nombre de la variable de entorno dentro del mensaje.
+    "settings-api-key-from-env",
 ];
 
 #[test]

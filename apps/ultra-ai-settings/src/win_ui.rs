@@ -34,7 +34,7 @@ use ultra_i18n::Arg;
 use windows_reactor::*;
 
 use crate::i18n::{
-    self, Etiquetas, etiquetas, no_disponible, textos_con_porcentaje, textos_con_ruta,
+    self, Etiquetas, etiquetas, no_disponible, textos_con, textos_con_porcentaje, textos_con_ruta,
 };
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
@@ -72,6 +72,10 @@ enum Message {
     ComprobarFfmpeg,
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
+    /// La clave de API escrita en el formulario.
+    EditClave(String),
+    /// Se pulsó guardar la clave en el llavero.
+    GuardarClave,
     /// La ruta del motor de Whisper escrita a mano.
     EditarRutaMotor(String),
     /// Se pulsó «Examinar» para buscar el ejecutable del motor.
@@ -138,6 +142,8 @@ struct Formulario {
     nombre: String,
     url: String,
     credencial: String,
+    /// La clave de API que se está escribiendo, antes de guardarla.
+    clave: String,
     tipo: usize,
     dialecto: usize,
     capacidades: Vec<bool>,
@@ -213,6 +219,7 @@ impl Component for AjustesWindow {
                 nombre: String::new(),
                 url: String::new(),
                 credencial: String::new(),
+                clave: String::new(),
                 tipo: 0,
                 dialecto: 0,
                 capacidades: vec![false; capacidades_ofrecidas().len()],
@@ -317,6 +324,29 @@ impl Component for AjustesWindow {
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 self.mensaje = aviso.texto(&e);
                 self.aviso_ffmpeg = aviso;
+            }
+            Message::EditClave(texto) => self.formulario.clave = texto,
+            Message::GuardarClave => {
+                let proveedor = self.formulario.id.trim();
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                if proveedor.is_empty() {
+                    // Sin identificador no hay cuenta donde guardar: se dice en vez de guardarlo
+                    // en una entrada sin nombre que nadie encontraría después.
+                    self.mensaje = e.ffmpeg_no_encontrado.clone();
+                } else if self.formulario.clave.trim().is_empty() {
+                    self.mensaje = e.clave_borrar.clone();
+                } else {
+                    let clave = crate::llavero::Clave::nueva(self.formulario.clave.trim());
+                    match crate::llavero::guardar(proveedor, &clave) {
+                        Ok(()) => {
+                            self.mensaje = e.clave_guardada.clone();
+                            // Se vacía el campo en cuanto se guarda: dejarlo escrito mantiene
+                            // la clave en memoria y en pantalla sin necesidad.
+                            self.formulario.clave.clear();
+                        }
+                        Err(motivo) => self.mensaje = motivo,
+                    }
+                }
             }
             Message::EditarRutaMotor(texto) => self.ruta_motor = texto.to_string(),
             Message::ExaminarMotor => {
@@ -584,6 +614,51 @@ impl Component for AjustesWindow {
                                 Message::EditCredencial(texto.to_string())
                             }),
                         ),
+                    // La clave de API.
+                    //
+                    // Va en un `PasswordBox` y no en una caja de texto: el valor no se enseña
+                    // en claro ni un instante, ni siquiera al escribirlo.
+                    //
+                    // Y si la variable de entorno existe, se dice y no se deja editar:
+                    // sobrescribirla desde aquí dejaría al servicio con una clave que quien
+                    // administra el equipo no puso.
+                    {
+                        let estado = crate::llavero::estado(self.formulario.id.trim());
+                        let mut piezas_clave: Vec<View> = Vec::new();
+                        if let Some(variable) = estado.variable.clone() {
+                            piezas_clave.push(
+                                TextBlock::new()
+                                    .text(textos_con(&e.clave_del_entorno, "{ $name }", &variable))
+                                    .automation_name(textos_con(
+                                        &e.clave_del_entorno,
+                                        "{ $name }",
+                                        &variable,
+                                    ))
+                                    .into(),
+                            );
+                        } else {
+                            piezas_clave.push(
+                                PasswordBox::new()
+                                    .header(e.clave.clone())
+                                    .automation_name(e.clave.clone())
+                                    .password(self.formulario.clave.clone())
+                                    .on_password_changed(context.callback(|texto: Rc<str>| {
+                                        Message::EditClave(texto.to_string())
+                                    }))
+                                    .into(),
+                            );
+                            piezas_clave.push(
+                                Button::new()
+                                    .automation_name(e.clave_guardar.clone())
+                                    .content(e.clave_guardar.clone())
+                                    .on_click(context.message(Message::GuardarClave))
+                                    .into(),
+                            );
+                        }
+                        // Un panel para las dos piezas de la clave: el campo y su botón, o
+                        // solo el aviso. Reactor quiere un `View` y no una lista.
+                        StackPanel::new().spacing(6.0).children(piezas_clave)
+                    },
                     ComboBox::new()
                         .automation_name(e.dialecto.clone())
                         .items_source(

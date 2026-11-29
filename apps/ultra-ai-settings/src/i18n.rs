@@ -133,6 +133,16 @@ pub struct Etiquetas {
     pub motor_ayuda: String,
     /// La sección de modelos.
     pub modelos: String,
+    /// El rótulo del campo de la clave de API.
+    pub clave: String,
+    /// El aviso de que la clave viene del entorno, con el nombre de la variable.
+    pub clave_del_entorno: String,
+    /// El botón de guardar la clave en el llavero.
+    pub clave_guardar: String,
+    /// El botón de borrar la clave del llavero.
+    pub clave_borrar: String,
+    /// El aviso de que quedó guardada.
+    pub clave_guardada: String,
     /// El botón de descargar un modelo.
     pub modelo_descargar: String,
     /// Un modelo que ya está.
@@ -191,6 +201,11 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         motor_examinar: textos.text("settings-whisper-browse"),
         motor_examinar_titulo: textos.text("settings-whisper-engine"),
         motor_ayuda: textos.text("settings-whisper-help"),
+        clave: textos.text("settings-api-key"),
+        clave_del_entorno: textos.text("settings-api-key-from-env"),
+        clave_guardar: textos.text("settings-api-key-save"),
+        clave_borrar: textos.text("settings-api-key-forget"),
+        clave_guardada: textos.text("settings-api-key-stored"),
         modelos: textos.text("settings-models"),
         modelo_descargar: textos.text("settings-model-download"),
         modelo_en_cache: textos.text("settings-model-cached"),
@@ -206,12 +221,24 @@ pub fn textos_con_porcentaje(plantilla: &str, porcentaje: u32) -> String {
     plantilla.replace("{ $percent }", &porcentaje.to_string())
 }
 
+/// Un mensaje con un valor dentro, ya sustituido.
+///
+/// El marcador se busca literal —`{ $lo_que_sea }`— y se cambia por el valor. Se hace así y
+/// no con formato de cadena porque el traductor puede moverlo de sitio, que en algunos idiomas
+/// hace falta.
+#[must_use]
+pub fn textos_con(plantilla: &str, marcador: &str, valor: &str) -> String {
+    plantilla.replace(marcador, valor)
+}
+
 /// Un mensaje con una ruta dentro, ya sustituida.
 ///
 /// El valor va como argumento y no pegado con formato de cadena: así el traductor puede moverlo
 /// de sitio, que en algunos idiomas hace falta.
 #[must_use]
 pub fn textos_con_ruta(plantilla: &str, ruta: &str) -> String {
+    return textos_con(plantilla, "{ $path }", ruta);
+    #[allow(unreachable_code)]
     let mut salida = String::with_capacity(plantilla.len() + ruta.len());
     let mut resto = plantilla;
     while let Some(inicio) = resto.find("{ $path }") {
