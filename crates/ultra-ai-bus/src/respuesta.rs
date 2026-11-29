@@ -25,11 +25,24 @@ struct Respuesta {
     segments: Option<Vec<Segmento>>,
     #[serde(default)]
     words: Vec<Palabra>,
-    /// La forma del motor local: `whisper.cpp` no devuelve `segments` sino
-    /// `transcription`, con los tiempos en milisegundos y en otros nombres.
+    /// La forma del motor local, si viniera en la raíz.
     ///
     /// Se acepta aquí y no en el daemon a propósito: el daemon entrega lo que el proveedor dio,
     /// y traducir formas distintas es trabajo de quien las va a usar.
+    #[serde(default)]
+    transcription: Vec<SegmentoLocal>,
+    /// La forma **real** de `whisper.cpp`, que anida la transcripción en `result`.
+    ///
+    /// Comprobado leyendo su `cli.cpp`: escribe `systeminfo`, `model`, `params` y luego
+    /// `result` con `language` y `transcription`. Buscar `transcription` en la raíz
+    /// habría fallado con el motor de verdad.
+    #[serde(default)]
+    result: Option<ResultadoLocal>,
+}
+
+/// El objeto `result` del JSON del motor local.
+#[derive(Debug, Deserialize)]
+struct ResultadoLocal {
     #[serde(default)]
     transcription: Vec<SegmentoLocal>,
 }
@@ -74,9 +87,17 @@ pub fn a_entradas(cuerpo: &str) -> Result<Vec<CaptionEntry>, String> {
 
     // La forma del motor local, que no trae `segments`: se convierte a las líneas que sí
     // entiende el resto, sin agrupar nada más.
-    if !parseada.transcription.is_empty() {
-        let lineas: Vec<CaptionEntry> = parseada
-            .transcription
+    // Las dos formas del motor local: la anidada en `result`, que es la que escribe de verdad,
+    // y la plana, que se acepta por si alguna versión la usó.
+    let local = if parseada.transcription.is_empty() {
+        parseada
+            .result
+            .map_or_else(Vec::new, |resultado| resultado.transcription)
+    } else {
+        parseada.transcription
+    };
+    if !local.is_empty() {
+        let lineas: Vec<CaptionEntry> = local
             .into_iter()
             .map(|segmento| {
                 CaptionEntry::new(
@@ -228,11 +249,14 @@ mod pruebas {
     fn el_json_del_motor_local_se_entiende_y_se_agrupa() {
         // Es la forma de `whisper.cpp` con `--output_format json`: `transcription` con
         // `offsets` en milisegundos, y con `--max-len 1` un segmento por palabra.
-        let cuerpo = r#"{"transcription":[
-            {"offsets":{"from":0,"to":400},"text":" Hola"},
-            {"offsets":{"from":450,"to":900},"text":" que"},
-            {"offsets":{"from":3000,"to":3400},"text":" tal"}
-        ]}"#;
+        // La forma real, anidada en `result`, como la escribe whisper.cpp:
+        // `systeminfo`, `model`, `params` y `result` con `language` y `transcription`.
+        let cuerpo = r#"{"systeminfo":"cpu","model":{"type":"large"},"params":{"model":"x"},
+            "result":{"language":"es","transcription":[
+                {"offsets":{"from":0,"to":400},"text":" Hola"},
+                {"offsets":{"from":450,"to":900},"text":" que"},
+                {"offsets":{"from":3000,"to":3400},"text":" tal"}
+            ]}}"#;
         let lineas = a_entradas(cuerpo).expect("se entiende");
         assert_eq!(lineas.len(), 2, "el hueco corta: {lineas:?}");
         assert_eq!(lineas[0].text, "Hola que");
