@@ -89,7 +89,23 @@ sintético puede transcribirse como nada y falsear el resultado.
 | **Groq** | `verbose_json` **y** `timestamp_granularities[]=word`; con `response_format=json` el campo `words` no aparece | Documentado por Groq |
 | **OpenAI** | `verbose_json` **y** `timestamp_granularities=["word"]`, **fijando `whisper-1`**: es el único modelo que acepta granularidades | Documentado por OpenAI |
 | **Mistral** | Se desconoce si devuelve `words` con `start`/`end` | **Sin medir: la cuenta no tiene facturación de transcripción** |
-| **Whisper local** | **No las da**: el `.srt` lleva un principio y un final **por línea** | Medido: es su formato |
+| **Whisper local** | **Sí las da desde el cambio de abajo**, con `--max-len 1` | Verificado en el código del motor |
+
+### El motor local también las da, y no era obvio
+
+La forma de pedírselas es `--max-len 1 --split-on-word`, y el nombre de la bandera engaña: en
+el código de `whisper.cpp`, `token_timestamps` se activa cuando `max_len > 0`, así que
+limitar el segmento a un carácter **es** la manera de pedir tiempos por palabra por línea de
+comandos. Comprobado leyendo el propio `cli.cpp`, no por lo que sugiere el nombre.
+
+El resultado es un `.srt` con **una palabra por subtítulo**: el dato bueno, y un subtítulo
+ilegible. `ultra_core::en_lineas` los vuelve a juntar —corta en un hueco de 700 ms, en un
+final de frase o a las doce palabras— y **la línea se queda con sus palabras dentro**. Los
+tiempos de la línea salen de la primera y la última palabra, no de un cálculo aparte.
+
+Así la cadena `+word` tiene **dos caminos reales**: Groq por HTTP y el motor local por
+proceso. Sigue sin haber respaldo *entre proveedores distintos* —los dos modelos de Groq son el
+mismo proveedor, y el local no releva a un remoto caído—, pero ya no depende de un solo camino.
 
 La tabla de arriba es lo que dice la documentación. Lo que se **midió** está abajo, y no
 coincide del todo con ella.
@@ -185,9 +201,30 @@ de condiciones: protegen contra que un modelo concreto desaparezca. Llamarlo «d
 sería falso, y por eso la aplicación debe decir **«sin respaldo externo»** cuando la cadena
 `+word` se apoya en un solo proveedor.
 
-Un límite de Groq que hay que respetar: **25 MB por fichero** en el plan gratuito y 100 MB en el
-de pago. El fragmento de prueba son 13,86 MB, así que cabe; un audio largo habría que partirlo,
-y eso es trabajo pendiente, no un detalle.
+### El límite de 25 MB, y por qué no es un límite de duración
+
+Groq impone **25 MB por petición** en el plan gratuito y 100 MB en el de pago; OpenAI, lo
+mismo. Y no es un límite de tiempo: un WAV de 44,1 kHz y 16 bits gasta unos **10 MB por
+minuto**, así que dos minutos y medio ya lo pasan, mientras que el mismo audio en MP3 de
+32 kbps cabe holgado. Por eso lo primero no es partir, es **recodificar**.
+
+El orden, en `ultra_tools::audio_largo`, y el orden importa:
+
+1. **Recodificar** a 16 kHz mono y 32 kbps (`-ac 1 -ar 16000 -b:a 32k`). Es lo que el modelo
+   usa de todas formas —Groq lo dice y lo hace por su cuenta— y baja el tamaño a una décima
+   parte. Casi siempre basta, y no se toca nada si el audio ya cabe: recodificar lo que cabe
+   solo añade una generación de pérdida.
+2. **Partir**, solo si aun así no cabe, con **5 s de solapamiento** —más que la palabra más
+   larga, menos que una frase— y los tiempos de cada trozo **desplazados por su principio**.
+   Sin ese desplazamiento, cada trozo empezaría en cero y el subtítulo tendría todos los tiempos
+   repetidos desde el principio: el fallo silencioso clásico del troceo.
+
+Los trozos se sacan con `-c copy`, para no pagar una segunda generación de pérdida sobre voz
+ya comprimida.
+
+**Lo que queda pendiente, y se dice**: el corte es por tiempo fijo, no por silencios. Lo natural
+sería usar `silencedetect` de `ffmpeg` y cortar en las pausas de quien habla, que es donde
+una frase se puede partir sin que se note. Es una mejora declarada, no implementada.
 
 ### 3. La compatibilidad, con fecha
 

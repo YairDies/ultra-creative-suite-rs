@@ -20,6 +20,7 @@
 //! De momento FFmpeg, que es lo que hace falta para leer audio y vídeo. **No se toca el `PATH`
 //! ni se instala nada en el sistema**: las herramientas van a la carpeta de datos del usuario y
 //! se invocan por su ruta absoluta, que es lo que permite instalarlas sin ser administrador.
+pub mod audio_largo;
 pub mod ffmpeg;
 pub mod modelos;
 pub mod ubicacion;
