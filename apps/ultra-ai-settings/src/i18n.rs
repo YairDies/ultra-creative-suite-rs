@@ -131,6 +131,14 @@ pub struct Etiquetas {
     pub motor_examinar_titulo: String,
     /// La ayuda sobre el motor externo.
     pub motor_ayuda: String,
+    /// El botón de probar la conexión.
+    pub probar: String,
+    /// El aviso de que se está probando.
+    pub probando: String,
+    /// La conexión fue bien, con el número de modelos.
+    pub conexion_ok: String,
+    /// La conexión falló, con el motivo.
+    pub conexion_error: String,
     /// La pregunta de confirmación antes de eliminar un proveedor.
     pub confirmar_borrado: String,
     /// El botón que confirma la eliminación.
@@ -215,6 +223,10 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         clave_borrar: textos.text("settings-api-key-forget"),
         clave_guardada: textos.text("settings-api-key-stored"),
         confirmar_borrado: textos.text("settings-remove-confirm"),
+        probar: textos.text("settings-test-connection"),
+        probando: textos.text("settings-testing"),
+        conexion_ok: textos.text("settings-connection-ok"),
+        conexion_error: textos.text("settings-connection-error"),
         borrar_si: textos.text("settings-remove-yes"),
         borrar_no: textos.text("settings-remove-no"),
         cancelar: textos.text("settings-cancel"),

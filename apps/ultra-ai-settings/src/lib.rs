@@ -13,6 +13,7 @@ pub mod arbol;
 pub mod i18n;
 pub mod llavero;
 pub mod model;
+pub mod probar;
 pub mod vista;
 
 // La ventana de Linux. Fuera de Linux no se compila ni el módulo ni GTK, así que este

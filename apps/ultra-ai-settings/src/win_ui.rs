@@ -78,6 +78,10 @@ enum Message {
     PedirQuitar(String, String),
     /// Se cerró el diálogo de confirmación, con lo que se eligiera.
     RespuestaDeBorrado(bool),
+    /// Se pulsó «probar conexión».
+    ProbarConexion,
+    /// Llegó el resultado de probar, con el texto ya resuelto para la región viva.
+    RespuestaDePrueba(String),
     /// Se eligió otra sección en el sidebar.
     CambiarSeccion(String),
     /// La clave de API escrita en el formulario.
@@ -170,6 +174,11 @@ struct AjustesWindow {
     /// abierto. Así el diálogo no guarda estado propio y no puede quedarse descuadrado con la
     /// lista.
     confirmando_borrado: Option<String>,
+    /// Si hay una comprobación de conexión en curso.
+    ///
+    /// Sirve para deshabilitar el botón mientras dura: dos peticiones seguidas por impaciencia
+    /// solo gastan cuota y ensucian la región viva.
+    probando: bool,
     /// La sección elegida en el sidebar.
     ///
     /// Se guarda como cadena y no como enumerado porque viaja así desde el control: la etiqueta
@@ -245,6 +254,7 @@ impl Component for AjustesWindow {
             },
             mensaje: String::new(),
             confirmando_borrado: None,
+            probando: false,
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
             seccion: "servicio".to_string(),
             // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
@@ -357,6 +367,40 @@ impl Component for AjustesWindow {
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 self.mensaje = aviso.texto(&e);
                 self.aviso_ffmpeg = aviso;
+            }
+            Message::ProbarConexion => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let base = self.formulario.url.clone();
+                // La clave que se va a probar es la que se está escribiendo, y si no hay, la
+                // que esté guardada para ese proveedor: probar con la que hay es lo útil.
+                let escrita = self.formulario.clave.clone();
+                self.probando = true;
+                self.mensaje = e.probando.clone();
+                context.spawn_background(move |_| {
+                    let clave = if escrita.trim().is_empty() {
+                        None
+                    } else {
+                        Some(crate::llavero::Clave::nueva(escrita))
+                    };
+                    match crate::probar::conexion(&base, clave.as_ref()) {
+                        Ok(cuantos) => Message::RespuestaDePrueba(textos_con(
+                            &e.conexion_ok,
+                            "{ $count }",
+                            &cuantos.to_string(),
+                        )),
+                        Err(motivo) => Message::RespuestaDePrueba(textos_con(
+                            &e.conexion_error,
+                            "{ $reason }",
+                            &motivo,
+                        )),
+                    }
+                });
+            }
+            Message::RespuestaDePrueba(texto) => {
+                self.probando = false;
+                // A la región viva y **sin tocar el foco**: quien está escribiendo el formulario
+                // no debe perder el sitio por una comprobación que él mismo pidió.
+                self.mensaje = texto;
             }
             Message::CambiarSeccion(seccion) => {
                 // Se anuncia el cambio: sin esto, quien no ve la pantalla sabe que pulsó pero
@@ -765,10 +809,17 @@ impl Component for AjustesWindow {
                                     .into(),
                             );
                         }
-                        // Un panel para las dos piezas de la clave: el campo y su botón, o
-                        // solo el aviso. Reactor quiere un `View` y no una lista.
+                        // Un panel para las piezas de la clave: el campo y su botón, o solo el
+                        // aviso. Reactor quiere un `View` y no una lista.
                         StackPanel::new().spacing(6.0).children(piezas_clave)
                     },
+                    // El botón de probar la conexión. Va con la dirección y la clave porque es
+                    // lo que comprueba, y se deshabilita mientras hay una prueba en curso.
+                    Button::new()
+                        .automation_name(e.probar.clone())
+                        .content(e.probar.clone())
+                        .is_enabled(!self.probando)
+                        .on_click(context.message(Message::ProbarConexion)),
                     ComboBox::new()
                         .automation_name(e.dialecto.clone())
                         .items_source(
