@@ -10,6 +10,7 @@ status-ready = 準備完了。
 status-loaded = 読み込みました：{ $file }
 status-mark-start = { $time } に開始をマークしました。
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = { $time } に終了をマークしました。
 status-transcribing = Whisper で文字起こししています — 長いファイルでは時間がかかることがあります…
 status-transcription-failed = 文字起こしに失敗しました：{ $error }

@@ -12,6 +12,7 @@ status-ready = Valmis.
 status-loaded = Laaditud: { $file }
 status-mark-start = Algus märgitud kohas { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Lõpp märgitud kohas { $time }.
 status-transcribing = Whisper transkribeerib — pikkade failide puhul võib see aega võtta…
 status-transcription-failed = Transkribeerimine ebaõnnestus: { $error }

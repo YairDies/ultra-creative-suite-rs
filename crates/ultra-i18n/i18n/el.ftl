@@ -10,6 +10,7 @@ status-ready = Έτοιμο.
 status-loaded = Φορτώθηκε: { $file }
 status-mark-start = Η αρχή σημειώθηκε στις { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Το τέλος σημειώθηκε στις { $time }.
 status-transcribing = Γίνεται μεταγραφή με το Whisper — στα μεγάλα αρχεία μπορεί να πάρει ώρα…
 status-transcription-failed = Η μεταγραφή απέτυχε: { $error }

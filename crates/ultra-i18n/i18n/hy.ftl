@@ -12,6 +12,7 @@ status-ready = Պատրաստ է։
 status-loaded = Բեռնված է՝ { $file }
 status-mark-start = Սկիզբը նշված է { $time }-ին։
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Վերջը նշված է { $time }-ին։
 status-transcribing = Whisper-ով արտագրվում է — երկար ֆայլերի դեպքում կարող է ժամանակ պահանջվել…
 status-transcription-failed = Արտագրումը ձախողվեց՝ { $error }

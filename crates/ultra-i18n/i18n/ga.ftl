@@ -14,6 +14,7 @@ status-ready = Réidh.
 status-loaded = Luchtaithe: { $file }
 status-mark-start = Tús marcáilte ag { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Deireadh marcáilte ag { $time }.
 status-transcribing = Tá trascríobh á dhéanamh le Whisper — i gcás comhad fada is féidir leis a bheith ina ghlac…
 status-transcription-failed = Theip ar an trascríobh: { $error }

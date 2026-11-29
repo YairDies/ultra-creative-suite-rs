@@ -11,6 +11,7 @@ status-ready = ພ້ອມ.
 status-loaded = ໂຫຼດແລ້ວ: { $file }
 status-mark-start = ຫມາຍຈຸດເລີ່ມຕົ້ນແລ້ວທີ່ { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = ຫມາຍຈຸດສິ້ນສຸດແລ້ວທີ່ { $time }.
 status-transcribing = ກໍາລັງຖອດຂໍ້ຄວາມດ້ວຍ Whisper — ໄຟລ໌ຍາວອາດໃຊ້ເວລາ…
 status-transcription-failed = ການຖອດຂໍ້ຄວາມລົ້ມເຫຼວ: { $error }

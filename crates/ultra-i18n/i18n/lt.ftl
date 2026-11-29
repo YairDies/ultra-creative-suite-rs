@@ -13,6 +13,7 @@ status-ready = Paruošta.
 status-loaded = Įkelta: { $file }
 status-mark-start = Pradžia pažymėta { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Pabaiga pažymėta { $time }.
 status-transcribing = Vyksta perrašymas su Whisper — ilguose failuose tai gali užtrukti…
 status-transcription-failed = Perrašymas nepavyko: { $error }

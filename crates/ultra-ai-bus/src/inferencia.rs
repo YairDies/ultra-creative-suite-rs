@@ -149,7 +149,10 @@ pub fn a_entradas(cuerpo: &[u8]) -> Result<Vec<CaptionEntry>, String> {
         return respuesta::a_entradas(limpio);
     }
     // El motor local devuelve un `.srt`, que ya sabe leer el núcleo: no se reimplementa.
-    let lineas = ultra_core::parse(limpio);
+    //
+    // Y viene con **una palabra por subtítulo**, porque es así como el motor da los tiempos
+    // finos. Se agrupan en líneas: el motor aporta el dato, la aplicación decide cómo se lee.
+    let lineas = ultra_core::en_lineas(ultra_core::parse(limpio));
     if lineas.is_empty() {
         return Err("el servicio devolvió una transcripción vacía".to_string());
     }
@@ -210,12 +213,27 @@ mod pruebas {
     }
 
     #[test]
-    fn un_srt_del_motor_local_se_lee_sin_reimplementar_nada() {
-        let srt = b"1\n00:00:01,000 --> 00:00:02,500\nHola.\n";
+    fn un_srt_de_una_palabra_por_linea_se_agrupa_y_conserva_sus_palabras() {
+        // Es la forma exacta en que responde el motor local con `--max-len 1`: cada
+        // subtítulo es una palabra. Leerlo tal cual daría una línea por palabra.
+        let srt = b"1\n00:00:01,000 --> 00:00:01,400\nHola\n\n2\n00:00:01,450 --> 00:00:01,900\nque\n\n3\n00:00:04,000 --> 00:00:04,400\ntal\n";
+        let lineas = a_entradas(srt).expect("se lee");
+        // El hueco de dos segundos entre «que» y «tal» corta: dos líneas, no tres.
+        assert_eq!(lineas.len(), 2, "{lineas:?}");
+        assert_eq!(lineas[0].text, "Hola que");
+        assert!(
+            lineas[0].has_words(),
+            "las palabras no se pueden perder al agrupar"
+        );
+        assert_eq!(lineas[0].words.len(), 2);
+    }
+
+    #[test]
+    fn un_srt_de_una_sola_linea_sigue_leyendose() {
+        let srt = b"1\n00:00:01,000 --> 00:00:02,500\nHola, que tal.\n";
         let lineas = a_entradas(srt).expect("se lee");
         assert_eq!(lineas.len(), 1);
-        assert_eq!(lineas[0].text, "Hola.");
-        assert!(!lineas[0].has_words(), "un srt no lleva palabras");
+        assert!(lineas[0].text.contains("Hola"));
     }
 
     #[test]

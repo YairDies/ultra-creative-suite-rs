@@ -610,6 +610,9 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 return;
             };
 
+            // El aviso va antes de empezar y no después de hacer esperar: si la capacidad de
+            // marcas por palabra tiene un solo proveedor, quien espera tiene que saberlo.
+            avisar_si_no_hay_respaldo(&ui);
             ui.borrow_mut()
                 .document
                 .announce_status("status-transcribing");
@@ -1228,6 +1231,24 @@ fn set_rows(rows: &[String], selected: Option<usize>, list: &ListBox) {
         && let Some(row) = list.row_at_index(index)
     {
         list.select_row(Some(&row));
+    }
+}
+
+/// Avisa, si procede, de que las marcas por palabra no tienen respaldo.
+///
+/// Si el servicio no está o no contesta, se calla: un aviso que aparece cuando no se puede
+/// saber nada sería peor que no darlo.
+fn avisar_si_no_hay_respaldo(ui: &Rc<RefCell<Ui>>) {
+    let Ok(pasos) = ultra_ai_bus::inferencia::pasos_de(
+        "ultra-captions",
+        &ultra_ai_bus::inferencia::capacidad(true),
+    ) else {
+        return;
+    };
+    if !pasos.is_empty() && !ultra_ai_bus::inferencia::hay_respaldo(&pasos) {
+        ui.borrow_mut()
+            .document
+            .announce_status("status-word-no-fallback");
     }
 }
 

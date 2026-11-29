@@ -11,6 +11,7 @@ status-ready = Дайын.
 status-loaded = Жүктелді: { $file }
 status-mark-start = Басталуы { $time } уақытында белгіленді.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Аяқталуы { $time } уақытында белгіленді.
 status-transcribing = Whisper-мен транскрипциялануда — ұзақ файлдарда уақыт алуы мүмкін…
 status-transcription-failed = Транскрипция сәтсіз аяқталды: { $error }

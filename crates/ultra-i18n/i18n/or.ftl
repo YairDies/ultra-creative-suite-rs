@@ -11,6 +11,7 @@ status-ready = ପ୍ରସ୍ତୁତ।
 status-loaded = ଲୋଡ ହେଲା: { $file }
 status-mark-start = { $time } ରେ ଆରମ୍ଭ ଚିହ୍ନିତ ହେଲା।
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = { $time } ରେ ଶେଷ ଚିହ୍ନିତ ହେଲା।
 status-transcribing = Whisper ସହିତ ଟ୍ରାନ୍ସକ୍ରାଇବ ହେଉଛି — ବଡ଼ ଫାଇଲରେ ସମୟ ଲାଗିପାରେ…
 status-transcription-failed = ଟ୍ରାନ୍ସକ୍ରିପସନ ବିଫଳ ହେଲା: { $error }

@@ -17,6 +17,7 @@ status-ready = Barod.
 status-loaded = Wedi llwytho: { $file }
 status-mark-start = Dechrau wedi'i nodi am { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Diwedd wedi'i nodi am { $time }.
 status-transcribing = Wrthi'n trawsgrifio â Whisper — gall gymryd amser ar ffeiliau hir…
 status-transcription-failed = Methodd y trawsgrifio: { $error }

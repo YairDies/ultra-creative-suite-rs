@@ -10,6 +10,7 @@ status-ready = Klar.
 status-loaded = Laddad: { $file }
 status-mark-start = Start markerad vid { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Slut markerat vid { $time }.
 status-transcribing = Whisper transkriberar — för långa filer kan detta ta en stund…
 status-transcription-failed = Transkriberingen misslyckades: { $error }

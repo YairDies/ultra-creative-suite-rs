@@ -11,6 +11,7 @@ status-ready = Sedia.
 status-loaded = Dimuatkan: { $file }
 status-mark-start = Permulaan ditanda pada { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Penghujung ditanda pada { $time }.
 status-transcribing = Sedang menyalin dengan Whisper — untuk fail panjang ini mungkin mengambil masa…
 status-transcription-failed = Transkripsi gagal: { $error }

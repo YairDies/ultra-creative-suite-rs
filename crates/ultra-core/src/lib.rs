@@ -11,8 +11,10 @@
 //! De momento contiene lo que necesita Ultra Captions: el modelo de una línea
 //! de subtítulo y el formato SubRip (`.srt`).
 
+mod agrupar;
 mod caption;
 mod srt;
 
+pub use agrupar::en_lineas;
 pub use caption::{CaptionEntry, CaptionWord, format_mmss_ff};
 pub use srt::{export, format_timestamp, import, parse, write};

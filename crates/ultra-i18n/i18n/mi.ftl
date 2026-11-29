@@ -11,6 +11,7 @@ status-ready = Rite.
 status-loaded = Kua utaina: { $file }
 status-mark-start = Kua tohua te tīmatanga i { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Kua tohua te mutunga i { $time }.
 status-transcribing = Kei te tuhi aunoa ki te Whisper — mō ngā kōnae roa ka roa pea…
 status-transcription-failed = I rahua te tuhi aunoa: { $error }

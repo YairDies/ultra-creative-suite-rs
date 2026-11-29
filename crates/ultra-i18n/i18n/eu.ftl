@@ -11,6 +11,7 @@ status-ready = Prest.
 status-loaded = Kargatuta: { $file }
 status-mark-start = Hasiera { $time }(e)an markatu da.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Amaiera { $time }(e)an markatu da.
 status-transcribing = Whisper bidez transkribatzen ari da — fitxategi luzeetan denbora har dezake…
 status-transcription-failed = Transkripzioak huts egin du: { $error }

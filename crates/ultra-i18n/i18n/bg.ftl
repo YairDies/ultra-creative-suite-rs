@@ -10,6 +10,7 @@ status-ready = Готово.
 status-loaded = Заредено: { $file }
 status-mark-start = Началото е отбелязано в { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Краят е отбелязан в { $time }.
 status-transcribing = Транскрибиране с Whisper — при дълги файлове може да отнеме време…
 status-transcription-failed = Транскрибирането не успя: { $error }

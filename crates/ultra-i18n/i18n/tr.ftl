@@ -11,6 +11,7 @@ status-ready = Hazır.
 status-loaded = Yüklendi: { $file }
 status-mark-start = Başlangıç { $time } olarak işaretlendi.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Bitiş { $time } olarak işaretlendi.
 status-transcribing = Whisper ile deşifre ediliyor — uzun dosyalarda bu biraz sürebilir…
 status-transcription-failed = Deşifre başarısız: { $error }

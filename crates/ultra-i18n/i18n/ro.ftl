@@ -13,6 +13,7 @@ status-ready = Gata.
 status-loaded = Încărcat: { $file }
 status-mark-start = Început marcat la { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Sfârșit marcat la { $time }.
 status-transcribing = Se transcrie cu Whisper — la fișierele lungi poate dura…
 status-transcription-failed = Transcrierea a eșuat: { $error }

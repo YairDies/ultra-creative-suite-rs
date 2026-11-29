@@ -13,6 +13,7 @@ status-ready = Gatavs.
 status-loaded = Ielādēts: { $file }
 status-mark-start = Sākums atzīmēts { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Beigas atzīmētas { $time }.
 status-transcribing = Notiek transkribēšana ar Whisper — garos failos tas var aizņemt laiku…
 status-transcription-failed = Transkribēšana neizdevās: { $error }

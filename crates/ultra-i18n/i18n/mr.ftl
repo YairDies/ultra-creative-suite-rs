@@ -11,6 +11,7 @@ status-ready = तयार.
 status-loaded = लोड झाले: { $file }
 status-mark-start = { $time } वाजता सुरुवात चिन्हांकित केली.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = { $time } वाजता शेवट चिन्हांकित केला.
 status-transcribing = Whisper ने लिप्यंतरण सुरू आहे — मोठ्या फाइल्समध्ये वेळ लागू शकतो…
 status-transcription-failed = लिप्यंतरण अयशस्वी: { $error }

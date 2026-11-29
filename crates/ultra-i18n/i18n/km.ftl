@@ -11,6 +11,7 @@ status-ready = រួចរាល់។
 status-loaded = បានផ្ទុក: { $file }
 status-mark-start = ចំណុចចាប់ផ្តើមត្រូវបានសម្គាល់នៅ { $time }។
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = ចំណុចបញ្ចប់ត្រូវបានសម្គាល់នៅ { $time }។
 status-transcribing = កំពុងចម្លងសំឡេងជាមួយ Whisper — សម្រាប់ឯកសារវែងអាចយូរ…
 status-transcription-failed = ការចម្លងសំឡេងបរាជ័យ: { $error }

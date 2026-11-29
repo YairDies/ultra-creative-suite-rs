@@ -10,6 +10,7 @@ status-ready = Gati.
 status-loaded = U ngarkua: { $file }
 status-mark-start = Fillimi u shënua në { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Fundi u shënua në { $time }.
 status-transcribing = Po transkriptohet me Whisper — për skedarë të gjatë kjo mund të zgjasë…
 status-transcription-failed = Transkriptimi dështoi: { $error }

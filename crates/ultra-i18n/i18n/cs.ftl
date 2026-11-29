@@ -12,6 +12,7 @@ status-ready = Připraveno.
 status-loaded = Načteno: { $file }
 status-mark-start = Začátek označen v { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Konec označen v { $time }.
 status-transcribing = Probíhá přepis pomocí Whisper — u dlouhých souborů to může chvíli trvat…
 status-transcription-failed = Přepis selhal: { $error }

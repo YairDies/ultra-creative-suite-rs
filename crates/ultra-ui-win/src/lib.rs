@@ -325,6 +325,11 @@ impl Component for CaptionsWindow {
                     return;
                 };
 
+                // Se avisa **antes** de empezar, no después de hacer esperar: si la capacidad
+                // de marcas por palabra tiene un solo proveedor, el usuario tiene que saberlo
+                // mientras espera y no descubrirlo cuando falle.
+                avisar_si_no_hay_respaldo(&mut self.document);
+
                 self.document.announce_status("status-transcribing");
                 self.sync_status();
 
@@ -731,6 +736,23 @@ impl CaptionsWindow {
             .as_ref()
             .and_then(|media| media.source.info().duration);
         self.document.position_text(self.position, duration)
+    }
+}
+
+/// Avisa, si procede, de que las marcas por palabra no tienen respaldo.
+///
+/// No es un error y no interrumpe nada: si el servicio no está, o no contesta, se calla. Un
+/// aviso que aparece cuando no se puede saber nada sería peor que no darlo, y bloquear la
+/// transcripción por una consulta informativa sería peor todavía.
+fn avisar_si_no_hay_respaldo(document: &mut Document) {
+    let Ok(pasos) = ultra_ai_bus::inferencia::pasos_de(
+        "ultra-captions",
+        &ultra_ai_bus::inferencia::capacidad(true),
+    ) else {
+        return;
+    };
+    if !pasos.is_empty() && !ultra_ai_bus::inferencia::hay_respaldo(&pasos) {
+        document.announce_status("status-word-no-fallback");
     }
 }
 

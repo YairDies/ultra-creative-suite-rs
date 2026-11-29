@@ -11,6 +11,7 @@ status-ready = Sẵn sàng.
 status-loaded = Đã tải: { $file }
 status-mark-start = Đã đánh dấu bắt đầu tại { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Đã đánh dấu kết thúc tại { $time }.
 status-transcribing = Đang phiên âm bằng Whisper — với tệp dài có thể mất một lúc…
 status-transcription-failed = Phiên âm thất bại: { $error }

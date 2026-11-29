@@ -11,6 +11,7 @@ status-ready = Handa na.
 status-loaded = Naikarga: { $file }
 status-mark-start = Minarkahan ang simula sa { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Minarkahan ang wakas sa { $time }.
 status-transcribing = Nagta-transcribe gamit ang Whisper — sa mahahabang file ay maaaring tumagal…
 status-transcription-failed = Nabigo ang transkripsyon: { $error }

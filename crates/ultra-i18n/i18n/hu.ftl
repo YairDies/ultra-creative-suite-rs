@@ -12,6 +12,7 @@ status-ready = Kész.
 status-loaded = Betöltve: { $file }
 status-mark-start = Kezdet megjelölve: { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Vége megjelölve: { $time }.
 status-transcribing = Átírás Whisperrel — hosszú fájloknál ez eltarthat egy ideig…
 status-transcription-failed = Az átírás nem sikerült: { $error }

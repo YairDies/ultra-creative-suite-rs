@@ -10,6 +10,7 @@ status-ready = Pronto.
 status-loaded = Carregado: { $file }
 status-mark-start = Início marcado em { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = Fim marcado em { $time }.
 status-transcribing = Transcrevendo com o Whisper — em arquivos longos isso pode demorar…
 status-transcription-failed = Falha na transcrição: { $error }

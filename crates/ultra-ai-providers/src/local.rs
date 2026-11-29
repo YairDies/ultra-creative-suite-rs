@@ -70,6 +70,38 @@ pub trait Ejecutor: Send + Sync {
     ) -> Result<(), String>;
 }
 
+/// Los argumentos con los que se invoca al motor.
+///
+/// # Las marcas por palabra, y por qué se piden así
+///
+/// `--max-len 1` limita el segmento a **un carácter**, que en la práctica es una palabra, y
+/// eso tiene un efecto que no se ve en el nombre: en el código de `whisper.cpp`,
+/// `token_timestamps` se activa cuando `max_len > 0`, así que es **la forma de pedir tiempos
+/// por palabra** por línea de comandos. Con `--split-on-word` el corte cae en la frontera de
+/// la palabra y no en medio de un token.
+///
+/// El resultado es un `.srt` con **un subtítulo por palabra**, que agrupa
+/// `ultra_core::en_lineas`: el motor da el dato fino, y la aplicación decide cómo se lee.
+#[must_use]
+pub fn argumentos(por_palabra: bool, idioma: Option<&str>, salida: &Path) -> Vec<String> {
+    let mut args = vec![
+        "--output_format".to_string(),
+        "srt".to_string(),
+        "--output_dir".to_string(),
+        salida.display().to_string(),
+    ];
+    if por_palabra {
+        args.push("--max-len".to_string());
+        args.push("1".to_string());
+        args.push("--split-on-word".to_string());
+    }
+    if let Some(idioma) = idioma.map(str::trim).filter(|l| !l.is_empty()) {
+        args.push("--language".to_string());
+        args.push(idioma.to_string());
+    }
+    args
+}
+
 /// El ejecutor de verdad: lanza el motor como un proceso.
 #[derive(Debug, Clone, Copy)]
 pub struct Proceso;
@@ -83,13 +115,11 @@ impl Ejecutor for Proceso {
         salida: &Path,
     ) -> Result<(), String> {
         let mut orden = Command::new(programa);
-        orden
-            .arg(audio)
-            .args(["--output_format", "srt", "--output_dir"])
-            .arg(salida);
-        if let Some(idioma) = idioma.map(str::trim).filter(|l| !l.is_empty()) {
-            orden.args(["--language", idioma]);
-        }
+        orden.arg(audio);
+        // Se piden siempre las marcas por palabra, y no lo que haya pedido el cliente: una sola
+        // invocación sirve para las dos cosas, y el `.srt` de una palabra por línea se agrupa
+        // después cuando hacen falta líneas. Pedir menos obligaría a transcribir dos veces.
+        orden.args(argumentos(true, idioma, salida));
         let resultado = orden
             .output()
             .map_err(|error| format!("no se pudo ejecutar el motor: {error}"))?;
@@ -395,6 +425,24 @@ mod pruebas {
             por_palabra,
         })
         .expect("serializa")
+    }
+
+    #[test]
+    fn se_piden_las_marcas_por_palabra_al_motor() {
+        // `--max-len 1` no solo limita el segmento: en whisper.cpp es lo que activa
+        // `token_timestamps`, así que sin estas banderas no hay tiempos por palabra.
+        let args = argumentos(true, Some("es"), Path::new("salida"));
+        assert!(args.contains(&"--max-len".to_string()));
+        assert!(args.contains(&"1".to_string()));
+        assert!(args.contains(&"--split-on-word".to_string()));
+        assert!(args.contains(&"--language".to_string()));
+        assert!(args.contains(&"es".to_string()));
+    }
+
+    #[test]
+    fn sin_idioma_no_se_manda_la_bandera_de_idioma() {
+        let args = argumentos(true, None, Path::new("salida"));
+        assert!(!args.contains(&"--language".to_string()));
     }
 
     #[test]

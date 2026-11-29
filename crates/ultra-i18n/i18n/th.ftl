@@ -11,6 +11,7 @@ status-ready = พร้อม
 status-loaded = โหลดแล้ว: { $file }
 status-mark-start = ทำเครื่องหมายจุดเริ่มต้นที่ { $time }
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = ทำเครื่องหมายจุดสิ้นสุดที่ { $time }
 status-transcribing = กำลังถอดเสียงด้วย Whisper — ไฟล์ยาวอาจใช้เวลาสักครู่…
 status-transcription-failed = ถอดเสียงไม่สำเร็จ: { $error }

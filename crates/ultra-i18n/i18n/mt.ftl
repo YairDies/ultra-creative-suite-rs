@@ -15,6 +15,7 @@ status-ready = Lest.
 status-loaded = Imtellgħa: { $file }
 status-mark-start = Il-bidu mmarkat fil-{ $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
+status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = It-tmiem immarkat fil-{ $time }.
 status-transcribing = Qed isir traskrizzjoni b'Whisper — għal fajls twal dan jista' jieħu ħin…
 status-transcription-failed = It-traskrizzjoni falliet: { $error }
