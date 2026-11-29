@@ -172,3 +172,58 @@ con la opción 2: se pierde solo el contenedor.
 Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
 expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
 lector, igual que con NVDA en la ventana de Windows.
+## Verificación pendiente: lo que hay que oír con el lector
+
+**Fecha: 29 de noviembre de 2026. Estado: pendiente de ejecución por el usuario.**
+
+El código pone las propiedades; que **suenen** como deben solo se comprueba con un lector
+delante. Esto es lo que hay que comprobar, y qué significa que esté bien.
+
+### NVDA, en Windows (la ventana de WinUI)
+
+Con `NavigationView` en modo lateral, la mayoría de lo que sigue es comportamiento nativo: si
+algo falla ahí, suele ser una propiedad mal puesta y no falta de código.
+
+| # | Qué hacer | Qué debe oírse |
+|---|---|---|
+| 1 | Recorrer el sidebar con flechas arriba y abajo | «…, elemento de navegación, N de M» — la sección y su posición |
+| 2 | Flecha derecha sobre un ítem con hijos; flecha izquierda después | «expandido» y «contraído» |
+| 3 | Enter sobre una sección | El cambio de contenido, y **el anuncio de la sección** en la región viva |
+| 4 | Tabulador hasta el campo de la clave | «Clave API, campo de contraseña» — el valor **no** se anuncia |
+| 5 | Pulsar «Guardar en el llavero» | El resultado: guardada, o el motivo por el que no |
+| 6 | Recorrer el formulario de proveedor entero | Cada control con su nombre, y el estado de la conexión cuando se prueba |
+
+### Orca, en Linux (la ventana de GTK4)
+
+Los mismos seis puntos, con dos matices propios de GTK:
+
+| # | Qué hacer | Qué debe oírse |
+|---|---|---|
+| 1 | Recorrer el sidebar con flechas arriba y abajo | «…, elemento de lista, nivel N» |
+| 2 | Flecha derecha en un nodo cerrado; en uno abierto | «expandido», y luego **el foco baja al primer hijo** |
+| 3 | Flecha izquierda en uno abierto; en uno cerrado | «contraído», y luego **sube a la madre** |
+| 4 | Enter o Espacio sobre una sección | El cambio de contenido, anunciado en la región viva |
+| 5 | Tabulador hasta el campo de la clave | El nombre del campo; el valor, nunca |
+| 6 | Pulsar «Guardar en el llavero» | El resultado, con prioridad educada |
+
+El punto 2 y el 3 son los que más valor tienen en GTK, porque **ahí no son nativos**: las
+flechas las implementa `arbol::atajos_de_arbol`, y es lo único de esta navegación que no viene
+puesto por el toolkit.
+
+### Sobre el entorno para probarlo
+
+Para Orca hace falta un Linux de escritorio de verdad. **WSL2 no sirve bien**: su AT-SPI no
+conecta con el lector y la bandeja del sistema no existe, así que el árbol se probaría sin
+anuncios y parecería roto. Una máquina virtual con escritorio es más fiable.
+
+### Lo que sí está comprobado sin lector
+
+* Las dos ventanas **compilan** (WinUI en Windows; GTK por el chequeo de tipos, que se ejecuta
+  desde Windows contra MSYS2 y por eso compila la rama de Linux de verdad).
+* El **llavero** funciona de punta a punta: se probó guardar, leer y borrar contra el almacén
+  real de esta máquina.
+* El **árbol de GTK** se compila de verdad, y eso se verificó rompiéndolo a propósito para
+  comprobar que el chequeo muerde.
+
+Lo que **no** está comprobado, y es todo lo de las listas de arriba: que el lector anuncie lo
+que el código declara.
