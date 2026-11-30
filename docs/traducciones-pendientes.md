@@ -74,7 +74,7 @@ inglesa puede ser la propia y hay que mirarla una a una antes de darla por pendi
 ### Casos por idioma, que no son cinco sino más
 
 La comparación con el inglés no distingue una palabra sin traducir de una palabra que **es** la
-correcta en ese idioma. Al traducir la tanda 1 aparecieron tres más, y se quedan como están:
+correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como están:
 
 | Idioma | Clave | Por qué |
 |---|---|---|
@@ -86,9 +86,11 @@ correcta en ese idioma. Al traducir la tanda 1 aparecieron tres más, y se queda
 | tr, pl | `settings-model` | «Model» es la palabra en las dos lenguas. |
 | cs | `settings-model`, `column-text`, `detail-text-label` | «Model», «Text» y «Text:» son las palabras checas. |
 | cs | `about-license` | «Licence: GPL-3.0»: «licence» es palabra checa. |
+| sk, ro | `settings-model`, `column-text`, `detail-text-label` | «Model» y «Text» son las palabras en las dos lenguas. |
+| sv | `column-start`, `detail-start-label`, `column-text`, `detail-text-label` | «Start» y «Text» son las palabras suecas, y «Start» hace pareja con `column-end = Slut`. |
 
-Y las mismas de «Start» y «Text» aparecerán en danés, noruego y sueco por el mismo motivo. Cada una
-se decide al abrir su idioma, no desde aquí.
+Y las mismas de «Start» y «Text» aparecerán en danés y noruego por el mismo motivo. Cada una se decide
+al abrir su idioma, no desde aquí.
 
 ## Lo que este inventario dice, y no es solo una lista
 
@@ -127,7 +129,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 |---|---|---|
 | 1 | de, fr, it, pt-BR | **cerrada el 30 nov** (las otras tres pasan a la 2) |
 | 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
-| 3 | ko, tr, pl, cs | **primera mitad, 30 nov** — faltan sk, hu, ro, sv |
+| 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
 | 4 | da, nb, fi, is, et, lv, lt, uk | pendiente |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | pendiente |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
@@ -268,6 +270,24 @@ referencia y desaparecían del recuento de pendientes sin dejar de estar en ingl
 nuevo y la invariante volvió a valer.
 
 **Quedan:** 951 cadenas y 60 idiomas.
+
+### Tanda 3, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** sk, hu, ro, sv. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **húngaro a cero**; eslovaco y rumano con tres cada uno y sueco con
+cuatro, todas palabras propias de su lengua («Model», «Text», «Start»).
+
+**Terminología**, de cada fichero: eslovaco «Poskytovateľ» y «kľúčenka»; húngaro «Szolgáltató» y
+«rendszer kulcstár»; rumano «Furnizor» y «portchei de sistem»; sueco «Leverantör» y
+«systemnyckelring». El registro: eslovaco de «vy», húngaro formal, rumano y sueco tutean.
+
+**Incidencias.** El rumano **mezcla registro en su propio fichero**: «Lasă adresa goală» convive con
+«propriul dumneavoastră dosar». Las claves nuevas van en el trato de tú, que es el que domina en las
+cadenas de acción, pero la mezcla ya venía de antes y queda anotada aquí y no arreglada a medias.
+
+**Quedan:** 891 cadenas medidas y 66 idiomas con algo en inglés. De esas cadenas, **23 son casos ya
+documentados que se quedan** —los de la tabla de arriba—, así que el trabajo real que resta es **868**.
 
 ## Cómo se generó esto
 
