@@ -195,7 +195,8 @@ algo falla ahí, suele ser una propiedad mal puesta y no falta de código.
 
 ### Orca, en Linux (la ventana de GTK4)
 
-Los mismos seis puntos, con dos matices propios de GTK:
+Los mismos seis puntos, con dos matices propios de GTK, y dos más para la confirmación de
+borrado:
 
 | # | Qué hacer | Qué debe oírse |
 |---|---|---|
@@ -205,6 +206,9 @@ Los mismos seis puntos, con dos matices propios de GTK:
 | 4 | Enter o Espacio sobre una sección | El cambio de contenido, anunciado en la región viva |
 | 5 | Tabulador hasta el campo de la clave | El nombre del campo; el valor, nunca |
 | 6 | Pulsar «Guardar en el llavero» | El resultado, con prioridad educada |
+| 7 | Pulsar «Eliminar» en un proveedor | La pregunta, **con el nombre dentro**, y el foco en «No» |
+| 8 | Pulsar «No» | El foco vuelve a «Eliminar» del mismo proveedor |
+| 9 | Pulsar «Sí, eliminar» | «Proveedor quitado», y la fila desaparece de la lista |
 
 El punto 2 y el 3 son los que más valor tienen en GTK, porque **ahí no son nativos**: las
 flechas las implementa `arbol::atajos_de_arbol`, y es lo único de esta navegación que no viene
@@ -375,6 +379,41 @@ lo segundo es cosmético.
 
 Si el toolkit llegara a exponer `TabIndex`, esto se corrige asignando «No» = 0 y «Sí» = 1 y
 volviendo al orden visual natural.
+
+### La misma confirmación en GTK: aquí sí se puede mover el foco
+
+**Implementado el 29 de noviembre de 2026.** Es la misma idea que en Windows —dos botones en la
+propia fila; nunca un diálogo que saque al lector de la lista— con una diferencia que allí se
+pagó y aquí sale gratis:
+
+* **«No» va primero**, en el orden natural de lectura y de tabulación, y el foco se pone ahí con
+  `grab_focus()`. Windows tuvo que invertir el orden visual porque no tiene forma de mover el
+  foco; GTK sí, así que no hay que elegir entre lo seguro y lo natural.
+* El foco se pide **después** de colgar la fila de la ventana. La documentación de GTK es
+  explícita: da el foco «a la ventana a la que pertenece» el control, así que uno que todavía no
+  cuelga de ninguna no puede recibirlo.
+* Al cancelar, **el foco vuelve al botón «Eliminar»** que abrió la confirmación. Importa: el
+  botón que lo tenía desaparece con el repintado, y sin devolverlo el foco se queda en el aire.
+  Lo hace el campo `devolver_foco`, que se consume en el repintado siguiente — si no se
+  consumiera, el foco saltaría a esa fila en cada repintado.
+* La línea de estado se **limpia** al cancelar: la pregunta ya no está en pantalla, así que no
+  puede quedarse ahí diciendo que espera una respuesta que ya se dio.
+
+El texto de la pregunta sale del catálogo y el nombre se sustituye con `textos_con`, que es el
+mecanismo del proyecto para los mensajes que llevan un valor dentro. Comprobado: los **74**
+idiomas usan el mismo hueco, `{ $name }`. Conviene saber que la prueba de paridad solo mira el
+inglés, así que si una traducción cambiara el hueco la sustitución fallaría en silencio y se
+leerían las llaves. Hoy no pasa; queda anotado.
+
+**Cómo se comprobó, sin Linux de por medio**: con `scripts/typecheck-gtk.ps1` (MSYS2 + GTK4),
+una copia del guion que lanza `cargo clippy -- -D warnings`, y dos roturas deliberadas para no
+creerse el «verde»: una de tipos, que dio `E0308` en `gtk_ui.rs:316`, y otra con un
+`vec_init_then_push`, que es un aviso de clippy y no de rustc. Las dos saltaron, así que está
+demostrado que ese código **se compila y se revisa** aunque en Windows la puerta
+`cfg(target_os = "linux")` lo deje fuera de las comprobaciones normales. Lo que no se puede
+comprobar aquí es el lector de pantalla: eso es la lista de Orca de arriba.
+
+
 ### El resultado de «probar conexión»: dos fallos, y la solución que se quedó
 
 **Medido y corregido el 29 de noviembre de 2026, probando con NVDA.**

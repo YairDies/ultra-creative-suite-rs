@@ -32,6 +32,13 @@ use crate::vista::{self, Accion};
 struct Estado {
     ajustes: Ajustes,
     ruta: PathBuf,
+    /// El proveedor cuya fila está esperando un «sí» o un «no». Mientras hay uno, esa fila
+    /// enseña la confirmación en lugar de sus botones.
+    confirmando: Option<String>,
+    /// La fila a la que hay que devolver el foco tras cancelar un borrado. Se consume en el
+    /// repintado siguiente: si no, el foco se queda en el aire al desaparecer el botón que lo
+    /// tenía.
+    devolver_foco: Option<String>,
 }
 
 /// Los widgets que se crean una sola vez.
@@ -105,7 +112,12 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         .application_id("org.ultra.CreativeSuite.AiSettings")
         .build();
 
-    let estado = Rc::new(RefCell::new(Estado { ajustes, ruta }));
+    let estado = Rc::new(RefCell::new(Estado {
+        ajustes,
+        ruta,
+        confirmando: None,
+        devolver_foco: None,
+    }));
 
     aplicacion.connect_activate(move |aplicacion| {
         if let Some(ventana) = aplicacion.active_window() {
@@ -311,6 +323,11 @@ fn repintar(ui: &Rc<Ui>) {
     // guardar, cambiar de idioma no cambiaría la ventana.
     let e = etiquetas(&textos);
 
+    // Se toma una sola vez, en el repintado que sigue a una cancelación: es la fila a la que
+    // hay que devolver el foco, porque el botón que lo tenía acaba de desaparecer con el
+    // repintado.
+    let devolver_foco = ui.estado.borrow_mut().devolver_foco.take();
+
     // Proveedores.
     let titulo_proveedores = gtk::Label::new(Some(&e.proveedores));
     titulo_proveedores.set_xalign(0.0);
@@ -353,30 +370,102 @@ fn repintar(ui: &Rc<Ui>) {
         ))]);
         caja.append(&etiqueta);
 
-        let editar = gtk::Button::with_label(&e.editar);
-        // El nombre accesible dice qué hace y sobre qué, con el verbo traducido.
-        editar.update_property(&[accessible::Property::Label(&format!(
-            "{} {} ({posicion})",
-            e.editar, fila.nombre
-        ))]);
-        let ui_editar = Rc::clone(ui);
-        let id_editar = fila.id.clone();
-        editar.connect_clicked(move |_| cargar_en_formulario(&ui_editar, &id_editar));
-        caja.append(&editar);
+        // La confirmación del borrado ocurre **en la propia fila**, igual que en la ventana de
+        // Windows: un diálogo del sistema saca al lector de la lista y no dice de qué proveedor
+        // se trata. Mientras se espera respuesta, los dos botones de la fila son «No» y
+        // «Sí, eliminar», y el foco va al «No»: la opción que no destruye nada.
+        let mut foco: Option<gtk::Button> = None;
+        let esperando = ui.estado.borrow().confirmando.as_deref() == Some(fila.id.as_str());
+        if esperando {
+            // El «No» va primero, que es como se lee y como se tabula. En Windows hubo que
+            // ponerlo al final porque allí no hay forma de mover el foco y caía siempre en el
+            // último botón añadido; aquí sí se puede, así que el orden visual y el del foco
+            // coinciden.
+            let no = gtk::Button::with_label(&e.borrar_no);
+            no.update_property(&[accessible::Property::Label(&format!(
+                "{}: {} {} ({posicion})",
+                e.borrar_no, e.quitar, fila.nombre
+            ))]);
+            let ui_no = Rc::clone(ui);
+            let id_no = fila.id.clone();
+            no.connect_clicked(move |_| {
+                {
+                    let mut estado = ui_no.estado.borrow_mut();
+                    estado.confirmando = None;
+                    // El foco vuelve al botón que abrió la confirmación, que es donde estaba
+                    // quien la cancela: si no, el control que lo tenía desaparece y el foco se
+                    // queda en el aire.
+                    estado.devolver_foco = Some(id_no.clone());
+                }
+                // La pregunta ya no está en pantalla, así que no puede quedarse en la línea de
+                // estado: diría que sigue esperando una respuesta que ya se dio.
+                ui_no.linea.set_text("");
+                repintar(&ui_no);
+            });
+            caja.append(&no);
+            foco = Some(no);
 
-        let quitar = gtk::Button::with_label(&e.quitar);
-        quitar.update_property(&[accessible::Property::Label(&format!(
-            "{} {} ({posicion})",
-            e.quitar, fila.nombre
-        ))]);
-        let ui_quitar = Rc::clone(ui);
-        let id_quitar = fila.id.clone();
-        quitar.connect_clicked(move |_| {
-            ejecutar(&ui_quitar, &Accion::QuitarProveedor(id_quitar.clone()));
-        });
-        caja.append(&quitar);
+            let si = gtk::Button::with_label(&e.borrar_si);
+            si.update_property(&[accessible::Property::Label(&format!(
+                "{}: {} ({posicion})",
+                e.borrar_si, fila.nombre
+            ))]);
+            let ui_si = Rc::clone(ui);
+            let id_si = fila.id.clone();
+            // El borrado se **anuncia**: la fila desaparece sin que nadie mueva el foco, así que
+            // sin el aviso quien usa un lector no se entera de que la confirmación tuvo efecto.
+            let borrado = e.proveedor_quitado.clone();
+            si.connect_clicked(move |_| {
+                ui_si.estado.borrow_mut().confirmando = None;
+                ejecutar(&ui_si, &Accion::QuitarProveedor(id_si.clone()));
+                anunciar(&ui_si, &borrado);
+            });
+            caja.append(&si);
+        } else {
+            let editar = gtk::Button::with_label(&e.editar);
+            // El nombre accesible dice qué hace y sobre qué, con el verbo traducido.
+            editar.update_property(&[accessible::Property::Label(&format!(
+                "{} {} ({posicion})",
+                e.editar, fila.nombre
+            ))]);
+            let ui_editar = Rc::clone(ui);
+            let id_editar = fila.id.clone();
+            editar.connect_clicked(move |_| cargar_en_formulario(&ui_editar, &id_editar));
+            caja.append(&editar);
+
+            let quitar = gtk::Button::with_label(&e.quitar);
+            quitar.update_property(&[accessible::Property::Label(&format!(
+                "{} {} ({posicion})",
+                e.quitar, fila.nombre
+            ))]);
+            // La pregunta se resuelve **antes** de crear el manejador: el traductor no se puede
+            // mover al cierre. El texto del catálogo trae el hueco del nombre, así que se
+            // sustituye con `textos_con`, igual que el resto de los mensajes que llevan un
+            // valor dentro: leerlo sin sustituir enseñaría las llaves.
+            let pregunta = textos_con(&e.confirmar_borrado, "{ $name }", &fila.nombre);
+            let aviso = format!("{pregunta} {} / {}.", e.borrar_no, e.borrar_si);
+            let ui_quitar = Rc::clone(ui);
+            let id_quitar = fila.id.clone();
+            quitar.connect_clicked(move |_| {
+                ui_quitar.estado.borrow_mut().confirmando = Some(id_quitar.clone());
+                repintar(&ui_quitar);
+                anunciar(&ui_quitar, &aviso);
+            });
+            caja.append(&quitar);
+
+            // Si se acaba de cancelar este borrado, el foco vuelve al botón que lo pidió.
+            if devolver_foco.as_deref() == Some(fila.id.as_str()) {
+                foco = Some(quitar);
+            }
+        }
 
         ui.cuerpo.append(&caja);
+        // El foco se pide **después** de colgar la fila de la ventana: `grab_focus` da el foco
+        // «a la ventana a la que pertenece» el control, y uno que todavía no cuelga de ninguna
+        // no puede recibirlo.
+        if let Some(boton) = foco {
+            let _ = boton.grab_focus();
+        }
     }
 
     // Las cadenas, una sección por capacidad. Se enseñan también las que no tienen
