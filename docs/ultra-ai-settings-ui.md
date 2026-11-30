@@ -442,3 +442,22 @@ de estas tres, y las tres son decisiones de más alcance que un retoque de inter
 Mientras tanto el contador se anuncia como **botón con nombre corto** —«Probar conexión.
 Completado, botón»—, que es peor que «texto» y mucho mejor que el párrafo repetido que decía
 antes.
+#### Se probó también el `TextBox` de solo lectura
+
+**Añadido el 29 de noviembre de 2026.** Como `LocalizedControlType` no está expuesto, el
+contador pasa de un `Button` con estilo `Subtle` a un **`TextBox` de solo lectura**:
+
+* es **enfocable por naturaleza**, así que el tabulador llega sin necesidad de propiedades de
+  tabulación —que además esta revisión solo expone en `Border`, no en `TextBox`—;
+* un lector lo anuncia como **«texto de solo lectura»**, no como «botón», que era el objetivo;
+* **el precio es el aspecto**: el `TextBox` de esta revisión no expone relleno ni borde, así
+  que se ve como una caja y no como texto plano.
+
+Queda así **a la espera de confirmación con NVDA**: si el anuncio es «texto de solo lectura», se
+queda; si resulta que la caja afea demasiado o el lector no lo anuncia bien, se vuelve al
+`Button` con nombre corto —«botón» claro antes que «texto» mal anunciado—, que es lo que el
+usuario dejó decidido de antemano.
+
+**La solución ideal sigue siendo otra**: un `TextBlock` enfocable anunciado como «texto». Eso
+requiere que Reactor exponga `LocalizedControlType` —o que un `TextBlock` admita foco—, y
+ninguna de las dos cosas está en esta revisión. Se deja escrito para cuando se actualice.

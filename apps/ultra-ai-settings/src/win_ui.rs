@@ -885,18 +885,26 @@ impl Component for AjustesWindow {
                         // se anuncie al cambiar, sin mover el foco.
                         // Un `TextBlock` **no se puede hacer enfocable**: no tiene la
                         // propiedad de tabulación, así que el tabulador saltaba por encima del
-                        // resultado y caía en el desplegable de dialecto. Se usa un `Button`
-                        // con estilo `Subtle`, que es un botón sin fondo ni borde —se ve como
-                        // texto— y **sí** es enfocable por naturaleza.
+                        // resultado y caía en el desplegable de dialecto.
+                        //
+                        // Se usa un `TextBox` **de solo lectura**: es enfocable por
+                        // naturaleza —así que el tabulador llega— y un lector lo anuncia como
+                        // «texto de solo lectura» y no como «botón». Es lo más cerca que se
+                        // puede llegar hoy de «texto», porque `LocalizedControlType` no está
+                        // expuesto en Reactor y un `TextBlock` no se puede hacer enfocable.
+                        //
+                        // El precio es el aspecto: el `TextBox` de esta revisión no expone
+                        // relleno ni borde, así que se verá como una caja y no como texto plano.
+                        // Se acepta a cambio de que se anuncie bien.
                         if !self.resultado_prueba.is_empty() {
                             piezas_prueba.push(
-                                Button::new()
-                                    .style(ButtonStyle::Subtle)
+                                TextBox::new()
+                                    .is_read_only(true)
+                                    .text(self.resultado_prueba.clone())
                                     // El nombre accesible es el resultado: al llegar aquí hay
                                     // que oír el número de modelos, no el rótulo del botón de
                                     // al lado.
                                     .automation_name(self.resultado_prueba.clone())
-                                    .content(self.resultado_prueba.clone())
                                     .automation_live_setting(AutomationLiveSetting::Polite)
                                     .into(),
                             );
