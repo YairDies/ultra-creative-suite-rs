@@ -80,8 +80,11 @@ enum Message {
     RespuestaDeBorrado(bool),
     /// Se pulsó «probar conexión».
     ProbarConexion,
-    /// Llegó el resultado de probar, con el texto ya resuelto para la región viva.
-    RespuestaDePrueba(String),
+    /// Llegó el resultado de probar: **datos, no texto**.
+    ///
+    /// El traductor no se puede mover entre hilos, así que el hilo devuelve el número o el
+    /// motivo, y el texto se compone aquí, en el hilo de la interfaz.
+    RespuestaDePrueba(ResultadoDePrueba),
     /// Se eligió otra sección en el sidebar.
     CambiarSeccion(String),
     /// La clave de API escrita en el formulario.
@@ -98,6 +101,15 @@ enum Message {
     AvisoModelo(String, Aviso),
     /// Un latido del temporizador: toca leer el porcentaje y, si sigue, volver a latir.
     Latido,
+}
+
+/// El resultado de probar una conexión, sin texto: lo que cruzó desde el hilo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum ResultadoDePrueba {
+    /// Contestó, y lista estos modelos.
+    Bien(usize),
+    /// No contestó, por este motivo en palabras.
+    Mal(String),
 }
 
 /// Lo que un trabajo de descarga cuenta mientras va.
@@ -395,22 +407,30 @@ impl Component for AjustesWindow {
                     } else {
                         Some(crate::llavero::Clave::nueva(escrita))
                     };
-                    match crate::probar::conexion(&base, clave.as_ref()) {
-                        Ok(cuantos) => Message::RespuestaDePrueba(textos_con(
-                            &e.conexion_ok,
-                            "{ $count }",
-                            &cuantos.to_string(),
-                        )),
-                        Err(motivo) => Message::RespuestaDePrueba(textos_con(
-                            &e.conexion_error,
-                            "{ $reason }",
-                            &motivo,
-                        )),
-                    }
+                    // El hilo devuelve **datos**: el traductor no cruza de hilo.
+                    let resultado = match crate::probar::conexion(&base, clave.as_ref()) {
+                        Ok(cuantos) => ResultadoDePrueba::Bien(cuantos),
+                        Err(motivo) => ResultadoDePrueba::Mal(motivo),
+                    };
+                    Message::RespuestaDePrueba(resultado)
                 });
             }
-            Message::RespuestaDePrueba(texto) => {
+            Message::RespuestaDePrueba(resultado) => {
                 self.probando = false;
+                // El texto se compone **aquí**, con `format` y sus argumentos: con `text`
+                // el hueco se queda escrito —`{$count}`— porque Fluent solo interpola si le
+                // llegan argumentos. Es la forma que usa el resto del proyecto.
+                let textos = i18n::textos(self.ajustes.idioma());
+                let texto = match resultado {
+                    ResultadoDePrueba::Bien(cuantos) => {
+                        let cuantos = cuantos.to_string();
+                        textos.format("settings-connection-ok", &[("count", Arg::Text(&cuantos))])
+                    }
+                    ResultadoDePrueba::Mal(motivo) => textos.format(
+                        "settings-connection-error",
+                        &[("reason", Arg::Text(&motivo))],
+                    ),
+                };
                 self.resultado_prueba = texto.clone();
                 // A la región viva y **sin tocar el foco**: quien está escribiendo el formulario
                 // no debe perder el sitio por una comprobación que él mismo pidió.
@@ -850,9 +870,18 @@ impl Component for AjustesWindow {
                         // pulsa, y una respuesta que aparece al otro extremo de la
                         // ventana no se encuentra. Va en su propia región viva para que
                         // se anuncie al cambiar, sin mover el foco.
-                        TextBlock::new()
-                            .automation_name(e.probar.clone())
-                            .text(self.resultado_prueba.clone())
+                        // Un `TextBlock` **no se puede hacer enfocable**: no tiene
+                        // `is_tab_stop`, así que el tabulador saltaba por encima del
+                        // resultado y caía en el desplegable de dialecto. Se usa un
+                        // `Button` con estilo `Subtle`, que es un botón sin fondo ni borde
+                        // —se ve como texto— y **sí** es enfocable por naturaleza.
+                        Button::new()
+                            .style(ButtonStyle::Subtle)
+                            // El nombre accesible es el resultado: al llegar aquí con el
+                            // tabulador hay que oír el número de modelos, no el rótulo del
+                            // botón de al lado.
+                            .automation_name(self.resultado_prueba.clone())
+                            .content(self.resultado_prueba.clone())
                             .automation_live_setting(AutomationLiveSetting::Polite),
                     )),
                     ComboBox::new()

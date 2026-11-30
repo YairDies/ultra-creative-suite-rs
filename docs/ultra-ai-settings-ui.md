@@ -375,3 +375,37 @@ lo segundo es cosmético.
 
 Si el toolkit llegara a exponer `TabIndex`, esto se corrige asignando «No» = 0 y «Sí» = 1 y
 volviendo al orden visual natural.
+### El resultado de «probar conexión»: dos fallos, y la solución que se quedó
+
+**Medido y corregido el 29 de noviembre de 2026, probando con NVDA.**
+
+#### 1. Salía `@{$count}`@ en vez del número
+
+**Causa**: los textos se estaban sustituyendo a mano sobre el resultado de `text()`. Y
+`text()` llama a `format(id, &[])` —con **cero** argumentos— así que Fluent **no interpola** y
+deja el hueco escrito tal cual. La sustitución buscaba `@{ $count }`@ con espacios y lo que
+llegaba era el hueco ya «renderizado», así que no casaba nunca.
+
+**Solución**: `format()` con sus argumentos, que es lo que usa el resto del proyecto. El hilo
+devuelve **datos** —el número o el motivo— y el texto se compone en el hilo de la interfaz,
+porque el traductor no se puede mover entre hilos.
+
+**Afecta a más sitios**: cualquier clave mía con valor dentro —`settings-ffmpeg-installed`,
+`status-mark-snapped`, `settings-api-key-from-env`— tiene el mismo defecto. Queda anotado
+como pendiente de revisar con el mismo criterio.
+
+#### 2. El tabulador saltaba por encima del resultado
+
+**Causa**: un `TextBlock` no es enfocable, y **no se puede hacer que lo sea**: no tiene
+`is_tab_stop`. Por eso el tabulador pasaba del botón al desplegable de dialecto.
+
+**Solución aplicada**: un `Button` con estilo **`Subtle`**, que es un botón sin fondo ni borde
+—se ve como texto— y es enfocable por naturaleza. Su nombre accesible es el resultado, así que al
+llegar con el tabulador se oye «conexión correcta: 11 modelos disponibles».
+
+**Por qué no se usó la otra vía**: `is_tab_stop` no existe en `TextBlock` en esta revisión, así
+que la primera opción del plan —hacerlo enfocable— no era posible. No hay que reintentarla.
+
+Se queda además el resultado en el nombre accesible del **botón** de probar, y en la línea de
+estado: tres sitios donde puede oírse, porque las regiones vivas de esta ventana han fallado ya
+dos veces sin que se pueda comprobar sin lector.
