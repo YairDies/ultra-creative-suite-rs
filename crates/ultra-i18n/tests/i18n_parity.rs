@@ -4,6 +4,9 @@
 //! traducción no le falte ningún mensaje, que los plurales se resuelvan de
 //! verdad y que el formato de números siga la región.
 
+use std::collections::BTreeMap;
+
+use fluent_syntax::ast;
 use ultra_i18n::{Arg, Language, Translator};
 
 // Los ficheros de idioma se leen **del directorio**, y no con `include_str!`: la lista
@@ -247,6 +250,173 @@ fn los_mensajes_con_valores_estan_declarados_como_tales() {
             if declarado { "sí está" } else { "no está" },
         );
     }
+}
+
+// ── Los huecos de los mensajes ─────────────────────────────────────────────
+//
+// La prueba de arriba solo mira el inglés: dice qué mensajes llevan valores, no si las
+// traducciones conservan el hueco. Y un hueco traducido —«{ $nombre }» donde el inglés
+// dice «{ $name }»— no rompe nada visible: Fluent no encuentra el valor, lo deja a la
+// vista y el mensaje sale con las llaves dentro. Por eso esta prueba.
+
+/// Los nombres de los valores que pide cada mensaje, por identificador.
+///
+/// `codigo` solo sirve para que, si un fichero está roto, el error diga cuál.
+fn huecos_por_mensaje(codigo: &str, source: &str) -> BTreeMap<String, Vec<String>> {
+    let recurso = fluent_syntax::parser::parse(source)
+        .unwrap_or_else(|errores| panic!("{codigo}: no es Fluent válido: {errores:?}"));
+
+    let mut por_mensaje = BTreeMap::new();
+    for entrada in recurso.body {
+        match entrada {
+            ast::Entry::Message(mensaje) => {
+                let mut huecos = Vec::new();
+                if let Some(valor) = mensaje.value {
+                    recoger_del_patron(&valor, &mut huecos);
+                }
+                for atributo in mensaje.attributes {
+                    recoger_del_patron(&atributo.value, &mut huecos);
+                }
+                huecos.sort();
+                huecos.dedup();
+                por_mensaje.insert(mensaje.id.name.to_string(), huecos);
+            }
+            // Una entrada que no es Fluent válido no se carga: el mensaje desaparecería de
+            // la ventana sin decir nada, así que se trata como un fallo y no como un hueco.
+            ast::Entry::Junk { content } => {
+                panic!("{codigo}: hay una entrada que no es Fluent válido: {content:?}")
+            }
+            _ => {}
+        }
+    }
+    por_mensaje
+}
+
+fn recoger_del_patron(patron: &ast::Pattern<&str>, huecos: &mut Vec<String>) {
+    for elemento in &patron.elements {
+        if let ast::PatternElement::Placeable { expression } = elemento {
+            recoger_de_la_expresion(expression, huecos);
+        }
+    }
+}
+
+fn recoger_de_la_expresion(expresion: &ast::Expression<&str>, huecos: &mut Vec<String>) {
+    match expresion {
+        ast::Expression::Select { selector, variants } => {
+            recoger_del_inline(selector, huecos);
+            for variante in variants {
+                recoger_del_patron(&variante.value, huecos);
+            }
+        }
+        ast::Expression::Inline(inline) => recoger_del_inline(inline, huecos),
+    }
+}
+
+fn recoger_del_inline(inline: &ast::InlineExpression<&str>, huecos: &mut Vec<String>) {
+    match inline {
+        ast::InlineExpression::VariableReference { id } => huecos.push(id.name.to_string()),
+        ast::InlineExpression::Placeable { expression } => {
+            recoger_de_la_expresion(expression, huecos);
+        }
+        // Una función o un término llevan valores dentro de sus argumentos; el nombre de la
+        // función no es un hueco. En esta versión del árbol los primeros son obligatorios y
+        // los segundos opcionales, y por eso no comparten brazo.
+        ast::InlineExpression::FunctionReference { arguments, .. } => {
+            recoger_de_los_argumentos(arguments, huecos);
+        }
+        ast::InlineExpression::TermReference {
+            arguments: Some(argumentos),
+            ..
+        } => recoger_de_los_argumentos(argumentos, huecos),
+        _ => {}
+    }
+}
+
+fn recoger_de_los_argumentos(argumentos: &ast::CallArguments<&str>, huecos: &mut Vec<String>) {
+    for posicional in &argumentos.positional {
+        recoger_del_inline(posicional, huecos);
+    }
+    for nombrado in &argumentos.named {
+        recoger_del_inline(&nombrado.value, huecos);
+    }
+}
+
+/// El nombre del valor con la forma con que se escribe en el catálogo.
+fn como_hueco(nombre: &str) -> String {
+    format!("{{ ${nombre} }}")
+}
+
+fn describir_huecos(huecos: &[String]) -> String {
+    if huecos.is_empty() {
+        return "ninguno".to_string();
+    }
+    let formas: Vec<String> = huecos.iter().map(|nombre| como_hueco(nombre)).collect();
+    formas.join(", ")
+}
+
+/// Todos los idiomas llevan los **mismos** huecos que el inglés, ni uno más ni uno menos.
+///
+/// No basta con que el mensaje exista: si el hueco cambia de nombre, el valor no se
+/// sustituye y el mensaje se lee con las llaves dentro. Y como el hueco está dentro de un
+/// texto traducido que nadie relee, puede estar así durante meses.
+#[test]
+fn todos_los_idiomas_llevan_los_mismos_huecos() {
+    let referencia = huecos_por_mensaje("en-US", &ingles());
+    let mut discrepancias: Vec<String> = Vec::new();
+
+    // Que la referencia no esté vacía: la lista de los que llevan valores se mantiene a mano
+    // en esta misma prueba, así que si el lector del árbol dejara de ver los huecos, esto
+    // fallaría en vez de dejar pasar la prueba sin comparar nada.
+    for id in NECESITAN_ARGUMENTOS {
+        let huecos = referencia.get(*id).unwrap_or_else(|| {
+            panic!("«{id}» está en la lista de los que llevan valores y el árbol no lo encuentra")
+        });
+        assert!(
+            !huecos.is_empty(),
+            "«{id}» está en la lista de los que llevan valores y el árbol no le ve ninguno"
+        );
+    }
+
+    for (codigo, texto) in ficheros() {
+        if codigo == "en-US" {
+            continue;
+        }
+        let traduccion = huecos_por_mensaje(&codigo, &texto);
+
+        for (id, esperados) in &referencia {
+            // Si al mensaje le falta del todo, eso lo dice la prueba de los identificadores.
+            // Aquí se comparan los huecos de los mensajes que están en los dos sitios.
+            let Some(obtenidos) = traduccion.get(id) else {
+                continue;
+            };
+            if obtenidos != esperados {
+                discrepancias.push(format!(
+                    "{codigo} / {id}: el inglés pide {} y este fichero pide {}",
+                    describir_huecos(esperados),
+                    describir_huecos(obtenidos),
+                ));
+            }
+        }
+
+        // Al revés también: un mensaje que solo existe en la traducción y lleva valores
+        // dentro no tiene con qué compararse, y es una plantilla que nadie decidió.
+        for (id, huecos) in &traduccion {
+            if referencia.contains_key(id) || huecos.is_empty() {
+                continue;
+            }
+            discrepancias.push(format!(
+                "{codigo} / {id}: no está en el inglés y lleva valores dentro ({})",
+                describir_huecos(huecos),
+            ));
+        }
+    }
+
+    assert!(
+        discrepancias.is_empty(),
+        "hay {} mensaje(s) con los huecos cambiados:\n{}",
+        discrepancias.len(),
+        discrepancias.join("\n"),
+    );
 }
 
 #[test]

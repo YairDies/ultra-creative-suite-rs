@@ -26,5 +26,12 @@ icu_locale = "2.4"
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Globalization"] }
 
+[dev-dependencies]
+# Para leer los huecos de cada mensaje **del árbol sintáctico** y no buscándolos en el
+# texto: un `{ $name }` dentro de un comentario o de una cadena no es un hueco, y un
+# selector `{ $count -> ... }` sí lo es aunque no se parezca a los demás. Ya venía en el
+# árbol como dependencia de `fluent-bundle`, así que no añade nada nuevo que descargar.
+fluent-syntax = "0.12"
+
 [lints]
 workspace = true

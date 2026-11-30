@@ -65,3 +65,10 @@ Para repetirlo, en PowerShell:
 
 La comprobación de paridad de `ultra-i18n` garantiza que **no falta ninguna clave** en ningún
 idioma; este inventario mide otra cosa: cuántas están **en inglés**.
+
+Y desde el 30 de noviembre de 2026 hay una segunda red, que era la que faltaba:
+`todos_los_idiomas_llevan_los_mismos_huecos` compara, mensaje a mensaje, los **huecos** de cada
+idioma con los del inglés. Antes solo se miraba el inglés, así que una traducción que cambiara
+`{ $name }` por `{ $nombre }` habría dejado el valor sin sustituir y el mensaje con las llaves a la
+vista, sin que ninguna prueba dijera nada. Ahora esa prueba falla nombrando el idioma y la clave.
+
