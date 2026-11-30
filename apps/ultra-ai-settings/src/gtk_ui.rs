@@ -16,6 +16,7 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gtk::prelude::*;
 use gtk::{Orientation, accessible};
@@ -587,6 +588,78 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
                 .announce(&mensaje, gtk::AccessibleAnnouncementPriority::Medium);
         });
         caja.append(&guardar_clave);
+
+        // ── Probar la conexión ──────────────────────────────────────────────────
+        //
+        // Comprueba la dirección y la clave de verdad, antes de guardar nada: es lo que evita
+        // descubrir un proveedor mal configurado en la primera transcripción.
+        //
+        // La petición va en un hilo y el resultado se recoge con un latido, porque bloquear el hilo
+        // de la interfaz congelaría la ventana y el lector no podría decir nada mientras tanto.
+        let probar = gtk::Button::with_label(&e.probar);
+        probar.update_property(&[accessible::Property::Label(&e.probar)]);
+        {
+            let ui_boton = Rc::clone(ui);
+            let probar_para_estado = probar.clone();
+            let clave_para_probar = clave.clone();
+            // Todo lo que el cierre necesita se resuelve **antes** de crearlo: el traductor es una
+            // referencia y el cierre tiene que ser `'static`, así que no puede capturarlo.
+            let e_probar = etiquetas(textos);
+            let aviso_probando = e_probar.probando.clone();
+            let plantilla_ok = e_probar.conexion_ok.clone();
+            let plantilla_error = e_probar.conexion_error.clone();
+            probar.connect_clicked(move |_| {
+                let base = ui_boton.entrada_url.text().to_string();
+                // La clave que se prueba es la escrita en este formulario, que es la que se está
+                // configurando; si está vacía, se prueba solo la dirección.
+                let escrita = clave_para_probar.text().to_string();
+                probar_para_estado.set_sensitive(false);
+                anunciar(&ui_boton, &aviso_probando);
+                // Al hilo solo van `String` ya hechos: el traductor no se puede mover entre hilos.
+                let plantilla_error_hilo = plantilla_error.clone();
+                let plantilla_ok_hilo = plantilla_ok.clone();
+                let (aviso, receptor) = std::sync::mpsc::channel::<String>();
+                std::thread::spawn(move || {
+                    let clave = if escrita.trim().is_empty() {
+                        None
+                    } else {
+                        Some(crate::llavero::Clave::nueva(escrita))
+                    };
+                    let mensaje = match crate::probar::conexion(&base, clave.as_ref()) {
+                        Ok(cuantos) => {
+                            textos_con(&plantilla_ok_hilo, "{ $count }", &cuantos.to_string())
+                        }
+                        Err(motivo) => textos_con(&plantilla_error_hilo, "{ $reason }", &motivo),
+                    };
+                    // Si la ventana se cerró, no hay a quién decírselo: no es un error.
+                    let _ = aviso.send(mensaje);
+                });
+                // El latido del hilo de la interfaz recoge el resultado en cuanto llega.
+                let ui_latido = Rc::clone(&ui_boton);
+                // El latido también necesita su copia: se mueve a un cierre distinto del del hilo.
+                let plantilla_error_latido = plantilla_error.clone();
+                let probar_latido = probar_para_estado.clone();
+                gtk::glib::timeout_add_local(Duration::from_millis(200), move || {
+                    match receptor.try_recv() {
+                        Ok(mensaje) => {
+                            anunciar(&ui_latido, &mensaje);
+                            probar_latido.set_sensitive(true);
+                            gtk::glib::ControlFlow::Break
+                        }
+                        Err(std::sync::mpsc::TryRecvError::Empty) => {
+                            gtk::glib::ControlFlow::Continue
+                        }
+                        // El hilo murió sin mandar nada: se dice y se vuelve a habilitar el botón.
+                        Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                            anunciar(&ui_latido, &plantilla_error_latido);
+                            probar_latido.set_sensitive(true);
+                            gtk::glib::ControlFlow::Break
+                        }
+                    }
+                });
+            });
+        }
+        caja.append(&probar);
     }
 
     let capacidades = gtk::Box::new(Orientation::Horizontal, 8);
