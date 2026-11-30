@@ -143,7 +143,7 @@ palabra.
 Se anota cada tanda al cerrarla: fecha, idiomas, claves traducidas e incidencias. Así se sabe
 siempre qué queda sin abrir el script.
 
-## Los mensajes con recuento: la convención, y la excepción que queda
+## Los mensajes con recuento: la convención y la forma de rótulo
 
 **Investigado el 30 de noviembre de 2026, al abrir el ruso.** El ruso y el polaco no admiten la
 concordancia de `settings-connection-ok` tal como está escrita («1 modelos»), así que había que
@@ -163,22 +163,45 @@ decidir si se introducía un plural. Lo que hay:
   Es decir, meter un `select` hoy no daría el plural: daría siempre el `[other]`, con un error de
   formato por debajo.
 
-**Lo que se hizo en esta tanda:** escribir `settings-connection-ok` en **forma de rótulo** —«Подключение
-успешно. Доступные модели: { $count }»— en los cuatro idiomas nuevos. El número deja de arrastrar
-concordancia, la frase es correcta para cualquier recuento y el hueco sigue siendo exactamente
-`{ $count }`, así que la prueba de huecos no se relaja. En neerlandés, japonés y chino igual.
+**Cuántos mensajes están así: uno.** Se revisaron todos los que llevan `$count`. Los otros cuatro
+—`status-transcription-done`, `status-imported`, `status-exported` y `status-line-count`— ya pasan por el
+plural de verdad, con su selector y `$count_text`. `settings-connection-ok` era el único que se había
+quedado fuera de la convención.
 
-**Lo que queda, y hay que decidirlo:**
+### La decisión, y por qué
 
-1. **Convertirlo de verdad a plural**: cambiar los dos puntos de llamada a `plural()`, convertir la
-   plantilla en los 74 ficheros y, en GTK, mandar el número por el canal en vez del texto ya formateado
-   y formatearlo en el bucle principal. Es lo correcto según la convención, pero toca el reparto de
-   hilos de GTK.
-2. **Adoptar la forma de rótulo también en inglés y español**, que hoy tienen el mismo defecto («1
-   models» / «1 modelos»). Es un cambio de texto visible en dos idiomas, sin tocar código.
+**Tomada el 30 de noviembre de 2026.** Se resuelve por **redacción** ahora, y el plural de verdad
+queda como deuda con fecha (abajo). Se aplica la forma de rótulo —el número detrás de dos puntos, sin
+concordancia— en todos los idiomas, empezando por los que ya están hechos:
 
-Ninguna de las dos se hizo aquí: la primera es un cambio de mecanismo y la segunda cambia texto que ya
-está en producción. Las dos quedan anotadas para decidirlas, no para redescubrirlas.
+* **inglés:** «Connection successful. Available models: { $count }»
+* **español:** «Conexión correcta. Modelos disponibles: { $count }»
+* **ruso:** «Подключение успешно. Доступные модели: { $count }»
+* **neerlandés, japonés y chino:** igual, en su propia redacción.
+
+Con esto el hueco sigue siendo exactamente `{ $count }` en los 74 ficheros, así que **la prueba de
+huecos no se relaja** ni hay que tocar una línea de Rust.
+
+**Y las tandas que faltan siguen el mismo criterio**: forma de rótulo donde haya recuento, nunca un
+`select` de plural. Vale para el polaco, el checo, el eslovaco y el húngaro de la tanda 3, que son los
+que más lo necesitan: según CLDR, el polaco, el checo y el eslovaco tienen **cuatro** categorías
+(`one`/`few`/`many`/`other`), el rumano **tres** y el húngaro dos. Con la forma de rótulo, nada de eso
+hay que decidirlo idioma por idioma.
+
+### Plural real (pendiente)
+
+**Deuda técnica registrada el 30 de noviembre de 2026.**
+
+* **Qué falta.** Convertir `settings-connection-ok` —y cualquier mensaje con recuento que se añada
+  después— al plural de verdad, con selector y `$count_text`, como los otros cuatro.
+* **Qué toca.** Los dos puntos de llamada: `win_ui` pasa hoy `Arg::Text` y tendría que pasar el número
+  con `plural()`; `gtk_ui` resuelve la plantilla antes del hilo y sustituye `{ $count }` a mano, así que
+  tendría que **mandar el número por el canal** en vez del texto ya formateado y formatearlo en el
+  bucle principal. Además, la plantilla en los 74 ficheros.
+* **Cuándo.** Después de que las diez tandas estén cerradas y la interfaz esté estable. No antes.
+* **Por qué no ahora.** Toca el reparto de hilos de GTK, que es infraestructura delicada y que además
+  no se puede ejecutar en Windows: allí solo se compila. Hacerlo a mitad de las tandas propagaría
+  errores a las siguientes, que es exactamente el rebote que este plan quiere evitar.
 
 ### Tanda 1 — 30 de noviembre de 2026
 
