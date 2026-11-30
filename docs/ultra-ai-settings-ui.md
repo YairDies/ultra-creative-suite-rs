@@ -409,3 +409,36 @@ que la primera opción del plan —hacerlo enfocable— no era posible. No hay q
 Se queda además el resultado en el nombre accesible del **botón** de probar, y en la línea de
 estado: tres sitios donde puede oírse, porque las regiones vivas de esta ventana han fallado ya
 dos veces sin que se pueda comprobar sin lector.
+### El tipo de control del contador: `LocalizedControlType` es lo correcto, y Reactor no lo expone
+
+**Comprobado el 29 de noviembre de 2026**, a raíz de la observación del usuario de que lo que
+cambia el anuncio es `LocalizedControlType` y no `AutomationControlType`. **La observación es
+correcta**: `AutomationControlType` es de solo lectura y lo deriva el propio control; lo que se
+puede asignar es el tipo **localizado**, que es el texto que el lector dice.
+
+Lo que no es posible hoy es asignarlo desde aquí. La evidencia, buscada en el código de Reactor:
+
+| Dónde se buscó | Qué hay |
+|---|---|
+| `PropertyId` de la revisión fijada | seis propiedades de automatización: `AutomationName`, `AutomationId`, `AutomationHelpText`, `AutomationFullDescription`, `AutomationHeadingLevel` y `AutomationLiveSetting`. **Ninguna es `LocalizedControlType`** |
+| `Declaration` | no tiene un `set` genérico de propiedades: sus métodos son de imagen, recurso y ruta |
+| `ResourceOverrides::set` | existe, pero es para recursos de XAML, no para propiedades adjuntas |
+| copia 0.100.0 del registro | igual: `LocalizedControlType` solo aparece en `bindings.rs` como los símbolos crudos del vtable de WinRT (`GetLocalizedControlType`, `SetLocalizedControlType`) |
+
+**Conclusión**: no es un problema de la revisión fijada —tampoco lo expone la versión más
+reciente que hay en el registro—. Reactor **no declara` LocalizedControlType`**, y el escape
+hatch para propiedades adjuntas no existe en esta API. Lo único accesible son los métodos del
+peer de automatización, y tocar el peer es justo lo que no hay que hacer.
+
+**Por eso no se ha implementado**, y no por no haberlo intentado. Para conseguirlo haría falta una
+de estas tres, y las tres son decisiones de más alcance que un retoque de interfaz:
+
+1. **que Reactor lo exponga** y actualizar la revisión fijada;
+2. **tocar el peer de automatización** desde aquí —lo que el usuario ha descartado con razón—;
+3. **dejar de usar un botón** para el contador y buscar un control cuya clase nativa sea texto y
+   además admita foco, que en WinUI no existe: `TextBlock` no es enfocable y no se puede hacer
+   que lo sea.
+
+Mientras tanto el contador se anuncia como **botón con nombre corto** —«Probar conexión.
+Completado, botón»—, que es peor que «texto» y mucho mejor que el párrafo repetido que decía
+antes.
