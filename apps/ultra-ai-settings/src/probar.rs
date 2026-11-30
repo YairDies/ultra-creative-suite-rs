@@ -94,4 +94,17 @@ mod pruebas {
         let error = conexion("   ", None).expect_err("no hay dirección");
         assert!(error.contains("no hay dirección"), "{error}");
     }
+
+    #[test]
+    #[ignore = "sale a internet; se ejecuta a mano con la clave puesta"]
+    fn probar_contra_un_proveedor_real() {
+        // Medir la función suelta antes de culpar al cableado: si esto funciona, el fallo está
+        // en quien la llama; si no, está aquí.
+        let clave = std::env::var("GROQ_API_KEY")
+            .ok()
+            .map(crate::llavero::Clave::nueva);
+        let resultado = conexion("https://api.groq.com/openai/v1", clave.as_ref());
+        println!("resultado: {resultado:?}");
+        assert!(resultado.is_ok(), "la petición falló: {resultado:?}");
+    }
 }

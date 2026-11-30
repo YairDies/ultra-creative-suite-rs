@@ -179,6 +179,12 @@ struct AjustesWindow {
     /// Sirve para deshabilitar el botón mientras dura: dos peticiones seguidas por impaciencia
     /// solo gastan cuota y ensucian la región viva.
     probando: bool,
+    /// El resultado de la última prueba de conexión, para enseñarlo **junto al botón**.
+    ///
+    /// No basta con la línea de estado de la ventana: el usuario pulsa aquí y tiene que oír la
+    /// respuesta aquí. La línea de estado sigue anunciándolo también, pero el texto pegado al
+    /// botón es lo que se lee al volver a él con el tabulador.
+    resultado_prueba: String,
     /// La sección elegida en el sidebar.
     ///
     /// Se guarda como cadena y no como enumerado porque viaja así desde el control: la etiqueta
@@ -255,6 +261,7 @@ impl Component for AjustesWindow {
             mensaje: String::new(),
             confirmando_borrado: None,
             probando: false,
+            resultado_prueba: String::new(),
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
             seccion: "servicio".to_string(),
             // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
@@ -375,6 +382,7 @@ impl Component for AjustesWindow {
                 // que esté guardada para ese proveedor: probar con la que hay es lo útil.
                 let escrita = self.formulario.clave.clone();
                 self.probando = true;
+                self.resultado_prueba = e.probando.clone();
                 self.mensaje = e.probando.clone();
                 context.spawn_background(move |_| {
                     let clave = if escrita.trim().is_empty() {
@@ -398,6 +406,7 @@ impl Component for AjustesWindow {
             }
             Message::RespuestaDePrueba(texto) => {
                 self.probando = false;
+                self.resultado_prueba = texto.clone();
                 // A la región viva y **sin tocar el foco**: quien está escribiendo el formulario
                 // no debe perder el sitio por una comprobación que él mismo pidió.
                 self.mensaje = texto;
@@ -815,11 +824,21 @@ impl Component for AjustesWindow {
                     },
                     // El botón de probar la conexión. Va con la dirección y la clave porque es
                     // lo que comprueba, y se deshabilita mientras hay una prueba en curso.
-                    Button::new()
-                        .automation_name(e.probar.clone())
-                        .content(e.probar.clone())
-                        .is_enabled(!self.probando)
-                        .on_click(context.message(Message::ProbarConexion)),
+                    StackPanel::new().spacing(6.0).children((
+                        Button::new()
+                            .automation_name(e.probar.clone())
+                            .content(e.probar.clone())
+                            .is_enabled(!self.probando)
+                            .on_click(context.message(Message::ProbarConexion)),
+                        // El resultado, **aquí mismo**: es donde está el usuario cuando
+                        // pulsa, y una respuesta que aparece al otro extremo de la
+                        // ventana no se encuentra. Va en su propia región viva para que
+                        // se anuncie al cambiar, sin mover el foco.
+                        TextBlock::new()
+                            .automation_name(e.probar.clone())
+                            .text(self.resultado_prueba.clone())
+                            .automation_live_setting(AutomationLiveSetting::Polite),
+                    )),
                     ComboBox::new()
                         .automation_name(e.dialecto.clone())
                         .items_source(
