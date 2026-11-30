@@ -197,6 +197,8 @@ struct AjustesWindow {
     /// respuesta aquí. La línea de estado sigue anunciándolo también, pero el texto pegado al
     /// botón es lo que se lee al volver a él con el tabulador.
     resultado_prueba: String,
+    /// Si la última prueba falló, para el sufijo del botón.
+    prueba_fallida: bool,
     /// La sección elegida en el sidebar.
     ///
     /// Se guarda como cadena y no como enumerado porque viaja así desde el control: la etiqueta
@@ -274,6 +276,7 @@ impl Component for AjustesWindow {
             confirmando_borrado: None,
             probando: false,
             resultado_prueba: String::new(),
+            prueba_fallida: false,
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
             seccion: "servicio".to_string(),
             // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
@@ -421,6 +424,8 @@ impl Component for AjustesWindow {
                 // el hueco se queda escrito —`{$count}`— porque Fluent solo interpola si le
                 // llegan argumentos. Es la forma que usa el resto del proyecto.
                 let textos = i18n::textos(self.ajustes.idioma());
+                // El indicador se lee **antes** de mover el resultado: después ya no está.
+                self.prueba_fallida = matches!(resultado, ResultadoDePrueba::Mal(_));
                 let texto = match resultado {
                     ResultadoDePrueba::Bien(cuantos) => {
                         let cuantos = cuantos.to_string();
@@ -848,42 +853,56 @@ impl Component for AjustesWindow {
                         StackPanel::new().spacing(6.0).children(piezas_clave)
                     },
                     // El botón de probar la conexión, con su resultado debajo.
-                    StackPanel::new().spacing(6.0).children((
-                        Button::new()
-                            // El nombre accesible **lleva el resultado** además del rótulo.
-                            // Es el tercer intento de que se oiga, y el único que no depende
-                            // de que la región viva levante el aviso: al volver al botón con
-                            // el tabulador se lee el nombre, y el nombre ya dice qué pasó.
+                    // Las piezas de la prueba se recogen en una lista para poder **omitir el
+                    // resultado mientras no haya ninguno**: un control con el nombre vacío es
+                    // un objeto mudo que el lector anuncia sin decir nada, y sacarlo del
+                    // recorrido no se puede —el toolkit no expone la propiedad de tabulación
+                    // en los botones— así que se hace lo equivalente: no crearlo.
+                    StackPanel::new().spacing(6.0).children({
+                        // **No se deshabilita, y no es un descuido.** En XAML, deshabilitar el
+                        // control que tiene el foco hace que el foco se vaya al siguiente
+                        // enfocable: aquí, el desplegable de dialecto. Eso era exactamente lo
+                        // que se veía al pulsar. La protección contra dobles pulsaciones va en
+                        // el manejador.
+                        //
+                        // El nombre lleva un **sufijo corto**, no el resultado entero: repetir
+                        // aquí las once palabras de «conexión correcta: 11 modelos disponibles»
+                        // hacía que el lector dijera dos veces lo mismo al recorrer la pareja.
+                        let probar_boton = Button::new()
                             .automation_name(if self.resultado_prueba.is_empty() {
                                 e.probar.clone()
+                            } else if self.prueba_fallida {
+                                format!("{}. {}", e.probar, e.prueba_fallida)
                             } else {
-                                format!("{}. {}", e.probar, self.resultado_prueba)
+                                format!("{}. {}", e.probar, e.prueba_completada)
                             })
                             .content(e.probar.clone())
-                            // **No se deshabilita, y no es un descuido.** En XAML, deshabilitar
-                            // el control que tiene el foco hace que el foco se vaya al
-                            // siguiente enfocable: aquí, el desplegable de dialecto. Eso era
-                            // exactamente lo que se veía al pulsar. La protección contra
-                            // dobles pulsaciones va en el manejador.
-                            .on_click(context.message(Message::ProbarConexion)),
+                            .on_click(context.message(Message::ProbarConexion));
+                        let mut piezas_prueba: Vec<View> = vec![probar_boton.into()];
                         // El resultado, **aquí mismo**: es donde está el usuario cuando
                         // pulsa, y una respuesta que aparece al otro extremo de la
                         // ventana no se encuentra. Va en su propia región viva para que
                         // se anuncie al cambiar, sin mover el foco.
-                        // Un `TextBlock` **no se puede hacer enfocable**: no tiene
-                        // `is_tab_stop`, así que el tabulador saltaba por encima del
-                        // resultado y caía en el desplegable de dialecto. Se usa un
-                        // `Button` con estilo `Subtle`, que es un botón sin fondo ni borde
-                        // —se ve como texto— y **sí** es enfocable por naturaleza.
-                        Button::new()
-                            .style(ButtonStyle::Subtle)
-                            // El nombre accesible es el resultado: al llegar aquí con el
-                            // tabulador hay que oír el número de modelos, no el rótulo del
-                            // botón de al lado.
-                            .automation_name(self.resultado_prueba.clone())
-                            .content(self.resultado_prueba.clone())
-                            .automation_live_setting(AutomationLiveSetting::Polite),
-                    )),
+                        // Un `TextBlock` **no se puede hacer enfocable**: no tiene la
+                        // propiedad de tabulación, así que el tabulador saltaba por encima del
+                        // resultado y caía en el desplegable de dialecto. Se usa un `Button`
+                        // con estilo `Subtle`, que es un botón sin fondo ni borde —se ve como
+                        // texto— y **sí** es enfocable por naturaleza.
+                        if !self.resultado_prueba.is_empty() {
+                            piezas_prueba.push(
+                                Button::new()
+                                    .style(ButtonStyle::Subtle)
+                                    // El nombre accesible es el resultado: al llegar aquí hay
+                                    // que oír el número de modelos, no el rótulo del botón de
+                                    // al lado.
+                                    .automation_name(self.resultado_prueba.clone())
+                                    .content(self.resultado_prueba.clone())
+                                    .automation_live_setting(AutomationLiveSetting::Polite)
+                                    .into(),
+                            );
+                        }
+                        piezas_prueba
+                    }),
                     ComboBox::new()
                         .automation_name(e.dialecto.clone())
                         .items_source(

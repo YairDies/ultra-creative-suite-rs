@@ -133,6 +133,10 @@ pub struct Etiquetas {
     pub motor_ayuda: String,
     /// El botón de probar la conexión.
     pub probar: String,
+    /// El sufijo de la prueba terminada bien.
+    pub prueba_completada: String,
+    /// El sufijo de la prueba fallida.
+    pub prueba_fallida: String,
     /// El aviso de que se está probando.
     pub probando: String,
     /// La conexión fue bien, con el número de modelos.
@@ -225,6 +229,8 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         confirmar_borrado: textos.text("settings-remove-confirm"),
         probar: textos.text("settings-test-connection"),
         probando: textos.text("settings-testing"),
+        prueba_completada: textos.text("settings-test-done"),
+        prueba_fallida: textos.text("settings-test-failed"),
         conexion_ok: textos.text("settings-connection-ok"),
         conexion_error: textos.text("settings-connection-error"),
         borrar_si: textos.text("settings-remove-yes"),
