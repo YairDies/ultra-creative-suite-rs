@@ -83,6 +83,9 @@ correcta en ese idioma. Al traducir la tanda 1 aparecieron tres más, y se queda
 | de | `column-text`, `detail-text-label` | «Text» es la palabra alemana. |
 | it | `settings-provider` | El fichero italiano usa «Provider» en todo el resto de la ventana: `settings-providers`, `settings-add-provider`, `settings-provider-saved`. Cambiar solo esta lo dejaría incoherente. |
 | nl | `settings-model` | «Model» es la palabra neerlandesa. |
+| tr, pl | `settings-model` | «Model» es la palabra en las dos lenguas. |
+| cs | `settings-model`, `column-text`, `detail-text-label` | «Model», «Text» y «Text:» son las palabras checas. |
+| cs | `about-license` | «Licence: GPL-3.0»: «licence» es palabra checa. |
 
 Y las mismas de «Start» y «Text» aparecerán en danés, noruego y sueco por el mismo motivo. Cada una
 se decide al abrir su idioma, no desde aquí.
@@ -124,7 +127,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 |---|---|---|
 | 1 | de, fr, it, pt-BR | **cerrada el 30 nov** (las otras tres pasan a la 2) |
 | 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
-| 3 | ko, tr, pl, cs, sk, hu, ro, sv | pendiente |
+| 3 | ko, tr, pl, cs | **primera mitad, 30 nov** — faltan sk, hu, ro, sv |
 | 4 | da, nb, fi, is, et, lv, lt, uk | pendiente |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | pendiente |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
@@ -243,6 +246,28 @@ concordancia no se sostiene; está explicado arriba, en la sección de los mensa
 `settings-model` en neerlandés es la palabra correcta, así que se queda.
 
 **Quedan:** 1.011 cadenas y 64 idiomas.
+
+### Tanda 3, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** ko, tr, pl, cs. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **coreano a cero**; turco y polaco con `settings-model`, que es «Model»
+en las dos; checo con cuatro, todas palabras checas.
+
+**Terminología**, de cada fichero: coreano «공급자» y «시스템 키 모음»; turco «Sağlayıcı» y «anahtar
+halkası»; polaco «Dostawca» y «pęk kluczy»; checo «Poskytovatel» y «klíčenka». El registro: coreano en
+합니다, turco y checo de «siz»/«vy», polaco tutea («Twój») como el resto de su fichero.
+
+**El recuento**, en forma de rótulo como estaba decidido: «연결에 성공했습니다. 사용 가능한 모델: { $count }»,
+«Bağlantı başarılı. Kullanılabilir modeller: { $count }», «Połączenie udane. Dostępne modele: { $count }»,
+«Připojení proběhlo úspěšně. Dostupné modely: { $count }». Ninguno necesita decidir entre cuatro formas.
+
+**Incidencias.** Ninguna en los textos. Sí una de método, que se arregló en el commit `162107b`: al
+cambiar el inglés, los 64 ficheros que llevaban el texto inglés viejo dejaron de coincidir con la
+referencia y desaparecían del recuento de pendientes sin dejar de estar en inglés. Se propagó el texto
+nuevo y la invariante volvió a valer.
+
+**Quedan:** 951 cadenas y 60 idiomas.
 
 ## Cómo se generó esto
 
