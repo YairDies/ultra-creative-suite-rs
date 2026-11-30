@@ -71,6 +71,21 @@ Quedan anotados aquí para que la próxima medición no los vuelva a meter en la
 también para las claves cortas de «Start» y «Text» en danés, noruego y sueco, donde la palabra
 inglesa puede ser la propia y hay que mirarla una a una antes de darla por pendiente.
 
+### Casos por idioma, que no son cinco sino más
+
+La comparación con el inglés no distingue una palabra sin traducir de una palabra que **es** la
+correcta en ese idioma. Al traducir la tanda 1 aparecieron tres más, y se quedan como están:
+
+| Idioma | Clave | Por qué |
+|---|---|---|
+| de | `settings-name` | «Name» es la palabra alemana. |
+| de | `column-start`, `detail-start-label` | «Start» es la palabra alemana, y hace pareja con `column-end = Ende`. |
+| de | `column-text`, `detail-text-label` | «Text» es la palabra alemana. |
+| it | `settings-provider` | El fichero italiano usa «Provider» en todo el resto de la ventana: `settings-providers`, `settings-add-provider`, `settings-provider-saved`. Cambiar solo esta lo dejaría incoherente. |
+
+Y las mismas de «Start» y «Text» aparecerán en danés, noruego y sueco por el mismo motivo. Cada una
+se decide al abrir su idioma, no desde aquí.
+
 ## Lo que este inventario dice, y no es solo una lista
 
 **Las dos brechas grandes son recientes, y las abrí yo.** `status-mark-snapped` y
@@ -106,8 +121,8 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 
 | Tanda | Idiomas | Estado |
 |---|---|---|
-| 1 | de, fr, it, pt-BR, nl, ru, ja | pendiente |
-| 2 | zh-CN, ko, tr, pl, cs, sk, hu, ro | pendiente |
+| 1 | de, fr, it, pt-BR | **cerrada el 30 nov** (las otras tres pasan a la 2) |
+| 2 | nl, ru, ja, zh-CN, ko, tr, pl | pendiente |
 | 3 | sv, da, nb, fi, is, et, lv, lt | pendiente |
 | 4 | uk, bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk | pendiente |
 | 5 | el, ka, hy, az, kk, uz, tt, sq | pendiente |
@@ -127,7 +142,25 @@ palabra.
 Se anota cada tanda al cerrarla: fecha, idiomas, claves traducidas e incidencias. Así se sabe
 siempre qué queda sin abrir el script.
 
-_(Todavía no hay ninguna cerrada.)_
+### Tanda 1 — 30 de noviembre de 2026
+
+**Idiomas:** de, fr, it, pt-BR. **Cadenas traducidas:** 61. **Prueba de huecos:** verde en los cuatro.
+
+Se hicieron 15 en alemán, 15 en francés, 16 en italiano (entró `In cache` → «Nella cache») y 15 en
+portugués de Brasil. Al medir después: **fr y pt-BR a cero pendientes**; de se queda con las 5 que
+son correctas en alemán; it con la de «Provider».
+
+**Terminología.** Cada fichero ya tenía `settings-credential-keyring`, así que se reutilizó su palabra
+en vez de inventar una: alemán «Systemschlüsselbund», francés «trousseau de clés», italiano
+«portachiavi», portugués «chaveiro».
+
+**Registro.** El alemán trata de «Sie» en el resto del fichero («Installieren Sie»), así que las claves
+nuevas van en ese registro; el italiano y el portugués tutean («Lascia», «Deixe») y así van.
+
+**Incidencias.** Tres casos que la medición marca como pendientes y no lo son —«Name», «Start» y «Text»
+en alemán, «Provider» en italiano—, anotados arriba como casos por idioma.
+
+**Quedan:** 1.072 cadenas.
 
 ## Cómo se generó esto
 
