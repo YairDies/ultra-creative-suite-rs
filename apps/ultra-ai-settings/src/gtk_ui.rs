@@ -323,8 +323,13 @@ fn repintar(ui: &Rc<Ui>) {
         ui.cuerpo.append(&vacio);
     }
 
-    for fila in &vista.proveedores {
+    let total_proveedores = vista.proveedores.len();
+    for (indice, fila) in vista.proveedores.iter().enumerate() {
         let caja = gtk::Box::new(Orientation::Horizontal, 8);
+        // La posición va **en el nombre accesible** de los tres controles de la fila: en GTK
+        // tampoco hay una propiedad de conjunto que el lector lea por su cuenta, y sin ella se
+        // oyen varios «Editar» seguidos sin saber de cuál ni cuántos hay.
+        let posicion = format!("{}/{total_proveedores}", indice + 1);
 
         // El estado se dice con palabras, no con un icono: un icono sin texto no dice
         // nada a quien usa un lector, y el motivo es lo que hace falta para arreglarlo.
@@ -343,7 +348,7 @@ fn repintar(ui: &Rc<Ui>) {
         etiqueta.set_xalign(0.0);
         etiqueta.set_hexpand(true);
         etiqueta.update_property(&[accessible::Property::Label(&format!(
-            "{}: {}. {estado}",
+            "{}: {}. {estado} ({posicion})",
             fila.nombre, fila.donde
         ))]);
         caja.append(&etiqueta);
@@ -351,7 +356,7 @@ fn repintar(ui: &Rc<Ui>) {
         let editar = gtk::Button::with_label(&e.editar);
         // El nombre accesible dice qué hace y sobre qué, con el verbo traducido.
         editar.update_property(&[accessible::Property::Label(&format!(
-            "{} {}",
+            "{} {} ({posicion})",
             e.editar, fila.nombre
         ))]);
         let ui_editar = Rc::clone(ui);
@@ -361,7 +366,7 @@ fn repintar(ui: &Rc<Ui>) {
 
         let quitar = gtk::Button::with_label(&e.quitar);
         quitar.update_property(&[accessible::Property::Label(&format!(
-            "{} {}",
+            "{} {} ({posicion})",
             e.quitar, fila.nombre
         ))]);
         let ui_quitar = Rc::clone(ui);
