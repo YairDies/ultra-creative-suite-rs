@@ -376,6 +376,11 @@ impl Component for AjustesWindow {
                 self.aviso_ffmpeg = aviso;
             }
             Message::ProbarConexion => {
+                // Una segunda pulsación mientras la primera prueba está en curso no hace nada.
+                // Se ignora aquí y no deshabilitando el botón, que le quitaba el foco.
+                if self.probando {
+                    return;
+                }
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 let base = self.formulario.url.clone();
                 // La clave que se va a probar es la que se está escribiendo, y si no hay, la
@@ -822,13 +827,24 @@ impl Component for AjustesWindow {
                         // aviso. Reactor quiere un `View` y no una lista.
                         StackPanel::new().spacing(6.0).children(piezas_clave)
                     },
-                    // El botón de probar la conexión. Va con la dirección y la clave porque es
-                    // lo que comprueba, y se deshabilita mientras hay una prueba en curso.
+                    // El botón de probar la conexión, con su resultado debajo.
                     StackPanel::new().spacing(6.0).children((
                         Button::new()
-                            .automation_name(e.probar.clone())
+                            // El nombre accesible **lleva el resultado** además del rótulo.
+                            // Es el tercer intento de que se oiga, y el único que no depende
+                            // de que la región viva levante el aviso: al volver al botón con
+                            // el tabulador se lee el nombre, y el nombre ya dice qué pasó.
+                            .automation_name(if self.resultado_prueba.is_empty() {
+                                e.probar.clone()
+                            } else {
+                                format!("{}. {}", e.probar, self.resultado_prueba)
+                            })
                             .content(e.probar.clone())
-                            .is_enabled(!self.probando)
+                            // **No se deshabilita, y no es un descuido.** En XAML, deshabilitar
+                            // el control que tiene el foco hace que el foco se vaya al
+                            // siguiente enfocable: aquí, el desplegable de dialecto. Eso era
+                            // exactamente lo que se veía al pulsar. La protección contra
+                            // dobles pulsaciones va en el manejador.
                             .on_click(context.message(Message::ProbarConexion)),
                         // El resultado, **aquí mismo**: es donde está el usuario cuando
                         // pulsa, y una respuesta que aparece al otro extremo de la
