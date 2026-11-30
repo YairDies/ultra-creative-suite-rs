@@ -82,6 +82,7 @@ correcta en ese idioma. Al traducir la tanda 1 aparecieron tres más, y se queda
 | de | `column-start`, `detail-start-label` | «Start» es la palabra alemana, y hace pareja con `column-end = Ende`. |
 | de | `column-text`, `detail-text-label` | «Text» es la palabra alemana. |
 | it | `settings-provider` | El fichero italiano usa «Provider» en todo el resto de la ventana: `settings-providers`, `settings-add-provider`, `settings-provider-saved`. Cambiar solo esta lo dejaría incoherente. |
+| nl | `settings-model` | «Model» es la palabra neerlandesa. |
 
 Y las mismas de «Start» y «Text» aparecerán en danés, noruego y sueco por el mismo motivo. Cada una
 se decide al abrir su idioma, no desde aquí.
@@ -122,15 +123,15 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | Tanda | Idiomas | Estado |
 |---|---|---|
 | 1 | de, fr, it, pt-BR | **cerrada el 30 nov** (las otras tres pasan a la 2) |
-| 2 | nl, ru, ja, zh-CN, ko, tr, pl | pendiente |
-| 3 | sv, da, nb, fi, is, et, lv, lt | pendiente |
-| 4 | uk, bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk | pendiente |
-| 5 | el, ka, hy, az, kk, uz, tt, sq | pendiente |
-| 6 | id, ms, fil, vi, th, lo, km, sw | pendiente |
-| 7 | hi, bn, pa, gu, mr, ne, or, as | pendiente |
-| 8 | ta, te, kn, ml, kok, mi, mt, lb | pendiente |
-| 9 | ca, gl, eu, cy, ga, gd, af | pendiente |
-| 10 | am, be | pendiente |
+| 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
+| 3 | ko, tr, pl, cs, sk, hu, ro, sv | pendiente |
+| 4 | da, nb, fi, is, et, lv, lt, uk | pendiente |
+| 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | pendiente |
+| 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
+| 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
+| 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
+| 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
+| 10 | gl, eu, cy, ga, gd, af, am, be | pendiente |
 
 Y la **revisión final**: cuando las diez estén cerradas se abren dos o tres ficheros completos —uno
 grande, uno pequeño y uno de escritura no latina— y se comprueba que la terminología nueva encaja
@@ -141,6 +142,43 @@ palabra.
 
 Se anota cada tanda al cerrarla: fecha, idiomas, claves traducidas e incidencias. Así se sabe
 siempre qué queda sin abrir el script.
+
+## Los mensajes con recuento: la convención, y la excepción que queda
+
+**Investigado el 30 de noviembre de 2026, al abrir el ruso.** El ruso y el polaco no admiten la
+concordancia de `settings-connection-ok` tal como está escrita («1 modelos»), así que había que
+decidir si se introducía un plural. Lo que hay:
+
+* **La convención del proyecto existe y está documentada** al principio de `es.ftl`: en los mensajes
+  con recuento, `{ $count }` elige la forma del plural y `{ $count_text }` es el número ya formateado
+  por ICU4X, que es el que se escribe. Hacen falta dos valores porque el formateador de Fluent no
+  lleva datos de región y escribiría `1234` donde en español va `1.234`. Para eso está
+  `Translator::plural()`.
+* **`settings-connection-ok` no la sigue**: usa `{ $count }` directamente y no tiene selector.
+* **Y no se puede arreglar solo con la plantilla.** Comprobado en el código: `win_ui` pasa el recuento
+  como `Arg::Text`, y `gtk_ui` ni siquiera pasa por Fluent — resuelve la plantilla antes del hilo y
+  sustituye `{ $count }` a mano con `textos_con()`, porque el traductor no se puede mover entre hilos.
+  En Fluent, `FluentValue::Number` y `FluentValue::String` son variantes distintas: un selector que
+  recibe texto no puede calcular la categoría del plural, falla y se queda con la rama por defecto.
+  Es decir, meter un `select` hoy no daría el plural: daría siempre el `[other]`, con un error de
+  formato por debajo.
+
+**Lo que se hizo en esta tanda:** escribir `settings-connection-ok` en **forma de rótulo** —«Подключение
+успешно. Доступные модели: { $count }»— en los cuatro idiomas nuevos. El número deja de arrastrar
+concordancia, la frase es correcta para cualquier recuento y el hueco sigue siendo exactamente
+`{ $count }`, así que la prueba de huecos no se relaja. En neerlandés, japonés y chino igual.
+
+**Lo que queda, y hay que decidirlo:**
+
+1. **Convertirlo de verdad a plural**: cambiar los dos puntos de llamada a `plural()`, convertir la
+   plantilla en los 74 ficheros y, en GTK, mandar el número por el canal en vez del texto ya formateado
+   y formatearlo en el bucle principal. Es lo correcto según la convención, pero toca el reparto de
+   hilos de GTK.
+2. **Adoptar la forma de rótulo también en inglés y español**, que hoy tienen el mismo defecto («1
+   models» / «1 modelos»). Es un cambio de texto visible en dos idiomas, sin tocar código.
+
+Ninguna de las dos se hizo aquí: la primera es un cambio de mecanismo y la segunda cambia texto que ya
+está en producción. Las dos quedan anotadas para decidirlas, no para redescubrirlas.
 
 ### Tanda 1 — 30 de noviembre de 2026
 
@@ -161,6 +199,27 @@ nuevas van en ese registro; el italiano y el portugués tutean («Lascia», «De
 en alemán, «Provider» en italiano—, anotados arriba como casos por idioma.
 
 **Quedan:** 1.072 cadenas.
+
+### Tanda 2 — 30 de noviembre de 2026
+
+**Idiomas:** nl, ru, ja, zh-CN. **Cadenas traducidas:** 61. **Prueba de huecos:** verde.
+
+16 en neerlandés (entró `In cache` → «In de cache»), 15 en ruso, 15 en japonés y 15 en chino. Al
+medir después: **ruso, japonés y chino a cero pendientes**; el neerlandés se queda con
+`settings-model`, que es «Model» también en neerlandés.
+
+**Terminología**, sacada de cada fichero y no de mi criterio: neerlandés «systeemsleutelhanger» y
+«aanbieder»; ruso «системная связка ключей» y «поставщик»; japonés «キーリング» y «プロバイダー»;
+chino «钥匙串» y «服务商».
+
+**Registro.** El neerlandés trata de «u» y el ruso de «вы», como el resto de sus ficheros; el japonés
+y el chino siguen el trato cortés que ya tenían.
+
+**Incidencias.** El ruso obligó a resolver `settings-connection-ok` por redacción, porque la
+concordancia no se sostiene; está explicado arriba, en la sección de los mensajes con recuento. Y
+`settings-model` en neerlandés es la palabra correcta, así que se queda.
+
+**Quedan:** 1.011 cadenas y 64 idiomas.
 
 ## Cómo se generó esto
 
