@@ -88,9 +88,12 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | cs | `about-license` | «Licence: GPL-3.0»: «licence» es palabra checa. |
 | sk, ro | `settings-model`, `column-text`, `detail-text-label` | «Model» y «Text» son las palabras en las dos lenguas. |
 | sv | `column-start`, `detail-start-label`, `column-text`, `detail-text-label` | «Start» y «Text» son las palabras suecas, y «Start» hace pareja con `column-end = Slut`. |
+| da | `column-start`, `detail-start-label` | «Start» es la palabra danesa y hace pareja con `column-end = Slut`. |
+| da | `settings-model` | «Model» es la palabra danesa. |
+| nb | `column-start`, `detail-start-label` | «Start» es la palabra noruega y hace pareja con `column-end = Slutt`. |
 
-Y las mismas de «Start» y «Text» aparecerán en danés y noruego por el mismo motivo. Cada una se decide
-al abrir su idioma, no desde aquí.
+En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
+(«Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
 
 ## Lo que este inventario dice, y no es solo una lista
 
@@ -130,7 +133,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 1 | de, fr, it, pt-BR | **cerrada el 30 nov** (las otras tres pasan a la 2) |
 | 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
 | 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
-| 4 | da, nb, fi, is, et, lv, lt, uk | pendiente |
+| 4 | da, nb, fi, is | **primera mitad, 30 nov** — faltan et, lv, lt, uk |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | pendiente |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
 | 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
@@ -288,6 +291,26 @@ cadenas de acción, pero la mezcla ya venía de antes y queda anotada aquí y no
 
 **Quedan:** 891 cadenas medidas y 66 idiomas con algo en inglés. De esas cadenas, **23 son casos ya
 documentados que se quedan** —los de la tabla de arriba—, así que el trabajo real que resta es **868**.
+
+### Tanda 4, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** da, nb, fi, is. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **finlandés e islandés a cero**; danés con tres y noruego con dos,
+todas correctas en su lengua.
+
+**Terminología**, de cada fichero: danés «Udbydere» y «systemnøglering»; noruego «Leverandør» y
+«systemnøkkelring»; finlandés «Palveluntarjoaja» y «järjestelmän avainnippu»; islandés
+«Þjónustuaðili» y «lyklakippa kerfisins». Los cuatro tutean en su fichero («din egen mappe», «omaan
+kansioosi», «þína eigin möppu») y así van las claves nuevas.
+
+**Lo que esta tanda cierra.** El asunto de las palabras que coinciden con el inglés: «Start» en danés,
+noruego y sueco es correcto porque hace pareja con «Slut»/«Slutt», y queda documentado. Y una
+comprobación que salió al hacerlo: en danés y noruego, `column-text` y `detail-text-label` **ya estaban
+traducidas** («Tekst»), así que no eran deuda aunque el inventario del 29 las contara en otras lenguas.
+
+**Quedan:** 831 cadenas medidas. Con los 28 casos ya documentados que se quedan, el trabajo real que
+resta son **803**.
 
 ## Cómo se generó esto
 
