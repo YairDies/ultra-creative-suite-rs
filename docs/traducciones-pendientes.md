@@ -150,7 +150,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 7 | ms, fil, vi, hi, th, lo, km, sw | **cerrada el 30 nov** |
 | 8 | bn, gu, mr, ta, pa, ne, or, as | **cerrada el 30 nov** |
 | 9 | ca, gl, eu, af | **primera mitad, 30 nov** — faltan cy, ga, gd |
-| 10 | te, kn, ml, kok, mi, mt, lb | pendiente |
+| 10 | te, kn, ml, mt | **primera mitad, 30 nov** — faltan kok, mi, lb |
 | 11 | cy, ga, gd | pendiente |
 | 12 | am, be | pendiente |
 
@@ -513,6 +513,22 @@ significa «dejar» en la ayuda y habría sido ambiguo.
 **56**: los idiomas se cuentan por el cuadro, no de memoria. Corregido aquí y en aquel diario.
 
 **Quedan:** 230 cadenas medidas; con 47 casos documentados que se quedan, el trabajo real es **183**.
+
+### Tanda 10, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** te, kn, ml, mt. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+**Los cuatro a cero.**
+
+**Terminología**, de cada fichero: telugu «ప్రదాత» y «సిస్టమ్ కీరింగ్»; canarés «ಪೂರೈಕೆದಾರ» y
+«ಸಿಸ್ಟಂ ಕೀರಿಂಗ್»; malabar «ദാതാവ്» y «സിസ്റ്റം കീറിംഗ്»; maltés «Fornitur» y «Ċirku taċ-ċwievet
+tas-sistema».
+
+**El maltés es la única semítica del lote**, y se nota: el artículo definido se asimila a la consonante
+ siguiente, así que «iċ-ċirku taċ-ċwievet» no es un capricho tipográfico sino la forma correcta. Se
+copió la que ya traía el fichero en vez de recomponerla, que es la regla de todas las tandas.
+
+**Quedan:** 170 cadenas medidas; con 47 casos documentados que se quedan, el trabajo real es **123**.
 
 ## Cómo se generó esto
 
