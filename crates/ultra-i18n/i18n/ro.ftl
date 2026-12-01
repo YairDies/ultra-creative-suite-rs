@@ -182,7 +182,7 @@ settings-provider-removed = Furnizor eliminat.
 settings-done = Gata.
 # ── Componentes locales ────────────────────
 settings-local-components = Componente locale
-settings-local-intro = Tot ce este pe această pagină se descarcă în propriul dumneavoastră dosar. Nu se instalează nimic în sistem.
+settings-local-intro = Tot ce este pe această pagină se descarcă în propriul tău dosar. Nu se instalează nimic în sistem.
 settings-ffmpeg = FFmpeg
 settings-ffmpeg-needed = FFmpeg este necesar pentru prelucrarea audio și video. Fără el, aplicația nu poate transcrie fișiere video.
 settings-ffmpeg-install = Verifică sau instalează FFmpeg
@@ -194,7 +194,7 @@ settings-ffmpeg-unpacking = Se dezarhivează...
 settings-whisper-engine = Motor Whisper
 settings-whisper-path = Calea către executabil
 settings-whisper-browse = Răsfoiește...
-settings-whisper-help = Motorul nu este inclus. Instalați whisper.cpp din pachetul distribuției dumneavoastră sau de pe pagina sa de versiuni, apoi alegeți executabilul aici.
+settings-whisper-help = Motorul nu este inclus. Instalează whisper.cpp din pachetul distribuției tale sau de pe pagina sa de versiuni, apoi alege executabilul aici.
 settings-models = Modele GGML
 settings-model-download = Descarcă
 settings-model-cached = În memoria cache

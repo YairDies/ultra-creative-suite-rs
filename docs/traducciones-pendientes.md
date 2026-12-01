@@ -592,6 +592,44 @@ en **español**. No es deuda —«Error» es la palabra española—, pero **no 
 estaba por un motivo que conviene apuntar: el español se dio por hecho desde el primer día y **nunca se
 midió**. Es el único idioma de los 74 que se saltó la comprobación por parecer obvio.
 
+## Revisión de consistencia — 1 de diciembre de 2026
+
+Abiertos `de.ftl`, `fil.ftl` y `ja.ftl` completos, y comparadas las 29 claves nuevas con las 134
+anteriores en tres cosas: tratamiento, terminología técnica y tono.
+
+### Lo que se encontró, y no era poco
+
+**Un defecto real que afectaba a cuatro idiomas.** `settings-connection-ok` seguía con la forma vieja
+—el número en medio de la frase— en **de, fr, it y pt-BR**: «Verbindung erfolgreich: { $count } Modelle
+verfügbar», «Connexion réussie : { $count } modèles disponibles», y sus equivalentes. La causa: esos
+cuatro se tradujeron en la tanda 1, **antes** de decidir la forma de rótulo, y la corrección posterior
+solo propagó el texto nuevo a los ficheros que aún tenían inglés. Los que ya estaban traducidos se
+quedaron atrás. En la práctica decían «1 Modelle», «1 modèles», «1 modelli» y «1 modelos».
+
+Los cuatro pasan a forma de rótulo. Comprobado después que **ningún idioma de los 74** tiene el número
+en medio: el script que lo verifica no encuentra ninguno.
+
+**Y dos detalles menores**, corregidos en el mismo commit: en alemán, `settings-test-done` decía
+«Abgeschlossen» mientras el fichero usa «Fertig» para el otro «done»; en japonés, `settings-test-done`
+iba sin el «。» que lleva todo el fichero.
+
+### Lo que se revisó y estaba bien
+
+| Fichero | Tratamiento | Terminología | Tono |
+|---|---|---|---|
+| alemán | impersonal con «Sie» en prosa, infinitivo en botones | «Systemschlüsselbund», «Anbieter», «Modell» | coincide |
+| filipino | préstamos coherentes: «keyring ng system», «provider» | «Susi ng API», «Batayang URL» | coincide |
+| japonés | です/ます, sustantivo + を + verbo en botones | «キーリング», «プロバイダー» | coincide |
+
+### El registro del rumano, cerrado
+
+Estaba documentado como mezcla de tú y usted. Se contó: **15 formas informales** («Verifică», «Adaugă», «Salvează»,
+«Lasă», «Editează», «Elimină», «Mută») contra **2 formales** (`settings-local-intro` y `settings-whisper-help`).
+La mayoría del propio fichero decide, así que se pasaron las dos al trato de tú y no al revés: «propriul tău
+dosar», «Instalează whisper.cpp din pachetul distribuției tale… apoi alege executabilul».
+
+Comprobado que no queda ninguna forma de usted en el fichero.
+
 **Estado del lote:** 29 claves, 1.133 cadenas medidas al empezar; **0 pendientes de traducción** al
 cerrar; 50 cadenas que siguen idénticas al inglés y están justificadas una a una, idioma por idioma.
 
