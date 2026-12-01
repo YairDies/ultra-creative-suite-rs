@@ -97,6 +97,9 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | bs, sl | `settings-model` | «Model» es la palabra en las dos lenguas («Модел» en macedonio ya está traducida). |
 | az | `settings-model` | «Model» es la palabra azerí. |
 | uz, id | `settings-model` | «Model» es la palabra en las dos lenguas. |
+| ms | `settings-model`, `toolbar-import-srt` | «Model» e «Import» son las palabras malayas; el fichero ya usa «Eksport .srt» al lado. |
+| fil | `settings-provider` | El fichero usa «provider» como préstamo en todo él: «Mga provider», «Magdagdag ng provider». |
+| fil | `settings-connection-error`, `settings-identifier` | «Error» e «Identifier» son las formas que usa la localización filipina para esos términos técnicos. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -142,7 +145,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | **cerrada el 30 nov** |
-| 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
+| 7 | ms, fil, vi, hi | **primera mitad, 30 nov** — faltan th, lo, km, sw |
 | 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
 | 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
 | 10 | gl, eu, cy, ga, gd, af, am, be | pendiente |
@@ -415,6 +418,26 @@ fichero** y escribe con ese; resultó ser el recto, así que no hubo que adaptar
 del ucraniano en la tanda 4, pero aplicada de forma automática en lugar de a mano.
 
 **Quedan:** 531 cadenas medidas; con 36 casos documentados que se quedan, el trabajo real es **495**.
+
+### Tanda 7, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** ms, fil, vi, hi. **Cadenas traducidas:** 63 —las 60 de la lista, más 3 del filipino que
+no estaban en ella—. **Prueba de huecos:** verde.
+
+Vietnamita e hindi quedan a cero. Malayo y filipino se quedan solo con palabras suyas.
+
+**Lo que descubrió esta tanda, y es lo que hay que recordar:** mi lista de «15 claves por idioma» era
+una **suposición**, y para el filipino y el malayo era falsa. El filipino tenía además
+`settings-api-key`, `settings-base-url` y `settings-whisper-engine` sin traducir desde una fase
+anterior, y no salían en la lista porque nunca las medí por idioma antes de escribir. Aparecieron al
+medir después, y se tradujeron en el mismo commit. **El recuento las cazó, la lista no.**
+
+**Y tres que no son deuda**, con la prueba en el propio fichero: `settings-provider` (el filipino usa
+«provider» como préstamo: «Mga provider», «Magdagdag ng provider»), `settings-connection-error`
+(«Error» es la forma filipina del término) y `settings-identifier`. En malayo, `settings-model`
+(«Model») y `toolbar-import-srt` («Import .srt», que convive con «Eksport .srt»).
+
+**Quedan:** 469 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **428**.
 
 ## Cómo se generó esto
 
