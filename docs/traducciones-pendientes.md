@@ -630,8 +630,29 @@ dosar», «Instalează whisper.cpp din pachetul distribuției tale… apoi alege
 
 Comprobado que no queda ninguna forma de usted en el fichero.
 
-**Estado del lote:** 29 claves, 1.133 cadenas medidas al empezar; **0 pendientes de traducción** al
-cerrar; 50 cadenas que siguen idénticas al inglés y están justificadas una a una, idioma por idioma.
+## Estado de la fase de traducciones: cerrada
+
+**1 de diciembre de 2026.**
+
+| | |
+|---|---|
+| Tandas | **12 cerradas**, 74 ficheros, 72 idiomas traducidos (más inglés y español, que ya estaban) |
+| Cadenas traducidas | **1.133** medidas al empezar → **0 pendientes** |
+| Cadenas que siguen iguales al inglés | **50**, todas justificadas una a una en la tabla de casos |
+| Revisión de consistencia | **hecha** (de, fil, ja + registro del rumano); encontró y corrigió 5 defectos |
+| Plural real | **documentado como deuda**, con su análisis de tamaño y la ruta para hacerlo por partes |
+| Deudas de hablante nativo | **documentadas** en `docs/traducciones-revision-nativa.md` |
+
+**Lo que las pruebas garantizan**, en los 74 ficheros: que todos los mensajes existen en todos los
+idiomas, que los huecos son idénticos al inglés (ni uno más ni uno menos), que ningún fichero tiene
+sintaxis rota, y que los plurales existentes se resuelven con las formas de cada lengua.
+
+**Lo que las pruebas no pueden garantizar**, y por eso está documentado aparte: la calidad del texto. Un
+hueco mal puesto lo caza la prueba; una concordancia mal puesta en ruso, una mutación galesa o una
+segmentación tailandesa, no. Para eso está `docs/traducciones-revision-nativa.md`, con el criterio de
+verificación de cada caso.
+
+**Ninguna de esas deudas bloquea el cierre.** Lo que no se hace es presentarlas como cerradas.
 
 ## Cómo se generó esto
 
