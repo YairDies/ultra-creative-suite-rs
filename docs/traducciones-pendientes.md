@@ -104,6 +104,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | af | `settings-model` | «Model» es la palabra afrikáans. |
 | lb | `column-text`, `detail-text-label` | «Text» y «Text:» son las palabras luxemburguesas. |
 | cy | `settings-model` | «Model» es la palabra galesa. |
+| es | `settings-connection-error` | «Error» es la palabra española. Se descubrió al cerrar la tanda 12 porque **el español nunca se midió**: estaba hecho desde el principio y nadie lo contaba. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -154,7 +155,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 9 | ca, gl, eu, af | **primera mitad, 30 nov** — faltan cy, ga, gd |
 | 10 | te, kn, ml, mt, kok, mi, lb | **cerrada el 30 nov** |
 | 11 | cy, ga, gd | **cerrada el 30 nov** |
-| 12 | am, be | pendiente |
+| 12 | am, be | **cerrada el 30 nov** |
 
 Y la **revisión final**: cuando las diez estén cerradas se abren dos o tres ficheros completos —uno
 grande, uno pequeño y uno de escritura no latina— y se comprueba que la terminología nueva encaja
@@ -573,6 +574,26 @@ de oído. Es un límite real, no una formalidad.
 
 **Quedan:** 80 cadenas medidas; con 50 casos documentados que se quedan, el trabajo real es **30**, y
 son solo am y be.
+
+### Tanda 12 — 30 de noviembre de 2026
+
+**Idiomas:** am, be. **Cadenas traducidas:** 30. **Prueba de huecos:** verde.
+
+Los dos a cero. Con esta tanda **se cierran las doce** y no queda ninguna cadena pendiente de
+traducción: las 50 que el script sigue marcando son todas casos documentados arriba, palabras que
+**son** la forma correcta en su lengua.
+
+**Terminología:** amárico «አቅራቢ» y «የስርዓት ቁልፍ ቀለበት»; bielorruso «Правайдэр» y «сістэмнае сховішча
+ключоў». En amárico se usó el término técnico «ትራንስክሪፕሽን» para *transcripción*, porque «ትርጉም» es
+*traducción* y habría dicho lo contrario.
+
+**Y una que se había escapado.** Al cerrar, la comprobación final encontró `settings-connection-error`
+en **español**. No es deuda —«Error» es la palabra española—, pero **no estaba documentada**, y no lo
+estaba por un motivo que conviene apuntar: el español se dio por hecho desde el primer día y **nunca se
+midió**. Es el único idioma de los 74 que se saltó la comprobación por parecer obvio.
+
+**Estado del lote:** 29 claves, 1.133 cadenas medidas al empezar; **0 pendientes de traducción** al
+cerrar; 50 cadenas que siguen idénticas al inglés y están justificadas una a una, idioma por idioma.
 
 ## Cómo se generó esto
 
