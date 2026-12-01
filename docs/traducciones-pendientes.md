@@ -92,6 +92,8 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | da | `settings-model` | «Model» es la palabra danesa. |
 | nb | `column-start`, `detail-start-label` | «Start» es la palabra noruega y hace pareja con `column-end = Slutt`. |
 | lv | `about-license` | «Licence: GPL-3.0»: «licence» es palabra letona. |
+| hr | `settings-model` | «Model» es la palabra croata. |
+| sr-Latn | `settings-model` | «Model» es la palabra serbia en escritura latina («Модел» en cirílico ya está traducida). |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -135,7 +137,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
 | 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
 | 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
-| 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | pendiente |
+| 5 | bg, sr-Cyrl, sr-Latn, hr | **primera mitad, 30 nov** — faltan bs, sl, mk, el |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
 | 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
 | 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
@@ -332,6 +334,28 @@ las cien cadenas que ya había. Hay proyectos que prefieren el tipográfico, per
 nuevas habría dejado el fichero a dos aguas.
 
 **Quedan:** 771 cadenas medidas; con 29 casos documentados que se quedan, el trabajo real es **742**.
+
+### Tanda 5, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** bg, sr-Cyrl, sr-Latn, hr. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **búlgaro y serbio cirílico a cero**; serbio latino y croata con una,
+`settings-model`, que es «Model» en las dos.
+
+**Terminología**, de cada fichero: búlgaro «Доставчик» y «системен ключодържател»; serbio «Пружалац»
+y «привезак кључева»; croata «Pružatelj» y «sustavni privjesak ključeva».
+
+**Las dos escrituras del serbio se comprobaron.** El latino es **transliteración exacta** del cirílico,
+no una traducción aparte: las 15 claves coinciden letra a letra (Провери везу ↔ Proveri vezu,
+привезак ↔ privezak, Откажи ↔ Otkaži, спољну ↔ spoljnu). Se verificó comparando las dos columnas, no
+fiándose de haberlas escrito de una vez.
+
+**Y el croata no es serbio.** Aunque compartan estructura, el croata va en **ijekavica** y el serbio en
+**ekavica**: «riječ/reč», «uspješna/uspešna», «Neuspješno/Neuspešno», «privjesak/privezak»,
+«Spremi/Sačuvaj», «Odustani/Otkaži». Es la diferencia por la que un croata nota enseguida que un texto
+está en serbio, así que se respetó en vez de copiar una versión sobre la otra.
+
+**Quedan:** 711 cadenas medidas; con 31 casos documentados que se quedan, el trabajo real es **680**.
 
 ## Cómo se generó esto
 
