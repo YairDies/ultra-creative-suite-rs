@@ -103,6 +103,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | ca | `settings-model`, `column-text`, `detail-text-label`, `settings-connection-error` | «Model», «Text», «Text:» y «Error» son las palabras catalanas. |
 | af | `settings-model` | «Model» es la palabra afrikáans. |
 | lb | `column-text`, `detail-text-label` | «Text» y «Text:» son las palabras luxemburguesas. |
+| cy | `settings-model` | «Model» es la palabra galesa. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -152,7 +153,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 8 | bn, gu, mr, ta, pa, ne, or, as | **cerrada el 30 nov** |
 | 9 | ca, gl, eu, af | **primera mitad, 30 nov** — faltan cy, ga, gd |
 | 10 | te, kn, ml, mt, kok, mi, lb | **cerrada el 30 nov** |
-| 11 | cy, ga, gd | pendiente |
+| 11 | cy, ga, gd | **cerrada el 30 nov** |
 | 12 | am, be | pendiente |
 
 Y la **revisión final**: cuando las diez estén cerradas se abren dos o tres ficheros completos —uno
@@ -547,6 +548,31 @@ recuento inicial las contaba de más; el aviso del documento ya lo dice, pero co
 antes de traducir ahorra inventar una palabra que ya está.
 
 **Quedan:** 125 cadenas medidas; con 49 casos documentados que se quedan, el trabajo real es **76**.
+
+### Tanda 11 — 30 de noviembre de 2026
+
+**Idiomas:** cy, ga, gd. **Cadenas traducidas:** 45. **Prueba de huecos:** verde.
+
+Irlandés y gaélico escocés a cero; el galés se queda con «Model», que es palabra galesa.
+
+**Las mutaciones iniciales, y cómo se resolvieron.** Las tres lenguas cambian la primera consonante de
+una palabra según lo que la precede, y eso no se puede decidir palabra por palabra: hay que mirar la
+frase. En vez de inventar la regla, se leyó la que ya usan los propios ficheros:
+
+* irlandés: «Fáinne eochracha **an chórais**» (lenición tras el artículo genitivo), «Ainm **na
+hathróige**» (h- ante vocal), y la nueva «**an bhfocal** is gaire» (eclipsis tras «an»);
+* gaélico escocés: «Fàinne-iuchrach **an t-siostaim**» (t- ante s en genitivo definido), «Ainm **a'
+chaochladair**» (lenición tras el artículo), y las nuevas «**a' cheangal**», «**an fhacail**»;
+* galés: «Cadw **yng nghylch** allweddi'r system» (nasalización tras *yn*), «Dileu **o gylch**» (soft
+mutation tras *o*), «Wedi'i **gadw**».
+
+**Lo que no puedo afirmar.** De las 72 lenguas, estas tres son las que menos puedo garantizar: la
+mutación depende del contexto y una forma mal mutada no la detecta ninguna prueba automática. Quedan
+**pendientes de revisión por hablante nativo**, igual que los tres idiomas sin espacios están pendientes
+de oído. Es un límite real, no una formalidad.
+
+**Quedan:** 80 cadenas medidas; con 50 casos documentados que se quedan, el trabajo real es **30**, y
+son solo am y be.
 
 ## Cómo se generó esto
 
