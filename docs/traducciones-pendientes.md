@@ -145,7 +145,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | **cerrada el 30 nov** |
-| 7 | ms, fil, vi, hi | **primera mitad, 30 nov** — faltan th, lo, km, sw |
+| 7 | ms, fil, vi, hi, th, lo, km, sw | **cerrada el 30 nov** |
 | 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
 | 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
 | 10 | gl, eu, cy, ga, gd, af, am, be | pendiente |
@@ -438,6 +438,25 @@ medir después, y se tradujeron en el mismo commit. **El recuento las cazó, la 
 («Model») y `toolbar-import-srt` («Import .srt», que convive con «Eksport .srt»).
 
 **Quedan:** 469 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **428**.
+
+### Tanda 7, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** th, lo, km, sw. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+**Los cuatro a cero.** Es la primera tanda en la que no queda ni un caso que documentar: tailandés, lao,
+jemer y suajili no tenían ninguna palabra que coincidiera con el inglés.
+
+**Los tres sin espacios.** Tailandés, lao y jemer no separan palabras con espacios. La frase larga
+—`status-word-no-fallback`, dos oraciones con una subordinada— se escribió con espacios **entre
+cláusulas** y sin ninguno dentro de la frase, que es la convención de esas lenguas. No hay prueba que
+detecte una segmentación mala: si estuviera mal, el lector de pantalla lo leería mal y nadie se
+enteraría hasta oírlo. Queda por tanto **pendiente de oído**, y anotado como tal.
+
+**Terminología**, de cada fichero: tailandés «ผู้ให้บริการ» y «วงแหวนกุญแจของระบบ»; lao «ຜູ້ໃຫ້ບໍລິການ»
+y «ວົງກະແຈລະບົບ»; jemer «អ្នកផ្តល់សេវា» y «កូនសោរង្វង់ប្រព័ន្ធ»; suajili «Mtoa huduma» y
+«pete ya funguo ya mfumo».
+
+**Quedan:** 409 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **368**.
 
 ## Cómo se generó esto
 
