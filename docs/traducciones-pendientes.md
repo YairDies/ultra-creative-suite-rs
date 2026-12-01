@@ -95,6 +95,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | hr | `settings-model` | «Model» es la palabra croata. |
 | sr-Latn | `settings-model` | «Model» es la palabra serbia en escritura latina («Модел» en cirílico ya está traducida). |
 | bs, sl | `settings-model` | «Model» es la palabra en las dos lenguas («Модел» en macedonio ya está traducida). |
+| az | `settings-model` | «Model» es la palabra azerí. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -139,7 +140,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
 | 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
-| 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
+| 6 | ka, hy, az, kk | **primera mitad, 30 nov** — faltan uz, tt, sq, id |
 | 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
 | 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
 | 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
@@ -378,6 +379,24 @@ griega de Microsoft, que es la referencia del sector.
 suyo: «Pomjeri», «niko», «konfiguracija» donde el serbio dice «podešavanja».
 
 **Quedan:** 651 cadenas medidas; con 33 casos documentados que se quedan, el trabajo real es **618**.
+
+### Tanda 6, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** ka, hy, az, kk. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **georgiano, armenio y kazajo a cero**; azerí con una,
+`settings-model`, que es «Model» en azerí.
+
+**La duda del llavero se resolvió sola.** Al ir a decidir si georgiano y armenio necesitaban un término
+internacional, resultó que **sus ficheros ya habían elegido** construcciones nativas: georgiano
+«სისტემის გასაღებების რგოლი» (el anillo de llaves del sistema), armenio «Համակարգի բանալիների
+հավաքածու» (el conjunto de llaves del sistema). No había nada que inventar: se reutiliza lo que ya
+estaba, que es la misma regla que en las tandas anteriores.
+
+**Terminología**, de cada fichero: georgiano «პროვაიდერი»; armenio «Մատակարար»; azerí «Provayder» y
+«açar halqası»; kazajo «Жеткізуші» y «кілт сақинасы».
+
+**Quedan:** 591 cadenas medidas; con 34 casos documentados que se quedan, el trabajo real es **557**.
 
 ## Cómo se generó esto
 
