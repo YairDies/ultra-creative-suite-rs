@@ -100,6 +100,8 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | ms | `settings-model`, `toolbar-import-srt` | «Model» e «Import» son las palabras malayas; el fichero ya usa «Eksport .srt» al lado. |
 | fil | `settings-provider` | El fichero usa «provider» como préstamo en todo él: «Mga provider», «Magdagdag ng provider». |
 | fil | `settings-connection-error`, `settings-identifier` | «Error» e «Identifier» son las formas que usa la localización filipina para esos términos técnicos. |
+| ca | `settings-model`, `column-text`, `detail-text-label`, `settings-connection-error` | «Model», «Text», «Text:» y «Error» son las palabras catalanas. |
+| af | `settings-model` | «Model» es la palabra afrikáans. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -147,8 +149,10 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 6 | ka, hy, az, kk, uz, tt, sq, id | **cerrada el 30 nov** |
 | 7 | ms, fil, vi, hi, th, lo, km, sw | **cerrada el 30 nov** |
 | 8 | bn, gu, mr, ta, pa, ne, or, as | **cerrada el 30 nov** |
-| 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
-| 10 | gl, eu, cy, ga, gd, af, am, be | pendiente |
+| 9 | ca, gl, eu, af | **primera mitad, 30 nov** — faltan cy, ga, gd |
+| 10 | te, kn, ml, kok, mi, mt, lb | pendiente |
+| 11 | cy, ga, gd | pendiente |
+| 12 | am, be | pendiente |
 
 Y la **revisión final**: cuando las diez estén cerradas se abren dos o tres ficheros completos —uno
 grande, uno pequeño y uno de escritura no latina— y se comprueba que la terminología nueva encaja
@@ -485,10 +489,30 @@ que es construcción propia —*el anillo de llaves del computador*— y no un c
 **Terminología**, de cada fichero: punyabí «ਪ੍ਰਦਾਤਾ» y «ਸਿਸਟਮ ਕੀਰਿੰਗ»; nepalí «आपूर्तिकर्ता» y
 «प्रणाली किरिङ»; oriya «ଯୋଗାଣକର୍ତ୍ତା» y «ସିଷ୍ଟମ କୀରିଂ»; asamés «যোগানকৰ্তা» y «চিস্টেম কীৰিং».
 
-**Con esto se cierran los ocho idiomas del subcontinente** y van 64 de 72. Queda la tanda 9 —las lenguas
+**Con esto se cierran los ocho idiomas del subcontinente** y van 56 de 72. Queda la tanda 9 —las lenguas
 celtas y el afrikáans— y la 10, que son solo dos idiomas.
 
 **Quedan:** 289 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **248**.
+
+### Tanda 9, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** ca, gl, eu, af. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+Gallego y euskera a cero. Catalán y afrikáans se quedan con palabras propias: «Model», «Text», «Error»
+en catalán; «Model» en afrikáans.
+
+**Terminología**, de cada fichero: catalán «Proveïdor» y «anell de claus»; gallego «Provedor» y «anel de
+chaves»; euskera «Hornitzailea» y «gako-sorta»; afrikáans «Verskaffer» y «stelselsleutelring».
+
+**El euskera no se parece a nada.** No es indoeuropeo y no comparte estructura con ninguna de las otras
+71 lenguas, así que no vale deducir su sintaxis de las vecinas: se siguió la que ya usaba el fichero
+(«Utzi helbidea hutsik…»), y el verbo de cancelar se puso «Ezeztatu» y no «Utzi», porque «Utzi» ya
+significa «dejar» en la ayuda y habría sido ambiguo.
+
+**Y una corrección de mi propio recuento.** En el diario de la tanda 8 escribí «van 64 de 72» y eran
+**56**: los idiomas se cuentan por el cuadro, no de memoria. Corregido aquí y en aquel diario.
+
+**Quedan:** 230 cadenas medidas; con 47 casos documentados que se quedan, el trabajo real es **183**.
 
 ## Cómo se generó esto
 
