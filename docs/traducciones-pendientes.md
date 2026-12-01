@@ -91,6 +91,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | da | `column-start`, `detail-start-label` | «Start» es la palabra danesa y hace pareja con `column-end = Slut`. |
 | da | `settings-model` | «Model» es la palabra danesa. |
 | nb | `column-start`, `detail-start-label` | «Start» es la palabra noruega y hace pareja con `column-end = Slutt`. |
+| lv | `about-license` | «Licence: GPL-3.0»: «licence» es palabra letona. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -133,7 +134,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 1 | de, fr, it, pt-BR | **cerrada el 30 nov** (las otras tres pasan a la 2) |
 | 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
 | 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
-| 4 | da, nb, fi, is | **primera mitad, 30 nov** — faltan et, lv, lt, uk |
+| 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | pendiente |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
 | 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
@@ -311,6 +312,26 @@ traducidas** («Tekst»), así que no eran deuda aunque el inventario del 29 las
 
 **Quedan:** 831 cadenas medidas. Con los 28 casos ya documentados que se quedan, el trabajo real que
 resta son **803**.
+
+### Tanda 4, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** et, lv, lt, uk. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **estonio, lituano y ucraniano a cero**; el letón se queda con una,
+`about-license`, donde «licence» es palabra letona.
+
+**Terminología**, de cada fichero: estonio «Teenusepakkuja» y «võtmerõngas»; letón «Pakalpojumu
+sniedzējs» y «atslēgu kopa»; lituano «Teikėjas» y «sistemos raktų saugykla»; ucraniano
+«Постачальник» y «зв'язка ключів».
+
+**Las columnas ya estaban.** En los cuatro, `column-*` y `detail-*` estaban traducidas —«Algus»,
+«Sākums», «Pradžia», «Початок»—, así que de esas claves no había nada que hacer aquí.
+
+**Decisión de forma.** El ucraniano mantiene el **apóstrofo recto** (`з'єднання`), que es el que usan
+las cien cadenas que ya había. Hay proyectos que prefieren el tipográfico, pero cambiarlo solo en las
+nuevas habría dejado el fichero a dos aguas.
+
+**Quedan:** 771 cadenas medidas; con 29 casos documentados que se quedan, el trabajo real es **742**.
 
 ## Cómo se generó esto
 
