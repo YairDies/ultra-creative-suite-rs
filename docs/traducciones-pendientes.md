@@ -146,7 +146,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | **cerrada el 30 nov** |
 | 7 | ms, fil, vi, hi, th, lo, km, sw | **cerrada el 30 nov** |
-| 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
+| 8 | bn, gu, mr, ta | **primera mitad, 30 nov** — faltan pa, ne, or, as |
 | 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
 | 10 | gl, eu, cy, ga, gd, af, am, be | pendiente |
 
@@ -457,6 +457,24 @@ y «ວົງກະແຈລະບົບ»; jemer «អ្នកផ្តល់�
 «pete ya funguo ya mfumo».
 
 **Quedan:** 409 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **368**.
+
+### Tanda 8, primera mitad — 30 de noviembre de 2026
+
+**Idiomas:** bn, gu, mr, ta. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+**Los cuatro a cero.** Como en la tanda 7, ninguna de estas cuatro lenguas coincidía con el inglés en
+ninguna clave.
+
+**Esta vez se midió antes.** La tanda 7 descubrió que mi lista de «15 claves por idioma» era una
+suposición, así que al abrir la 8 se midió **primero**: las ocho lenguas de la tanda tenían exactamente
+las mismas 15 claves, ninguna oculta. La comprobación costó una consulta y evitó repetir el fallo del
+filipino.
+
+**Terminología**, de cada fichero: bengalí «প্রদানকারী» y «সিস্টেম কী-রিং»; gujarati «પ્રદાતા» y
+«સિસ્ટમ કીરિંગ»; marathi «पुरवठादार» y «सिस्टम कीरिंग»; tamil «வழங்குநர்» y «கணினி விசை வளையம்»,
+que es construcción propia —*el anillo de llaves del computador*— y no un calco del inglés.
+
+**Quedan:** 349 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **308**.
 
 ## Cómo se generó esto
 
