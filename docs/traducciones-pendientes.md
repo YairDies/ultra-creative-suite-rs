@@ -94,6 +94,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | lv | `about-license` | «Licence: GPL-3.0»: «licence» es palabra letona. |
 | hr | `settings-model` | «Model» es la palabra croata. |
 | sr-Latn | `settings-model` | «Model» es la palabra serbia en escritura latina («Модел» en cirílico ya está traducida). |
+| bs, sl | `settings-model` | «Model» es la palabra en las dos lenguas («Модел» en macedonio ya está traducida). |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -137,7 +138,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 2 | nl, ru, ja, zh-CN | **cerrada el 30 nov** |
 | 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
 | 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
-| 5 | bg, sr-Cyrl, sr-Latn, hr | **primera mitad, 30 nov** — faltan bs, sl, mk, el |
+| 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | pendiente |
 | 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
 | 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
@@ -356,6 +357,27 @@ fiándose de haberlas escrito de una vez.
 está en serbio, así que se respetó en vez de copiar una versión sobre la otra.
 
 **Quedan:** 711 cadenas medidas; con 31 casos documentados que se quedan, el trabajo real es **680**.
+
+### Tanda 5, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** bs, sl, mk, el. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **macedonio y griego a cero**; bosnio y esloveno con una,
+`settings-model`, que es «Model» en las dos.
+
+**Terminología**, de cada fichero: bosnio «Pružatelj» y «sistemski privjesak ključeva»; esloveno
+«Ponudnik» y «sistemski snop ključev»; macedonio «Добавувач» y «приврзок за клучеви»; griego «Πάροχος»
+y «Κλειδοθήκη συστήματος».
+
+**El griego no se tradujo como el español.** Allí los botones son **sustantivos**, no imperativos: el
+fichero ya dice «Αποθήκευση ρυθμίσεων», «Επεξεργασία», «Αφαίρεση», así que la acción nueva quedó como
+«Δοκιμή σύνδεσης» y «Ακύρωση» y no como un imperativo. Lo confirma la guía de estilo de localización
+griega de Microsoft, que es la referencia del sector.
+
+**El bosnio tampoco se copió del croata ni del serbio.** Comparte con ellos el vocabulario pero tiene lo
+suyo: «Pomjeri», «niko», «konfiguracija» donde el serbio dice «podešavanja».
+
+**Quedan:** 651 cadenas medidas; con 33 casos documentados que se quedan, el trabajo real es **618**.
 
 ## Cómo se generó esto
 
