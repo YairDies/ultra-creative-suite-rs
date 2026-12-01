@@ -96,6 +96,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | sr-Latn | `settings-model` | «Model» es la palabra serbia en escritura latina («Модел» en cirílico ya está traducida). |
 | bs, sl | `settings-model` | «Model» es la palabra en las dos lenguas («Модел» en macedonio ya está traducida). |
 | az | `settings-model` | «Model» es la palabra azerí. |
+| uz, id | `settings-model` | «Model» es la palabra en las dos lenguas. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -140,7 +141,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 3 | ko, tr, pl, cs, sk, hu, ro, sv | **cerrada el 30 nov** |
 | 4 | da, nb, fi, is, et, lv, lt, uk | **cerrada el 30 nov** |
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
-| 6 | ka, hy, az, kk | **primera mitad, 30 nov** — faltan uz, tt, sq, id |
+| 6 | ka, hy, az, kk, uz, tt, sq, id | **cerrada el 30 nov** |
 | 7 | ms, fil, vi, th, lo, km, sw, hi | pendiente |
 | 8 | bn, pa, gu, mr, ne, or, as, ta | pendiente |
 | 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
@@ -397,6 +398,23 @@ estaba, que es la misma regla que en las tandas anteriores.
 «açar halqası»; kazajo «Жеткізуші» y «кілт сақинасы».
 
 **Quedan:** 591 cadenas medidas; con 34 casos documentados que se quedan, el trabajo real es **557**.
+
+### Tanda 6, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** uz, tt, sq, id. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+15 por idioma. Al medir después: **tártaro y albanés a cero**; uzbeko e indonesio con una,
+`settings-model`, que es «Model» en las dos.
+
+**Terminología**, de cada fichero: uzbeko «Ta'minotchi» y «kalit halqasi»; tártaro «Тәэмин итүче» y
+«ачкыч боҗрасы»; albanés «Ofruesi» y «varg çelësash»; indonesio «Penyedia» y «ring kunci».
+
+**Un carácter que no se supone.** El uzbeko lleva apóstrofos (`ta'minotchi`, `o'chirish`) y hay dos
+formas de escribirlos: el recto y el tipográfico. En vez de elegir a ojo, el guion **detecta cuál usa el
+fichero** y escribe con ese; resultó ser el recto, así que no hubo que adaptar nada. Es la misma regla
+del ucraniano en la tanda 4, pero aplicada de forma automática en lugar de a mano.
+
+**Quedan:** 531 cadenas medidas; con 36 casos documentados que se quedan, el trabajo real es **495**.
 
 ## Cómo se generó esto
 
