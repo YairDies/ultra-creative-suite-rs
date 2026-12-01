@@ -102,6 +102,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | fil | `settings-connection-error`, `settings-identifier` | «Error» e «Identifier» son las formas que usa la localización filipina para esos términos técnicos. |
 | ca | `settings-model`, `column-text`, `detail-text-label`, `settings-connection-error` | «Model», «Text», «Text:» y «Error» son las palabras catalanas. |
 | af | `settings-model` | «Model» es la palabra afrikáans. |
+| lb | `column-text`, `detail-text-label` | «Text» y «Text:» son las palabras luxemburguesas. |
 
 En danés y noruego, `column-text` y `detail-text-label` **no aparecen** aquí porque ya estaban traducidas
 («Tekst» / «Tekst:») desde antes: no eran pendientes y no había nada que decidir.
@@ -150,7 +151,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 7 | ms, fil, vi, hi, th, lo, km, sw | **cerrada el 30 nov** |
 | 8 | bn, gu, mr, ta, pa, ne, or, as | **cerrada el 30 nov** |
 | 9 | ca, gl, eu, af | **primera mitad, 30 nov** — faltan cy, ga, gd |
-| 10 | te, kn, ml, mt | **primera mitad, 30 nov** — faltan kok, mi, lb |
+| 10 | te, kn, ml, mt, kok, mi, lb | **cerrada el 30 nov** |
 | 11 | cy, ga, gd | pendiente |
 | 12 | am, be | pendiente |
 
@@ -529,6 +530,23 @@ tas-sistema».
 copió la que ya traía el fichero en vez de recomponerla, que es la regla de todas las tandas.
 
 **Quedan:** 170 cadenas medidas; con 47 casos documentados que se quedan, el trabajo real es **123**.
+
+### Tanda 10, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** kok, mi, lb. **Cadenas traducidas:** 45. **Prueba de huecos:** verde.
+
+Konkani y maorí a cero; el luxemburgués se queda con «Text» y «Text:», que son luxemburguesas.
+
+**Terminología**, de cada fichero: konkani «पुरवपी» y «सिस्टम कीरिंग»; maorí «Kaiwhakarato» y «mōkihi
+kī o te pūnaha», que es construcción propia —*el lío de llaves del sistema*—; luxemburgués «Ubidder» y
+«Systemschlësselring».
+
+**Dos claves que no había que tocar.** Konkani y maorí ya tenían `column-text` y `detail-text-label`
+traducidas («मजकूर», «Kuputuhi»), y no figuraban como pendientes. Es el cuarto idioma en el que el
+recuento inicial las contaba de más; el aviso del documento ya lo dice, pero conviene repetirlo: mirar
+antes de traducir ahorra inventar una palabra que ya está.
+
+**Quedan:** 125 cadenas medidas; con 49 casos documentados que se quedan, el trabajo real es **76**.
 
 ## Cómo se generó esto
 
