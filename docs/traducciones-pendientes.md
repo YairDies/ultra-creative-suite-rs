@@ -146,7 +146,7 @@ es mejor más tandas pequeñas y verdes que una grande a medias.
 | 5 | bg, sr-Cyrl, sr-Latn, hr, bs, sl, mk, el | **cerrada el 30 nov** |
 | 6 | ka, hy, az, kk, uz, tt, sq, id | **cerrada el 30 nov** |
 | 7 | ms, fil, vi, hi, th, lo, km, sw | **cerrada el 30 nov** |
-| 8 | bn, gu, mr, ta | **primera mitad, 30 nov** — faltan pa, ne, or, as |
+| 8 | bn, gu, mr, ta, pa, ne, or, as | **cerrada el 30 nov** |
 | 9 | te, kn, ml, kok, mi, mt, lb, ca | pendiente |
 | 10 | gl, eu, cy, ga, gd, af, am, be | pendiente |
 
@@ -475,6 +475,20 @@ filipino.
 que es construcción propia —*el anillo de llaves del computador*— y no un calco del inglés.
 
 **Quedan:** 349 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **308**.
+
+### Tanda 8, segunda mitad — 30 de noviembre de 2026
+
+**Idiomas:** pa, ne, or, as. **Cadenas traducidas:** 60. **Prueba de huecos:** verde.
+
+**Los cuatro a cero**, como la primera mitad y como la tanda 7 entera.
+
+**Terminología**, de cada fichero: punyabí «ਪ੍ਰਦਾਤਾ» y «ਸਿਸਟਮ ਕੀਰਿੰਗ»; nepalí «आपूर्तिकर्ता» y
+«प्रणाली किरिङ»; oriya «ଯୋଗାଣକର୍ତ୍ତା» y «ସିଷ୍ଟମ କୀରିଂ»; asamés «যোগানকৰ্তা» y «চিস্টেম কীৰিং».
+
+**Con esto se cierran los ocho idiomas del subcontinente** y van 64 de 72. Queda la tanda 9 —las lenguas
+celtas y el afrikáans— y la 10, que son solo dos idiomas.
+
+**Quedan:** 289 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **248**.
 
 ## Cómo se generó esto
 
