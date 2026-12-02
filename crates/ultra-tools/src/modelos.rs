@@ -171,6 +171,52 @@ pub fn esta_en_cache(id: &str) -> bool {
     std::fs::metadata(ruta).is_ok_and(|datos| datos.len() == modelo.bytes)
 }
 
+/// Por qué no se pudo borrar un modelo.
+///
+/// Se distingue «ya no estaba» de «no se pudo» porque la interfaz **tiene que decir cosas
+/// distintas**: si el fichero ya no estaba, el resultado deseado se cumplió y basta con
+/// refrescar; si falló el disco, hay que decirlo y dejar que el usuario lo intente otra vez.
+/// Un `Ok` silencioso cuando no había nada que borrar ocultaría que la caché y la lista se
+/// habían desincronizado.
+#[derive(Debug, thiserror::Error)]
+pub enum ErrorAlBorrar {
+    /// El fichero no estaba: o nunca se descargó, o alguien lo quitó por fuera.
+    #[error("el modelo no estaba descargado")]
+    NoExiste,
+    /// El fichero está, pero no se pudo borrar: permisos, disco, o está en uso.
+    #[error("no se pudo borrar el modelo: {0}")]
+    FalloIo(#[from] std::io::Error),
+}
+
+/// Borra un modelo de la caché.
+///
+/// Solo toca **el fichero de ese modelo**: la caché se comparte entre todos, y un borrado que se
+/// llevara por delante un directorio entero se llevaría también los demás.
+///
+/// # Errors
+///
+/// Devuelve [`ErrorAlBorrar::NoExiste`] si el fichero no está, y [`ErrorAlBorrar::FalloIo`] si
+/// está pero no se pudo borrar.
+pub fn borrar(id: &str) -> Result<(), ErrorAlBorrar> {
+    let ruta = ruta_en_cache(id)
+        .map_err(|fallo| ErrorAlBorrar::FalloIo(std::io::Error::other(fallo.to_string())))?;
+    borrar_ruta(&ruta)
+}
+
+/// El borrado en si, sobre una ruta.
+///
+/// Esta separado de la funcion publica para poder **probarlo de verdad**: la ruta la resuelve
+/// ruta_en_cache, que depende de la configuracion del equipo, y una prueba que escribiera en la
+/// cache real seria peor que no tenerla. Aqui se le pasa una ruta temporal y se comprueba el
+/// contrato entero: borra, no se lleva los demas, y distingue no-estaba de no-se-pudo.
+fn borrar_ruta(ruta: &std::path::Path) -> Result<(), ErrorAlBorrar> {
+    match std::fs::remove_file(ruta) {
+        Ok(()) => Ok(()),
+        Err(fallo) if fallo.kind() == std::io::ErrorKind::NotFound => Err(ErrorAlBorrar::NoExiste),
+        Err(fallo) => Err(ErrorAlBorrar::FalloIo(fallo)),
+    }
+}
+
 /// Descarga un modelo, avisando del avance.
 ///
 /// El fichero se escribe en `.parcial` y **solo se renombra al terminar**: si se corta la
@@ -283,5 +329,65 @@ mod pruebas {
         let resultado = descargar("inventado", &mut |_| avisos += 1);
         assert!(resultado.is_err());
         assert_eq!(avisos, 0, "no se avisa de nada si no hay nada que hacer");
+    }
+
+    #[test]
+    fn borrar_un_modelo_que_no_esta_da_no_existe_y_no_un_ok() {
+        // Esta prueba **no escribe en la caché**: el contrato que se comprueba es el de los
+        // errores, y para eso basta con un modelo que no esté descargado. Una prueba que
+        // escribiera y borrara ficheros de verdad en la caché de quien la ejecuta sería peor
+        // que no tenerla, y redirigir la caché con la variable de entorno no vale: es global
+        // del proceso y se la cambia a las demás pruebas que corran a la vez.
+        let candidato = catalogo().iter().find(|modelo| !esta_en_cache(modelo.id));
+        let Some(modelo) = candidato else {
+            // En un equipo con los once modelos descargados no hay nada que comprobar.
+            return;
+        };
+
+        match borrar(modelo.id) {
+            Err(ErrorAlBorrar::NoExiste) => {}
+            otro => panic!("se esperaba NoExiste y salió {otro:?}"),
+        }
+    }
+
+    #[test]
+    fn borrar_quita_solo_el_fichero_que_se_le_dice() {
+        // Se prueba sobre rutas temporales propias, no sobre la cache del equipo: el borrado es
+        // el mismo codigo, y asi la prueba no le toca nada a quien la ejecuta.
+        let carpeta = std::env::temp_dir().join(format!("ultra-borrar-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&carpeta);
+        std::fs::create_dir_all(&carpeta).expect("se puede crear la carpeta temporal");
+        let uno = carpeta.join("ggml-uno.bin");
+        let otro = carpeta.join("ggml-otro.bin");
+        std::fs::write(&uno, [0u8; 16]).expect("se escribe el primero");
+        std::fs::write(&otro, [0u8; 16]).expect("se escribe el segundo");
+
+        borrar_ruta(&uno).expect("borrar el que esta tiene que funcionar");
+        assert!(!uno.exists(), "el borrado no puede dejar el fichero");
+        assert!(otro.exists(), "borrar uno no puede llevarse los demas");
+
+        // Y sobre el que ya no esta: error distinguible, no un Ok silencioso.
+        match borrar_ruta(&uno) {
+            Err(ErrorAlBorrar::NoExiste) => {}
+            otro => panic!("se esperaba NoExiste y salio {otro:?}"),
+        }
+
+        // Un directorio donde se espera un fichero da FalloIo y no NoExiste: es la diferencia
+        // entre no-estaba y no-se-pudo, que es lo que la interfaz necesita distinguir.
+        match borrar_ruta(&carpeta) {
+            Err(ErrorAlBorrar::FalloIo(_)) => {}
+            otro => panic!("se esperaba FalloIo y salio {otro:?}"),
+        }
+
+        let _ = std::fs::remove_dir_all(&carpeta);
+    }
+
+    #[test]
+    fn borrar_un_modelo_inventado_tampoco_da_ok() {
+        // No está en el catálogo, así que no hay fichero: el mismo contrato, por el otro lado.
+        match borrar("inventado") {
+            Err(ErrorAlBorrar::NoExiste) => {}
+            otro => panic!("se esperaba NoExiste y salió {otro:?}"),
+        }
     }
 }
