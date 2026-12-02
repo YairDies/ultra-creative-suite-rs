@@ -178,6 +178,20 @@ pub struct Etiquetas {
     pub modelo_descargar: String,
     /// Un modelo que ya está.
     pub modelo_en_cache: String,
+    /// El rótulo del desplegable de modelos.
+    pub modelo_selector: String,
+    /// Un modelo que aún no se ha descargado.
+    pub modelo_pendiente: String,
+    /// Un modelo que se está descargando.
+    pub modelo_descargando: String,
+    /// Un modelo que ya se puede usar.
+    pub modelo_listo: String,
+    /// El botón de eliminar un modelo.
+    pub modelo_eliminar: String,
+    /// El resultado de eliminar un modelo.
+    pub modelo_borrado: String,
+    /// Cuando no se pudo eliminar, con el motivo.
+    pub modelo_no_borrado: String,
 }
 
 /// Resuelve todas las etiquetas para un idioma.
@@ -255,6 +269,13 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         modelos: textos.text("settings-models"),
         modelo_descargar: textos.text("settings-model-download"),
         modelo_en_cache: textos.text("settings-model-cached"),
+        modelo_selector: textos.text("settings-model-selector"),
+        modelo_pendiente: textos.text("settings-model-pending"),
+        modelo_descargando: textos.text("settings-model-downloading-name"),
+        modelo_listo: textos.text("settings-model-ready"),
+        modelo_eliminar: textos.text("settings-model-delete"),
+        modelo_borrado: textos.text("settings-model-deleted"),
+        modelo_no_borrado: textos.text("settings-model-delete-failed"),
     }
 }
 

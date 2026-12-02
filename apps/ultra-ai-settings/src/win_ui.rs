@@ -209,6 +209,12 @@ enum Message {
     ExaminarMotor,
     /// Se pulsó descargar en un modelo, por su identificador.
     DescargarModelo(String),
+    /// Se eligió otro modelo en el desplegable.
+    ElegirModelo(Option<usize>),
+    /// Se pidió eliminar el modelo elegido.
+    PedirBorrarModelo(String),
+    /// Se confirmó o se canceló el borrado del modelo: cierto si se confirmó.
+    RespuestaDeBorradoModelo(bool),
     /// Lo que va diciendo el trabajo de un modelo, que corre en otro hilo.
     AvisoModelo(String, Aviso),
     /// Un latido del temporizador: toca leer el porcentaje y, si sigue, volver a latir.
@@ -331,6 +337,16 @@ struct AjustesWindow {
     aviso_ffmpeg: Aviso,
     /// El modelo que se está descargando, si hay alguno.
     modelo_en_curso: Option<String>,
+    /// El modelo elegido en el desplegable.
+    ///
+    /// Es un índice y no un id porque el desplegable devuelve posiciones: guardar el índice evita
+    /// tener que buscar el id cada vez, y el catálogo no cambia en caliente.
+    modelo_elegido: usize,
+    /// El modelo cuya eliminación se está confirmando, si hay alguna.
+    ///
+    /// Como en los proveedores: el estado **es** el diálogo, así que no puede quedarse
+    /// descuadrado con la lista.
+    modelo_confirmando: Option<String>,
     /// Lo que va diciendo esa descarga.
     aviso_modelo: Aviso,
     /// El porcentaje que escribe el hilo de descarga y lee el latido.
@@ -415,6 +431,8 @@ impl Component for AjustesWindow {
             ruta_motor: String::new(),
             aviso_ffmpeg: Aviso::Terminado,
             modelo_en_curso: None,
+            modelo_elegido: 0,
+            modelo_confirmando: None,
             aviso_modelo: Aviso::Terminado,
             progreso: Arc::new(AtomicU32::new(0)),
             total_descarga: None,
@@ -713,6 +731,42 @@ impl Component for AjustesWindow {
                     self.ruta_motor = ruta.display().to_string();
                 }
             }
+            Message::ElegirModelo(indice) => {
+                if let Some(indice) = indice {
+                    self.modelo_elegido = indice;
+                    // Al cambiar de modelo se anuncia su estado, que es lo que el usuario
+                    // necesita saber para decidir: si ya está, o si hay que bajarlo.
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    let anuncio = self.estado_modelo_texto(&e, indice);
+                    self.mensaje = anuncio;
+                }
+            }
+            Message::PedirBorrarModelo(id) => {
+                // Se pide confirmación en la propia fila, como en los proveedores: borrar un
+                // modelo cuesta una descarga entera, así que no puede ser un clic sin más.
+                self.modelo_confirmando = Some(id);
+            }
+            Message::RespuestaDeBorradoModelo(confirmado) => {
+                if let Some(id) = self.modelo_confirmando.take()
+                    && confirmado
+                {
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    self.mensaje = match ultra_tools::modelos::borrar(&id) {
+                        Ok(()) => {
+                            textos_con(&e.modelo_borrado, "{ $name }", &self.nombre_del_modelo(&id))
+                        }
+                        // El error distingue dos casos y aquí se dice cuál: «ya no estaba» no es
+                        // un fallo del usuario ni del disco, y decir «no se pudo borrar» a secas
+                        // mandaría a mirar permisos cuando no hacía falta.
+                        Err(ultra_tools::modelos::ErrorAlBorrar::NoExiste) => {
+                            textos_con(&e.modelo_borrado, "{ $name }", &self.nombre_del_modelo(&id))
+                        }
+                        Err(fallo) => {
+                            textos_con(&e.modelo_no_borrado, "{ $reason }", &fallo.to_string())
+                        }
+                    };
+                }
+            }
             Message::DescargarModelo(id) => {
                 self.modelo_en_curso = Some(id.clone());
                 self.aviso_modelo = Aviso::Empezando(None);
@@ -757,6 +811,20 @@ impl Component for AjustesWindow {
                     };
                     let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                     self.mensaje = self.aviso_ffmpeg.texto(&e);
+                    self.latir(context);
+                } else if self.modelo_en_curso.is_some() {
+                    // **Lo mismo para los modelos, y esto faltaba.** El latido solo miraba a
+                    // FFmpeg, así que la descarga de un modelo no actualizaba su aviso: la barra
+                    // se quedaba en cero y el texto no decía ningún porcentaje hasta el final.
+                    // El aviso se reconstruye desde el atómico, que es lo único que el hilo de
+                    // descarga escribe.
+                    self.aviso_modelo = if porcentaje >= 100 {
+                        Aviso::Descomprimiendo
+                    } else {
+                        Aviso::Avance(porcentaje as u64, Some(100))
+                    };
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    self.mensaje = self.estado_modelo_texto(&e, self.modelo_elegido);
                     self.latir(context);
                 }
             }
@@ -1295,43 +1363,99 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
-        // Los modelos: uno por línea, con su tamaño y lo que se puede hacer con él.
+        // Los modelos, con un desplegable en vez de una lista plana.
+        //
+        // Antes eran once filas seguidas, cada una con su texto y su botón: para llegar al último
+        // había que atravesar los diez anteriores, y el que estaba en caché y el que no se
+        // distinguían solo por una palabra. Con el desplegable se elige uno y se ve **solo su**
+        // estado y **solo su** botón.
         piezas.push(texto_que_se_oye(e.modelos.clone()).into());
-        for modelo in ultra_tools::modelos::catalogo() {
-            let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
-            let descargando = self.modelo_en_curso.as_deref() == Some(modelo.id);
-            piezas.push(
-                texto_que_se_oye(format!(
-                    "{} — {} MB — {}",
-                    modelo.nombre,
-                    modelo.megabytes(),
-                    modelo.nota
-                ))
+        let opciones: Vec<String> = ultra_tools::modelos::catalogo()
+            .iter()
+            .map(|modelo| format!("{} ({} MB)", modelo.nombre, modelo.megabytes()))
+            .collect();
+        piezas.push(
+            ComboBox::new()
+                .automation_name(e.modelo_selector.clone())
+                .items_source(opciones)
+                .selected_index(Some(self.modelo_elegido))
+                .on_selection_changed(context.callback(Message::ElegirModelo))
                 .into(),
+        );
+
+        // El estado del modelo elegido, **en un solo bloque con la barra**: el texto dice la
+        // etapa y, mientras baja, el porcentaje; la barra va debajo y solo entonces. Antes eran
+        // dos controles sueltos y la barra no se movía porque el latido solo miraba a FFmpeg.
+        let estado_modelo = self.estado_modelo_texto(&e, self.modelo_elegido);
+        piezas.push(texto_que_se_oye(estado_modelo.clone()).into());
+        let descargando_elegido = ultra_tools::modelos::catalogo()
+            .get(self.modelo_elegido)
+            .is_some_and(|modelo| self.modelo_en_curso.as_deref() == Some(modelo.id));
+        if descargando_elegido {
+            piezas.push(
+                ProgressBar::new()
+                    .minimum(0.0)
+                    .maximum(100.0)
+                    .value(self.aviso_modelo.porcentaje().unwrap_or(0.0))
+                    .is_indeterminate(false)
+                    .into(),
             );
-            if en_cache {
-                piezas.push(texto_que_se_oye(e.modelo_en_cache.clone()).into());
-            } else if descargando {
+        }
+
+        // El botón contextual: descargar si falta, eliminar si está. Y la confirmación inline,
+        // igual que en los proveedores —«No» primero, para que el foco caiga en el seguro—.
+        if let Some(modelo) = ultra_tools::modelos::catalogo().get(self.modelo_elegido) {
+            let nombre = modelo.nombre.to_string();
+            let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
+            let esperando = self.modelo_confirmando.as_deref() == Some(modelo.id);
+            if esperando {
                 piezas.push(
-                    ProgressBar::new()
-                        .minimum(0.0)
-                        .maximum(100.0)
-                        .value(self.aviso_modelo.porcentaje().unwrap_or(0.0))
-                        // Determinada: el porcentaje llega por el latido, igual que en FFmpeg.
-                        .is_indeterminate(false)
+                    StackPanel::new()
+                        .orientation(Orientation::Horizontal)
+                        .spacing(8.0)
+                        .children((
+                            Button::new()
+                                .automation_name(format!("{}: {nombre}", e.borrar_si))
+                                .content(e.borrar_si.clone())
+                                .on_click(context.message(Message::RespuestaDeBorradoModelo(true))),
+                            Button::new()
+                                .automation_name(format!("{}: {nombre}", e.borrar_no))
+                                .content(e.borrar_no.clone())
+                                .on_click(
+                                    context.message(Message::RespuestaDeBorradoModelo(false)),
+                                ),
+                        ))
                         .into(),
                 );
-            } else {
-                let nombre = modelo.nombre.to_string();
+            } else if en_cache && !descargando_elegido {
+                let id = modelo.id.to_string();
                 piezas.push(
                     Button::new()
-                        .automation_name(format!("{} {nombre}", e.modelo_descargar))
-                        .content(e.modelo_descargar.clone())
+                        .automation_name(textos_con(&e.modelo_eliminar, "{ $name }", &nombre))
+                        .content(textos_con(&e.modelo_eliminar, "{ $name }", &nombre))
                         .on_click(
-                            context.callback(move |()| {
-                                Message::DescargarModelo(modelo.id.to_string())
-                            }),
+                            context.callback(move |()| Message::PedirBorrarModelo(id.clone())),
                         )
+                        .into(),
+                );
+            } else if descargando_elegido {
+                // Mientras baja no hay botón: el bloque de estado ya dice el porcentaje, y un
+                // botón aquí solo podría cancelar algo que el usuario ya pidió.
+            } else {
+                let id = modelo.id.to_string();
+                let ocupado = self.modelo_en_curso.is_some();
+                piezas.push(
+                    Button::new()
+                        .is_enabled(!ocupado)
+                        .automation_name(if ocupado {
+                            // El motivo va en el nombre: un botón apagado sin decir por qué deja
+                            // al usuario pulsando sin saber qué pasa.
+                            format!("{} {nombre}. {}", e.modelo_descargar, e.modelo_descargando)
+                        } else {
+                            format!("{} {nombre}", e.modelo_descargar)
+                        })
+                        .content(e.modelo_descargar.clone())
+                        .on_click(context.callback(move |()| Message::DescargarModelo(id.clone())))
                         .into(),
                 );
             }
@@ -1475,6 +1599,37 @@ impl AjustesWindow {
     /// que cruce de hilo: el hilo de descarga solo ha escrito un número.
     fn latir(&mut self, context: &ComponentContext<Self>) {
         let _ = context.set_timeout(Duration::from_millis(250), Message::Latido);
+    }
+
+    /// El nombre en pantalla de un modelo, por su identificador.
+    fn nombre_del_modelo(&self, id: &str) -> String {
+        ultra_tools::modelos::catalogo()
+            .iter()
+            .find(|modelo| modelo.id == id)
+            .map_or_else(|| id.to_string(), |modelo| modelo.nombre.to_string())
+    }
+
+    /// El estado de un modelo, en palabras y en **un solo sitio**.
+    ///
+    /// Es la única fuente del texto de estado: lo usan el anuncio al elegir y el rótulo que se ve
+    /// bajo el desplegable, así que no pueden discrepar. Distingue tres casos y no dos, porque
+    /// «descargando» no es lo mismo que «pendiente»: mientras baja, el usuario necesita el
+    /// porcentaje; después, el botón.
+    fn estado_modelo_texto(&self, e: &Etiquetas, indice: usize) -> String {
+        let Some(modelo) = ultra_tools::modelos::catalogo().get(indice) else {
+            return String::new();
+        };
+        let nombre = modelo.nombre.to_string();
+        if ultra_tools::modelos::esta_en_cache(modelo.id) {
+            return textos_con(&e.modelo_listo, "{ $name }", &nombre);
+        }
+        if self.modelo_en_curso.as_deref() == Some(modelo.id) {
+            // El porcentaje sale del aviso, que es el mismo que alimenta la barra.
+            let porcentaje = self.aviso_modelo.porcentaje().unwrap_or(0.0).round() as u32;
+            let plantilla = textos_con(&e.modelo_descargando, "{ $name }", &nombre);
+            return textos_con_porcentaje(&plantilla, porcentaje);
+        }
+        textos_con(&e.modelo_pendiente, "{ $name }", &nombre)
     }
 
     /// Lo que se enseña del estado de FFmpeg: la etapa, o dónde quedó si ya está.

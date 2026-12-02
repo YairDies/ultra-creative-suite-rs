@@ -232,6 +232,13 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-section-announce",
     // La fila enfocada anuncia su nombre y su posición: tres valores.
     "settings-row-position",
+    // El estado de un modelo lleva su nombre dentro, y el de descarga también el porcentaje.
+    "settings-model-pending",
+    "settings-model-downloading-name",
+    "settings-model-ready",
+    "settings-model-delete",
+    "settings-model-deleted",
+    "settings-model-delete-failed",
     // El resultado de probar la conexión: el número de modelos o el motivo del fallo.
     "settings-connection-ok",
     "settings-connection-error",

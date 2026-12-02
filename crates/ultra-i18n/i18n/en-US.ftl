@@ -181,6 +181,15 @@ settings-row-position = { $name } ({ $position } of { $total })
 # un botón apagado sin decir por qué deja al usuario pulsando sin saber qué falta.
 settings-add-ready = available
 settings-add-pending = complete the required fields first
+# El selector de modelos y su estado. El estado lleva el nombre dentro porque el desplegable ya
+# está encima: decir solo «pendiente» no diría de qué.
+settings-model-selector = Whisper model
+settings-model-pending = { $name }: pending download
+settings-model-downloading-name = { $name }: downloading... { $percent } %
+settings-model-ready = { $name }: ready to use
+settings-model-delete = Delete model { $name }
+settings-model-deleted = Model { $name } deleted
+settings-model-delete-failed = Could not delete the model: { $reason }
 settings-providers = Providers
 settings-provider = Provider
 settings-identifier = Identifier

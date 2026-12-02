@@ -154,6 +154,15 @@ settings-row-position = { $name } ({ $position } of { $total })
 # El estado del botón de alta, que va en su nombre accesible.
 settings-add-ready = available
 settings-add-pending = complete the required fields first
+# El selector de modelos y su estado.
+settings-model-selector = Whisper model
+settings-model-pending = { $name }: pending download
+settings-model-downloading-name = { $name }: downloading... { $percent } %
+settings-model-ready = { $name }: ready to use
+settings-model-delete = Delete model { $name }
+settings-model-deleted = Model { $name } deleted
+settings-model-delete-failed = Could not delete the model: { $reason }
+
 
 
 
