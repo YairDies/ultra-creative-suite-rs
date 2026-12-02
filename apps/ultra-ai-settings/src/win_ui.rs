@@ -512,10 +512,21 @@ impl Component for AjustesWindow {
                     self.mensaje = anuncio;
                 }
             }
-            Message::EditId(texto) => self.formulario.id = texto.to_string(),
-            Message::EditNombre(texto) => self.formulario.nombre = texto.to_string(),
-            Message::EditUrl(texto) => self.formulario.url = texto.to_string(),
-            Message::EditCredencial(texto) => self.formulario.credencial = texto.to_string(),
+            // Al escribir en el formulario, se comprueba si el botón de alta **acaba de**
+            // habilitarse o deshabilitarse, y solo en ese cambio se anuncia. Anunciar en cada
+            // pulsación sería insoportable: repetiría «disponible» con cada letra.
+            Message::EditId(texto) => {
+                self.campo_editado(|formulario| formulario.id = texto.to_string())
+            }
+            Message::EditNombre(texto) => {
+                self.campo_editado(|formulario| formulario.nombre = texto.to_string());
+            }
+            Message::EditUrl(texto) => {
+                self.campo_editado(|formulario| formulario.url = texto.to_string());
+            }
+            Message::EditCredencial(texto) => {
+                self.campo_editado(|formulario| formulario.credencial = texto.to_string());
+            }
             Message::CambiarTipo(indice) => {
                 // El tipo de credencial no es parte de la configuración hasta que se da de
                 // alta el proveedor: aquí solo se recuerda lo elegido.
@@ -969,9 +980,25 @@ impl Component for AjustesWindow {
                         .selected_index(Some(self.formulario.dialecto))
                         .on_selection_changed(context.callback(Message::CambiarDialecto)),
                     capacidades,
+                    // El botón está **deshabilitado hasta que el formulario está completo**, y
+                    // el nombre accesible lo dice: un botón apagado sin explicación deja al
+                    // usuario pulsando sin saber qué falta.
+                    //
+                    // El atajo Ctrl+Enter lleva aquí desde cualquier campo del formulario, que
+                    // es lo que hace que no haya que tabular hasta el botón.
                     Button::new()
-                        .automation_name(e.alta.clone())
+                        .is_enabled(self.alta_disponible())
+                        .automation_name(if self.alta_disponible() {
+                            format!("{}. {}", e.alta, e.alta_disponible)
+                        } else {
+                            format!("{}. {}", e.alta, e.alta_pendiente)
+                        })
                         .content(e.alta.clone())
+                        .key_accelerators(KeyAccelerators::new([KeyAccelerator::new(
+                            AcceleratorKey::Enter,
+                            AcceleratorModifiers::Control,
+                            context.message(Message::Alta),
+                        )]))
                         .on_click(context.message(Message::Alta)),
                 ))
                 .into(),
@@ -1516,6 +1543,39 @@ impl AjustesWindow {
                 *casilla = proveedor.capabilities.contains(capacidad);
             }
         }
+    }
+
+    /// Aplica un cambio al formulario y anuncia **solo si el botón de alta cambió de estado**.
+    ///
+    /// Se guarda si estaba disponible antes y después: sin esa comparación habría que anunciar
+    /// con cada tecla, y el lector repetiría «disponible» letra a letra. Solo interesa el
+    /// momento en que se puede pulsar.
+    fn campo_editado(&mut self, cambio: impl FnOnce(&mut Formulario)) {
+        let antes = self.alta_disponible();
+        cambio(&mut self.formulario);
+        let despues = self.alta_disponible();
+        if antes != despues {
+            let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+            self.mensaje = if despues {
+                format!("{}. {}", e.alta, e.alta_disponible)
+            } else {
+                format!("{}. {}", e.alta, e.alta_pendiente)
+            };
+        }
+    }
+
+    /// Si el formulario tiene lo imprescindible para dar de alta un proveedor.
+    ///
+    /// Es **una sola fuente** para el botón y para el atajo: si se calculase en dos sitios, uno
+    /// acabaría diciendo «disponible» y el otro no. Se pide lo mismo que la validación de
+    /// `dar_de_alta`: identificador, nombre, dirección, y la credencial cuando el tipo la pide
+    /// (el tipo 2 es «ninguna»).
+    fn alta_disponible(&self) -> bool {
+        let pide_credencial = !matches!(self.formulario.tipo, 2);
+        !self.formulario.id.trim().is_empty()
+            && !self.formulario.nombre.trim().is_empty()
+            && !self.formulario.url.trim().is_empty()
+            && (!pide_credencial || !self.formulario.credencial.trim().is_empty())
     }
 
     /// Da de alta lo que hay en el formulario.

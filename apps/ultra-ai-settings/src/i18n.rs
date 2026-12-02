@@ -74,6 +74,10 @@ pub struct Etiquetas {
     pub capacidades: String,
     /// Botón que da de alta el proveedor.
     pub alta: String,
+    /// Lo que se añade al nombre del botón de alta cuando ya se puede usar.
+    pub alta_disponible: String,
+    /// Lo que se añade cuando aún faltan campos: dice **por qué** está apagado.
+    pub alta_pendiente: String,
     /// Botón de editar.
     pub editar: String,
     /// Botón de quitar.
@@ -194,6 +198,8 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         nombre_credencial: textos.text("settings-credential-name"),
         capacidades: textos.text("settings-capabilities"),
         alta: textos.text("settings-add-provider"),
+        alta_disponible: textos.text("settings-add-ready"),
+        alta_pendiente: textos.text("settings-add-pending"),
         editar: textos.text("settings-edit"),
         quitar: textos.text("settings-remove"),
         subir: textos.text("settings-move-up"),

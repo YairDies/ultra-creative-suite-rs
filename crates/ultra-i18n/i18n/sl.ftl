@@ -163,6 +163,10 @@ settings-section-chains = 3. Provider chains
 settings-section-announce = Section: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
 settings-row-position = { $name } ({ $position } of { $total })
+# El estado del botón de alta, que va en su nombre accesible.
+settings-add-ready = available
+settings-add-pending = complete the required fields first
+
 
 
 

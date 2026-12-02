@@ -172,6 +172,26 @@ con la opción 2: se pierde solo el contenedor.
 Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
 expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
 lector, igual que con NVDA en la ventana de Windows.
+## El botón de alta: deshabilitado hasta que se puede, y con Ctrl+Enter
+
+**2 de diciembre de 2026.**
+
+El botón de dar de alta está **apagado hasta que el formulario tiene lo imprescindible**:
+identificador, nombre y dirección, más la credencial cuando el tipo la pide. Lo que se exige es
+exactamente lo que ya validaba `dar_de_alta`, y sale de **una sola función**,
+`alta_disponible()`, para que el botón y el atajo no puedan decir cosas distintas.
+
+**El nombre accesible dice el estado**: «Dar de alta el proveedor. Disponible» o «… Completa antes los
+campos obligatorios». Un botón apagado sin explicación deja al usuario pulsando sin saber qué falta.
+
+**El anuncio solo sale cuando el estado cambia.** Se compara si estaba disponible antes del cambio y
+después: sin esa comparación habría que anunciar con cada tecla y el lector repetiría «disponible»
+letra a letra. Solo interesa el momento en que ya se puede pulsar.
+
+**Ctrl+Enter** activa el botón desde cualquier campo del formulario, así que no hay que tabular hasta
+él. Es `AcceleratorKey::Enter` con `AcceleratorModifiers::Control`: a diferencia de F6, `Enter` sí está
+en la enumeración.
+
 ## Las flechas entre filas, y el tabulador a los botones
 
 **2 de diciembre de 2026.**

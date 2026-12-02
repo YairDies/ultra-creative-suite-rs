@@ -177,6 +177,10 @@ settings-section-announce = Section: { $section }
 # el nombre va entre paréntesis con su posición, y así no hay concordancia que ajustar en ningún
 # idioma. Tres huecos, uno por valor.
 settings-row-position = { $name } ({ $position } of { $total })
+# El estado del botón de alta, que va **en su nombre accesible** además de estar habilitado o no:
+# un botón apagado sin decir por qué deja al usuario pulsando sin saber qué falta.
+settings-add-ready = available
+settings-add-pending = complete the required fields first
 settings-providers = Providers
 settings-provider = Provider
 settings-identifier = Identifier
