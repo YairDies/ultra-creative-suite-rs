@@ -230,6 +230,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-remove-confirm",
     // El salto de sección anuncia el título de la sección, que lleva el número.
     "settings-section-announce",
+    // La fila enfocada anuncia su nombre y su posición: tres valores.
+    "settings-row-position",
     // El resultado de probar la conexión: el número de modelos o el motivo del fallo.
     "settings-connection-ok",
     "settings-connection-error",

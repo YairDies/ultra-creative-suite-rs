@@ -149,6 +149,9 @@ settings-section-providers = 2. Configured providers
 settings-section-chains = 3. Provider chains
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
 settings-section-announce = Section: { $section }
+# Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
+settings-row-position = { $name } ({ $position } of { $total })
+
 
 
 settings-providers = አቅራቢዎች

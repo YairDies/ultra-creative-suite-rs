@@ -55,6 +55,77 @@ use crate::vista::{self, Accion};
 /// No se usa para las **regiones vivas**: la línea de estado y el estado de FFmpeg ya se anuncian
 /// con `AutomationLiveSetting::Polite`, y hacerlas además enfocables las anunciaría dos veces —una al
 /// cambiar y otra al pasar por encima—. Se quedan como `TextBlock`.
+/// Una fila de una lista que se recorre con las flechas.
+///
+/// Envuelve el contenido en un `Border` enfocable, que es el único control de esta revisión de
+/// Reactor que expone a la vez `is_tab_stop` y **eventos de teclado** (`on_preview_key_down`,
+/// `on_got_focus`). Con eso la fila hace tres cosas que un `StackPanel` no puede:
+///
+/// * entra en el orden de tabulación, así que se llega a ella una vez y no una por control;
+/// * **mueve el foco** con las flechas arriba y abajo entre filas hermanas;
+/// * **se anuncia al recibir el foco**, que es lo que hace que moverse no sea silencioso.
+///
+/// Los botones de dentro se alcanzan con Tab, que es el reparto que se pidió: flechas entre
+/// filas, Tab dentro de la fila.
+///
+/// Las flechas se interceptan con `on_preview_key_down` y se devuelve `true` cuando se manejan:
+/// `RoutedCallback` es `Fn(T) -> bool`, y ese `bool` es justo «ya lo hice».
+/// Lo que el ayudante necesita de un contexto: pedir mensajes. Lo cumplen `ViewContext` —el que
+/// hay dentro de `view`— y `ComponentContext` —el que hay en `update`—, y así el ayudante sirve
+/// en los dos sitios sin duplicarse.
+trait ContextoDeMensajes {
+    fn mensaje(&self, mensaje: Message) -> Callback<()>;
+}
+
+impl ContextoDeMensajes for ComponentContext<'_, AjustesWindow> {
+    fn mensaje(&self, mensaje: Message) -> Callback<()> {
+        self.message(mensaje)
+    }
+}
+
+impl ContextoDeMensajes for ViewContext<AjustesWindow> {
+    fn mensaje(&self, mensaje: Message) -> Callback<()> {
+        self.message(mensaje)
+    }
+}
+
+fn fila_navegable(
+    contenido: View,
+    nombre: String,
+    contexto: &impl ContextoDeMensajes,
+    lista: Lista,
+    posicion: usize,
+    referencia: &ElementRef<Border>,
+) -> Border {
+    let mut fila = Border::new()
+        .is_tab_stop(true)
+        .element_ref(referencia)
+        .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
+        .automation_name(nombre.clone())
+        .content(contenido)
+        // Al recibir el foco se pide el anuncio: el foco se mueve solo, y el lector no dice
+        // nada de una fila a la que no ha llegado «él».
+        .on_got_focus({
+            let anuncio = contexto.mensaje(Message::FilaEnfocada(lista, posicion));
+            move |_| anuncio.call(())
+        });
+    let arriba = contexto.mensaje(Message::MoverFoco(lista, posicion, -1));
+    let abajo = contexto.mensaje(Message::MoverFoco(lista, posicion, 1));
+    let inicio = contexto.mensaje(Message::MoverFoco(lista, posicion, isize::MIN));
+    let fin = contexto.mensaje(Message::MoverFoco(lista, posicion, isize::MAX));
+    fila = fila.on_preview_key_down(RoutedCallback::new(move |evento: KeyEventInfo| {
+        let destino = match evento.key {
+            VirtualKey::UP => &arriba,
+            VirtualKey::DOWN => &abajo,
+            VirtualKey::HOME => &inicio,
+            VirtualKey::END => &fin,
+            _ => return false,
+        };
+        destino.call(());
+        true
+    }));
+    fila
+}
 fn texto_que_se_oye(texto: impl Into<String>) -> TextBox {
     let texto = texto.into();
     TextBox::new()
@@ -97,6 +168,15 @@ enum Message {
     Guardar,
     /// Ir a una sección concreta de la página, por su número. Llega de Ctrl+1/2/3.
     IrASeccion(usize),
+    /// Mover el foco a otra fila: la lista, desde qué posición y cuántas filas saltar.
+    ///
+    /// El salto es un `isize` y no «arriba/abajo» porque también sirve para Inicio y Fin, que
+    /// van a los extremos con `isize::MIN` y `isize::MAX`.
+    MoverFoco(Lista, usize, isize),
+    /// El foco entró en una fila de una lista. Lleva qué lista y en qué posición, para poder
+    /// anunciarla: sin el anuncio, moverse con las flechas es silencioso y el usuario ciego no
+    /// sabe que se ha movido.
+    FilaEnfocada(Lista, usize),
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
@@ -133,6 +213,15 @@ enum Message {
     AvisoModelo(String, Aviso),
     /// Un latido del temporizador: toca leer el porcentaje y, si sigue, volver a latir.
     Latido,
+}
+
+/// Las dos listas de filas navegables de la página del servicio.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Lista {
+    /// Los proveedores configurados.
+    Proveedores,
+    /// Los escalones de una cadena.
+    Cadena,
 }
 
 /// El resultado de probar una conexión, sin texto: lo que cruzó desde el hilo.
@@ -257,6 +346,9 @@ struct AjustesWindow {
     /// donde estaba, que es peor que no hacer nada: el lector diría «sección 2» y el cursor
     /// seguiría en la 1.
     refs_secciones: [ElementRef<TextBox>; 3],
+    /// Una referencia por fila navegable, para poder moverle el foco desde el manejador de las
+    /// flechas. Se rehacen en cada repintado porque las filas se reconstruyen enteras.
+    refs_filas: std::cell::RefCell<Vec<ElementRef<Border>>>,
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -327,6 +419,7 @@ impl Component for AjustesWindow {
             progreso: Arc::new(AtomicU32::new(0)),
             total_descarga: None,
             refs_secciones: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
+            refs_filas: std::cell::RefCell::new(Vec::new()),
         }
     }
 
@@ -348,6 +441,75 @@ impl Component for AjustesWindow {
                         "{ $section }",
                         titulo,
                     );
+                }
+            }
+            Message::MoverFoco(_lista, posicion, salto) => {
+                // El destino se calcula aquí y no en el cierre de la flecha porque el número de
+                // filas cambia con cada repintado: un destino fijo se quedaría obsoleto en cuanto
+                // se diera de alta o se quitara un proveedor.
+                let filas = self.refs_filas.borrow();
+                let cuantas = filas.len();
+                if cuantas == 0 {
+                    return;
+                }
+                let destino = if salto == isize::MIN {
+                    0
+                } else if salto == isize::MAX {
+                    cuantas - 1
+                } else {
+                    let actual = posicion as isize;
+                    (actual + salto).clamp(0, cuantas as isize - 1) as usize
+                };
+                // Se pide el foco; el anuncio llega solo, porque la fila lo pide al recibirlo.
+                if let Some(referencia) = filas.get(destino) {
+                    let _ = referencia.request_focus();
+                }
+            }
+            Message::FilaEnfocada(lista, posicion) => {
+                // Se anuncia **la fila que acaba de recibir el foco**, con su nombre y su
+                // posición. Es lo que hace que moverse con las flechas no sea silencioso: el
+                // foco se mueve solo, y un lector no lo anuncia por su cuenta al moverse sin
+                // cambiar de control de otra forma.
+                let textos = i18n::textos(self.ajustes.idioma());
+                let vista = vista::componer(&self.ajustes);
+                let (nombre, cuantos) = match lista {
+                    Lista::Proveedores => (
+                        vista
+                            .proveedores
+                            .get(posicion)
+                            .map(|fila| fila.nombre.clone())
+                            .unwrap_or_default(),
+                        vista.proveedores.len(),
+                    ),
+                    Lista::Cadena => {
+                        // Los escalones de todas las cadenas, en el orden en que se pintan: la
+                        // posición que llega es la de esa lista completa.
+                        let escalones: Vec<&String> = vista
+                            .cadenas
+                            .iter()
+                            .flat_map(|seccion| seccion.escalones.iter())
+                            .collect();
+                        (
+                            escalones
+                                .get(posicion)
+                                .map(|nombre| (*nombre).clone())
+                                .unwrap_or_default(),
+                            escalones.len(),
+                        )
+                    }
+                };
+                if cuantos > 0 {
+                    // Forma de rótulo: el recuento no arrastra concordancia en ningún idioma.
+                    // «{ $name } ({ $position } de { $total })» se sustituye en un solo paso por
+                    // el nombre y los dos números, sin componer frases a trozos.
+                    let mut anuncio = textos_con(
+                        &textos.text("settings-row-position"),
+                        "{ $position }",
+                        &(posicion + 1).to_string(),
+                    );
+                    anuncio = textos_con(&anuncio, "{ $total }", &cuantos.to_string());
+                    anuncio = textos_con(&anuncio, "{ $name }", &nombre);
+                    self.mensaje = anuncio;
                 }
             }
             Message::EditId(texto) => self.formulario.id = texto.to_string(),
@@ -617,6 +779,11 @@ impl Component for AjustesWindow {
         // solo lo último.
         let mut piezas: Vec<View> = Vec::new();
 
+        // Las referencias de fila se rehacen enteras en cada repintado: las filas se
+        // reconstruyen y una referencia vieja apuntaría a un control que ya no está. Sin esto,
+        // las flechas llevarían el foco a una fila que ya no existe, o a la equivocada.
+        self.refs_filas.borrow_mut().clear();
+
         // El idioma, con el nombre accesible que ya usa la ventana de subtítulos: dice qué
         // es el control y cuál está puesto. El título de la ventana no serviría para eso.
         let idioma_actual = self.ajustes.idioma().native_name().to_string();
@@ -831,9 +998,10 @@ impl Component for AjustesWindow {
                 // Sin motivo no se puede decir más, y decir menos sería mentir.
                 (None, false) => no_disponible(&textos, &e.listo),
             };
-            piezas.push(
-                texto_que_se_oye(format!("{} — {} — {estado}", fila.nombre, fila.donde)).into(),
-            );
+            // El texto de la fila no se empuja suelto: va **dentro** del borde navegable, junto
+            // con sus botones, para que la fila sea una unidad y no dos controles sueltos.
+            let texto_fila: View =
+                texto_que_se_oye(format!("{} — {} — {estado}", fila.nombre, fila.donde)).into();
             // Si esta fila está esperando confirmación, en su lugar van dos botones.
             //
             // La confirmación es **inline y no un diálogo** porque el toolkit de esta revisión
@@ -845,68 +1013,88 @@ impl Component for AjustesWindow {
             // botón, así que «No» va al final. Está explicado donde se añaden, con lo que se
             // midió.
             let esperando = self.confirmando_borrado.as_deref() == Some(fila.id.as_str());
-            if esperando {
-                piezas.push(
-                    StackPanel::new()
-                        .orientation(Orientation::Horizontal)
-                        .spacing(8.0)
-                        .children((
-                            // **«Sí» se añade primero y «No» después, y es a propósito.**
-                            //
-                            // Medido con NVDA: en esta revisión del toolkit el foco cae en el
-                            // **último** botón añadido, no en el primero. Con «No» añadido
-                            // primero —que era lo natural de leer— el foco quedaba en «Sí,
-                            // eliminar», y un Enter por inercia borraba. Poner «No» al final
-                            // es lo único que garantiza que el foco caiga en el seguro.
-                            //
-                            // El precio: visualmente «Sí» queda a la izquierda. Se acepta y
-                            // se documenta, porque el toolkit no ofrece `TabIndex` ni
-                            // `IsDefault` —solo `IsTabStop`, que es un booleano— y no hay
-                            // forma de separar el orden visual del de tabulación.
-                            Button::new()
-                                .automation_name(format!(
-                                    "confirmar eliminación del proveedor {}",
-                                    fila.nombre
-                                ))
-                                .content(e.borrar_si.clone())
-                                .on_click(context.message(Message::RespuestaDeBorrado(true))),
-                            Button::new()
-                                .automation_name(format!(
-                                    "cancelar eliminación del proveedor {}",
-                                    fila.nombre
-                                ))
-                                .content(e.borrar_no.clone())
-                                .on_click(context.message(Message::RespuestaDeBorrado(false))),
-                        ))
-                        .into(),
-                );
+            let botones: View = if esperando {
+                StackPanel::new()
+                    .orientation(Orientation::Horizontal)
+                    .spacing(8.0)
+                    .children((
+                        // **«Sí» se añade primero y «No» después, y es a propósito.**
+                        //
+                        // Medido con NVDA: en esta revisión del toolkit el foco cae en el
+                        // **último** botón añadido, no en el primero. Con «No» añadido
+                        // primero —que era lo natural de leer— el foco quedaba en «Sí,
+                        // eliminar», y un Enter por inercia borraba. Poner «No» al final
+                        // es lo único que garantiza que el foco caiga en el seguro.
+                        //
+                        // El precio: visualmente «Sí» queda a la izquierda. Se acepta y
+                        // se documenta, porque el toolkit no ofrece `TabIndex` ni
+                        // `IsDefault` —solo `IsTabStop`, que es un booleano— y no hay
+                        // forma de separar el orden visual del de tabulación.
+                        Button::new()
+                            .automation_name(format!(
+                                "confirmar eliminación del proveedor {}",
+                                fila.nombre
+                            ))
+                            .content(e.borrar_si.clone())
+                            .on_click(context.message(Message::RespuestaDeBorrado(true))),
+                        Button::new()
+                            .automation_name(format!(
+                                "cancelar eliminación del proveedor {}",
+                                fila.nombre
+                            ))
+                            .content(e.borrar_no.clone())
+                            .on_click(context.message(Message::RespuestaDeBorrado(false))),
+                    ))
+                    .into()
             } else {
-                piezas.push(
-                    StackPanel::new()
-                        .orientation(Orientation::Horizontal)
-                        .spacing(8.0)
-                        .children((
-                            Button::new()
-                                .automation_name(format!(
-                                    "editar el proveedor {} ({posicion})",
-                                    fila.nombre
-                                ))
-                                .content(e.editar.clone())
-                                .on_click(context.message(Message::Editar(fila.id.clone()))),
-                            Button::new()
-                                .automation_name(format!(
-                                    "quitar el proveedor {} ({posicion})",
-                                    fila.nombre
-                                ))
-                                .content(e.quitar.clone())
-                                .on_click(context.message(Message::PedirQuitar(
-                                    fila.id.clone(),
-                                    fila.nombre.clone(),
-                                ))),
-                        ))
-                        .into(),
-                );
+                StackPanel::new()
+                    .orientation(Orientation::Horizontal)
+                    .spacing(8.0)
+                    .children((
+                        Button::new()
+                            .automation_name(format!(
+                                "editar el proveedor {} ({posicion})",
+                                fila.nombre
+                            ))
+                            .content(e.editar.clone())
+                            .on_click(context.message(Message::Editar(fila.id.clone()))),
+                        Button::new()
+                            .automation_name(format!(
+                                "quitar el proveedor {} ({posicion})",
+                                fila.nombre
+                            ))
+                            .content(e.quitar.clone())
+                            .on_click(context.message(Message::PedirQuitar(
+                                fila.id.clone(),
+                                fila.nombre.clone(),
+                            ))),
+                    ))
+                    .into()
+            };
+
+            // La fila entera, navegable: el foco entra en ella con las flechas y sus botones se
+            // alcanzan con Tab.
+            // La referencia de cada fila se crea **una vez** y se guarda por índice; el ayudante
+            // la recibe prestada. `ElementRef` no se clona, así que no puede viajar por valor.
+            let mut refs = self.refs_filas.borrow_mut();
+            while refs.len() <= indice {
+                refs.push(ElementRef::new());
             }
+            let referencia = &refs[indice];
+            piezas.push(
+                fila_navegable(
+                    StackPanel::new()
+                        .spacing(4.0)
+                        .children([texto_fila, botones])
+                        .into(),
+                    format!("{} ({}/{total_proveedores})", fila.nombre, indice + 1),
+                    context,
+                    Lista::Proveedores,
+                    indice,
+                    referencia,
+                )
+                .into(),
+            );
         }
 
         // ── Sección 3: las cadenas por capacidad ────────────────────────────
@@ -918,6 +1106,9 @@ impl Component for AjustesWindow {
                 .element_ref(&self.refs_secciones[2])
                 .into(),
         );
+        // Las filas de todas las cadenas comparten el vector de referencias, así que el índice
+        // tiene que ser corrido y no reiniciarse en cada sección.
+        let mut total_filas_cadena = 0usize;
         for seccion in &vista.cadenas {
             piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
             if !seccion.enrutable {
@@ -925,42 +1116,64 @@ impl Component for AjustesWindow {
             }
             for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
                 let capacidad = seccion.capacidad.clone();
-                piezas.push(texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into());
+                let texto_escalon: View =
+                    texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into();
+                let botones_escalon: View = StackPanel::new()
+                    .orientation(Orientation::Horizontal)
+                    .spacing(8.0)
+                    .children((
+                        Button::new()
+                            .automation_name(format!("subir {proveedor} en {capacidad}"))
+                            .content(e.subir.clone())
+                            .on_click(context.message(Message::Escalon(Accion::SubirEscalon {
+                                capacidad: capacidad.clone(),
+                                posicion,
+                            }))),
+                        Button::new()
+                            .automation_name(format!("bajar {proveedor} en {capacidad}"))
+                            .content(e.bajar.clone())
+                            .on_click(context.message(Message::Escalon(Accion::BajarEscalon {
+                                capacidad: capacidad.clone(),
+                                posicion,
+                            }))),
+                        Button::new()
+                            .automation_name(format!("quitar {proveedor} de {capacidad}"))
+                            .content("Quitar")
+                            .on_click(context.message(Message::Escalon(Accion::QuitarEscalon {
+                                capacidad: capacidad.clone(),
+                                posicion,
+                            }))),
+                    ))
+                    .into();
+
+                // La fila del escalón, navegable igual que las de proveedores. La posición que
+                // se anuncia es la de la fila **dentro de su cadena**, y el nombre lleva la
+                // capacidad para que no se diga «Groq (1/2)» sin decir de qué cadena.
+                let mut refs = self.refs_filas.borrow_mut();
+                let indice_fila = total_filas_cadena;
+                while refs.len() <= indice_fila {
+                    refs.push(ElementRef::new());
+                }
+                let referencia = &refs[indice_fila];
                 piezas.push(
-                    StackPanel::new()
-                        .orientation(Orientation::Horizontal)
-                        .spacing(8.0)
-                        .children((
-                            Button::new()
-                                .automation_name(format!("subir {proveedor} en {capacidad}"))
-                                .content(e.subir.clone())
-                                .on_click(context.message(Message::Escalon(
-                                    Accion::SubirEscalon {
-                                        capacidad: capacidad.clone(),
-                                        posicion,
-                                    },
-                                ))),
-                            Button::new()
-                                .automation_name(format!("bajar {proveedor} en {capacidad}"))
-                                .content(e.bajar.clone())
-                                .on_click(context.message(Message::Escalon(
-                                    Accion::BajarEscalon {
-                                        capacidad: capacidad.clone(),
-                                        posicion,
-                                    },
-                                ))),
-                            Button::new()
-                                .automation_name(format!("quitar {proveedor} de {capacidad}"))
-                                .content("Quitar")
-                                .on_click(context.message(Message::Escalon(
-                                    Accion::QuitarEscalon {
-                                        capacidad: capacidad.clone(),
-                                        posicion,
-                                    },
-                                ))),
-                        ))
-                        .into(),
+                    fila_navegable(
+                        StackPanel::new()
+                            .spacing(4.0)
+                            .children([texto_escalon, botones_escalon])
+                            .into(),
+                        format!(
+                            "{proveedor} en {capacidad} ({}/{})",
+                            posicion + 1,
+                            seccion.escalones.len()
+                        ),
+                        context,
+                        Lista::Cadena,
+                        indice_fila,
+                        referencia,
+                    )
+                    .into(),
                 );
+                total_filas_cadena += 1;
             }
 
             // Añadir un escalón.

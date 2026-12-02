@@ -172,6 +172,44 @@ con la opción 2: se pierde solo el contenedor.
 Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
 expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
 lector, igual que con NVDA en la ventana de Windows.
+## Las flechas entre filas, y el tabulador a los botones
+
+**2 de diciembre de 2026.**
+
+Cada fila de las dos listas —proveedores y escalones de cadena— es ahora **un `Border` enfocable**
+que contiene su texto y sus botones. Con eso:
+
+* el foco entra en la fila con las **flechas arriba y abajo**, y en los botones de dentro con **Tab**;
+* `Inicio` y `Fin` van a la primera y a la última fila;
+* al recibir el foco, **la fila se anuncia** con su nombre y su posición: «Groq (1 de 3)».
+
+Lo último es lo que hace que moverse no sea silencioso. El foco se mueve solo al pulsar una flecha, y
+un lector de pantalla no dice nada de una fila a la que no ha llegado «él».
+
+### Qué se comprobó antes de escribirlo
+
+Esta revisión de Reactor **no tiene** `tab_navigation`, así que el `TabNavigation=Once` que se había
+pensado **no se puede usar**, y `IsTabStop` solo está declarado para `Border`. Pero `Border` sí expone
+lo que hacía falta:
+
+* `is_tab_stop(bool)` — para entrar en el orden de tabulación;
+* `on_preview_key_down` y `on_key_up`, con `KeyEventInfo { key, modifiers }`;
+* `on_got_focus`, que es de donde sale el anuncio;
+* y `VirtualKey::UP/DOWN/HOME/END`, que son constantes con nombre.
+
+`RoutedCallback` es `Fn(T) -> bool`, y ese `bool` es «ya lo manejé»: por eso las flechas se
+interceptan y no llegan además al contenedor.
+
+### Un error que se repitió, y cómo se cazó
+
+Al buscar la API de teclado se concluyó que **no existía**. La búsqueda devolvió 83 coincidencias y se
+leyeron **las quince primeras**, que eran todas de `AcceleratorKey`. La conclusión era falsa: `Border`
+tiene los tres métodos.
+
+Es el mismo error que con el `TextBox` y el borde —mirar poco y dar por hecho lo que no se vio—, y es
+la tercera vez en esta fase. La defensa que funcionó fue **listar la superficie entera de un tipo**
+(`windows_reactor::Border::`, 69 métodos) en vez de buscar por nombre y leer el principio.
+
 ## El orden de las secciones y los atajos para saltar
 
 **2 de diciembre de 2026.**

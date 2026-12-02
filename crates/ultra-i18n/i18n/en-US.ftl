@@ -173,6 +173,10 @@ settings-section-chains = 3. Provider chains
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3. Lleva el título dentro porque el
 # número ya va en el título, y repetirlo aquí lo diría dos veces.
 settings-section-announce = Section: { $section }
+# Lo que se anuncia al entrar en una fila con las flechas. Forma de rótulo y no frase compuesta:
+# el nombre va entre paréntesis con su posición, y así no hay concordancia que ajustar en ningún
+# idioma. Tres huecos, uno por valor.
+settings-row-position = { $name } ({ $position } of { $total })
 settings-providers = Providers
 settings-provider = Provider
 settings-identifier = Identifier
