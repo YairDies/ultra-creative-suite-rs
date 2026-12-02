@@ -95,6 +95,8 @@ enum Message {
     Alta,
     /// Guardar la configuración.
     Guardar,
+    /// Ir a una sección concreta de la página, por su número. Llega de Ctrl+1/2/3.
+    IrASeccion(usize),
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
@@ -250,6 +252,11 @@ struct AjustesWindow {
     progreso: Arc<AtomicU32>,
     /// El total de la descarga en curso, si el servidor lo dijo.
     total_descarga: Option<u64>,
+    /// Referencias a los tres rótulos de sección, para poder **llevar el foco** a uno cuando el
+    /// usuario salta con Ctrl+1/2/3. Sin esto se anunciaría la sección y el foco se quedaría
+    /// donde estaba, que es peor que no hacer nada: el lector diría «sección 2» y el cursor
+    /// seguiría en la 1.
+    refs_secciones: [ElementRef<TextBox>; 3],
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -319,11 +326,30 @@ impl Component for AjustesWindow {
             aviso_modelo: Aviso::Terminado,
             progreso: Arc::new(AtomicU32::new(0)),
             total_descarga: None,
+            refs_secciones: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
         }
     }
 
     fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
+            Message::IrASeccion(numero) => {
+                // Se lleva el foco **al rótulo de la sección**, y solo si se pudo mover se
+                // anuncia: decir «sección 2» con el foco todavía en la 1 sería mentir, y el
+                // usuario siguiente que pulse Tab seguiría donde estaba.
+                if let Some(referencia) = self.refs_secciones.get(numero)
+                    && referencia.request_focus()
+                {
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    let titulo = [&e.seccion_alta, &e.seccion_proveedores, &e.seccion_cadenas]
+                        .get(numero)
+                        .map_or("", |cadena| cadena.as_str());
+                    self.mensaje = textos_con(
+                        &i18n::textos(self.ajustes.idioma()).text("settings-section-announce"),
+                        "{ $section }",
+                        titulo,
+                    );
+                }
+            }
             Message::EditId(texto) => self.formulario.id = texto.to_string(),
             Message::EditNombre(texto) => self.formulario.nombre = texto.to_string(),
             Message::EditUrl(texto) => self.formulario.url = texto.to_string(),
@@ -608,171 +634,12 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
-        // Los proveedores, con el estado en palabras.
-        piezas.push(texto_que_se_oye(e.proveedores.clone()).into());
-        let total_proveedores = vista.proveedores.len();
-        for (indice, fila) in vista.proveedores.iter().enumerate() {
-            // La posición va **dentro del nombre accesible** porque el toolkit no expone las
-            // propiedades de conjunto: sin ella, el lector dice «Editar» varias veces sin
-            // decir de cuál, y no hay forma de saber cuántos proveedores hay.
-            let posicion = format!("{}/{total_proveedores}", indice + 1);
-            let estado = match (&fila.detalle, fila.listo) {
-                (_, true) => e.listo.clone(),
-                (Some(detalle), false) => no_disponible(&textos, detalle),
-                // Sin motivo no se puede decir más, y decir menos sería mentir.
-                (None, false) => no_disponible(&textos, &e.listo),
-            };
-            piezas.push(
-                texto_que_se_oye(format!("{} — {} — {estado}", fila.nombre, fila.donde)).into(),
-            );
-            // Si esta fila está esperando confirmación, en su lugar van dos botones.
-            //
-            // La confirmación es **inline y no un diálogo** porque el toolkit de esta revisión
-            // no deja montar `ContentDialog` —no se convierte en `View` y `window_frame` no
-            // tiene ranura para capas—. Un botón que no hace nada es peor que uno que
-            // pregunta, así que se pregunta aquí mismo.
-            //
-            // **El orden de añadido importa y no es el que parece**: el foco cae en el último
-            // botón, así que «No» va al final. Está explicado donde se añaden, con lo que se
-            // midió.
-            let esperando = self.confirmando_borrado.as_deref() == Some(fila.id.as_str());
-            if esperando {
-                piezas.push(
-                    StackPanel::new()
-                        .orientation(Orientation::Horizontal)
-                        .spacing(8.0)
-                        .children((
-                            // **«Sí» se añade primero y «No» después, y es a propósito.**
-                            //
-                            // Medido con NVDA: en esta revisión del toolkit el foco cae en el
-                            // **último** botón añadido, no en el primero. Con «No» añadido
-                            // primero —que era lo natural de leer— el foco quedaba en «Sí,
-                            // eliminar», y un Enter por inercia borraba. Poner «No» al final
-                            // es lo único que garantiza que el foco caiga en el seguro.
-                            //
-                            // El precio: visualmente «Sí» queda a la izquierda. Se acepta y
-                            // se documenta, porque el toolkit no ofrece `TabIndex` ni
-                            // `IsDefault` —solo `IsTabStop`, que es un booleano— y no hay
-                            // forma de separar el orden visual del de tabulación.
-                            Button::new()
-                                .automation_name(format!(
-                                    "confirmar eliminación del proveedor {}",
-                                    fila.nombre
-                                ))
-                                .content(e.borrar_si.clone())
-                                .on_click(context.message(Message::RespuestaDeBorrado(true))),
-                            Button::new()
-                                .automation_name(format!(
-                                    "cancelar eliminación del proveedor {}",
-                                    fila.nombre
-                                ))
-                                .content(e.borrar_no.clone())
-                                .on_click(context.message(Message::RespuestaDeBorrado(false))),
-                        ))
-                        .into(),
-                );
-            } else {
-                piezas.push(
-                    StackPanel::new()
-                        .orientation(Orientation::Horizontal)
-                        .spacing(8.0)
-                        .children((
-                            Button::new()
-                                .automation_name(format!(
-                                    "editar el proveedor {} ({posicion})",
-                                    fila.nombre
-                                ))
-                                .content(e.editar.clone())
-                                .on_click(context.message(Message::Editar(fila.id.clone()))),
-                            Button::new()
-                                .automation_name(format!(
-                                    "quitar el proveedor {} ({posicion})",
-                                    fila.nombre
-                                ))
-                                .content(e.quitar.clone())
-                                .on_click(context.message(Message::PedirQuitar(
-                                    fila.id.clone(),
-                                    fila.nombre.clone(),
-                                ))),
-                        ))
-                        .into(),
-                );
-            }
-        }
-
-        // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
-        // que falta, en vez de solo lo que hay.
-        for seccion in &vista.cadenas {
-            piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
-            if !seccion.enrutable {
-                piezas.push(texto_que_se_oye(e.sin_cadena.clone()).into());
-            }
-            for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
-                let capacidad = seccion.capacidad.clone();
-                piezas.push(texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into());
-                piezas.push(
-                    StackPanel::new()
-                        .orientation(Orientation::Horizontal)
-                        .spacing(8.0)
-                        .children((
-                            Button::new()
-                                .automation_name(format!("subir {proveedor} en {capacidad}"))
-                                .content(e.subir.clone())
-                                .on_click(context.message(Message::Escalon(
-                                    Accion::SubirEscalon {
-                                        capacidad: capacidad.clone(),
-                                        posicion,
-                                    },
-                                ))),
-                            Button::new()
-                                .automation_name(format!("bajar {proveedor} en {capacidad}"))
-                                .content(e.bajar.clone())
-                                .on_click(context.message(Message::Escalon(
-                                    Accion::BajarEscalon {
-                                        capacidad: capacidad.clone(),
-                                        posicion,
-                                    },
-                                ))),
-                            Button::new()
-                                .automation_name(format!("quitar {proveedor} de {capacidad}"))
-                                .content("Quitar")
-                                .on_click(context.message(Message::Escalon(
-                                    Accion::QuitarEscalon {
-                                        capacidad: capacidad.clone(),
-                                        posicion,
-                                    },
-                                ))),
-                        ))
-                        .into(),
-                );
-            }
-
-            // Añadir un escalón.
-            let ids: Vec<String> = self
-                .ajustes
-                .config()
-                .providers
-                .keys()
-                .map(ToString::to_string)
-                .collect();
-            if let Some(primero) = ids.first().cloned() {
-                let capacidad = seccion.capacidad.clone();
-                piezas.push(
-                    Button::new()
-                        .automation_name(format!(
-                            "añadir el proveedor {primero} a la cadena de {capacidad}"
-                        ))
-                        .content(e.anadir_a_cadena.clone())
-                        .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
-                            capacidad: capacidad.clone(),
-                            proveedor: primero,
-                        })))
-                        .into(),
-                );
-            }
-        }
-
-        // El formulario de alta y edición.
+        // ── Sección 1: el formulario de alta ────────────────────────────────
+        piezas.push(
+            texto_que_se_oye(e.seccion_alta.clone())
+                .element_ref(&self.refs_secciones[0])
+                .into(),
+        );
         let mut capacidades = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0);
@@ -943,6 +810,184 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
+        // ── Sección 2: los proveedores configurados ─────────────────────────
+        //
+        // El rótulo es el numerado, no el suelto: el número es lo que permite decir «sección 2
+        // de 3» al ciclar, y sin él el lector anuncia tres títulos sin jerarquía.
+        piezas.push(
+            texto_que_se_oye(e.seccion_proveedores.clone())
+                .element_ref(&self.refs_secciones[1])
+                .into(),
+        );
+        let total_proveedores = vista.proveedores.len();
+        for (indice, fila) in vista.proveedores.iter().enumerate() {
+            // La posición va **dentro del nombre accesible** porque el toolkit no expone las
+            // propiedades de conjunto: sin ella, el lector dice «Editar» varias veces sin
+            // decir de cuál, y no hay forma de saber cuántos proveedores hay.
+            let posicion = format!("{}/{total_proveedores}", indice + 1);
+            let estado = match (&fila.detalle, fila.listo) {
+                (_, true) => e.listo.clone(),
+                (Some(detalle), false) => no_disponible(&textos, detalle),
+                // Sin motivo no se puede decir más, y decir menos sería mentir.
+                (None, false) => no_disponible(&textos, &e.listo),
+            };
+            piezas.push(
+                texto_que_se_oye(format!("{} — {} — {estado}", fila.nombre, fila.donde)).into(),
+            );
+            // Si esta fila está esperando confirmación, en su lugar van dos botones.
+            //
+            // La confirmación es **inline y no un diálogo** porque el toolkit de esta revisión
+            // no deja montar `ContentDialog` —no se convierte en `View` y `window_frame` no
+            // tiene ranura para capas—. Un botón que no hace nada es peor que uno que
+            // pregunta, así que se pregunta aquí mismo.
+            //
+            // **El orden de añadido importa y no es el que parece**: el foco cae en el último
+            // botón, así que «No» va al final. Está explicado donde se añaden, con lo que se
+            // midió.
+            let esperando = self.confirmando_borrado.as_deref() == Some(fila.id.as_str());
+            if esperando {
+                piezas.push(
+                    StackPanel::new()
+                        .orientation(Orientation::Horizontal)
+                        .spacing(8.0)
+                        .children((
+                            // **«Sí» se añade primero y «No» después, y es a propósito.**
+                            //
+                            // Medido con NVDA: en esta revisión del toolkit el foco cae en el
+                            // **último** botón añadido, no en el primero. Con «No» añadido
+                            // primero —que era lo natural de leer— el foco quedaba en «Sí,
+                            // eliminar», y un Enter por inercia borraba. Poner «No» al final
+                            // es lo único que garantiza que el foco caiga en el seguro.
+                            //
+                            // El precio: visualmente «Sí» queda a la izquierda. Se acepta y
+                            // se documenta, porque el toolkit no ofrece `TabIndex` ni
+                            // `IsDefault` —solo `IsTabStop`, que es un booleano— y no hay
+                            // forma de separar el orden visual del de tabulación.
+                            Button::new()
+                                .automation_name(format!(
+                                    "confirmar eliminación del proveedor {}",
+                                    fila.nombre
+                                ))
+                                .content(e.borrar_si.clone())
+                                .on_click(context.message(Message::RespuestaDeBorrado(true))),
+                            Button::new()
+                                .automation_name(format!(
+                                    "cancelar eliminación del proveedor {}",
+                                    fila.nombre
+                                ))
+                                .content(e.borrar_no.clone())
+                                .on_click(context.message(Message::RespuestaDeBorrado(false))),
+                        ))
+                        .into(),
+                );
+            } else {
+                piezas.push(
+                    StackPanel::new()
+                        .orientation(Orientation::Horizontal)
+                        .spacing(8.0)
+                        .children((
+                            Button::new()
+                                .automation_name(format!(
+                                    "editar el proveedor {} ({posicion})",
+                                    fila.nombre
+                                ))
+                                .content(e.editar.clone())
+                                .on_click(context.message(Message::Editar(fila.id.clone()))),
+                            Button::new()
+                                .automation_name(format!(
+                                    "quitar el proveedor {} ({posicion})",
+                                    fila.nombre
+                                ))
+                                .content(e.quitar.clone())
+                                .on_click(context.message(Message::PedirQuitar(
+                                    fila.id.clone(),
+                                    fila.nombre.clone(),
+                                ))),
+                        ))
+                        .into(),
+                );
+            }
+        }
+
+        // ── Sección 3: las cadenas por capacidad ────────────────────────────
+        //
+        // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
+        // que falta, en vez de solo lo que hay.
+        piezas.push(
+            texto_que_se_oye(e.seccion_cadenas.clone())
+                .element_ref(&self.refs_secciones[2])
+                .into(),
+        );
+        for seccion in &vista.cadenas {
+            piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
+            if !seccion.enrutable {
+                piezas.push(texto_que_se_oye(e.sin_cadena.clone()).into());
+            }
+            for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
+                let capacidad = seccion.capacidad.clone();
+                piezas.push(texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into());
+                piezas.push(
+                    StackPanel::new()
+                        .orientation(Orientation::Horizontal)
+                        .spacing(8.0)
+                        .children((
+                            Button::new()
+                                .automation_name(format!("subir {proveedor} en {capacidad}"))
+                                .content(e.subir.clone())
+                                .on_click(context.message(Message::Escalon(
+                                    Accion::SubirEscalon {
+                                        capacidad: capacidad.clone(),
+                                        posicion,
+                                    },
+                                ))),
+                            Button::new()
+                                .automation_name(format!("bajar {proveedor} en {capacidad}"))
+                                .content(e.bajar.clone())
+                                .on_click(context.message(Message::Escalon(
+                                    Accion::BajarEscalon {
+                                        capacidad: capacidad.clone(),
+                                        posicion,
+                                    },
+                                ))),
+                            Button::new()
+                                .automation_name(format!("quitar {proveedor} de {capacidad}"))
+                                .content("Quitar")
+                                .on_click(context.message(Message::Escalon(
+                                    Accion::QuitarEscalon {
+                                        capacidad: capacidad.clone(),
+                                        posicion,
+                                    },
+                                ))),
+                        ))
+                        .into(),
+                );
+            }
+
+            // Añadir un escalón.
+            let ids: Vec<String> = self
+                .ajustes
+                .config()
+                .providers
+                .keys()
+                .map(ToString::to_string)
+                .collect();
+            if let Some(primero) = ids.first().cloned() {
+                let capacidad = seccion.capacidad.clone();
+                piezas.push(
+                    Button::new()
+                        .automation_name(format!(
+                            "añadir el proveedor {primero} a la cadena de {capacidad}"
+                        ))
+                        .content(e.anadir_a_cadena.clone())
+                        .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
+                            capacidad: capacidad.clone(),
+                            proveedor: primero,
+                        })))
+                        .into(),
+                );
+            }
+        }
+
         // Aquí se acaba lo que configura el **servicio** y empieza otra cosa: instalar las
         // herramientas. Son dos secciones distintas del sidebar, así que se recogen aparte.
         let piezas_servicio = piezas;
@@ -1087,10 +1132,45 @@ impl Component for AjustesWindow {
         //
         // Cada ítem lleva su nombre accesible y una `etiqueta` con el identificador de la
         // página; al cambiar la selección, el evento trae esa etiqueta y se elige el panel.
-        let panel_servicio = StackPanel::new()
+        // ── Los atajos de sección ───────────────────────────────────────────
+        //
+        // Ctrl+1, Ctrl+2 y Ctrl+3 llevan a cada una de las tres secciones del servicio. No es F6,
+        // y no por gusto: `AcceleratorKey` en esta revisión de Reactor tiene 24 teclas —flechas,
+        // espacio, N, P, R, teclado numérico y Enter— y **ninguna tecla de función**, y
+        // `AcceleratorModifiers` solo conoce `None` y `Control`. F6 se podrá añadir encima
+        // cuando el toolkit lo exponga; hasta entonces, ir directo es además menos pulsaciones
+        // que ciclar.
+        //
+        // Los dígitos son los del teclado numérico porque es lo único que la enumeración ofrece;
+        // con `Control` delante, un lector los anuncia igual.
+        //
+        // El anfitrión tiene que ser un `Grid`: `key_accelerators` solo existe en `Grid` y en
+        // `Button`, no en `StackPanel`.
+        let atajos = KeyAccelerators::new([
+            KeyAccelerator::new(
+                AcceleratorKey::NumberPad1,
+                AcceleratorModifiers::Control,
+                context.message(Message::IrASeccion(0)),
+            ),
+            KeyAccelerator::new(
+                AcceleratorKey::NumberPad2,
+                AcceleratorModifiers::Control,
+                context.message(Message::IrASeccion(1)),
+            ),
+            KeyAccelerator::new(
+                AcceleratorKey::NumberPad3,
+                AcceleratorModifiers::Control,
+                context.message(Message::IrASeccion(2)),
+            ),
+        ]);
+        let interior_servicio: View = StackPanel::new()
             .spacing(12.0)
             .automation_name(textos.text("settings-providers"))
-            .children(piezas_servicio);
+            .children(piezas_servicio)
+            .into();
+        let panel_servicio = Grid::new()
+            .key_accelerators(atajos)
+            .children([interior_servicio]);
         let panel_componentes = StackPanel::new()
             .spacing(12.0)
             .automation_name(textos.text("settings-local-components"))

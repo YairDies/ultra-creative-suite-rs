@@ -228,6 +228,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-api-key-from-env",
     // La confirmación de borrado lleva el nombre del proveedor dentro.
     "settings-remove-confirm",
+    // El salto de sección anuncia el título de la sección, que lleva el número.
+    "settings-section-announce",
     // El resultado de probar la conexión: el número de modelos o el motivo del fallo.
     "settings-connection-ok",
     "settings-connection-error",

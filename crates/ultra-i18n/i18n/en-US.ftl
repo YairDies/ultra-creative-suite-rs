@@ -164,6 +164,15 @@ media-no-video = Video track: absent
 # Son las cadenas de @@ultra-ai-settings@@, que es un programa aparte: aquí van las que
 # necesita su ventana, para que el idioma elegido cambie TODA la ventana y no solo el
 # botón de guardar.
+# Los títulos de las tres secciones, numerados: el número no es decorativo, es lo que el lector
+# anuncia al ciclar entre secciones con F6, y lo que dice cuántas hay.
+settings-section-new = 1. Add a provider
+settings-section-providers = 2. Configured providers
+# La tercera sección: las cadenas por capacidad.
+settings-section-chains = 3. Provider chains
+# Lo que se anuncia al saltar a una sección con Ctrl+1/2/3. Lleva el título dentro porque el
+# número ya va en el título, y repetirlo aquí lo diría dos veces.
+settings-section-announce = Section: { $section }
 settings-providers = Providers
 settings-provider = Provider
 settings-identifier = Identifier

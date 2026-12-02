@@ -172,6 +172,37 @@ con la opción 2: se pierde solo el contenedor.
 Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
 expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
 lector, igual que con NVDA en la ventana de Windows.
+## El orden de las secciones y los atajos para saltar
+
+**2 de diciembre de 2026.**
+
+Las tres secciones del servicio van **numeradas y en este orden**, que es el de tabulación:
+
+1. **Añadir un proveedor** — el formulario.
+2. **Proveedores configurados** — la lista con Editar y Quitar.
+3. **Cadenas de proveedores** — las cadenas con Subir, Bajar y Quitar.
+
+Antes el formulario estaba **el último**, después de las cadenas: para dar de alta un proveedor había
+que atravesar toda la lista y todas las cadenas con el tabulador. El rótulo numerado no es adorno —
+es lo que el lector anuncia al saltar de sección, y lo que dice cuántas hay.
+
+### Ctrl+1, Ctrl+2 y Ctrl+3
+
+Llevan a cada sección **y mueven el foco a su rótulo**. Sin lo segundo, el anuncio sería falso: diría
+«sección 2» y el cursor se quedaría en la 1, así que el siguiente Tab seguiría donde estaba.
+
+**No son F6, y no por elección.** La enumeración `AcceleratorKey` de esta revisión de Reactor tiene 24
+teclas —flechas, espacio, N, P, R, teclado numérico y Enter— y **ninguna tecla de función**, y
+`AcceleratorModifiers` solo conoce `None` y `Control`: no hay `Shift`, así que tampoco hay sentido
+inverso. Es el mismo tipo de límite que `LocalizedControlType`: no está expuesto, y se dice.
+
+Además, `key_accelerators` **solo existe en `Grid` y en `Button`**, no en `StackPanel`. El panel del
+servicio es un `Grid` con un `StackPanel` dentro por ese motivo, y no al revés.
+
+Los dígitos son los del **teclado numérico** porque es lo único que la enumeración ofrece
+(`NumberPad1`…`NumberPad3`). F6 se podrá añadir encima cuando Reactor exponga teclas de función, sin
+quitar nada de esto.
+
 ## El texto informativo se oye: `TextBlock` y `Label` convertidos
 
 **2 de diciembre de 2026.** Un `TextBlock` de WinUI y un `Label` de GTK **se ven pero no se

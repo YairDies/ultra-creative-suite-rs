@@ -47,6 +47,13 @@ pub fn textos(idioma: Language) -> Translator {
 pub struct Etiquetas {
     /// Título de la ventana.
     pub titulo: String,
+    /// Título de la sección 1, el formulario de alta. Lleva el número dentro porque es lo que
+    /// el lector anuncia al ciclar entre secciones: «sección 1 de 3».
+    pub seccion_alta: String,
+    /// Título de la sección 2, los proveedores configurados.
+    pub seccion_proveedores: String,
+    /// Título de la sección 3, las cadenas por capacidad.
+    pub seccion_cadenas: String,
     /// Encabezado de la lista de proveedores.
     pub proveedores: String,
     /// Encabezado del formulario.
@@ -174,6 +181,9 @@ pub struct Etiquetas {
 pub fn etiquetas(textos: &Translator) -> Etiquetas {
     Etiquetas {
         titulo: textos.text("settings-title"),
+        seccion_alta: textos.text("settings-section-new"),
+        seccion_proveedores: textos.text("settings-section-providers"),
+        seccion_cadenas: textos.text("settings-section-chains"),
         proveedores: textos.text("settings-providers"),
         proveedor: textos.text("settings-provider"),
         identificador: textos.text("settings-identifier"),

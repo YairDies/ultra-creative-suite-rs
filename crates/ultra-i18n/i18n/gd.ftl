@@ -156,6 +156,14 @@ media-has-video = Rian bhidio: ann
 media-no-video = Rian bhidio: chan ann
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
+# Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
+settings-section-new = 1. Add a provider
+settings-section-providers = 2. Configured providers
+settings-section-chains = 3. Provider chains
+# Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
+settings-section-announce = Section: { $section }
+
+
 settings-providers = Solaraichean
 settings-provider = Solaraiche
 settings-identifier = Aithnichear

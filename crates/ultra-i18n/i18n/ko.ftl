@@ -144,6 +144,14 @@ media-has-video = 비디오 트랙: 있음
 media-no-video = 비디오 트랙: 없음
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
+# Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
+settings-section-new = 1. Add a provider
+settings-section-providers = 2. Configured providers
+settings-section-chains = 3. Provider chains
+# Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
+settings-section-announce = Section: { $section }
+
+
 settings-providers = 공급자
 settings-provider = 공급자
 settings-identifier = 식별자
