@@ -172,6 +172,48 @@ con la opción 2: se pierde solo el contenedor.
 Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
 expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
 lector, igual que con NVDA en la ventana de Windows.
+## El texto informativo se oye: `TextBlock` y `Label` convertidos
+
+**2 de diciembre de 2026.** Un `TextBlock` de WinUI y un `Label` de GTK **se ven pero no se
+alcanzan**: el lector recorre lo enfocable, así que un título de sección, un estado o el ordinal de
+una fila se quedan fuera del recorrido. No basta con darles `automation_name` o `AccessibleProperty`:
+el nombre está ahí para cuando el foco llega, y el foco no llega nunca.
+
+Se convierten a texto **enfocable y de solo lectura**, con estilo transparente para que se vean igual
+que antes:
+
+* **WinUI**: `TextBox` con `is_read_only(true)`, `background` y `border_brush` transparentes,
+  `border_thickness(0)`, `padding(0)` y `text_wrapping(Wrap)`. El nombre accesible es el propio texto.
+* **GTK**: `Entry` con `set_editable(false)`, `set_can_focus(true)` y `set_has_frame(false)`, y
+  `AccessibleProperty::Label` con el texto. El `set_has_frame(false)` es lo que evita el aspecto de
+  campo.
+
+Los dos viven en un ayudante, `texto_que_se_oye`, en su fichero respectivo, para que la conversión
+sea **un patrón y no veinte copias**.
+
+### Un error anterior, corregido
+
+Cuando se probó el contador de modelos se dejó escrito en el código que «el `TextBox` de esta
+revisión no expone relleno ni borde, así que se verá como una caja». **Era falso.** Se había mirado
+`Border` —que sí tiene `is_tab_stop` pero no esas propiedades— en vez de `TextBox`, que expone
+`background`, `border_brush`, `border_thickness` y `padding`. Con las cuatro a cero, el control se ve
+como el texto plano que es. El comentario se quedó ahí y la caja también, hasta ahora.
+
+### Qué se convirtió
+
+| Fichero | Qué muestra |
+|---|---|
+| `win_ui.rs` | el desplegable de idioma (su nombre accesible), el título de proveedores, la fila de cada proveedor con su estado, el título de cada capacidad, el aviso de cadena vacía, el encabezado del campo proveedor, el aviso del llavero, el título de componentes locales, la introducción, el título de FFmpeg y su necesidad, el título del motor, su ayuda, el título de modelos, la fila de cada modelo y el aviso de caché, y el resultado de probar la conexión |
+| `gtk_ui.rs` | los mismos, más el desplegable de idioma |
+
+### Las dos que se quedan como estaban, y por qué
+
+**La línea de estado** (`win_ui.rs`) y **el estado de FFmpeg** siguen siendo `TextBlock`/`Label` con
+`AutomationLiveSetting::Polite` y `announce`. Ya cumplen su función: se anuncian solas cuando cambian.
+Hacerlas **además** enfocables las anunciaría dos veces —una al cambiar y otra al pasar por encima— y
+alargaría el recorrido con controles que no dicen nada nuevo. Convertirlas habría sido más fácil de
+escribir y peor de usar.
+
 ## Verificación pendiente: lo que hay que oír con el lector
 
 **Fecha: 29 de noviembre de 2026. Estado: pendiente de ejecución por el usuario.**

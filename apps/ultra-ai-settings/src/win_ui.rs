@@ -39,6 +39,36 @@ use crate::i18n::{
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
 
+/// Texto informativo que se puede **oír**.
+///
+/// Un `TextBlock` se ve pero no se alcanza: el lector de pantalla no lo recorre, así que un título
+/// de sección o el ordinal de una fila se quedan fuera del recorrido salvo que algo los anuncie. Un
+/// `TextBox` de solo lectura sí entra en el orden de tabulación y se anuncia como texto de solo
+/// lectura.
+///
+/// El precio era la caja visible, y resultó no ser inevitable: `TextBox` expone `background`,
+/// `border_brush`, `border_thickness` y `padding`, así que con ellos a cero y el color transparente
+/// **se ve como el `TextBlock` de antes**. Se creyó lo contrario cuando se probó el contador de
+/// modelos: se miró `Border`, que sí tiene `is_tab_stop` pero no esas propiedades, en vez de
+/// `TextBox`, que tiene las cuatro.
+///
+/// No se usa para las **regiones vivas**: la línea de estado y el estado de FFmpeg ya se anuncian
+/// con `AutomationLiveSetting::Polite`, y hacerlas además enfocables las anunciaría dos veces —una al
+/// cambiar y otra al pasar por encima—. Se quedan como `TextBlock`.
+fn texto_que_se_oye(texto: impl Into<String>) -> TextBox {
+    let texto = texto.into();
+    TextBox::new()
+        .text(texto.clone())
+        // El nombre accesible es el propio texto: al llegar aquí hay que oír el contenido, no el
+        // rótulo del control de al lado.
+        .automation_name(texto)
+        .is_read_only(true)
+        .background(Color::transparent())
+        .border_brush(Color::transparent())
+        .border_thickness(Thickness::from(0.0))
+        .padding(Thickness::from(0.0))
+        .text_wrapping(TextWrapping::Wrap)
+}
 /// Lo que la ventana se dice a sí misma.
 #[derive(Debug, Clone)]
 enum Message {
@@ -568,7 +598,7 @@ impl Component for AjustesWindow {
             "language-announce",
             &[("language", Arg::Text(&idioma_actual))],
         );
-        piezas.push(TextBlock::new().text(nombre_del_idioma.clone()).into());
+        piezas.push(texto_que_se_oye(nombre_del_idioma.clone()).into());
         piezas.push(
             ComboBox::new()
                 .automation_name(nombre_del_idioma)
@@ -579,7 +609,7 @@ impl Component for AjustesWindow {
         );
 
         // Los proveedores, con el estado en palabras.
-        piezas.push(TextBlock::new().text(e.proveedores.clone()).into());
+        piezas.push(texto_que_se_oye(e.proveedores.clone()).into());
         let total_proveedores = vista.proveedores.len();
         for (indice, fila) in vista.proveedores.iter().enumerate() {
             // La posición va **dentro del nombre accesible** porque el toolkit no expone las
@@ -593,9 +623,7 @@ impl Component for AjustesWindow {
                 (None, false) => no_disponible(&textos, &e.listo),
             };
             piezas.push(
-                TextBlock::new()
-                    .text(format!("{} — {} — {estado}", fila.nombre, fila.donde))
-                    .into(),
+                texto_que_se_oye(format!("{} — {} — {estado}", fila.nombre, fila.donde)).into(),
             );
             // Si esta fila está esperando confirmación, en su lugar van dos botones.
             //
@@ -675,17 +703,13 @@ impl Component for AjustesWindow {
         // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
         // que falta, en vez de solo lo que hay.
         for seccion in &vista.cadenas {
-            piezas.push(TextBlock::new().text(seccion.capacidad.clone()).into());
+            piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
             if !seccion.enrutable {
-                piezas.push(TextBlock::new().text(e.sin_cadena.clone()).into());
+                piezas.push(texto_que_se_oye(e.sin_cadena.clone()).into());
             }
             for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
                 let capacidad = seccion.capacidad.clone();
-                piezas.push(
-                    TextBlock::new()
-                        .text(format!("{}. {proveedor}", posicion + 1))
-                        .into(),
-                );
+                piezas.push(texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into());
                 piezas.push(
                     StackPanel::new()
                         .orientation(Orientation::Horizontal)
@@ -770,7 +794,7 @@ impl Component for AjustesWindow {
             StackPanel::new()
                 .spacing(8.0)
                 .children((
-                    TextBlock::new().text(e.proveedor.clone()),
+                    texto_que_se_oye(e.proveedor.clone()),
                     TextBox::new()
                         .header(e.identificador.clone())
                         .automation_name(format!("{}: {}", e.proveedor, e.identificador))
@@ -820,14 +844,12 @@ impl Component for AjustesWindow {
                         let mut piezas_clave: Vec<View> = Vec::new();
                         if let Some(variable) = estado.variable.clone() {
                             piezas_clave.push(
-                                TextBlock::new()
-                                    .text(textos_con(&e.clave_del_entorno, "{ $name }", &variable))
-                                    .automation_name(textos_con(
-                                        &e.clave_del_entorno,
-                                        "{ $name }",
-                                        &variable,
-                                    ))
-                                    .into(),
+                                texto_que_se_oye(textos_con(
+                                    &e.clave_del_entorno,
+                                    "{ $name }",
+                                    &variable,
+                                ))
+                                .into(),
                             );
                         } else {
                             piezas_clave.push(
@@ -883,28 +905,19 @@ impl Component for AjustesWindow {
                         // pulsa, y una respuesta que aparece al otro extremo de la
                         // ventana no se encuentra. Va en su propia región viva para que
                         // se anuncie al cambiar, sin mover el foco.
-                        // Un `TextBlock` **no se puede hacer enfocable**: no tiene la
-                        // propiedad de tabulación, así que el tabulador saltaba por encima del
-                        // resultado y caía en el desplegable de dialecto.
+                        // Un `TextBlock` **no se puede hacer enfocable** —no tiene la
+                        // propiedad de tabulación—, así que el tabulador saltaba por encima del
+                        // resultado. Se usa `texto_que_se_oye`, que da un `TextBox` de solo
+                        // lectura: enfocable por naturaleza, y el lector lo anuncia como «texto de
+                        // solo lectura» y no como «botón».
                         //
-                        // Se usa un `TextBox` **de solo lectura**: es enfocable por
-                        // naturaleza —así que el tabulador llega— y un lector lo anuncia como
-                        // «texto de solo lectura» y no como «botón». Es lo más cerca que se
-                        // puede llegar hoy de «texto», porque `LocalizedControlType` no está
-                        // expuesto en Reactor y un `TextBlock` no se puede hacer enfocable.
-                        //
-                        // El precio es el aspecto: el `TextBox` de esta revisión no expone
-                        // relleno ni borde, así que se verá como una caja y no como texto plano.
-                        // Se acepta a cambio de que se anuncie bien.
+                        // Y ya no tiene caja: cuando se probó esto se dejó escrito que `TextBox`
+                        // «no expone relleno ni borde» y que el precio era verlo como una caja. Era
+                        // falso: los expone los cuatro, y con ellos a cero se ve como el texto
+                        // plano que es. El comentario se quedó ahí y el aspecto también.
                         if !self.resultado_prueba.is_empty() {
                             piezas_prueba.push(
-                                TextBox::new()
-                                    .is_read_only(true)
-                                    .text(self.resultado_prueba.clone())
-                                    // El nombre accesible es el resultado: al llegar aquí hay
-                                    // que oír el número de modelos, no el rótulo del botón de
-                                    // al lado.
-                                    .automation_name(self.resultado_prueba.clone())
+                                texto_que_se_oye(self.resultado_prueba.clone())
                                     .automation_live_setting(AutomationLiveSetting::Polite)
                                     .into(),
                             );
@@ -939,12 +952,12 @@ impl Component for AjustesWindow {
         //
         // Va antes del botón de guardar porque es otra cosa: aquí no se configura el servicio,
         // se instalan las herramientas que la aplicación necesita para funcionar.
-        piezas.push(TextBlock::new().text(e.locales.clone()).into());
-        piezas.push(TextBlock::new().text(e.locales_intro.clone()).into());
+        piezas.push(texto_que_se_oye(e.locales.clone()).into());
+        piezas.push(texto_que_se_oye(e.locales_intro.clone()).into());
 
         // FFmpeg: el estado, el motivo, el botón y su barra.
-        piezas.push(TextBlock::new().text(e.ffmpeg.clone()).into());
-        piezas.push(TextBlock::new().text(e.ffmpeg_necesario.clone()).into());
+        piezas.push(texto_que_se_oye(e.ffmpeg.clone()).into());
+        piezas.push(texto_que_se_oye(e.ffmpeg_necesario.clone()).into());
         piezas.push(
             TextBlock::new()
                 .automation_name(e.ffmpeg.clone())
@@ -977,8 +990,8 @@ impl Component for AjustesWindow {
         );
 
         // El motor de Whisper: ruta, examinar y la ayuda que explica que es externo.
-        piezas.push(TextBlock::new().text(e.motor.clone()).into());
-        piezas.push(TextBlock::new().text(e.motor_ayuda.clone()).into());
+        piezas.push(texto_que_se_oye(e.motor.clone()).into());
+        piezas.push(texto_que_se_oye(e.motor_ayuda.clone()).into());
         piezas.push(
             TextBox::new()
                 .header(e.motor_ruta.clone())
@@ -998,22 +1011,21 @@ impl Component for AjustesWindow {
         );
 
         // Los modelos: uno por línea, con su tamaño y lo que se puede hacer con él.
-        piezas.push(TextBlock::new().text(e.modelos.clone()).into());
+        piezas.push(texto_que_se_oye(e.modelos.clone()).into());
         for modelo in ultra_tools::modelos::catalogo() {
             let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
             let descargando = self.modelo_en_curso.as_deref() == Some(modelo.id);
             piezas.push(
-                TextBlock::new()
-                    .text(format!(
-                        "{} — {} MB — {}",
-                        modelo.nombre,
-                        modelo.megabytes(),
-                        modelo.nota
-                    ))
-                    .into(),
+                texto_que_se_oye(format!(
+                    "{} — {} MB — {}",
+                    modelo.nombre,
+                    modelo.megabytes(),
+                    modelo.nota
+                ))
+                .into(),
             );
             if en_cache {
-                piezas.push(TextBlock::new().text(e.modelo_en_cache.clone()).into());
+                piezas.push(texto_que_se_oye(e.modelo_en_cache.clone()).into());
             } else if descargando {
                 piezas.push(
                     ProgressBar::new()

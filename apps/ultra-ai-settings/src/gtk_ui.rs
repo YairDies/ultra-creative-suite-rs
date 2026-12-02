@@ -294,6 +294,24 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     ui
 }
 
+/// Texto informativo que se puede **oír**.
+///
+/// Un `Label` de GTK se ve pero no se alcanza con el tabulador: el lector recorre lo enfocable, así
+/// que un título de sección o el ordinal de una fila se quedan fuera. Un `Entry` de solo lectura sí
+/// es enfocable, y con el marco quitado (`set_has_frame(false)`) **se ve como el rótulo de antes**.
+///
+/// No se usa para las **regiones vivas**: la línea de estado y el estado de FFmpeg ya se anuncian
+/// con `announce`, y hacerlas además enfocables las anunciaría dos veces. Se quedan como `Label`.
+fn texto_que_se_oye(texto: &str) -> gtk::Entry {
+    let entrada = gtk::Entry::new();
+    entrada.set_text(texto);
+    entrada.set_editable(false);
+    // Enfocable para que el tabulador llegue; el marco fuera para que no parezca un campo.
+    entrada.set_can_focus(true);
+    entrada.set_has_frame(false);
+    entrada.update_property(&[accessible::Property::Label(texto)]);
+    entrada
+}
 /// Un campo con su rótulo visible, unido con `mnemonic_widget`.
 ///
 /// El rótulo es un widget de verdad y no solo el nombre accesible: quien mira la pantalla
@@ -329,14 +347,12 @@ fn repintar(ui: &Rc<Ui>) {
     let devolver_foco = ui.estado.borrow_mut().devolver_foco.take();
 
     // Proveedores.
-    let titulo_proveedores = gtk::Label::new(Some(&e.proveedores));
-    titulo_proveedores.set_xalign(0.0);
+    let titulo_proveedores = texto_que_se_oye(&e.proveedores);
     titulo_proveedores.add_css_class("heading");
     ui.cuerpo.append(&titulo_proveedores);
 
     if vista.proveedores.is_empty() {
-        let vacio = gtk::Label::new(Some("todavía no hay ninguno"));
-        vacio.set_xalign(0.0);
+        let vacio = texto_que_se_oye("todavía no hay ninguno");
         ui.cuerpo.append(&vacio);
     }
 
@@ -358,11 +374,9 @@ fn repintar(ui: &Rc<Ui>) {
                 None => no_disponible(&textos, &e.listo),
             }
         };
-        let etiqueta = gtk::Label::new(Some(&format!(
-            "{} — {} — {estado}",
-            fila.nombre, fila.donde
-        )));
-        etiqueta.set_xalign(0.0);
+        // El texto visible es el de siempre; el nombre accesible añade la posición, que es lo
+        // que distingue una fila de otra al recorrer la lista.
+        let etiqueta = texto_que_se_oye(&format!("{} — {} — {estado}", fila.nombre, fila.donde));
         etiqueta.set_hexpand(true);
         etiqueta.update_property(&[accessible::Property::Label(&format!(
             "{}: {}. {estado} ({posicion})",
@@ -472,14 +486,12 @@ fn repintar(ui: &Rc<Ui>) {
     // cadena: es como el usuario ve lo que le falta.
     for seccion in &vista.cadenas {
         let caja = gtk::Box::new(Orientation::Vertical, 4);
-        let titulo = gtk::Label::new(Some(&seccion.capacidad));
-        titulo.set_xalign(0.0);
+        let titulo = texto_que_se_oye(&seccion.capacidad);
         titulo.add_css_class("heading");
         caja.append(&titulo);
 
         if !seccion.enrutable {
-            let vacio = gtk::Label::new(Some(&e.sin_cadena));
-            vacio.set_xalign(0.0);
+            let vacio = texto_que_se_oye(&e.sin_cadena);
             vacio.update_property(&[accessible::Property::Label(&format!(
                 "{} sin cadena: nadie la atiende todavía",
                 seccion.capacidad
@@ -489,8 +501,7 @@ fn repintar(ui: &Rc<Ui>) {
 
         for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
             let fila = gtk::Box::new(Orientation::Horizontal, 8);
-            let nombre = gtk::Label::new(Some(&format!("{}. {proveedor}", posicion + 1)));
-            nombre.set_xalign(0.0);
+            let nombre = texto_que_se_oye(&format!("{}. {proveedor}", posicion + 1));
             nombre.set_hexpand(true);
             nombre.update_property(&[accessible::Property::Label(&format!(
                 "{} en la posición {}",
@@ -929,23 +940,19 @@ fn componentes_locales(
     let e = etiquetas(textos);
     let caja = gtk::Box::new(Orientation::Vertical, 8);
 
-    let titulo = gtk::Label::new(Some(&e.locales));
-    titulo.set_xalign(0.0);
+    let titulo = texto_que_se_oye(&e.locales);
     titulo.add_css_class("heading");
     caja.append(&titulo);
-    let intro = gtk::Label::new(Some(&e.locales_intro));
-    intro.set_xalign(0.0);
-    intro.set_wrap(true);
+    let intro = texto_que_se_oye(&e.locales_intro);
+    intro.set_width_chars(60);
     caja.append(&intro);
 
     // ── FFmpeg ──────────────────────────────────────────────────────────────
-    let ffmpeg_titulo = gtk::Label::new(Some(&e.ffmpeg));
-    ffmpeg_titulo.set_xalign(0.0);
+    let ffmpeg_titulo = texto_que_se_oye(&e.ffmpeg);
     ffmpeg_titulo.add_css_class("heading");
     caja.append(&ffmpeg_titulo);
-    let necesario = gtk::Label::new(Some(&e.ffmpeg_necesario));
-    necesario.set_xalign(0.0);
-    necesario.set_wrap(true);
+    let necesario = texto_que_se_oye(&e.ffmpeg_necesario);
+    necesario.set_width_chars(60);
     caja.append(&necesario);
 
     let estado = gtk::Label::new(Some(&texto_de_ffmpeg(&e)));
@@ -1044,13 +1051,11 @@ fn componentes_locales(
     }
 
     // ── El motor de Whisper ─────────────────────────────────────────────────
-    let motor_titulo = gtk::Label::new(Some(&e.motor));
-    motor_titulo.set_xalign(0.0);
+    let motor_titulo = texto_que_se_oye(&e.motor);
     motor_titulo.add_css_class("heading");
     caja.append(&motor_titulo);
-    let ayuda = gtk::Label::new(Some(&e.motor_ayuda));
-    ayuda.set_xalign(0.0);
-    ayuda.set_wrap(true);
+    let ayuda = texto_que_se_oye(&e.motor_ayuda);
+    ayuda.set_width_chars(60);
     caja.append(&ayuda);
 
     let ruta_motor = gtk::Entry::new();
@@ -1088,24 +1093,21 @@ fn componentes_locales(
     }
 
     // ── Los modelos ─────────────────────────────────────────────────────────
-    let modelos_titulo = gtk::Label::new(Some(&e.modelos));
-    modelos_titulo.set_xalign(0.0);
+    let modelos_titulo = texto_que_se_oye(&e.modelos);
     modelos_titulo.add_css_class("heading");
     caja.append(&modelos_titulo);
     for modelo in ultra_tools::modelos::catalogo() {
         let fila = gtk::Box::new(Orientation::Horizontal, 8);
-        let descripcion = gtk::Label::new(Some(&format!(
+        let descripcion = texto_que_se_oye(&format!(
             "{} — {} MB — {}",
             modelo.nombre,
             modelo.megabytes(),
             modelo.nota
-        )));
-        descripcion.set_xalign(0.0);
-        descripcion.set_wrap(true);
+        ));
+        descripcion.set_width_chars(40);
         fila.append(&descripcion);
         if ultra_tools::modelos::esta_en_cache(modelo.id) {
-            let en_cache = gtk::Label::new(Some(&e.modelo_en_cache));
-            en_cache.update_property(&[accessible::Property::Label(&e.modelo_en_cache)]);
+            let en_cache = texto_que_se_oye(&e.modelo_en_cache);
             fila.append(&en_cache);
         } else {
             let boton = gtk::Button::with_label(&e.modelo_descargar);
