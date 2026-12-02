@@ -172,6 +172,69 @@ con la opción 2: se pierde solo el contenedor.
 Con **Orca**: al recorrer el sidebar debe anunciarse «sección, elemento de lista, nivel N,
 expandido/colapsado». Eso no lo puede comprobar este agente: hace falta alguien delante con el
 lector, igual que con NVDA en la ventana de Windows.
+## Componentes Locales: el selector de modelos y sus dos secciones
+
+**2 de diciembre de 2026.**
+
+### El catálogo está en el código, no en un servidor
+
+Los **11 modelos** de Whisper salen de `ultra_tools::modelos::catalogo()`, una constante
+**hardcodeada** en `crates/ultra-tools/src/modelos.rs`. No se pregunta a ninguna API ni se lee de un
+archivo de configuración. Solo van los multilingües: los que acaban en `.en` son solo para inglés y
+ocuparían lo mismo, y ofrecerlos en un editor de 74 idiomas sería una trampa.
+
+**Si whisper.cpp añade modelos, hay que añadirlos aquí a mano.** No es deuda urgente —el catálogo se
+comprobó contra el repositorio real y hay una prueba que vigila que el tamaño declarado no mienta—,
+pero conviene que esté escrito: nadie va a recibir un modelo nuevo por actualizar la aplicación.
+
+### La lista plana pasó a ser un desplegable
+
+Antes eran once filas seguidas, cada una con su texto, su estado y su botón: para llegar al último
+había que atravesar los diez anteriores con el tabulador. Ahora hay un desplegable con
+«nombre (N MB)» y, debajo, **solo el estado y el botón del modelo elegido**.
+
+### El estado es un bloque, no una barra suelta
+
+El estado del modelo es **un solo bloque**: el texto dice la etapa —«pendiente de descarga»,
+«descargando... 45 %», «listo para usar»— y la barra va debajo, y solo mientras baja. Salen de la
+misma función, `estado_modelo_texto`, así que el anuncio y el rótulo no pueden discrepar.
+
+Antes la barra era un control aparte y el texto otro, y además **no se movía**: el latido solo
+actualizaba el aviso de FFmpeg, así que la descarga de un modelo se quedaba con la barra en cero y sin
+porcentaje en el texto hasta que terminaba. Se corrigió en el mismo latido.
+
+### Una descarga a la vez
+
+Solo se descarga **un modelo a la vez**. Mientras hay una en curso:
+
+* el modelo que se está bajando muestra su porcentaje y **no tiene botón**: ya se pidió, y lo único
+  que podría hacer un botón ahí es cancelar;
+* cualquier otro modelo muestra su estado normal, pero su botón de descargar está **apagado** y el
+  nombre accesible **dice por qué** («Descargar modelo X. Descargando»). Un botón apagado sin motivo
+  deja al usuario pulsando sin entender.
+
+### Eliminar: confirmación inline
+
+Eliminar un modelo cuesta una descarga entera, así que se confirma **en la propia fila**, con «No»
+primero para que el foco caiga en el seguro —el mismo patrón que en los proveedores—. Al confirmar se
+llama a `modelos::borrar`, y el resultado distingue «ya no estaba» de «no se pudo borrar»: lo primero
+no es un fallo y decirlo así mandaría a mirar permisos sin motivo.
+
+### Las dos secciones, numeradas
+
+1. **FFmpeg** — va primero porque es requisito para lo demás.
+2. **Modelos de Whisper**.
+
+**Ctrl+1** y **Ctrl+2** llevan a cada una y **mueven el foco a su título**. Son dos atajos y no tres
+porque aquí solo hay dos secciones, y el número del título es el mismo que el del atajo: si
+discreparan, el atajo mentiría.
+
+### El texto informativo, ya convertido
+
+En esta página no queda **ningún** `TextBlock` informativo: los títulos, las descripciones y el estado
+del modelo son controles enfocables. Los **dos** `TextBlock` que quedan en todo el fichero son las dos
+regiones vivas —el estado de FFmpeg y la línea de estado—, que es exactamente lo decidido.
+
 ## El botón de alta: deshabilitado hasta que se puede, y con Ctrl+Enter
 
 **2 de diciembre de 2026.**

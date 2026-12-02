@@ -168,6 +168,8 @@ enum Message {
     Guardar,
     /// Ir a una sección concreta de la página, por su número. Llega de Ctrl+1/2/3.
     IrASeccion(usize),
+    /// Ir a una sección de **componentes** con Ctrl+1 o Ctrl+2.
+    IrASeccionComponentes(usize),
     /// Mover el foco a otra fila: la lista, desde qué posición y cuántas filas saltar.
     ///
     /// El salto es un `isize` y no «arriba/abajo» porque también sirve para Inicio y Fin, que
@@ -362,6 +364,8 @@ struct AjustesWindow {
     /// donde estaba, que es peor que no hacer nada: el lector diría «sección 2» y el cursor
     /// seguiría en la 1.
     refs_secciones: [ElementRef<TextBox>; 3],
+    /// Las dos secciones de la página de componentes, para Ctrl+1 y Ctrl+2.
+    refs_secciones_componentes: [ElementRef<TextBox>; 2],
     /// Una referencia por fila navegable, para poder moverle el foco desde el manejador de las
     /// flechas. Se rehacen en cada repintado porque las filas se reconstruyen enteras.
     refs_filas: std::cell::RefCell<Vec<ElementRef<Border>>>,
@@ -437,6 +441,7 @@ impl Component for AjustesWindow {
             progreso: Arc::new(AtomicU32::new(0)),
             total_descarga: None,
             refs_secciones: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
+            refs_secciones_componentes: [ElementRef::new(), ElementRef::new()],
             refs_filas: std::cell::RefCell::new(Vec::new()),
         }
     }
@@ -452,6 +457,24 @@ impl Component for AjustesWindow {
                 {
                     let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                     let titulo = [&e.seccion_alta, &e.seccion_proveedores, &e.seccion_cadenas]
+                        .get(numero)
+                        .map_or("", |cadena| cadena.as_str());
+                    self.mensaje = textos_con(
+                        &i18n::textos(self.ajustes.idioma()).text("settings-section-announce"),
+                        "{ $section }",
+                        titulo,
+                    );
+                }
+            }
+            Message::IrASeccionComponentes(numero) => {
+                // Mismo contrato que en el servicio: se lleva el foco al rótulo y solo entonces
+                // se anuncia. Al revés sería mentir, porque el lector diría «sección 2» con el
+                // foco todavía en la 1.
+                if let Some(referencia) = self.refs_secciones_componentes.get(numero)
+                    && referencia.request_focus()
+                {
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    let titulo = [&e.seccion_ffmpeg, &e.seccion_modelos]
                         .get(numero)
                         .map_or("", |cadena| cadena.as_str());
                     self.mensaje = textos_con(
@@ -1308,8 +1331,15 @@ impl Component for AjustesWindow {
         piezas.push(texto_que_se_oye(e.locales.clone()).into());
         piezas.push(texto_que_se_oye(e.locales_intro.clone()).into());
 
-        // FFmpeg: el estado, el motivo, el botón y su barra.
-        piezas.push(texto_que_se_oye(e.ffmpeg.clone()).into());
+        // ── Sección 1: FFmpeg ───────────────────────────────────────────────
+        //
+        // Va primero porque es requisito para lo demás: sin FFmpeg no se procesa audio ni vídeo.
+        // El rótulo lleva el número porque es lo que el lector anuncia al saltar con Ctrl+1.
+        piezas.push(
+            texto_que_se_oye(e.seccion_ffmpeg.clone())
+                .element_ref(&self.refs_secciones_componentes[0])
+                .into(),
+        );
         piezas.push(texto_que_se_oye(e.ffmpeg_necesario.clone()).into());
         piezas.push(
             TextBlock::new()
@@ -1369,7 +1399,12 @@ impl Component for AjustesWindow {
         // había que atravesar los diez anteriores, y el que estaba en caché y el que no se
         // distinguían solo por una palabra. Con el desplegable se elige uno y se ve **solo su**
         // estado y **solo su** botón.
-        piezas.push(texto_que_se_oye(e.modelos.clone()).into());
+        // ── Sección 2: los modelos ──────────────────────────────────────────
+        piezas.push(
+            texto_que_se_oye(e.seccion_modelos.clone())
+                .element_ref(&self.refs_secciones_componentes[1])
+                .into(),
+        );
         let opciones: Vec<String> = ultra_tools::modelos::catalogo()
             .iter()
             .map(|modelo| format!("{} ({} MB)", modelo.nombre, modelo.megabytes()))
@@ -1535,10 +1570,29 @@ impl Component for AjustesWindow {
         let panel_servicio = Grid::new()
             .key_accelerators(atajos)
             .children([interior_servicio]);
-        let panel_componentes = StackPanel::new()
+        // Los atajos de esta página: Ctrl+1 a FFmpeg, Ctrl+2 a los modelos. Son dos y no tres
+        // porque aquí solo hay dos secciones, y el número del título es el mismo que el del
+        // atajo: si discreparan, el atajo mentiría.
+        let atajos_componentes = KeyAccelerators::new([
+            KeyAccelerator::new(
+                AcceleratorKey::NumberPad1,
+                AcceleratorModifiers::Control,
+                context.message(Message::IrASeccionComponentes(0)),
+            ),
+            KeyAccelerator::new(
+                AcceleratorKey::NumberPad2,
+                AcceleratorModifiers::Control,
+                context.message(Message::IrASeccionComponentes(1)),
+            ),
+        ]);
+        let interior_componentes: View = StackPanel::new()
             .spacing(12.0)
             .automation_name(textos.text("settings-local-components"))
-            .children(piezas_componentes);
+            .children(piezas_componentes)
+            .into();
+        let panel_componentes = Grid::new()
+            .key_accelerators(atajos_componentes)
+            .children([interior_componentes]);
 
         // El panel se cambia eligiendo cuál se pasa como contenido: Reactor no tiene un
         // contenedor de páginas en esta revisión, y montar los dos y ocultar uno deja al lector

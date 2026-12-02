@@ -178,6 +178,10 @@ pub struct Etiquetas {
     pub modelo_descargar: String,
     /// Un modelo que ya está.
     pub modelo_en_cache: String,
+    /// Título de la sección 1 de componentes: FFmpeg.
+    pub seccion_ffmpeg: String,
+    /// Título de la sección 2 de componentes: los modelos.
+    pub seccion_modelos: String,
     /// El rótulo del desplegable de modelos.
     pub modelo_selector: String,
     /// Un modelo que aún no se ha descargado.
@@ -269,6 +273,8 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         modelos: textos.text("settings-models"),
         modelo_descargar: textos.text("settings-model-download"),
         modelo_en_cache: textos.text("settings-model-cached"),
+        seccion_ffmpeg: textos.text("settings-section-ffmpeg"),
+        seccion_modelos: textos.text("settings-section-models"),
         modelo_selector: textos.text("settings-model-selector"),
         modelo_pendiente: textos.text("settings-model-pending"),
         modelo_descargando: textos.text("settings-model-downloading-name"),

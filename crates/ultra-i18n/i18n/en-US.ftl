@@ -190,6 +190,9 @@ settings-model-ready = { $name }: ready to use
 settings-model-delete = Delete model { $name }
 settings-model-deleted = Model { $name } deleted
 settings-model-delete-failed = Could not delete the model: { $reason }
+# Los títulos numerados de las dos secciones de componentes locales.
+settings-section-ffmpeg = 1. FFmpeg
+settings-section-models = 2. Whisper models
 settings-providers = Providers
 settings-provider = Provider
 settings-identifier = Identifier
