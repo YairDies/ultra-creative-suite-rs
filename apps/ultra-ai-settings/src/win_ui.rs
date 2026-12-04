@@ -23,7 +23,6 @@
 //! mensaje** que el de la ventana de subtítulos —«Idioma: X»—, no con el título de la
 //! ventana, que no diría qué es ese control.
 
-use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -71,61 +70,24 @@ use crate::vista::{self, Accion};
 ///
 /// Las flechas se interceptan con `on_preview_key_down` y se devuelve `true` cuando se manejan:
 /// `RoutedCallback` es `Fn(T) -> bool`, y ese `bool` es justo «ya lo hice».
-/// Lo que el ayudante necesita de un contexto: pedir mensajes. Lo cumplen `ViewContext` —el que
-/// hay dentro de `view`— y `ComponentContext` —el que hay en `update`—, y así el ayudante sirve
-/// en los dos sitios sin duplicarse.
-trait ContextoDeMensajes {
-    fn mensaje(&self, mensaje: Message) -> Callback<()>;
-}
-
-impl ContextoDeMensajes for ComponentContext<'_, AjustesWindow> {
-    fn mensaje(&self, mensaje: Message) -> Callback<()> {
-        self.message(mensaje)
-    }
-}
-
-impl ContextoDeMensajes for ViewContext<AjustesWindow> {
-    fn mensaje(&self, mensaje: Message) -> Callback<()> {
-        self.message(mensaje)
-    }
-}
-
-fn fila_navegable(
-    contenido: View,
-    nombre: String,
-    contexto: &impl ContextoDeMensajes,
-    lista: Lista,
-    posicion: usize,
-    referencia: &ElementRef<Border>,
-) -> Border {
-    let mut fila = Border::new()
-        .is_tab_stop(true)
-        .element_ref(referencia)
-        .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
-        .automation_name(nombre.clone())
-        .content(contenido)
-        // Al recibir el foco se pide el anuncio: el foco se mueve solo, y el lector no dice
-        // nada de una fila a la que no ha llegado «él».
-        .on_got_focus({
-            let anuncio = contexto.mensaje(Message::FilaEnfocada(lista, posicion));
-            move |_| anuncio.call(())
-        });
-    let arriba = contexto.mensaje(Message::MoverFoco(lista, posicion, -1));
-    let abajo = contexto.mensaje(Message::MoverFoco(lista, posicion, 1));
-    let inicio = contexto.mensaje(Message::MoverFoco(lista, posicion, isize::MIN));
-    let fin = contexto.mensaje(Message::MoverFoco(lista, posicion, isize::MAX));
-    fila = fila.on_preview_key_down(RoutedCallback::new(move |evento: KeyEventInfo| {
-        let destino = match evento.key {
-            VirtualKey::UP => &arriba,
-            VirtualKey::DOWN => &abajo,
-            VirtualKey::HOME => &inicio,
-            VirtualKey::END => &fin,
-            _ => return false,
-        };
-        destino.call(());
-        true
-    }));
-    fila
+/// El anuncio de una fila: su nombre y su posición, en forma de rótulo.
+///
+/// Es una función **libre** y no un método de la ventana porque se llama desde los cierres que
+/// construyen cada lista, que solo tienen lo que se les pasa. Y recibe los nombres ya resueltos:
+/// el índice es el de esa lista, que empieza en cero, así que el total tiene que venir de la
+/// lista concreta y no del conjunto.
+fn etiqueta_de_fila(plantilla: &str, nombres: &[String], indice: Option<usize>) -> String {
+    let Some(indice) = indice else {
+        return String::new();
+    };
+    let Some(nombre) = nombres.get(indice) else {
+        return String::new();
+    };
+    // Forma de rótulo: el recuento no arrastra concordancia en ningún idioma.
+    let mut anuncio = textos_con(plantilla, "{ $position }", &(indice + 1).to_string());
+    anuncio = textos_con(&anuncio, "{ $total }", &nombres.len().to_string());
+    anuncio = textos_con(&anuncio, "{ $name }", nombre);
+    anuncio
 }
 fn texto_que_se_oye(texto: impl Into<String>) -> TextBox {
     let texto = texto.into();
@@ -171,15 +133,14 @@ enum Message {
     IrASeccion(usize),
     /// Ir a una sección de **componentes** con Ctrl+1 o Ctrl+2.
     IrASeccionComponentes(usize),
-    /// Mover el foco a otra fila: la lista, desde qué posición y cuántas filas saltar.
+    /// Se movió la selección de un `ListView`: hay que anunciar esta etiqueta.
     ///
-    /// El salto es un `isize` y no «arriba/abajo» porque también sirve para Inicio y Fin, que
-    /// van a los extremos con `isize::MIN` y `isize::MAX`.
-    MoverFoco(Lista, usize, isize),
-    /// El foco entró en una fila de una lista. Lleva qué lista y en qué posición, para poder
-    /// anunciarla: sin el anuncio, moverse con las flechas es silencioso y el usuario ciego no
-    /// sabe que se ha movido.
-    FilaEnfocada(Lista, usize),
+    /// En un `ListView` las flechas mueven **la selección**, así que este aviso es el «me moví a
+    /// esta fila». Lleva la **etiqueta ya compuesta** y no un índice: el índice de cada lista
+    /// empieza en cero, así que con un índice a secas la segunda cadena anunciaba el total de
+    /// todas. Componerla donde se conocen los datos evita tener que adivinar de qué lista se
+    /// trata después.
+    FilaElegida(String),
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
@@ -222,54 +183,6 @@ enum Message {
     AvisoModelo(String, Aviso),
     /// Un latido del temporizador: toca leer el porcentaje y, si sigue, volver a latir.
     Latido,
-}
-
-/// Las dos listas de filas navegables de la página del servicio.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Lista {
-    /// Los proveedores configurados.
-    Proveedores,
-    /// Los escalones de una cadena.
-    Cadena,
-}
-
-/// Las referencias de las filas navegables, **una lista por cada lista de filas**.
-///
-/// No es un vector compartido, y el motivo es un fallo que costó una tarde: los índices de una
-/// lista y de otra empiezan los dos en cero, así que con un solo vector la fila 0 de los
-/// proveedores y la fila 0 de las cadenas eran **la misma** `ElementRef`. El toolkit lo rechaza
-/// al construir la declaración —«element reference declared more than once»— y aborta antes de
-/// pintar nada, así que la ventana no abría y no decía por qué. Un campo por lista hace que
-/// confundirlas no compile.
-#[derive(Default)]
-struct RefsFilas {
-    /// Los proveedores configurados, en el orden en que se pintan.
-    proveedores: Vec<ElementRef<Border>>,
-    /// Los escalones de todas las cadenas, en el orden en que se pintan.
-    cadena: Vec<ElementRef<Border>>,
-}
-
-impl RefsFilas {
-    fn de(&self, lista: Lista) -> &Vec<ElementRef<Border>> {
-        match lista {
-            Lista::Proveedores => &self.proveedores,
-            Lista::Cadena => &self.cadena,
-        }
-    }
-
-    fn de_mut(&mut self, lista: Lista) -> &mut Vec<ElementRef<Border>> {
-        match lista {
-            Lista::Proveedores => &mut self.proveedores,
-            Lista::Cadena => &mut self.cadena,
-        }
-    }
-
-    /// Las vacía todas: las filas se reconstruyen en cada repintado y una referencia vieja
-    /// apuntaría a un control que ya no está.
-    fn limpiar(&mut self) {
-        self.proveedores.clear();
-        self.cadena.clear();
-    }
 }
 
 /// El resultado de probar una conexión, sin texto: lo que cruzó desde el hilo.
@@ -406,15 +319,6 @@ struct AjustesWindow {
     refs_secciones: [ElementRef<TextBox>; 3],
     /// Las dos secciones de la página de componentes, para Ctrl+1 y Ctrl+2.
     refs_secciones_componentes: [ElementRef<TextBox>; 2],
-    /// Una referencia por fila navegable, para poder moverle el foco desde el manejador de las
-    /// flechas. Se rehacen en cada repintado porque las filas se reconstruyen enteras.
-    ///
-    /// **Una lista por vector**, y no un vector compartido: los índices de una lista y de otra
-    /// empiezan los dos en cero, así que con un solo vector la fila 0 de los proveedores y la
-    /// fila 0 de las cadenas serían *la misma* `ElementRef`, y el toolkit lo rechaza con
-    /// «element reference declared more than once» y aborta antes de pintar nada. El usuario ve
-    /// que la ventana no abre.
-    refs_filas: RefCell<RefsFilas>,
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -488,12 +392,15 @@ impl Component for AjustesWindow {
             total_descarga: None,
             refs_secciones: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
             refs_secciones_componentes: [ElementRef::new(), ElementRef::new()],
-            refs_filas: RefCell::new(RefsFilas::default()),
         }
     }
 
     fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
+            Message::FilaElegida(etiqueta) => {
+                // La etiqueta viene ya compuesta de quien construyo la lista.
+                self.mensaje = etiqueta;
+            }
             Message::IrASeccion(numero) => {
                 // Se lleva el foco **al rótulo de la sección**, y solo si se pudo mover se
                 // anuncia: decir «sección 2» con el foco todavía en la 1 sería mentir, y el
@@ -530,79 +437,6 @@ impl Component for AjustesWindow {
                     );
                 }
             }
-            Message::MoverFoco(lista, posicion, salto) => {
-                // El destino se calcula aquí y no en el cierre de la flecha porque el número de
-                // filas cambia con cada repintado: un destino fijo se quedaría obsoleto en cuanto
-                // se diera de alta o se quitara un proveedor.
-                let refs = self.refs_filas.borrow();
-                let filas = refs.de(lista);
-                let cuantas = filas.len();
-                if cuantas == 0 {
-                    return;
-                }
-                let destino = if salto == isize::MIN {
-                    0
-                } else if salto == isize::MAX {
-                    cuantas - 1
-                } else {
-                    let actual = posicion as isize;
-                    (actual + salto).clamp(0, cuantas as isize - 1) as usize
-                };
-                // Se pide el foco; el anuncio llega solo, porque la fila lo pide al recibirlo.
-                if let Some(referencia) = filas.get(destino) {
-                    let _ = referencia.request_focus();
-                }
-            }
-            Message::FilaEnfocada(lista, posicion) => {
-                // Se anuncia **la fila que acaba de recibir el foco**, con su nombre y su
-                // posición. Es lo que hace que moverse con las flechas no sea silencioso: el
-                // foco se mueve solo, y un lector no lo anuncia por su cuenta al moverse sin
-                // cambiar de control de otra forma.
-                let textos = i18n::textos(self.ajustes.idioma());
-                let vista = vista::componer(&self.ajustes);
-                let (nombre, cuantos) = match lista {
-                    Lista::Proveedores => (
-                        vista
-                            .proveedores
-                            .get(posicion)
-                            .map(|fila| fila.nombre.clone())
-                            .unwrap_or_default(),
-                        vista.proveedores.len(),
-                    ),
-                    Lista::Cadena => {
-                        // Los escalones de todas las cadenas, en el orden en que se pintan: la
-                        // posición que llega es la de esa lista completa.
-                        let escalones: Vec<&String> = vista
-                            .cadenas
-                            .iter()
-                            .flat_map(|seccion| seccion.escalones.iter())
-                            .collect();
-                        (
-                            escalones
-                                .get(posicion)
-                                .map(|nombre| (*nombre).clone())
-                                .unwrap_or_default(),
-                            escalones.len(),
-                        )
-                    }
-                };
-                if cuantos > 0 {
-                    // Forma de rótulo: el recuento no arrastra concordancia en ningún idioma.
-                    // «{ $name } ({ $position } de { $total })» se sustituye en un solo paso por
-                    // el nombre y los dos números, sin componer frases a trozos.
-                    let mut anuncio = textos_con(
-                        &textos.text("settings-row-position"),
-                        "{ $position }",
-                        &(posicion + 1).to_string(),
-                    );
-                    anuncio = textos_con(&anuncio, "{ $total }", &cuantos.to_string());
-                    anuncio = textos_con(&anuncio, "{ $name }", &nombre);
-                    self.mensaje = anuncio;
-                }
-            }
-            // Al escribir en el formulario, se comprueba si el botón de alta **acaba de**
-            // habilitarse o deshabilitarse, y solo en ese cambio se anuncia. Anunciar en cada
-            // pulsación sería insoportable: repetiría «disponible» con cada letra.
             Message::EditId(texto) => {
                 self.campo_editado(|formulario| formulario.id = texto.to_string())
             }
@@ -931,7 +765,6 @@ impl Component for AjustesWindow {
         // Las referencias de fila se rehacen enteras en cada repintado: las filas se
         // reconstruyen y una referencia vieja apuntaría a un control que ya no está. Sin esto,
         // las flechas llevarían el foco a una fila que ya no existe, o a la equivocada.
-        self.refs_filas.borrow_mut().limpiar();
 
         // El idioma, con el nombre accesible que ya usa la ventana de subtítulos: dice qué
         // es el control y cuál está puesto. El título de la ventana no serviría para eso.
@@ -1152,6 +985,17 @@ impl Component for AjustesWindow {
                 .into(),
         );
         let total_proveedores = vista.proveedores.len();
+        // Las filas van en un \`ListView\`, no en un \`StackPanel\` de \`Border\`. El motivo está medido:
+        // dentro de un \`StackPanel\`, WinUI consume las flechas para su navegación direccional
+        // **antes** del enrutado y ningún manejador las ve —ni el preview del borde, ni el de la
+        // fila, ni \`key_up\`, ni un acelerador con \`Up\`/\`Down\`—. Un control de lista sí las gestiona.
+        let mut filas_proveedores: Vec<DataItem> = Vec::new();
+        // Los nombres, para que el cierre del aviso componga la etiqueta sin releer el estado.
+        let nombres_proveedores: Vec<String> = vista
+            .proveedores
+            .iter()
+            .map(|fila| fila.nombre.clone())
+            .collect();
         for (indice, fila) in vista.proveedores.iter().enumerate() {
             // La posición va **dentro del nombre accesible** porque el toolkit no expone las
             // propiedades de conjunto: sin ella, el lector dice «Editar» varias veces sin
@@ -1237,29 +1081,37 @@ impl Component for AjustesWindow {
                     .into()
             };
 
-            // La fila entera, navegable: el foco entra en ella con las flechas y sus botones se
-            // alcanzan con Tab.
-            // La referencia de cada fila se crea **una vez** y se guarda por índice; el ayudante
-            // la recibe prestada. `ElementRef` no se clona, así que no puede viajar por valor.
-            let mut refs = self.refs_filas.borrow_mut();
-            let refs = refs.de_mut(Lista::Proveedores);
-            while refs.len() <= indice {
-                refs.push(ElementRef::new());
-            }
-            let referencia = &refs[indice];
-            piezas.push(
-                fila_navegable(
+            // El nombre de la fila va como **texto del \`DataItem\`**, que es lo que el
+            // \`DataTemplate\` de \`ListView\` enlaza, y el contenido lleva el detalle y los botones.
+            filas_proveedores.push(
+                DataItem::new(fila.id.clone(), fila.nombre.clone()).content(
                     StackPanel::new()
                         .spacing(4.0)
-                        .children([texto_fila, botones])
-                        .into(),
-                    format!("{} ({}/{total_proveedores})", fila.nombre, indice + 1),
-                    context,
-                    Lista::Proveedores,
-                    indice,
-                    referencia,
-                )
-                .into(),
+                        .children([texto_fila, botones]),
+                ),
+            );
+        }
+        if !filas_proveedores.is_empty() {
+            piezas.push(
+                ListView::new()
+                    // **\`Single\` y no \`None\`, y esto es lo que hace que las flechas muevan.** En
+                    // WinUI un \`ListView\` mueve la *selección* con las flechas; con \`None\` no hay
+                    // selección que mover y el foco se queda clavado en el primero. Se midió con
+                    // las dos.
+                    .selection_mode(ListViewSelectionMode::Single)
+                    // El anuncio va por aquí porque el nombre accesible del elemento sale
+                    // **vacío** en esta revisión: el \`DataTemplate\` enlaza el texto a un
+                    // \`TextBlock\` que no llega al árbol. Sin esto el lector diría «elemento 2».
+                    // La etiqueta se compone **aqui**, donde se conoce el total de esta lista.
+                    .on_selection_changed({
+                        let plantilla = textos.text("settings-row-position");
+                        let nombres = nombres_proveedores.clone();
+                        context.callback(move |indice: Option<usize>| {
+                            Message::FilaElegida(etiqueta_de_fila(&plantilla, &nombres, indice))
+                        })
+                    })
+                    .items(filas_proveedores)
+                    .into(),
             );
         }
 
@@ -1274,12 +1126,16 @@ impl Component for AjustesWindow {
         );
         // Las filas de todas las cadenas comparten el vector de referencias, así que el índice
         // tiene que ser corrido y no reiniciarse en cada sección.
-        let mut total_filas_cadena = 0usize;
         for seccion in &vista.cadenas {
             piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
             if !seccion.enrutable {
                 piezas.push(texto_que_se_oye(e.sin_cadena.clone()).into());
             }
+            // Los escalones de esta capacidad, también en \`ListView\`: las mismas razones.
+            let mut filas_escalones: Vec<DataItem> = Vec::new();
+            // Los nombres de **esta** cadena, con la capacidad dentro: así el anuncio dice de qué
+            // cadena es la fila, y el total es el de esta lista y no el de todas.
+            let mut nombres_escalones: Vec<String> = Vec::new();
             for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
                 let capacidad = seccion.capacidad.clone();
                 let texto_escalon: View =
@@ -1312,35 +1168,36 @@ impl Component for AjustesWindow {
                     ))
                     .into();
 
-                // La fila del escalón, navegable igual que las de proveedores. La posición que
-                // se anuncia es la de la fila **dentro de su cadena**, y el nombre lleva la
-                // capacidad para que no se diga «Groq (1/2)» sin decir de qué cadena.
-                let mut refs = self.refs_filas.borrow_mut();
-                let refs = refs.de_mut(Lista::Cadena);
-                let indice_fila = total_filas_cadena;
-                while refs.len() <= indice_fila {
-                    refs.push(ElementRef::new());
-                }
-                let referencia = &refs[indice_fila];
-                piezas.push(
-                    fila_navegable(
+                // El nombre lleva la capacidad para que no se diga «Groq (1/2)» sin decir de
+                // qué cadena. La posición y el total los pone el anuncio, que los saca de esta
+                // lista: si los pusiera aquí, la segunda cadena anunciaría el total de todas.
+                nombres_escalones.push(format!("{proveedor} en {capacidad}"));
+                filas_escalones.push(
+                    DataItem::new(
+                        format!("{capacidad}-{proveedor}"),
+                        format!("{proveedor} en {capacidad}"),
+                    )
+                    .content(
                         StackPanel::new()
                             .spacing(4.0)
-                            .children([texto_escalon, botones_escalon])
-                            .into(),
-                        format!(
-                            "{proveedor} en {capacidad} ({}/{})",
-                            posicion + 1,
-                            seccion.escalones.len()
-                        ),
-                        context,
-                        Lista::Cadena,
-                        indice_fila,
-                        referencia,
-                    )
-                    .into(),
+                            .children([texto_escalon, botones_escalon]),
+                    ),
                 );
-                total_filas_cadena += 1;
+            }
+            if !filas_escalones.is_empty() {
+                piezas.push(
+                    ListView::new()
+                        .selection_mode(ListViewSelectionMode::Single)
+                        .on_selection_changed({
+                            let plantilla = textos.text("settings-row-position");
+                            let nombres = nombres_escalones.clone();
+                            context.callback(move |indice: Option<usize>| {
+                                Message::FilaElegida(etiqueta_de_fila(&plantilla, &nombres, indice))
+                            })
+                        })
+                        .items(filas_escalones)
+                        .into(),
+                );
             }
 
             // Añadir un escalón.
