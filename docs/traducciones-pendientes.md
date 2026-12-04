@@ -713,10 +713,25 @@ grande a medias.
 
 | Tanda | Idiomas | Estado |
 |---|---|---|
-| 13 | de, fr, it, pt-BR, nl, sv | pendiente |
-| 14 | ru, ja, zh-CN, ko, tr, pl | pendiente |
-| 15 | cs, sk, hu, ro, da, nb | pendiente |
-| resto | los 54 idiomas restantes | pendiente |
+| 13 | de, fr, it, pt-BR, nl, sv | **cerrada el 4 dic** |
+| 14 | ru, ja, zh-CN, ko, tr, pl | **cerrada el 4 dic** |
+| 15 | cs, sk, hu, ro, da, nb | **cerrada el 4 dic** |
+| resto | los 55 idiomas restantes | pendiente |
+
+**Estado a 4 de diciembre de 2026: 3 tandas cerradas, 288 cadenas traducidas, 19 de 74 idiomas con
+las claves de la Sesión C.** Los 55 que faltan son los de menos hablantes; el procedimiento está
+probado y la terminología de cada fichero se copia, así que no hay nada nuevo que decidir.
+
+### Un aviso de método, que casi cuesta una tanda
+
+En la primera tentativa, el script que aplica las traducciones buscó el JSON en `$env:TEMP` y el
+fichero se había escrito en la raíz del workspace. **No encontró nada, no aplicó nada y no falló**:
+el bucle simplemente no hizo nada y `git status` quedó limpio. Lo que delató el fallo fue
+**comprobar el resultado**: «`settings-section-new = 1. Add a provider` seguía en inglés después de
+decir que estaba traducido».
+
+La lección es la de siempre: **verificar la salida, no la intención**. Y una comprobación barata que
+lo habría cazado antes: mirar que el número de líneas cambiadas no fuera cero.
 
 Se empieza por los de más hablantes para validar la calidad pronto y que los pequeños hereden la
 terminología ya asentada, como en las doce tandas anteriores.
