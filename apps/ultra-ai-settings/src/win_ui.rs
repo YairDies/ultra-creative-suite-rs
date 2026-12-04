@@ -133,14 +133,6 @@ enum Message {
     IrASeccion(usize),
     /// Ir a una sección de **componentes** con Ctrl+1 o Ctrl+2.
     IrASeccionComponentes(usize),
-    /// Se movió la selección de un `ListView`: hay que anunciar esta etiqueta.
-    ///
-    /// En un `ListView` las flechas mueven **la selección**, así que este aviso es el «me moví a
-    /// esta fila». Lleva la **etiqueta ya compuesta** y no un índice: el índice de cada lista
-    /// empieza en cero, así que con un índice a secas la segunda cadena anunciaba el total de
-    /// todas. Componerla donde se conocen los datos evita tener que adivinar de qué lista se
-    /// trata después.
-    FilaElegida(String),
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
@@ -397,10 +389,6 @@ impl Component for AjustesWindow {
 
     fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
-            Message::FilaElegida(etiqueta) => {
-                // La etiqueta viene ya compuesta de quien construyo la lista.
-                self.mensaje = etiqueta;
-            }
             Message::IrASeccion(numero) => {
                 // Se lleva el foco **al rótulo de la sección**, y solo si se pudo mover se
                 // anuncia: decir «sección 2» con el foco todavía en la 1 sería mentir, y el
@@ -989,7 +977,9 @@ impl Component for AjustesWindow {
         // dentro de un \`StackPanel\`, WinUI consume las flechas para su navegación direccional
         // **antes** del enrutado y ningún manejador las ve —ni el preview del borde, ni el de la
         // fila, ni \`key_up\`, ni un acelerador con \`Up\`/\`Down\`—. Un control de lista sí las gestiona.
-        let mut filas_proveedores: Vec<DataItem> = Vec::new();
+        let mut filas_proveedores: Vec<View> = Vec::new();
+        // La plantilla del rótulo, una sola vez: compone la etiqueta de cada fila.
+        let plantilla_fila = textos.text("settings-row-position");
         // Los nombres, para que el cierre del aviso componga la etiqueta sin releer el estado.
         let nombres_proveedores: Vec<String> = vista
             .proveedores
@@ -1081,37 +1071,35 @@ impl Component for AjustesWindow {
                     .into()
             };
 
-            // El nombre de la fila va como **texto del \`DataItem\`**, que es lo que el
-            // \`DataTemplate\` de \`ListView\` enlaza, y el contenido lleva el detalle y los botones.
+            // El nombre accesible va en la **raíz del ítem**, que es de donde WinUI lo toma para
+            // el elemento de lista. Medido: puesto en un hijo no llega, y el elemento sale con
+            // nombre vacío —el lector dice «elemento de lista 2 de 3» y nada más—. Es un Border
+            // porque es lo que ListBox acepta como vista y lo que lleva automation_name:
+            // ListBoxItem no implementa IntoViews.
+            let etiqueta = etiqueta_de_fila(&plantilla_fila, &nombres_proveedores, Some(indice));
+            // El ítem es un **Border** con nombre: es lo que `ListBox` acepta como vista y lo
+            // que lleva `automation_name`. `ListBoxItem` no implementa `IntoViews`, así que no
+            // sirve como elemento.
             filas_proveedores.push(
-                DataItem::new(fila.id.clone(), fila.nombre.clone()).content(
-                    StackPanel::new()
-                        .spacing(4.0)
-                        .children([texto_fila, botones]),
-                ),
+                Border::new()
+                    .automation_name(etiqueta)
+                    .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
+                    .content(
+                        StackPanel::new()
+                            .spacing(4.0)
+                            .children([texto_fila, botones]),
+                    )
+                    .into(),
             );
         }
         if !filas_proveedores.is_empty() {
             piezas.push(
-                ListView::new()
-                    // **\`Single\` y no \`None\`, y esto es lo que hace que las flechas muevan.** En
-                    // WinUI un \`ListView\` mueve la *selección* con las flechas; con \`None\` no hay
-                    // selección que mover y el foco se queda clavado en el primero. Se midió con
-                    // las dos.
-                    .selection_mode(ListViewSelectionMode::Single)
-                    // El anuncio va por aquí porque el nombre accesible del elemento sale
-                    // **vacío** en esta revisión: el \`DataTemplate\` enlaza el texto a un
-                    // \`TextBlock\` que no llega al árbol. Sin esto el lector diría «elemento 2».
-                    // La etiqueta se compone **aqui**, donde se conoce el total de esta lista.
-                    .on_selection_changed({
-                        let plantilla = textos.text("settings-row-position");
-                        let nombres = nombres_proveedores.clone();
-                        context.callback(move |indice: Option<usize>| {
-                            Message::FilaElegida(etiqueta_de_fila(&plantilla, &nombres, indice))
-                        })
-                    })
-                    .items(filas_proveedores)
-                    .into(),
+                // `ListBox` y no `ListView`, y es lo que hace que el nombre llegue. Medido:
+                // `ListView::items` exige `DataItem`, que **no tiene `automation_name`**, así que
+                // el elemento salía con nombre vacío y el lector decía «elemento de lista 2 de 3»
+                // y nada más. `ListBox::items` acepta `Vec<View>`, y ahí el nombre del `Border` sí
+                // llega. Las flechas siguen funcionando: las dos son listas nativas.
+                ListBox::new().items(filas_proveedores).into(),
             );
         }
 
@@ -1132,10 +1120,9 @@ impl Component for AjustesWindow {
                 piezas.push(texto_que_se_oye(e.sin_cadena.clone()).into());
             }
             // Los escalones de esta capacidad, también en \`ListView\`: las mismas razones.
-            let mut filas_escalones: Vec<DataItem> = Vec::new();
+            let mut filas_escalones: Vec<View> = Vec::new();
             // Los nombres de **esta** cadena, con la capacidad dentro: así el anuncio dice de qué
             // cadena es la fila, y el total es el de esta lista y no el de todas.
-            let mut nombres_escalones: Vec<String> = Vec::new();
             for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
                 let capacidad = seccion.capacidad.clone();
                 let texto_escalon: View =
@@ -1169,35 +1156,24 @@ impl Component for AjustesWindow {
                     .into();
 
                 // El nombre lleva la capacidad para que no se diga «Groq (1/2)» sin decir de
-                // qué cadena. La posición y el total los pone el anuncio, que los saca de esta
-                // lista: si los pusiera aquí, la segunda cadena anunciaría el total de todas.
-                nombres_escalones.push(format!("{proveedor} en {capacidad}"));
+                // qué cadena, y va en el **ítem**: es de donde WinUI lo toma para el elemento
+                // de lista. Con `DataItem` no llega —no tiene `automation_name`—, y con
+                // `ListView::items` el tipo obligatorio es `DataItem`, así que la lista pasa a
+                // ser un `ListBox`, que acepta `Vec<View>`.
                 filas_escalones.push(
-                    DataItem::new(
-                        format!("{capacidad}-{proveedor}"),
-                        format!("{proveedor} en {capacidad}"),
-                    )
-                    .content(
-                        StackPanel::new()
-                            .spacing(4.0)
-                            .children([texto_escalon, botones_escalon]),
-                    ),
+                    Border::new()
+                        .automation_name(format!("{proveedor} en {capacidad}"))
+                        .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
+                        .content(
+                            StackPanel::new()
+                                .spacing(4.0)
+                                .children([texto_escalon, botones_escalon]),
+                        )
+                        .into(),
                 );
             }
             if !filas_escalones.is_empty() {
-                piezas.push(
-                    ListView::new()
-                        .selection_mode(ListViewSelectionMode::Single)
-                        .on_selection_changed({
-                            let plantilla = textos.text("settings-row-position");
-                            let nombres = nombres_escalones.clone();
-                            context.callback(move |indice: Option<usize>| {
-                                Message::FilaElegida(etiqueta_de_fila(&plantilla, &nombres, indice))
-                            })
-                        })
-                        .items(filas_escalones)
-                        .into(),
-                );
+                piezas.push(ListBox::new().items(filas_escalones).into());
             }
 
             // Añadir un escalón.
@@ -1409,9 +1385,16 @@ impl Component for AjustesWindow {
 
         // La línea de estado es la región viva: declararla educada es lo que hace que el
         // lector la lea cuando cambia.
+        //
+        // **El nombre es el mensaje, no la etiqueta fija.** Con `automation_name(e.estado)` el
+        // volcado mostraba `Name=[Estado de la configuración] Text=[Groq (1 de 3)]`, y NVDA
+        // anuncia **el nombre**: el usuario oía «Estado de la configuración» en vez de la fila.
+        // Quitarlo del todo tampoco vale: medido, el `TextBlock` desaparece del árbol y con él la
+        // región viva, porque una región viva necesita nombre para publicarse. Se le pone el
+        // mensaje, que es lo que se quiere oír y lo único que cambia.
         piezas.push(
             TextBlock::new()
-                .automation_name(e.estado.clone())
+                .automation_name(self.mensaje.clone())
                 .text(self.mensaje.clone())
                 .automation_live_setting(AutomationLiveSetting::Polite)
                 .into(),
