@@ -150,27 +150,27 @@ media-no-video = Відеодоріжка: немає
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. Додати постачальника
+settings-section-providers = 2. Налаштовані постачальники
+settings-section-chains = 3. Ланцюжки постачальників
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = Розділ: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $position } з { $total })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = доступно
+settings-add-pending = спершу заповніть обов’язкові поля
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = Модель Whisper
+settings-model-pending = { $name }: очікує завантаження
+settings-model-downloading-name = { $name }: завантаження... { $percent } %
+settings-model-ready = { $name }: готово до використання
+settings-model-delete = Вилучити модель { $name }
+settings-model-deleted = Модель { $name } вилучено
+settings-model-delete-failed = Не вдалося вилучити модель: { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. Моделі Whisper
 
 
 

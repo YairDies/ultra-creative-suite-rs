@@ -150,27 +150,27 @@ media-no-video = Відэадарожка: няма
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. Дадаць правайдэра
+settings-section-providers = 2. Наладжаныя правайдэры
+settings-section-chains = 3. Ланцужкі правайдэраў
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = Раздзел: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $position } з { $total })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = даступна
+settings-add-pending = спярша запоўніце абавязковыя палі
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = Мадэль Whisper
+settings-model-pending = { $name }: чакае спампоўкі
+settings-model-downloading-name = { $name }: спампоўванне... { $percent } %
+settings-model-ready = { $name }: гатова да выкарыстання
+settings-model-delete = Выдаліць мадэль { $name }
+settings-model-deleted = Мадэль { $name } выдалена
+settings-model-delete-failed = Не ўдалося выдаліць мадэль: { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. Мадэлі Whisper
 
 
 
