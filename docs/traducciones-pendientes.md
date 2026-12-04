@@ -654,6 +654,73 @@ verificación de cada caso.
 
 **Ninguna de esas deudas bloquea el cierre.** Lo que no se hace es presentarlas como cerradas.
 
+## El lote de la Sesión C: el recuento real
+
+**Medido el 4 de diciembre de 2026**, comparando cada idioma con el inglés, como siempre. **No se
+asumió el «~16»**: se midió.
+
+El script encuentra **27 claves** con texto inglés en algún idioma. De esas:
+
+* **16 son de esta sesión** y hay que traducirlas:
+
+| Clave | Qué dice el inglés |
+|---|---|
+| `settings-section-new` | 1. Add a provider |
+| `settings-section-providers` | 2. Configured providers |
+| `settings-section-chains` | 3. Provider chains |
+| `settings-section-ffmpeg` | 1. FFmpeg |
+| `settings-section-models` | 2. Whisper models |
+| `settings-section-announce` | Section: { $section } |
+| `settings-row-position` | { $name } ({ $position } of { $total }) |
+| `settings-add-ready` | available |
+| `settings-add-pending` | complete the required fields first |
+| `settings-model-selector` | Whisper model |
+| `settings-model-pending` | { $name }: pending download |
+| `settings-model-downloading-name` | { $name }: downloading... { $percent } % |
+| `settings-model-ready` | { $name }: ready to use |
+| `settings-model-delete` | Delete model { $name } |
+| `settings-model-deleted` | Model { $name } deleted |
+| `settings-model-delete-failed` | Could not delete the model: { $reason } |
+
+* **11 son casos ya documentados** de fases anteriores: `settings-model` (18 idiomas), `column-text`
+  y `detail-text-label` (7), `column-start` y `detail-start-label` (4), `settings-connection-error`
+  (3), `settings-provider` (2), `about-license` (2), `settings-name`, `toolbar-import-srt` y
+  `settings-identifier` (1 cada uno). Están justificados en la tabla de casos por idioma de arriba y
+  **no se tocan aquí**.
+
+### Qué se traduce y qué se queda igual
+
+**Se quedan igual en los 74 idiomas**, y por eso no llevan traducción:
+
+| Término | Por qué |
+|---|---|
+| **FFmpeg** | Nombre de la herramienta. |
+| **Whisper** | Nombre del motor. Aparece en `settings-section-models` y en `settings-model-selector`. |
+| **Los 11 nombres de modelo** | `large-v3-turbo`, `small-q5_1`… son identificadores del repositorio de whisper.cpp. **No se traducen**: viajan en el hueco `{ $name }`, que se sustituye en tiempo de ejecución con el nombre del catálogo, y el catálogo está en inglés a propósito. |
+| **Los números de sección** | «1.», «2.», «3.» van en la propia plantilla y se traducen como parte de la frase, pero el número no cambia. |
+
+**Y una decisión de forma que se aplica a todo el lote**, la misma de las doce tandas anteriores:
+ninguna de estas claves lleva recuento con concordancia. `settings-row-position` usa la **forma de
+rótulo** —«nombre (1 de 3)»—, no «1 proveedor de 3»; y `settings-model-downloading-name` lleva el
+porcentaje pegado, que tampoco concuerda. El plural real sigue siendo deuda documentada y **no se
+mezcla aquí**.
+
+### El plan del lote
+
+**3 tandas de 6 idiomas** (18 idiomas), no de 8-10: 6 × 16 claves = 96 cadenas por tanda, que es
+lo que cabe con la calidad de las anteriores. Las tandas pequeñas y verdes son mejores que una
+grande a medias.
+
+| Tanda | Idiomas | Estado |
+|---|---|---|
+| 13 | de, fr, it, pt-BR, nl, sv | pendiente |
+| 14 | ru, ja, zh-CN, ko, tr, pl | pendiente |
+| 15 | cs, sk, hu, ro, da, nb | pendiente |
+| resto | los 54 idiomas restantes | pendiente |
+
+Se empieza por los de más hablantes para validar la calidad pronto y que los pequeños hereden la
+terminología ya asentada, como en las doce tandas anteriores.
+
 ## Cómo se generó esto
 
 El inventario **no se escribió a mano**: sale de comparar los ficheros. Un script lee
