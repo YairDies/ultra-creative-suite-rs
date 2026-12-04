@@ -145,27 +145,27 @@ media-no-video = 비디오 트랙: 없음
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. 공급자 추가
+settings-section-providers = 2. 설정된 공급자
+settings-section-chains = 3. 공급자 체인
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = 구역: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $position } / { $total })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = 사용 가능
+settings-add-pending = 필수 항목을 먼저 입력하세요
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = Whisper 모델
+settings-model-pending = { $name }: 내려받기 대기 중
+settings-model-downloading-name = { $name }: 내려받는 중... { $percent } %
+settings-model-ready = { $name }: 사용할 수 있음
+settings-model-delete = 모델 { $name } 제거
+settings-model-deleted = 모델 { $name }을(를) 제거했습니다
+settings-model-delete-failed = 모델을 제거할 수 없습니다: { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. Whisper 모델
 
 
 
