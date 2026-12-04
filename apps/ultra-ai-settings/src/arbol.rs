@@ -72,10 +72,19 @@ fn datos(fila: &gtk::TreeListRow) -> Option<Seccion> {
 }
 /// Construye el árbol del sidebar y devuelve su vista.
 ///
-/// `al_activar` se llama con el nombre de la sección cuando se pulsa Enter o Espacio: es lo que
-/// cambia el contenido de la derecha.
+/// `al_activar` se llama con el **índice** de la sección al pulsarla, o al elegirla y pulsar
+/// Enter o Espacio: es lo que cambia el contenido de la derecha.
+///
+/// Se pasa el índice y **no el nombre** porque el nombre está traducido, y compararlo obligaba a
+/// escribir una cadena fija en español en el llamador. Eso significaba que con la interfaz en
+/// cualquier otro idioma **ninguna sección cambiaba de página**: en inglés esta sección se llama
+/// «Local components» y en alemán «Lokale Komponenten», así que la comparación nunca acertaba.
+/// Se vio ejecutando la ventana; el typecheck no podía decir nada de esto.
 #[must_use]
-pub fn construir(secciones: &[Seccion], al_activar: impl Fn(&str) + 'static) -> gtk::ListView {
+pub fn construir(secciones: &[Seccion], al_activar: impl Fn(usize) + 'static) -> gtk::ListView {
+    // En un Rc porque DOS gestos lo usan -Enter y el clic-: sin compartirlo, el primero se queda
+    // con el y el segundo no compila.
+    let al_activar: std::rc::Rc<dyn Fn(usize)> = std::rc::Rc::new(al_activar);
     let raiz = almacen(secciones);
     // `passthrough` en falso: queremos filas de árbol, no los objetos tal cual. `autoexpand`
     // en falso: el usuario decide cuándo abrir, y abrirlo todo de golpe le quita el control.
@@ -151,6 +160,7 @@ pub fn construir(secciones: &[Seccion], al_activar: impl Fn(&str) + 'static) -> 
     // Enter y Espacio activan la sección elegida. `activate` es la señal que `ListView` emite
     // para eso, y no hace falta interceptar teclas.
     let seleccion_para_activar = seleccion.clone();
+    let activar_tecla = std::rc::Rc::clone(&al_activar);
     vista.connect_activate(move |_, posicion| {
         let Some(fila) = seleccion_para_activar
             .item(posicion)
@@ -158,10 +168,33 @@ pub fn construir(secciones: &[Seccion], al_activar: impl Fn(&str) + 'static) -> 
         else {
             return;
         };
-        if let Some(seccion) = datos(&fila) {
-            al_activar(&seccion.nombre);
+        if datos(&fila).is_some() {
+            // El índice de la fila en el modelo es el de la sección en la lista original: las
+            // hojas de primer nivel van en el mismo orden.
+            activar_tecla(posicion as usize);
         }
     });
+
+    // Un clic tambien cambia de seccion.
+    //
+    // `activate` solo salta con Enter o Espacio, asi que pulsar con el raton **no hacia nada**:
+    // la fila quedaba resaltada y el contenido de la derecha seguia siendo el mismo. Se vio
+    // ejecutando la ventana y pulsando en «Componentes locales».
+    {
+        let seleccion_para_clic = seleccion.clone();
+        let activar_clic = std::rc::Rc::clone(&al_activar);
+        let gesto = gtk::GestureClick::new();
+        gesto.connect_released(move |_, _, _, _| {
+            if let Some(fila) = seleccion_para_clic
+                .selected_item()
+                .and_downcast::<gtk::TreeListRow>()
+                && datos(&fila).is_some()
+            {
+                activar_clic(seleccion_para_clic.selected() as usize);
+            }
+        });
+        vista.add_controller(gesto);
+    }
 
     vista
 }

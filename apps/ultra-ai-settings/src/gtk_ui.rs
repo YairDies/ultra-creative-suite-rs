@@ -256,13 +256,13 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         crate::arbol::Seccion::hoja(&textos.text("settings-local-components")),
     ];
     let paginas_para_arbol = paginas.clone();
-    let arbol = crate::arbol::construir(&secciones, move |nombre| {
-        // El nombre de la sección es el que se ve; el identificador de la página es el que
-        // entiende el Stack. Se traducen aquí, en un sitio, y no en cada llamada.
-        let pagina = if nombre == "Componentes locales" {
-            "componentes"
-        } else {
-            "servicio"
+    let arbol = crate::arbol::construir(&secciones, move |indice| {
+        // Se elige por **número de sección**, no por su nombre: el nombre está traducido, y
+        // compararlo obligaba a escribir «Componentes locales» fijo, que solo acertaba en
+        // español. El orden de esta lista es el contrato; si se añade una sección, se añade aquí.
+        let pagina = match indice {
+            1 => "componentes",
+            _ => "servicio",
         };
         paginas_para_arbol.set_visible_child_name(pagina);
     });
