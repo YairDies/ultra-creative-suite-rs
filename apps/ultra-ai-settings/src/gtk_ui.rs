@@ -47,6 +47,13 @@ struct Ui {
     ventana: gtk::ApplicationWindow,
     /// Las listas, que se reconstruyen enteras cada vez que algo cambia.
     cuerpo: gtk::Box,
+    /// El formulario del proveedor, creado una sola vez: se coloca en la página de servicio
+    /// como sección 1 y no se reconstruye, para no borrar lo que se está escribiendo.
+    ///
+    /// En un contenedor y no suelto porque `gtk::Box` no deja mover un hijo de sitio: para que
+    /// el formulario quede **antes** de las listas hay que quitarlo y volverlo a añadir donde
+    /// toca, y eso solo se puede hacer sobre el contenedor que lo envuelve.
+    formulario: gtk::Box,
     /// La línea de estado, que es la que se anuncia.
     linea: gtk::Label,
     idiomas: gtk::DropDown,
@@ -141,8 +148,10 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     let ventana = gtk::ApplicationWindow::builder()
         .application(aplicacion)
         .title(textos.text("settings-title"))
-        .default_width(760)
-        .default_height(640)
+        // 760 no daba: con los 220 del sidebar quedaban 540 para un formulario de siete campos,
+        // y el contenido se cortaba por la derecha. Se vio en la captura, no compilando.
+        .default_width(1100)
+        .default_height(820)
         .build();
 
     let cabecera = gtk::HeaderBar::new();
@@ -196,6 +205,10 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         .collect();
 
     let cuerpo = gtk::Box::new(Orientation::Vertical, 12);
+    // El formulario necesita el `Ui` ya montado —lo recibe para leer y escribir el estado—, así
+    // que se crea vacío aquí y se rellena justo después. El contenedor existe desde el principio
+    // para poder colocarlo donde toca.
+    let formulario_ui = gtk::Box::new(Orientation::Vertical, 12);
     let linea = gtk::Label::new(None);
     linea.set_xalign(0.0);
     linea.set_wrap(true);
@@ -204,6 +217,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         estado: Rc::clone(&estado),
         ventana: ventana.clone(),
         cuerpo,
+        formulario: formulario_ui,
         linea,
         idiomas,
         entrada_id,
@@ -215,6 +229,9 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         capacidades,
     });
 
+    // Y ahora sí, el formulario dentro de su contenedor.
+    ui.formulario.append(&formulario(&ui, &textos));
+
     // ── Las secciones, una por página del Stack ──────────────────────────────
     //
     // El sidebar no es decoración: es la navegación, y su criterio de aceptación es que un
@@ -222,12 +239,14 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     // página y el árbol dice su nombre.
     let pagina_servicio = gtk::Box::new(Orientation::Vertical, 12);
     pagina_servicio.append(&fila_con_rotulo(&nombre_del_idioma, &ui.idiomas));
+    // El contenido de la página lo pone `repintar`, que es quien sabe el orden de las tres
+    // secciones: formulario, proveedores y cadenas. Aquí solo va el hueco, dentro de un
+    // desplazable porque la lista crece.
     let desplazable = gtk::ScrolledWindow::builder()
         .child(&ui.cuerpo)
         .vexpand(true)
         .build();
     pagina_servicio.append(&desplazable);
-    pagina_servicio.append(&formulario(&ui, &textos));
 
     // Los componentes locales son otra cosa: aquí no se configura el servicio, se instalan las
     // herramientas que la aplicación necesita para funcionar. Por eso son su propia sección.
@@ -268,10 +287,19 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     });
     arbol.update_property(&[accessible::Property::Label(&textos.text("settings-title"))]);
 
+    // El `Paned` reparte la ventana en dos columnas: el árbol a la izquierda y el contenido a la
+    // derecha. **Las dos hijas**: el árbol en la primera y las páginas en la segunda.
+    //
+    // Antes faltaba la segunda: se añadía el `Paned` con el árbol solo y las páginas se ponían
+    // **debajo**, como hermana en la caja vertical. El resultado era el sidebar arriba y el
+    // contenido abajo, con el `Paned` sin nada que partir. Se vio en la captura, no compilando.
     let lateral = gtk::Paned::new(Orientation::Horizontal);
     lateral.set_start_child(Some(&arbol));
+    lateral.set_end_child(Some(&paginas));
     lateral.set_resize_start_child(false);
     lateral.set_shrink_start_child(false);
+    // La segunda hija **sí** crece: es el contenido, y es lo que tiene que ocupar el ancho.
+    lateral.set_resize_end_child(true);
     lateral.set_position(220);
 
     let cuerpo = gtk::Box::new(Orientation::Vertical, 12);
@@ -280,7 +308,6 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     cuerpo.set_margin_start(12);
     cuerpo.set_margin_end(12);
     cuerpo.append(&lateral);
-    cuerpo.append(&paginas);
     // La línea de estado y el guardar son de la ventana, no de una sección: siguen visibles
     // cambie la sección que cambie.
     cuerpo.append(&ui.linea);
@@ -343,6 +370,13 @@ fn repintar(ui: &Rc<Ui>) {
     while let Some(hijo) = ui.cuerpo.first_child() {
         ui.cuerpo.remove(&hijo);
     }
+    // El formulario sale de la página para volver a entrar donde toca: un hijo de `gtk::Box`
+    // no se puede mover de sitio sin quitarlo antes.
+    if let Some(padre) = ui.formulario.parent()
+        && let Ok(caja) = padre.downcast::<gtk::Box>()
+    {
+        caja.remove(&ui.formulario);
+    }
 
     let vista = vista::componer(&ui.estado.borrow().ajustes);
     let textos = i18n::textos(ui.estado.borrow().ajustes.idioma());
@@ -355,8 +389,18 @@ fn repintar(ui: &Rc<Ui>) {
     // repintado.
     let devolver_foco = ui.estado.borrow_mut().devolver_foco.take();
 
-    // Proveedores.
-    let titulo_proveedores = texto_que_se_oye(&e.proveedores);
+    // ── Sección 1: el formulario de alta ────────────────────────────────────
+    //
+    // Va **primero**, y antes iba último: para dar de alta un proveedor había que atravesar toda
+    // la lista y todas las cadenas con el tabulador. El número va en el rótulo porque es lo que
+    // el lector anuncia al saltar con Ctrl+1.
+    let titulo_alta = texto_que_se_oye(&e.seccion_alta);
+    titulo_alta.add_css_class("heading");
+    ui.cuerpo.append(&titulo_alta);
+    ui.cuerpo.append(&ui.formulario);
+
+    // ── Sección 2: los proveedores configurados ─────────────────────────────
+    let titulo_proveedores = texto_que_se_oye(&e.seccion_proveedores);
     titulo_proveedores.add_css_class("heading");
     ui.cuerpo.append(&titulo_proveedores);
 
@@ -491,8 +535,12 @@ fn repintar(ui: &Rc<Ui>) {
         }
     }
 
-    // Las cadenas, una sección por capacidad. Se enseñan también las que no tienen
-    // cadena: es como el usuario ve lo que le falta.
+    // ── Sección 3: las cadenas por capacidad ────────────────────────────────
+    //
+    // Se enseñan también las que no tienen cadena: es como el usuario ve lo que le falta.
+    let titulo_cadenas = texto_que_se_oye(&e.seccion_cadenas);
+    titulo_cadenas.add_css_class("heading");
+    ui.cuerpo.append(&titulo_cadenas);
     for seccion in &vista.cadenas {
         let caja = gtk::Box::new(Orientation::Vertical, 4);
         let titulo = texto_que_se_oye(&seccion.capacidad);
