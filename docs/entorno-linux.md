@@ -146,6 +146,17 @@ ciclo correcto es **commit → push → `git pull` en la VM**, y `scp` solo para
 iterando. Comprobarlo antes de medir: `git log --oneline -1` en la VM tiene que coincidir con el de
 aquí, y la fecha de `main.rs` con la del binario.
 
+### El typecheck de Windows no es clippy
+
+`scripts/typecheck-gtk.ps1` lanza **`cargo check`**, no `cargo clippy`. Así que el código de GTK
+pasaba el typecheck local y **la CI de Linux lo tumbaba por avisos de clippy** —`needless_borrow` en
+dos sitios— que aquí no se veían: el fichero está detrás de `cfg(target_os = "linux")` y el clippy
+normal no lo compila.
+
+Antes de comitear un cambio de GTK hay que pasar **los dos**: el typecheck, y una copia del guion que
+lance `cargo clippy -- -D warnings` (está descrita arriba). O, más simple y definitivo: compilar con
+clippy **en la máquina virtual**, que es la que tiene el código de verdad.
+
 ### El script de captura
 
 `scripts/captura-gtk.sh` hace todo eso en un paso y deja el informe y la imagen en `/tmp`.

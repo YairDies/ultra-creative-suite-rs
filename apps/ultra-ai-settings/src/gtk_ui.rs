@@ -588,7 +588,7 @@ fn repintar(ui: &Rc<Ui>) {
             }
         }
 
-        lista_proveedores.append(&fila_navegable(&caja.upcast_ref(), &posicion_fila));
+        lista_proveedores.append(&fila_navegable(caja.upcast_ref(), &posicion_fila));
         // El foco se pide **después** de colgar la fila de la ventana: `grab_focus` da el foco
         // «a la ventana a la que pertenece» el control, y uno que todavía no cuelga de ninguna
         // no puede recibirlo.
@@ -678,7 +678,7 @@ fn repintar(ui: &Rc<Ui>) {
                 capacidad = seccion.capacidad,
                 posicion = posicion + 1
             );
-            lista_escalones.append(&fila_navegable(&fila.upcast_ref(), &nombre_fila));
+            lista_escalones.append(&fila_navegable(fila.upcast_ref(), &nombre_fila));
         }
         if cuantos > 0 {
             caja.append(&lista_escalones);
