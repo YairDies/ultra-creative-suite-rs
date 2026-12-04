@@ -1580,76 +1580,33 @@ impl Component for AjustesWindow {
         //
         // Cada ítem lleva su nombre accesible y una `etiqueta` con el identificador de la
         // página; al cambiar la selección, el evento trae esa etiqueta y se elige el panel.
-        // ── Los atajos de sección ───────────────────────────────────────────
+        // ── Las dos páginas ─────────────────────────────────────────────────
         //
-        // Ctrl+1, Ctrl+2 y Ctrl+3 llevan a cada una de las tres secciones del servicio. No es F6,
-        // y no por gusto: `AcceleratorKey` en esta revisión de Reactor tiene 24 teclas —flechas,
-        // espacio, N, P, R, teclado numérico y Enter— y **ninguna tecla de función**, y
-        // `AcceleratorModifiers` solo conoce `None` y `Control`. F6 se podrá añadir encima
-        // cuando el toolkit lo exponga; hasta entonces, ir directo es además menos pulsaciones
-        // que ciclar.
-        //
-        // Los dígitos son los del teclado numérico porque es lo único que la enumeración ofrece;
-        // con `Control` delante, un lector los anuncia igual.
-        //
-        // El anfitrión tiene que ser un `Grid`: `key_accelerators` solo existe en `Grid` y en
-        // `Button`, no en `StackPanel`.
-        let atajos = KeyAccelerators::new([
-            KeyAccelerator::new(
-                AcceleratorKey::NumberPad1,
-                AcceleratorModifiers::Control,
-                context.message(Message::IrASeccion(0)),
-            ),
-            KeyAccelerator::new(
-                AcceleratorKey::NumberPad2,
-                AcceleratorModifiers::Control,
-                context.message(Message::IrASeccion(1)),
-            ),
-            KeyAccelerator::new(
-                AcceleratorKey::NumberPad3,
-                AcceleratorModifiers::Control,
-                context.message(Message::IrASeccion(2)),
-            ),
-        ]);
+        // Los atajos **no** van aquí: se ponen una sola vez, en el borde que envuelve la ventana
+        // entera, más abajo. Estaban en un `Grid` con `key_accelerators`, y eso funcionaba con
+        // los dígitos del **teclado numérico** y no con los de la fila de arriba, que es lo que
+        // cualquiera pulsa: `AcceleratorKey` solo ofrece `NumberPad1..9` y ninguna tecla de la
+        // fila numérica superior. El usuario lo reportó como «Ctrl+1 no hace nada» y tenía razón.
         let interior_servicio: View = StackPanel::new()
             .spacing(12.0)
             .automation_name(textos.text("settings-providers"))
             .children(piezas_servicio)
             .into();
-        let panel_servicio = Grid::new()
-            .key_accelerators(atajos)
-            .children([interior_servicio]);
-        // Los atajos de esta página: Ctrl+1 a FFmpeg, Ctrl+2 a los modelos. Son dos y no tres
-        // porque aquí solo hay dos secciones, y el número del título es el mismo que el del
-        // atajo: si discreparan, el atajo mentiría.
-        let atajos_componentes = KeyAccelerators::new([
-            KeyAccelerator::new(
-                AcceleratorKey::NumberPad1,
-                AcceleratorModifiers::Control,
-                context.message(Message::IrASeccionComponentes(0)),
-            ),
-            KeyAccelerator::new(
-                AcceleratorKey::NumberPad2,
-                AcceleratorModifiers::Control,
-                context.message(Message::IrASeccionComponentes(1)),
-            ),
-        ]);
+        let panel_servicio: View = interior_servicio;
         let interior_componentes: View = StackPanel::new()
             .spacing(12.0)
             .automation_name(textos.text("settings-local-components"))
             .children(piezas_componentes)
             .into();
-        let panel_componentes = Grid::new()
-            .key_accelerators(atajos_componentes)
-            .children([interior_componentes]);
+        let panel_componentes: View = interior_componentes;
 
         // El panel se cambia eligiendo cuál se pasa como contenido: Reactor no tiene un
         // contenedor de páginas en esta revisión, y montar los dos y ocultar uno deja al lector
         // anunciando lo que no se ve.
         let contenido: View = if self.seccion == "componentes" {
-            panel_componentes.into()
+            panel_componentes
         } else {
-            panel_servicio.into()
+            panel_servicio
         };
 
         let navegacion = NavigationView::new()
@@ -1681,12 +1638,84 @@ impl Component for AjustesWindow {
             navegacion.into(),
             StackPanel::new().spacing(12.0).children(piezas).into(),
         ];
+
+        // ── Los atajos de sección: Ctrl+1, Ctrl+2 y Ctrl+3 ──────────────────
+        //
+        // Van en un `Border` que **envuelve la ventana entera**, y no en un `Grid` con
+        // `key_accelerators`. Los dos motivos:
+        //
+        //  * `AcceleratorKey` **no tiene los dígitos de la fila superior**, solo
+        //    `NumberPad1..9`. Con `key_accelerators`, Ctrl+1 con el teclado de arriba no hacía
+        //    nada y Ctrl+1 con el numérico sí: el usuario lo reportó y tenía razón. Un atajo que
+        //    solo funciona en medio teclado es peor que no tenerlo.
+        //  * `on_preview_key_down` existe **solo en `Border`** en esta revisión de Reactor, y
+        //    es la única puerta que da un `VirtualKey` crudo, donde `Number1` (49) sí está.
+        //
+        // `preview` es justo lo que hace falta: el evento **tunela** desde la ventana hacia
+        // abajo, así que este borde lo ve antes que el control que tenga el foco, y los atajos
+        // funcionan desde cualquier campo —incluidos los que se comen las teclas— sin robarle a
+        // nadie su comportamiento cuando la tecla no es una de estas.
+        //
+        // No es F6 porque esta revisión no expone ninguna tecla de función: `AcceleratorKey`
+        // tiene 24 teclas y ninguna lo es. Ir directo es además menos pulsaciones que ciclar.
+        //
+        // Los códigos van a mano y no con constantes con nombre porque `VirtualKey` **no tiene
+        // ninguna para los dígitos**: su lista salta de la Z (0x5a) a las flechas. El campo es
+        // `pub u32`, así que el código de tecla de Windows se escribe tal cual: 0x31 es el «1»
+        // de la fila de arriba y 0x61 el del teclado numérico.
+        const DIGITO_UNO: u32 = 0x31; // tecla «1»
+        const DIGITO_UNO_NUMPAD: u32 = 0x61; // tecla «1» del teclado numérico
+        let atajos = {
+            let ir_servicio: Vec<(u32, Callback<()>)> = (0..3)
+                .map(|numero| {
+                    (
+                        DIGITO_UNO + numero as u32,
+                        context.message(Message::IrASeccion(numero)),
+                    )
+                })
+                .collect();
+            let ir_componentes: Vec<(u32, Callback<()>)> = (0..2)
+                .map(|numero| {
+                    (
+                        DIGITO_UNO + numero as u32,
+                        context.message(Message::IrASeccionComponentes(numero)),
+                    )
+                })
+                .collect();
+            let en_componentes = self.seccion == "componentes";
+            RoutedCallback::new(move |evento: KeyEventInfo| {
+                if !evento.modifiers.contains(InputModifiers::CONTROL) {
+                    return false;
+                }
+                // El teclado numérico hace lo mismo: quien lo tenga a mano no debería tener que
+                // recordar que aquí solo valen los de arriba. Se normaliza a la fila superior.
+                let codigo = evento.key.0;
+                let codigo = if (DIGITO_UNO_NUMPAD..DIGITO_UNO_NUMPAD + 9).contains(&codigo) {
+                    codigo - DIGITO_UNO_NUMPAD + DIGITO_UNO
+                } else {
+                    codigo
+                };
+                let tabla = if en_componentes {
+                    &ir_componentes
+                } else {
+                    &ir_servicio
+                };
+                let Some((_, mensaje)) = tabla.iter().find(|(tecla, _)| *tecla == codigo) else {
+                    return false;
+                };
+                mensaje.call(());
+                true
+            })
+        };
         // El diálogo se monta **en el árbol** cuando hay algo que confirmar: un diálogo que
         // existiera siempre, cerrado, sería un control de más que el lector tendría que
         // recorrer sin motivo.
         context.window_frame(
             textos.text("settings-title"),
-            StackPanel::new().spacing(12.0).children(cuerpo),
+            Border::new()
+                .padding(Thickness::from(0.0))
+                .on_preview_key_down(atajos)
+                .content(StackPanel::new().spacing(12.0).children(cuerpo)),
         )
     }
 }
