@@ -204,6 +204,43 @@ podía perder cambiándolo por un `Entry`.
 **La regla, para no volver a tropezar:** en GTK 4.22, el nombre accesible de un `Button` con etiqueta
 visible **se controla con `LabelledBy`, no con `Label`**. En `Entry`, `Label` sí funciona.
 
+### `text()` normaliza los huecos, y eso rompía la sustitución
+
+**Medido el 4 de diciembre de 2026.** El volcado mostraba un texto de estado así:
+
+```
+text name='{$name}: pendiente de descarga'
+```
+
+Las llaves, a la vista. La causa: `Translator::text()` pasa el mensaje por el formateador de
+Fluent, y con el argumento ausente **no lo sustituye pero normaliza el hueco** —`{ $name }` queda
+como `{$name}`—. La sustitución que usa el proyecto, `textos_con(plantilla, "{ $name }", valor)`,
+buscaba la forma del catálogo **con espacios** y no encontraba nada.
+
+Afectaba a **todos** los usos de `textos_con` en la ventana de GTK, no solo al nuevo: entre ellos la
+pregunta de la confirmación de borrado, que llevaba sesiones escrita así.
+
+**El arreglo** es en el propio ayudante, no en cada llamada: si la primera sustitución no cambia nada,
+se prueba la forma normalizada. Son veinte sitios y el siguiente que escriba `textos_con` no tiene
+por qué saber este detalle del formateador.
+
+```rust
+pub fn textos_con(plantilla: &str, marcador: &str, valor: &str) -> String {
+    let sustituido = plantilla.replace(marcador, valor);
+    if sustituido == plantilla {
+        let sin_espacios = marcador.replace("{ $", "{$").replace(" }", "}");
+        return plantilla.replace(&sin_espacios, valor);
+    }
+    sustituido
+}
+```
+
+**Lo que se ve ahora**, del volcado:
+
+```
+text name='Base (cuantizado q5_1): pendiente de descarga'
+```
+
 ### El script de captura
 
 `scripts/captura-gtk.sh` hace todo eso en un paso y deja el informe y la imagen en `/tmp`.

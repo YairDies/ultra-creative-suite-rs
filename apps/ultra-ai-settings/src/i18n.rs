@@ -301,7 +301,22 @@ pub fn textos_con_porcentaje(plantilla: &str, porcentaje: u32) -> String {
 /// hace falta.
 #[must_use]
 pub fn textos_con(plantilla: &str, marcador: &str, valor: &str) -> String {
-    plantilla.replace(marcador, valor)
+    let sustituido = plantilla.replace(marcador, valor);
+    // Y también la forma **normalizada por Fluent**.
+    //
+    // `Translator::text()` pasa el mensaje por el formateador, y con el argumento ausente no lo
+    // sustituye pero **normaliza el hueco**: `{ $name }` queda como `{$name}`. Buscar solo la
+    // forma del catálogo —la que lleva espacios— no encuentra nada y el mensaje acaba en pantalla
+    // con las llaves dentro. Se vio en el volcado AT-SPI, con
+    // «text name='{$name}: pendiente de descarga'».
+    //
+    // Se corrigen las dos formas aquí y no en cada llamada: son veinte sitios y el siguiente que
+    // escriba `textos_con` no tiene por qué saber este detalle del formateador.
+    if sustituido == plantilla {
+        let sin_espacios = marcador.replace("{ $", "{$").replace(" }", "}");
+        return plantilla.replace(&sin_espacios, valor);
+    }
+    sustituido
 }
 
 /// Un mensaje con una ruta dentro, ya sustituida.

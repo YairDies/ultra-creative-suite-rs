@@ -44,6 +44,21 @@ struct Estado {
     /// Se guardan aquí porque `repintar` los reconstruye en cada cambio: una referencia al título
     /// viejo apuntaría a un control que ya no está en la ventana.
     refs_secciones: std::rc::Rc<std::cell::RefCell<Vec<gtk::Entry>>>,
+    /// El modelo elegido en el desplegable de Whisper, por índice en el catálogo.
+    modelo_elegido: std::rc::Rc<std::cell::Cell<usize>>,
+    /// El modelo cuya eliminación se está confirmando, si hay alguna.
+    ///
+    /// Como en los proveedores: el estado **es** el diálogo, así que no puede quedarse
+    /// descuadrado con la lista.
+    modelo_confirmando: std::rc::Rc<std::cell::RefCell<Option<String>>>,
+    /// Los dos títulos de sección de la página de componentes, para Ctrl+1 y Ctrl+2.
+    refs_secciones_componentes: std::rc::Rc<std::cell::RefCell<Vec<gtk::Entry>>>,
+    /// Si la página visible es la de componentes.
+    ///
+    /// Hace falta porque Ctrl+1 y Ctrl+2 significan cosas distintas en cada página: en el servicio
+    /// son el formulario y los proveedores, y aquí FFmpeg y los modelos. Sin saber cuál se ve, el
+    /// atajo llevaría el foco a una sección de la otra página.
+    seccion_componentes: bool,
 }
 
 /// Los widgets que se crean una sola vez.
@@ -135,6 +150,10 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         confirmando: None,
         devolver_foco: None,
         refs_secciones: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
+        modelo_elegido: std::rc::Rc::new(std::cell::Cell::new(0)),
+        modelo_confirmando: std::rc::Rc::new(std::cell::RefCell::new(None)),
+        refs_secciones_componentes: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
+        seccion_componentes: false,
     }));
 
     aplicacion.connect_activate(move |aplicacion| {
@@ -272,7 +291,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     // Los componentes locales son otra cosa: aquí no se configura el servicio, se instalan las
     // herramientas que la aplicación necesita para funcionar. Por eso son su propia sección.
     let pagina_componentes = gtk::Box::new(Orientation::Vertical, 12);
-    pagina_componentes.append(&componentes_locales(&ui.ventana, &textos));
+    pagina_componentes.append(&componentes_locales(&ui, &textos));
 
     let paginas = gtk::Stack::new();
     paginas.set_transition_type(gtk::StackTransitionType::Crossfade);
@@ -296,7 +315,11 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         crate::arbol::Seccion::hoja(&textos.text("settings-local-components")),
     ];
     let paginas_para_arbol = paginas.clone();
+    let ui_pagina = Rc::clone(&ui);
     let arbol = crate::arbol::construir(&secciones, move |indice| {
+        // Se recuerda qué página está visible, porque Ctrl+1 y Ctrl+2 significan cosas distintas
+        // en cada una: en el servicio, formulario y proveedores; en componentes, FFmpeg y modelos.
+        ui_pagina.estado.borrow_mut().seccion_componentes = indice == 1;
         // Se elige por **número de sección**, no por su nombre: el nombre está traducido, y
         // compararlo obligaba a escribir «Componentes locales» fijo, que solo acertaba en
         // español. El orden de esta lista es el contrato; si se añade una sección, se añade aquí.
@@ -390,6 +413,54 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
             });
             atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
         }
+
+        // Y las **dos secciones de componentes**: Ctrl+1 a FFmpeg y Ctrl+2 a los modelos.
+        //
+        // Son los mismos dos atajos del servicio y no otros, porque la página que se ve es una u
+        // otra: si el usuario está en componentes, «Ctrl+1» significa «la primera sección de lo
+        // que estoy viendo». Con atajos distintos habría que recordar dos juegos según la página.
+        for (numero, tecla) in [(0usize, "<Control>1"), (1, "<Control>2")] {
+            let Some(disparador) = gtk::ShortcutTrigger::parse_string(tecla) else {
+                continue;
+            };
+            let ui_tecla = Rc::clone(&ui);
+            let accion = gtk::CallbackAction::new(move |_, _| {
+                // Solo si la página de componentes es la que está visible: en la de servicio estos
+                // atajos ya los atiende el bucle de arriba, y hacerlo aquí también llevaría el
+                // foco a una sección que no se ve.
+                let en_componentes = ui_tecla.estado.borrow().seccion_componentes;
+                if en_componentes {
+                    let titulo = ui_tecla
+                        .estado
+                        .borrow()
+                        .refs_secciones_componentes
+                        .borrow()
+                        .get(numero)
+                        .cloned();
+                    if let Some(titulo) = titulo {
+                        let _ = titulo.grab_focus();
+                        let textos = i18n::textos(ui_tecla.estado.borrow().ajustes.idioma());
+                        let e = etiquetas(&textos);
+                        let rotulo = if numero == 0 {
+                            e.seccion_ffmpeg.clone()
+                        } else {
+                            e.seccion_modelos.clone()
+                        };
+                        anunciar(
+                            &ui_tecla,
+                            &textos_con(
+                                &textos.text("settings-section-announce"),
+                                "{ $section }",
+                                &rotulo,
+                            ),
+                        );
+                    }
+                }
+                gtk::glib::Propagation::Stop
+            });
+            atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
+        }
+
         // Y **Ctrl+Enter** para dar de alta desde cualquier campo, sin tabular hasta el botón.
         // Va en el mismo controlador y no en un botón, porque un acelerador de botón solo actúa
         // cuando el botón tiene el foco: aquí se pulsa desde cualquier campo del formulario.
@@ -1251,10 +1322,11 @@ fn anunciar(ui: &Rc<Ui>, mensaje: &str) {
 ///
 /// Y no basta con mover la barra: una barra no habla. El texto «Descargando: 45 %» se anuncia con
 /// `announce`, que es la vía de GTK 4.14 para hablar sin mover el foco.
-fn componentes_locales(
-    ventana: &gtk::ApplicationWindow,
-    textos: &ultra_i18n::Translator,
-) -> gtk::Box {
+fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
+    // La ventana sale del estado: se recibe el `Ui` entero y no sueltos, porque el selector de
+    // modelos necesita **su** estado (qué modelo se eligió, cuál se está confirmando).
+    let ventana = ui.ventana.clone();
+    let ventana = &ventana;
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
     use std::sync::{Arc, Mutex};
 
@@ -1268,7 +1340,25 @@ fn componentes_locales(
     intro.set_width_chars(60);
     caja.append(&intro);
 
-    // ── FFmpeg ──────────────────────────────────────────────────────────────
+    // ── Sección 1: FFmpeg ───────────────────────────────────────────────────
+    //
+    // Va primero porque es requisito para lo demás: sin FFmpeg no se procesa audio ni vídeo. El
+    // número va en el rótulo porque es lo que el lector anuncia al saltar con Ctrl+1.
+    let seccion_ffmpeg = texto_que_se_oye(&e.seccion_ffmpeg);
+    seccion_ffmpeg.add_css_class("heading");
+    caja.append(&seccion_ffmpeg);
+    // Se guardan para que Ctrl+1/2 lleven el foco aquí. El vector se rehace entero porque los
+    // títulos también se reconstruyen en cada repintado.
+    ui.estado
+        .borrow()
+        .refs_secciones_componentes
+        .borrow_mut()
+        .clear();
+    ui.estado
+        .borrow()
+        .refs_secciones_componentes
+        .borrow_mut()
+        .push(seccion_ffmpeg.clone());
     let ffmpeg_titulo = texto_que_se_oye(&e.ffmpeg);
     ffmpeg_titulo.add_css_class("heading");
     caja.append(&ffmpeg_titulo);
@@ -1413,66 +1503,201 @@ fn componentes_locales(
         });
     }
 
-    // ── Los modelos ─────────────────────────────────────────────────────────
+    // ── Sección 2: los modelos ──────────────────────────────────────────────
+    let seccion_modelos = texto_que_se_oye(&e.seccion_modelos);
+    seccion_modelos.add_css_class("heading");
+    caja.append(&seccion_modelos);
+    ui.estado
+        .borrow()
+        .refs_secciones_componentes
+        .borrow_mut()
+        .push(seccion_modelos.clone());
+    //
+    // Un desplegable en vez de once filas seguidas: antes había que atravesar los diez modelos
+    // anteriores para llegar al último, y «en caché» y «por descargar» se distinguían solo por
+    // una palabra.
     let modelos_titulo = texto_que_se_oye(&e.modelos);
     modelos_titulo.add_css_class("heading");
     caja.append(&modelos_titulo);
-    for modelo in ultra_tools::modelos::catalogo() {
-        let fila = gtk::Box::new(Orientation::Horizontal, 8);
-        let descripcion = texto_que_se_oye(&format!(
-            "{} — {} MB — {}",
-            modelo.nombre,
-            modelo.megabytes(),
-            modelo.nota
-        ));
-        descripcion.set_width_chars(40);
-        fila.append(&descripcion);
-        if ultra_tools::modelos::esta_en_cache(modelo.id) {
-            let en_cache = texto_que_se_oye(&e.modelo_en_cache);
-            fila.append(&en_cache);
-        } else {
-            let boton = gtk::Button::with_label(&e.modelo_descargar);
-            let nombre = modelo.nombre;
-            nombrar_boton(&boton, &format!("{} {nombre}", e.modelo_descargar));
-            let id = modelo.id;
-            let e_boton = e.clone();
-            boton.connect_clicked(move |boton| {
-                boton.set_sensitive(false);
-                let porcentaje = Arc::new(AtomicU32::new(0));
-                {
-                    let porcentaje = Arc::clone(&porcentaje);
-                    std::thread::spawn(move || {
-                        let _ = ultra_tools::modelos::descargar(id, &mut |aviso| {
-                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
-                                && let Some(total) = total
-                                && total > 0
-                            {
-                                let valor = (hechos * 100 / total).min(100) as u32;
-                                porcentaje.store(valor, Ordering::Relaxed);
-                            }
-                        });
-                    });
-                }
-                let boton = boton.clone();
-                let e = e_boton.clone();
-                gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
-                    let valor = porcentaje.load(Ordering::Relaxed);
-                    boton.set_label(&textos_con_porcentaje(&e.modelo_descargar, valor));
-                    if ultra_tools::modelos::esta_en_cache(id) {
-                        boton.set_label(&e.modelo_en_cache);
-                        boton.set_sensitive(false);
-                        return gtk::glib::ControlFlow::Break;
-                    }
-                    gtk::glib::ControlFlow::Continue
+
+    let catalogo = ultra_tools::modelos::catalogo();
+    let opciones: Vec<String> = catalogo
+        .iter()
+        .map(|modelo| format!("{} ({} MB)", modelo.nombre, modelo.megabytes()))
+        .collect();
+    let referencias: Vec<&str> = opciones.iter().map(String::as_str).collect();
+    let elegir = gtk::DropDown::from_strings(&referencias);
+    elegir.set_selected(ui.estado.borrow().modelo_elegido.get() as u32);
+    // El nombre accesible dice **qué es** el control, y el modelo elegido va en el estado de
+    // abajo: repetirlo aquí lo diría dos veces al recorrer la pareja.
+    elegir.update_property(&[accessible::Property::Label(&e.modelo_selector)]);
+    {
+        let ui_elegir = Rc::clone(ui);
+        elegir.connect_selected_notify(move |desplegable| {
+            ui_elegir
+                .estado
+                .borrow()
+                .modelo_elegido
+                .set(desplegable.selected() as usize);
+            repintar(&ui_elegir);
+            // Y se anuncia el estado del modelo elegido, que es lo que el usuario necesita saber
+            // para decidir: si ya está, o si hay que bajarlo.
+            let textos = i18n::textos(ui_elegir.estado.borrow().ajustes.idioma());
+            let aviso = estado_del_modelo(&ui_elegir, &textos);
+            anunciar(&ui_elegir, &aviso);
+        });
+    }
+    caja.append(&elegir);
+
+    // El estado del modelo elegido, en **un solo bloque**: el texto dice la etapa y, mientras
+    // baja, el porcentaje.
+    let estado_modelo = texto_que_se_oye(&estado_del_modelo(ui, textos));
+    caja.append(&estado_modelo);
+
+    // El botón contextual: descargar si falta, eliminar si está. Y la confirmación inline,
+    // como en los proveedores: borrar un modelo cuesta una descarga entera.
+    {
+        let elegido = ui.estado.borrow().modelo_elegido.get();
+        if let Some(modelo) = catalogo.get(elegido) {
+            let nombre = modelo.nombre.to_string();
+            let id = modelo.id.to_string();
+            let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
+            let confirmando = ui.estado.borrow().modelo_confirmando.borrow().clone();
+            if confirmando.as_deref() == Some(modelo.id) {
+                let no = gtk::Button::with_label(&e.borrar_no);
+                nombrar_boton(&no, &format!("{}: {nombre}", e.borrar_no));
+                let ui_no = Rc::clone(ui);
+                no.connect_clicked(move |_| {
+                    *ui_no.estado.borrow().modelo_confirmando.borrow_mut() = None;
+                    repintar(&ui_no);
                 });
-            });
-            fila.append(&boton);
+                caja.append(&no);
+
+                let si = gtk::Button::with_label(&e.borrar_si);
+                nombrar_boton(&si, &format!("{}: {nombre}", e.borrar_si));
+                let ui_si = Rc::clone(ui);
+                let id_si = id.clone();
+                si.connect_clicked(move |_| {
+                    *ui_si.estado.borrow().modelo_confirmando.borrow_mut() = None;
+                    let textos = i18n::textos(ui_si.estado.borrow().ajustes.idioma());
+                    let e = etiquetas(&textos);
+                    // El error distingue «ya no estaba» de «no se pudo»: lo primero no es un
+                    // fallo y decirlo así mandaría a mirar permisos sin motivo.
+                    let aviso = match ultra_tools::modelos::borrar(&id_si) {
+                        Ok(()) | Err(ultra_tools::modelos::ErrorAlBorrar::NoExiste) => {
+                            textos_con(&e.modelo_borrado, "{ $name }", &nombre_borrado(&id_si))
+                        }
+                        Err(fallo) => {
+                            textos_con(&e.modelo_no_borrado, "{ $reason }", &fallo.to_string())
+                        }
+                    };
+                    repintar(&ui_si);
+                    anunciar(&ui_si, &aviso);
+                });
+                caja.append(&si);
+            } else if en_cache {
+                let borrar =
+                    gtk::Button::with_label(&textos_con(&e.modelo_eliminar, "{ $name }", &nombre));
+                nombrar_boton(
+                    &borrar,
+                    &textos_con(&e.modelo_eliminar, "{ $name }", &nombre),
+                );
+                let ui_borrar = Rc::clone(ui);
+                let id_borrar = id.clone();
+                borrar.connect_clicked(move |_| {
+                    *ui_borrar.estado.borrow().modelo_confirmando.borrow_mut() =
+                        Some(id_borrar.clone());
+                    repintar(&ui_borrar);
+                });
+                caja.append(&borrar);
+            } else {
+                let descargar = gtk::Button::with_label(&e.modelo_descargar);
+                nombrar_boton(&descargar, &format!("{} {nombre}", e.modelo_descargar));
+                let ui_descargar = Rc::clone(ui);
+                let e_boton = e.clone();
+                let id_descarga = id.clone();
+                descargar.connect_clicked(move |boton| {
+                    boton.set_sensitive(false);
+                    let porcentaje = Arc::new(AtomicU32::new(0));
+                    {
+                        let porcentaje = Arc::clone(&porcentaje);
+                        let id_hilo = id_descarga.clone();
+                        std::thread::spawn(move || {
+                            let _ = ultra_tools::modelos::descargar(&id_hilo, &mut |aviso| {
+                                if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } =
+                                    aviso
+                                    && let Some(total) = total
+                                    && total > 0
+                                {
+                                    let valor = (hechos * 100 / total).min(100) as u32;
+                                    porcentaje.store(valor, Ordering::Relaxed);
+                                }
+                            });
+                        });
+                    }
+                    let boton = boton.clone();
+                    let e = e_boton.clone();
+                    let ui_latido = Rc::clone(&ui_descargar);
+                    let id_latido = id_descarga.clone();
+                    gtk::glib::timeout_add_local(
+                        std::time::Duration::from_millis(250),
+                        move || {
+                            let valor = porcentaje.load(Ordering::Relaxed);
+                            if ultra_tools::modelos::esta_en_cache(&id_latido) {
+                                // Al terminar se anuncia y se repinta para que el estado pase a
+                                // «listo para usar» y el botón cambie a eliminar.
+                                anunciar(
+                                    &ui_latido,
+                                    &textos_con(
+                                        &e.modelo_borrado,
+                                        "{ $name }",
+                                        &nombre_borrado(&id_latido),
+                                    ),
+                                );
+                                repintar(&ui_latido);
+                                return gtk::glib::ControlFlow::Break;
+                            }
+                            boton.set_label(&textos_con_porcentaje(&e.modelo_descargar, valor));
+                            gtk::glib::ControlFlow::Continue
+                        },
+                    );
+                });
+                caja.append(&descargar);
+            }
         }
-        caja.append(&fila);
     }
     caja
 }
 
+/// El estado del modelo elegido, en palabras y en **un solo sitio**.
+///
+/// Es la única fuente del texto de estado: la usan el rótulo de debajo del desplegable y el
+/// anuncio al cambiar de modelo, así que no pueden discrepar. Distingue tres casos y no dos:
+/// mientras baja interesa el porcentaje; después, el botón.
+fn estado_del_modelo(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> String {
+    let e = etiquetas(textos);
+    let elegido = ui.estado.borrow().modelo_elegido.get();
+    let Some(modelo) = ultra_tools::modelos::catalogo().get(elegido) else {
+        return String::new();
+    };
+    let nombre = modelo.nombre.to_string();
+    if ultra_tools::modelos::esta_en_cache(modelo.id) {
+        return textos_con(&e.modelo_listo, "{$name}", &nombre);
+    }
+    // El marcador **normalizado**, que es lo que Fluent deja: `text()` pasa el mensaje por el
+    // formateador y normaliza `{ $name }` a `{$name}`. Buscar la forma del catálogo con espacios
+    // no encuentra nada y el mensaje sale con las llaves dentro. Se vio en el volcado:
+    // «text name='{$name}: pendiente de descarga'».
+    textos_con(&e.modelo_pendiente, "{$name}", &nombre)
+}
+
+/// El nombre en pantalla de un modelo, por su identificador.
+fn nombre_borrado(id: &str) -> String {
+    ultra_tools::modelos::catalogo()
+        .iter()
+        .find(|modelo| modelo.id == id)
+        .map_or_else(|| id.to_string(), |modelo| modelo.nombre.to_string())
+}
 /// Lo que se dice de FFmpeg: la ruta si está, y si no que no está.
 fn texto_de_ffmpeg(e: &crate::i18n::Etiquetas) -> String {
     if ultra_tools::ffmpeg::esta_instalado()
