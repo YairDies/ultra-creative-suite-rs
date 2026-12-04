@@ -716,11 +716,19 @@ grande a medias.
 | 13 | de, fr, it, pt-BR, nl, sv | **cerrada el 4 dic** |
 | 14 | ru, ja, zh-CN, ko, tr, pl | **cerrada el 4 dic** |
 | 15 | cs, sk, hu, ro, da, nb | **cerrada el 4 dic** |
-| resto | los 55 idiomas restantes | pendiente |
+| 16 | af, bg, ca, el, et, fi, hr, id | **cerrada el 4 dic** |
+| 17 | is, ka, kk, lt, lv, mk, ms, mt | **cerrada el 4 dic** |
+| 18 | gl, eu, sl, bs, sq, cy, ga, gd | **cerrada el 4 dic** |
+| resto | los 30 idiomas restantes | pendiente |
 
-**Estado a 4 de diciembre de 2026: 3 tandas cerradas, 288 cadenas traducidas, 19 de 74 idiomas con
-las claves de la Sesión C.** Los 55 que faltan son los de menos hablantes; el procedimiento está
-probado y la terminología de cada fichero se copia, así que no hay nada nuevo que decidir.
+**Estado a 4 de diciembre de 2026: 6 tandas cerradas, 736 cadenas traducidas, 43 de 73 idiomas con
+las claves de la Sesión C.** Los 30 que faltan son los de menos hablantes —am, as, az, be, bn, cy
+aparte, fil, gu, hi, hy, km, kn, kok, lb, lo, mi, ml, mr, ne, or, pa, sr-Cyrl, sr-Latn, sw, ta, te,
+th, tt, uk, uz, vi—, el procedimiento está probado seis veces y la terminología se copia de cada
+fichero, así que no hay nada nuevo que decidir.
+
+**Lo que queda, y es mecánico:** cuatro tandas más de 7-8 idiomas con el mismo patrón, y después la
+revisión de consistencia final con tres ficheros completos.
 
 ### Un aviso de método, que casi cuesta una tanda
 
