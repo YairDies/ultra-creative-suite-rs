@@ -107,6 +107,35 @@ Contra la checklist de `docs/ultra-ai-settings-ui.md`:
   flechas «se sienta bien» es del usuario.
 * **NVDA en Windows**, que sigue siendo la verificación pendiente de los pasos 1 a 6 de esa ventana.
 
+## Lo que la ejecución encontró, y la compilación no
+
+En la primera hora de uso real, ejecutar la ventana encontró **cuatro fallos** que el typecheck no
+podía ver. Se apuntan aquí porque son la justificación de todo este montaje:
+
+| Fallo | Cómo se vio | Por qué la compilación no lo ve |
+|---|---|---|
+| El desplegable de idioma mostraba «English» con la interfaz en español | captura | compila igual: el control se crea y se rellena mal |
+| El sidebar no cambiaba de página salvo en español | el árbol AT-SPI y la captura tras pulsar | comparaba el nombre **traducido** con una cadena fija en español |
+| El clic no cambiaba de sección | captura antes y después de pulsar | `activate` solo salta con Enter o Espacio |
+| El sidebar y las páginas eran **hermanos**, no dos columnas | captura | el `Paned` se creaba y se añadía sin su segunda hija |
+
+El cuarto es el más elocuente: el código era **correcto para el compilador** y la ventana estaba mal.
+Ninguna prueba automática de las que tenemos lo habría dicho.
+
+### Las dos trampas de Xvfb, para no repetirlas
+
+* **Sin `GSK_RENDERER=cairo`** la ventana **nunca se mapea**: en Xvfb no hay Vulkan ni EGL, GTK no
+  consigue crear la superficie y la captura sale negra de 3 KB. El log lo dice
+  (`VK_ERROR_INCOMPATIBLE_DRIVER`, `MESA: error: ZINK`), y `xwininfo -root -children` muestra
+  **0 children**, que es la pista definitiva.
+* **`pgrep` sin `-f` no encuentra el proceso**: Linux trunca el nombre a 15 caracteres
+  (`ultra-ai-settin`), así que `pgrep -c ultra-ai-settings` devuelve 0 aunque la aplicación esté
+  viva. Hay que usar `pgrep -fc`.
+
+### El script de captura
+
+`scripts/captura-gtk.sh` hace todo eso en un paso y deja el informe y la imagen en `/tmp`.
+
 ## El guion de MSYS2
 
 `scripts/typecheck-gtk.ps1` **sigue sirviendo** para comprobar desde Windows que el código de GTK
