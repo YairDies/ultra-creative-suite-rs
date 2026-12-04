@@ -157,27 +157,27 @@ media-no-video = Rian bhidio: chan ann
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. Cuir solaraiche ris
+settings-section-providers = 2. Solaraichean suidhichte
+settings-section-chains = 3. Seallaidhean solaraichean
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = Earrann: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $position } de { $total })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = ri fhaighinn
+settings-add-pending = lìon na raointean èigneachail an toiseach
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = Modal Whisper
+settings-model-pending = { $name }: a' feitheamh ri luchdadh
+settings-model-downloading-name = { $name }: a' luchdadh... { $percent } %
+settings-model-ready = { $name }: deiseil airson cleachdaidh
+settings-model-delete = Thoir air falbh am modal { $name }
+settings-model-deleted = Modal { $name } air a thoirt air falbh
+settings-model-delete-failed = Cha b' urrainn am modal a thoirt air falbh: { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. Modailean Whisper
 
 
 
