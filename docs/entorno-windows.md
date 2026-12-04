@@ -89,3 +89,57 @@ Los ejecutores de GitHub para Windows **ya traen** Visual Studio, así que no ha
 especial mientras no entren dependencias con C. Si algún día entran, habrá que añadir además
 `libclang` al de Linux para los `-sys` que usan `bindgen`, y eso es un paso más que hoy no
 existe. Es una de las razones por las que la descarga de herramientas se hace con Rust puro.
+
+## Las flechas en WinUI: navegación direccional, no manejadores de tecla
+
+**Medido el 4 de diciembre de 2026**, al intentar que las filas de «Proveedores configurados» y
+«Cadenas de proveedores» se recorrieran con las flechas. Lo que sigue ahorra una tarde a quien lo
+reintente, porque el camino natural **no funciona y no dice por qué**.
+
+### Lo que pasa
+
+Dentro de un `StackPanel`, **WinUI consume las flechas para su navegación direccional *antes* del
+enrutado de eventos**. Un `Border` con `on_preview_key_down` no las ve nunca, ni en la fila ni en
+un ancestro que envuelva la ventana.
+
+Se probaron las cuatro puertas, con UI Automation sobre el binario en marcha:
+
+| Puerta | ¿Recibe las flechas? |
+|---|---|
+| `on_preview_key_down` en el `Border` de la ventana | **no** |
+| `on_preview_key_down` en el `Border` de cada fila | **no** |
+| `on_key_up` en el `Border` de la ventana | **no** |
+| `key_accelerators` con `AcceleratorKey::Up`/`Down` | **no** |
+
+**El contraste que lo demuestra**, en la misma sesión y el mismo borde: la letra `A` (código 65) y
+el Tabulador (9) **sí** llegan al manejador; las flechas (38, 40, 36 y 35) no llegan por ninguna
+vía.
+
+### No es cosa de la revisión de Reactor
+
+`XYFocusUp`, `XYFocusDown` y `XYFocusKeyboardNavigation` —la propiedad que en WinUI gobierna esto—
+**solo existen en `native/bindings.rs`**, la capa privada del toolkit. La superficie pública de
+`Border` tiene 36 métodos y **ninguno** es de navegación direccional. Y `declaration.rs` de la rama
+`master` de windows-rs tampoco los menciona: **subir la revisión no lo arreglaría.**
+
+Tampoco existe `AcceleratorKey::Home` ni `End`: su lista salta de las flechas al espacio.
+
+### Lo que sí funciona
+
+**Un control de lista nativo.** Las filas pasan a un `ListView` con `DataItem`, y el control
+gestiona las flechas, `Inicio` y `Fin` por su cuenta. Dos detalles medidos que hay que respetar:
+
+* **`SelectionMode` tiene que ser `Single`, no `None`.** En WinUI un `ListView` mueve la
+  *selección* con las flechas; con `None` no hay selección que mover y el foco se queda clavado en
+  el primer elemento. Se probó con las dos.
+* **El nombre accesible del elemento sale vacío** en esta revisión: el `DataTemplate` enlaza el
+  texto a un `TextBlock` que no llega al árbol, así que el lector diría «elemento 2». El anuncio va
+  por **la región viva**, desde `on_selection_changed`, con la etiqueta compuesta donde se conocen
+  los datos. El índice de cada lista empieza en cero: componer la etiqueta después, leyendo el
+  estado, hace que la segunda lista anuncie el total de todas.
+
+Y **`Tab` no se toca**: sigue siendo el mecanismo para entrar en los botones de dentro de una fila,
+que es lo que el usuario espera. Las flechas recorren las filas; el tabulador entra en sus botones.
+
+Está implementado en `apps/ultra-ai-settings/src/win_ui.rs` (las dos listas de la página del
+servicio) y documentado en `docs/ultra-ai-settings-ui.md`.
