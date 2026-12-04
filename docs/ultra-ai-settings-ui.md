@@ -441,6 +441,17 @@ Para Orca hace falta un Linux de escritorio de verdad. **WSL2 no sirve bien**: s
 conecta con el lector y la bandeja del sistema no existe, así que el árbol se probaría sin
 anuncios y parecería roto. Una máquina virtual con escritorio es más fiable.
 
+**Y la ventana de WinUI tiene que estar abierta para poder probarla.** El 4 de diciembre de 2026
+se descubrió que **no abría**: el aviso de SmartScreen es normal en un binario sin firmar, pero al
+permitirlo el proceso arrancaba, imprimía dos líneas y **moría antes de pintar nada**. No era un
+problema de firma, era un fallo del programa —dos listas de filas compartían el mismo vector de
+referencias y el toolkit rechaza la declaración—, y está corregido en `496da5c`. Se cuenta en la
+sección «La ventana de WinUI no abría» de más abajo.
+
+Consecuencia para quien vaya a probar: **si el proceso no aparece en el administrador de tareas
+con su ventana, no sigas con la lista de NVDA**; no es que el lector no anuncie, es que no hay
+nada que anunciar.
+
 ### Lo que sí está comprobado sin lector
 
 * Las dos ventanas **compilan** (WinUI en Windows; GTK por el chequeo de tipos, que se ejecuta
@@ -721,3 +732,54 @@ usuario dejó decidido de antemano.
 **La solución ideal sigue siendo otra**: un `TextBlock` enfocable anunciado como «texto». Eso
 requiere que Reactor exponga `LocalizedControlType` —o que un `TextBlock` admita foco—, y
 ninguna de las dos cosas está en esta revisión. Se deja escrito para cuando se actualice.
+
+## La ventana de WinUI no abría: una referencia de elemento duplicada
+
+**Encontrado y corregido el 4 de diciembre de 2026** (`496da5c`), al ir a probar con NVDA.
+
+El síntoma era engañoso. Doble clic en `ultra-ai-settings.exe`: sale el aviso de SmartScreen
+—normal, el binario no está firmado—, se permite, y **no pasa nada**. Ninguna ventana, ningún
+error, ningún rastro. Lo mismo desde el menú «Configuración» de la bandeja del daemon. La
+conclusión fácil era «antivirus» o «firma», y las dos eran falsas.
+
+**Lo que se veía ejecutándolo desde la consola**, que es lo único que dijo la verdad:
+
+```
+thread 'main' panicked at reactor/src/ir.rs:277:
+element reference declared more than once
+```
+
+El programa **arrancaba, imprimía sus dos líneas y abortaba** antes de pintar nada. Doble clic no
+enseña eso porque no hay consola donde verlo: la ventana no aparece y ya está.
+
+### La causa
+
+Las filas navegables de la página del servicio son **dos listas** —los proveedores configurados y
+los escalones de cada cadena— y las dos guardaban sus referencias en **el mismo vector**, cada una
+indexando desde cero. Con un proveedor y un escalón, la fila 0 de una lista y la fila 0 de la otra
+eran **la misma** `ElementRef`. Reactor rechaza una declaración que use la misma referencia dos
+veces, así que aborta al construirla.
+
+No hacía falta una configuración rara: **basta una fila en cada lista**. La de esta máquina —tres
+proveedores y dos cadenas de cinco escalones en total— lo disparaba y no había forma de abrir la
+ventana.
+
+**Por qué no se cazó antes**: el código **compila**, la prueba de tipos de GTK no toca esta rama
+—es Windows—, y **no hay pruebas unitarias de esta ventana** porque Reactor no se puede montar en
+una prueba. El fallo solo aparece al construir la declaración, o sea **al ejecutar**. Se coló en
+`77984dc`, al añadir el segundo bucle, y nadie había lanzado la ventana desde entonces.
+
+### El arreglo
+
+No un índice numérico, que es lo que se escribió primero y compila igual de bien cuando te
+equivocas de lista: **una estructura con un campo por lista**, y un método que la elige. Así
+confundirlas **no compila**.
+
+La lección, que es la de siempre en este proyecto pero con una vuelta de tuerca: las pruebas
+cubrían el modelo (`vista.rs`, `model.rs`, `i18n.rs`) y **no la construcción de la interfaz**. Un
+fallo que solo existe en el camino que nadie recorre no lo ve ninguna prueba que no lo recorra.
+
+### Lo que esto cambia en las listas de arriba
+
+Nada de lo que hay que oír, pero sí una comprobación previa: **antes de empezar con NVDA, mirar
+que el proceso tenga ventana**. Si no la tiene, no es el lector.
