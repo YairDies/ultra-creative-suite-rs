@@ -116,7 +116,12 @@ fn credenciales_ofrecidas() -> [&'static str; 3] {
 /// binario lo cuenta en vez de caerse.
 pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
     let aplicacion = gtk::Application::builder()
+        // `NON_UNIQUE` para que lanzar el programa dos veces abra **dos** ventanas. Sin esto, la
+        // segunda instancia se conecta a la primera y se cierra, y verificar con una
+        // configuración distinta a la que ya está abierta mide la ventana vieja. Costó un rato
+        // entenderlo: el volcado enseñaba datos de antes y parecía que se ignoraba el fichero.
         .application_id("org.ultra.CreativeSuite.AiSettings")
+        .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
         .build();
 
     let estado = Rc::new(RefCell::new(Estado {
@@ -137,7 +142,17 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
     });
 
     // `run` no vuelve hasta que se cierra la ventana.
-    aplicacion.run();
+    //
+    // Se le pasan **solo el nombre del programa**, sin los argumentos de la línea de comandos.
+    // `main` ya ha leído `--config` y `--idioma` y ha construido los ajustes con ellos; a partir
+    // de aquí no le sirven a nadie, pero GTK procesa los argumentos por su cuenta y responde
+    // «opción desconocida» a lo que no conoce, muriendo antes de abrir la ventana.
+    //
+    // Se vio ejecutando: `--config` funcionaba con `--modelo` —esa ruta sale antes de GTK— y al
+    // abrir la ventana no. Es el tipo de fallo que una comprobación de compilación no toca,
+    // porque solo aparece cuando el programa recorre ese camino.
+    let solo_el_nombre = std::env::args().take(1).collect::<Vec<String>>();
+    let _ = aplicacion.run_with_args(&solo_el_nombre);
     Ok(())
 }
 
@@ -338,6 +353,43 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
 ///
 /// No se usa para las **regiones vivas**: la línea de estado y el estado de FFmpeg ya se anuncian
 /// con `announce`, y hacerlas además enfocables las anunciaría dos veces. Se quedan como `Label`.
+/// Una fila de una lista que se recorre con las flechas, con sus botones dentro.
+///
+/// # Por qué un `ListBox` y no un `Entry` por fila
+///
+/// El texto informativo se hace con `Entry` de solo lectura, y eso funciona para un título o un
+/// estado. **No funciona para una fila navegable**: un `Entry` consume las flechas para mover el
+/// cursor de texto, así que nunca llegarían a la lista. La fila tiene que ser un contenedor.
+///
+/// Se usa `ListBox` con `SelectionMode::None` porque GTK ya trae ahí el recorrido con flechas
+/// arriba y abajo, `Inicio` y `Fin`, y —esto es lo que importa— **el anuncio de la fila**: al
+/// moverse, GTK comunica el cambio por AT-SPI. Hacerlo a mano con un `EventControllerKey` sería
+/// reimplementar lo que el toolkit ya hace, y peor: sin el anuncio, que es lo que un lector
+/// necesita para saber que se ha movido.
+///
+/// Los botones de dentro se alcanzan con Tab, que es el reparto acordado: flechas entre filas,
+/// Tab dentro de la fila.
+#[must_use]
+fn fila_navegable(contenido: &gtk::Widget, nombre: &str) -> gtk::ListBoxRow {
+    let caja = gtk::Box::new(Orientation::Horizontal, 8);
+    caja.append(contenido);
+    let fila = gtk::ListBoxRow::new();
+    fila.set_child(Some(&caja));
+    // El nombre accesible lleva la **posición** además del nombre: al recorrer con flechas, sin
+    // el ordinal se oyen varias filas seguidas sin saber cuántas hay ni en cuál se está.
+    fila.update_property(&[accessible::Property::Label(nombre)]);
+    fila
+}
+
+/// Una lista que se recorre con las flechas, con Tab a los botones de cada fila.
+#[must_use]
+fn lista_navegable() -> gtk::ListBox {
+    let lista = gtk::ListBox::new();
+    // Sin selección: las filas no se «eligen», se recorren. Con selección habría dos estados
+    // —fila seleccionada y botón pulsable— y el lector tendría que decir los dos.
+    lista.set_selection_mode(gtk::SelectionMode::None);
+    lista
+}
 fn texto_que_se_oye(texto: &str) -> gtk::Entry {
     let entrada = gtk::Entry::new();
     entrada.set_text(texto);
@@ -410,6 +462,8 @@ fn repintar(ui: &Rc<Ui>) {
     }
 
     let total_proveedores = vista.proveedores.len();
+    // Las filas van en una lista navegable: las flechas recorren, Tab entra en los botones.
+    let lista_proveedores = lista_navegable();
     for (indice, fila) in vista.proveedores.iter().enumerate() {
         let caja = gtk::Box::new(Orientation::Horizontal, 8);
         // La posición va **en el nombre accesible** de los tres controles de la fila: en GTK
@@ -437,6 +491,14 @@ fn repintar(ui: &Rc<Ui>) {
         ))]);
         caja.append(&etiqueta);
 
+        // La fila entera es una fila de la lista, con **su nombre y su posición** en el nombre
+        // accesible: es lo que el lector anuncia al moverse con las flechas.
+        let posicion_fila = format!(
+            "{nombre} — {donde} ({indice} de {total_proveedores})",
+            nombre = fila.nombre,
+            donde = fila.donde,
+            indice = indice + 1
+        );
         // La confirmación del borrado ocurre **en la propia fila**, igual que en la ventana de
         // Windows: un diálogo del sistema saca al lector de la lista y no dice de qué proveedor
         // se trata. Mientras se espera respuesta, los dos botones de la fila son «No» y
@@ -526,13 +588,17 @@ fn repintar(ui: &Rc<Ui>) {
             }
         }
 
-        ui.cuerpo.append(&caja);
+        lista_proveedores.append(&fila_navegable(&caja.upcast_ref(), &posicion_fila));
         // El foco se pide **después** de colgar la fila de la ventana: `grab_focus` da el foco
         // «a la ventana a la que pertenece» el control, y uno que todavía no cuelga de ninguna
         // no puede recibirlo.
         if let Some(boton) = foco {
             let _ = boton.grab_focus();
         }
+    }
+    // Solo se añade si hay filas: una lista vacía sería un control de más en el recorrido.
+    if total_proveedores > 0 {
+        ui.cuerpo.append(&lista_proveedores);
     }
 
     // ── Sección 3: las cadenas por capacidad ────────────────────────────────
@@ -556,6 +622,9 @@ fn repintar(ui: &Rc<Ui>) {
             caja.append(&vacio);
         }
 
+        // Los escalones, en su propia lista navegable.
+        let lista_escalones = lista_navegable();
+        let cuantos = seccion.escalones.len();
         for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
             let fila = gtk::Box::new(Orientation::Horizontal, 8);
             let nombre = texto_que_se_oye(&format!("{}. {proveedor}", posicion + 1));
@@ -602,7 +671,17 @@ fn repintar(ui: &Rc<Ui>) {
                 fila.append(&boton);
             }
 
-            caja.append(&fila);
+            // El nombre de la fila lleva la capacidad además de la posición: sin ella se oiría
+            // «Groq (1 de 2)» sin decir de qué cadena, y hay siete cadenas.
+            let nombre_fila = format!(
+                "{proveedor} en la cadena de {capacidad} ({posicion} de {cuantos})",
+                capacidad = seccion.capacidad,
+                posicion = posicion + 1
+            );
+            lista_escalones.append(&fila_navegable(&fila.upcast_ref(), &nombre_fila));
+        }
+        if cuantos > 0 {
+            caja.append(&lista_escalones);
         }
 
         // Añadir un escalón: un desplegable con los proveedores y un botón.
