@@ -157,17 +157,52 @@ Antes de comitear un cambio de GTK hay que pasar **los dos**: el typecheck, y un
 lance `cargo clippy -- -D warnings` (está descrita arriba). O, más simple y definitivo: compilar con
 clippy **en la máquina virtual**, que es la que tiene el código de verdad.
 
-### Un hallazgo pendiente: `AccessibleProperty::Label` no sale como `name`
+### Resuelto: el nombre accesible de un botón se da con `LabelledBy`, no con `Label`
 
-El volcado AT-SPI muestra los botones con el **nombre pelado**: `Subir`, `Bajar`, `Quitar`, `Editar`.
-En el código todos llevan `AccessibleProperty::Label` con la frase completa («subir Groq en la cadena
-de transcripción»), así que **la propiedad no está llegando al árbol como nombre accesible**.
+**Medido el 4 de diciembre de 2026, en GTK 4.22.** El volcado mostraba los botones con el **nombre
+pelado**: `Subir`, `Bajar`, `Quitar`, `Editar`, aunque el código les ponía
+`update_property(Label)` con la frase completa. En los `Entry` de solo lectura la misma propiedad
+**sí** funcionaba, así que la diferencia era el tipo de control.
 
-Si se confirma, es un fallo de accesibilidad de **toda la ventana de GTK**, no de un control: quien use
-Orca oiría «Subir» repetido sin saber de qué fila. Queda **abierto**, con lo que hay que averiguar:
-si el nombre hay que darlo con otra vía (`set_accessible_property` sobre el rol correcto, o
-`automation`/`accessible-name`), y si en los `Entry` de solo lectura sí funciona —ahí sí sale, con
-«1. Añadir un proveedor»—, lo que apunta a una diferencia entre tipos de control.
+**Lo que no funciona**, en un `Button` con etiqueta visible:
+
+```rust
+boton.update_property(&[accessible::Property::Label("subir Groq en la cadena")]);
+// el árbol sigue diciendo: button name='Subir'
+```
+
+**Lo que funciona** — la relación `LabelledBy` con un `Label` oculto colgado del propio botón:
+
+```rust
+fn nombrar_boton(boton: &gtk::Button, nombre: &str) {
+    let oculto = gtk::Label::new(Some(nombre));
+    oculto.set_visible(false);
+    // Colgado del botón: así el Label viaja con él y la relación no apunta a algo que no está.
+    oculto.set_parent(boton);
+    boton.update_relation(&[accessible::Relation::LabelledBy(&[oculto.upcast_ref()])]);
+}
+```
+
+**La clave está en `set_parent`**: un `Label` suelto con `set_visible(false)` no siempre existe para
+la accesibilidad, y la relación entonces no resuelve. Colgándolo del botón sí.
+
+**Salida del volcado que lo confirma:**
+
+```
+button name='Editar Groq (1/2)'
+button name='Quitar Mistral (2/2)'
+button name='Subir groq en speech-to-text+word'
+button name='Bajar groq en speech-to-text+word'
+button name='Quitar groq en speech-to-text+word'
+button name='Añadir a la cadena: speech-to-text+word'
+button name='Dar de alta el proveedor completa antes los campos obligatorios'
+```
+
+El botón **sigue siendo un botón** —`FOCUSABLE`, activable con Enter y Espacio—, que es lo que no se
+podía perder cambiándolo por un `Entry`.
+
+**La regla, para no volver a tropezar:** en GTK 4.22, el nombre accesible de un `Button` con etiqueta
+visible **se controla con `LabelledBy`, no con `Label`**. En `Entry`, `Label` sí funciona.
 
 ### El script de captura
 

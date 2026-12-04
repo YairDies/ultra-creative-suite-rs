@@ -430,6 +430,29 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
 ///
 /// No se usa para las **regiones vivas**: la línea de estado y el estado de FFmpeg ya se anuncian
 /// con `announce`, y hacerlas además enfocables las anunciaría dos veces. Se quedan como `Label`.
+/// Da a un botón un nombre accesible distinto de su etiqueta visible.
+///
+/// # Por qué no basta `update_property(Label)`
+///
+/// En GTK 4.22, `AccessibleProperty::Label` **no cambia el nombre accesible de un botón que ya
+/// tiene etiqueta visible**: el árbol AT-SPI sigue diciendo «Subir», «Bajar», «Quitar». Se midió
+/// con el volcado; en los `Entry` de solo lectura la misma propiedad **sí** funciona, así que el
+/// fallo es de los controles con texto propio.
+///
+/// La vía que sí llega al árbol es la **relación `LabelledBy`**: se le dice al botón de qué otro
+/// control toma el nombre. Hace falta que ese otro control **exista para la accesibilidad**, y un
+/// `Label` suelto con `set_visible(false)` no siempre está: por eso se cuelga del propio botón y
+/// se deja invisible, que es lo que lo mantiene en el árbol sin verse.
+///
+/// El botón **sigue siendo un botón** —enfocable y activable con Enter o Espacio—, que es lo que
+/// no se puede perder.
+fn nombrar_boton(boton: &gtk::Button, nombre: &str) {
+    let oculto = gtk::Label::new(Some(nombre));
+    oculto.set_visible(false);
+    // Colgado del botón: así el `Label` viaja con él y la relación no apunta a algo que no está.
+    oculto.set_parent(boton);
+    boton.update_relation(&[accessible::Relation::LabelledBy(&[oculto.upcast_ref()])]);
+}
 /// Una fila de una lista que se recorre con las flechas, con sus botones dentro.
 ///
 /// # Por qué un `ListBox` y no un `Entry` por fila
@@ -601,10 +624,10 @@ fn repintar(ui: &Rc<Ui>) {
             // último botón añadido; aquí sí se puede, así que el orden visual y el del foco
             // coinciden.
             let no = gtk::Button::with_label(&e.borrar_no);
-            no.update_property(&[accessible::Property::Label(&format!(
-                "{}: {} {} ({posicion})",
-                e.borrar_no, e.quitar, fila.nombre
-            ))]);
+            nombrar_boton(
+                &no,
+                &format!("{}: {} {} ({posicion})", e.borrar_no, e.quitar, fila.nombre),
+            );
             let ui_no = Rc::clone(ui);
             let id_no = fila.id.clone();
             no.connect_clicked(move |_| {
@@ -625,10 +648,10 @@ fn repintar(ui: &Rc<Ui>) {
             foco = Some(no);
 
             let si = gtk::Button::with_label(&e.borrar_si);
-            si.update_property(&[accessible::Property::Label(&format!(
-                "{}: {} ({posicion})",
-                e.borrar_si, fila.nombre
-            ))]);
+            nombrar_boton(
+                &si,
+                &format!("{}: {} ({posicion})", e.borrar_si, fila.nombre),
+            );
             let ui_si = Rc::clone(ui);
             let id_si = fila.id.clone();
             // El borrado se **anuncia**: la fila desaparece sin que nadie mueva el foco, así que
@@ -643,20 +666,20 @@ fn repintar(ui: &Rc<Ui>) {
         } else {
             let editar = gtk::Button::with_label(&e.editar);
             // El nombre accesible dice qué hace y sobre qué, con el verbo traducido.
-            editar.update_property(&[accessible::Property::Label(&format!(
-                "{} {} ({posicion})",
-                e.editar, fila.nombre
-            ))]);
+            nombrar_boton(
+                &editar,
+                &format!("{} {} ({posicion})", e.editar, fila.nombre),
+            );
             let ui_editar = Rc::clone(ui);
             let id_editar = fila.id.clone();
             editar.connect_clicked(move |_| cargar_en_formulario(&ui_editar, &id_editar));
             caja.append(&editar);
 
             let quitar = gtk::Button::with_label(&e.quitar);
-            quitar.update_property(&[accessible::Property::Label(&format!(
-                "{} {} ({posicion})",
-                e.quitar, fila.nombre
-            ))]);
+            nombrar_boton(
+                &quitar,
+                &format!("{} {} ({posicion})", e.quitar, fila.nombre),
+            );
             // La pregunta se resuelve **antes** de crear el manejador: el traductor no se puede
             // mover al cierre. El texto del catálogo trae el hueco del nombre, así que se
             // sustituye con `textos_con`, igual que el resto de los mensajes que llevan un
@@ -757,10 +780,10 @@ fn repintar(ui: &Rc<Ui>) {
                 let boton = gtk::Button::with_label(rotulo);
                 // El nombre accesible dice **de qué** escalón se trata: «Subir» a secas,
                 // repetido en cada fila, no distingue nada al recorrer con el lector.
-                boton.update_property(&[accessible::Property::Label(&format!(
-                    "{rotulo} {proveedor} en {}",
-                    seccion.capacidad
-                ))]);
+                nombrar_boton(
+                    &boton,
+                    &format!("{rotulo} {proveedor} en {}", seccion.capacidad),
+                );
                 let ui_boton = Rc::clone(ui);
                 boton.connect_clicked(move |_| ejecutar(&ui_boton, &accion));
                 fila.append(&boton);
@@ -797,10 +820,10 @@ fn repintar(ui: &Rc<Ui>) {
                 seccion.capacidad
             ))]);
             let anadir = gtk::Button::with_label(&e.anadir_a_cadena);
-            anadir.update_property(&[accessible::Property::Label(&format!(
-                "{}: {}",
-                e.anadir_a_cadena, seccion.capacidad
-            ))]);
+            nombrar_boton(
+                &anadir,
+                &format!("{}: {}", e.anadir_a_cadena, seccion.capacidad),
+            );
             let ui_anadir = Rc::clone(ui);
             let capacidad = seccion.capacidad.clone();
             // El desplegable se clona para el manejador: el original se añade a la fila
@@ -894,7 +917,7 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
         caja.append(&fila_con_rotulo(&rotulo, &clave));
 
         let guardar_clave = gtk::Button::with_label(&e.clave_guardar);
-        guardar_clave.update_property(&[accessible::Property::Label(&e.clave_guardar)]);
+        nombrar_boton(&guardar_clave, &e.clave_guardar);
         let ui_boton = Rc::clone(ui);
         let clave_para_guardar = clave.clone();
         guardar_clave.connect_clicked(move |_| {
@@ -933,7 +956,7 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
         // La petición va en un hilo y el resultado se recoge con un latido, porque bloquear el hilo
         // de la interfaz congelaría la ventana y el lector no podría decir nada mientras tanto.
         let probar = gtk::Button::with_label(&e.probar);
-        probar.update_property(&[accessible::Property::Label(&e.probar)]);
+        nombrar_boton(&probar, &e.probar);
         {
             let ui_boton = Rc::clone(ui);
             let probar_para_estado = probar.clone();
@@ -1007,15 +1030,18 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
     // El botón arranca **según el formulario**, que puede venir con datos si se está editando.
     let guardar = gtk::Button::with_label(&e.alta);
     guardar.set_sensitive(alta_disponible(ui));
-    guardar.update_property(&[accessible::Property::Label(&format!(
-        "{} {}",
-        e.alta,
-        if alta_disponible(ui) {
-            e.alta_disponible.clone()
-        } else {
-            e.alta_pendiente.clone()
-        }
-    ))]);
+    nombrar_boton(
+        &guardar,
+        &format!(
+            "{} {}",
+            e.alta,
+            if alta_disponible(ui) {
+                e.alta_disponible.clone()
+            } else {
+                e.alta_pendiente.clone()
+            }
+        ),
+    );
     let ui_guardar = Rc::clone(ui);
     guardar.connect_clicked(move |_| aplicar_formulario(&ui_guardar));
 
@@ -1029,15 +1055,18 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
             boton.set_sensitive(disponible);
             let textos = i18n::textos(ui_estado.estado.borrow().ajustes.idioma());
             let e = etiquetas(&textos);
-            boton.update_property(&[accessible::Property::Label(&format!(
-                "{} {}",
-                e.alta,
-                if disponible {
-                    e.alta_disponible.clone()
-                } else {
-                    e.alta_pendiente.clone()
-                }
-            ))]);
+            nombrar_boton(
+                &boton,
+                &format!(
+                    "{} {}",
+                    e.alta,
+                    if disponible {
+                        e.alta_disponible.clone()
+                    } else {
+                        e.alta_pendiente.clone()
+                    }
+                ),
+            );
         };
         for campo in [
             &ui.entrada_id,
@@ -1261,7 +1290,7 @@ fn componentes_locales(
     caja.append(&barra);
 
     let instalar = gtk::Button::with_label(&e.ffmpeg_boton);
-    instalar.update_property(&[accessible::Property::Label(&e.ffmpeg_boton)]);
+    nombrar_boton(&instalar, &e.ffmpeg_boton);
     caja.append(&instalar);
 
     {
@@ -1355,7 +1384,7 @@ fn componentes_locales(
     caja.append(&fila_con_rotulo(&e.motor_ruta, &ruta_motor));
 
     let examinar = gtk::Button::with_label(&e.motor_examinar);
-    examinar.update_property(&[accessible::Property::Label(&e.motor_examinar)]);
+    nombrar_boton(&examinar, &e.motor_examinar);
     caja.append(&examinar);
     {
         let ruta_motor = ruta_motor.clone();
@@ -1404,10 +1433,7 @@ fn componentes_locales(
         } else {
             let boton = gtk::Button::with_label(&e.modelo_descargar);
             let nombre = modelo.nombre;
-            boton.update_property(&[accessible::Property::Label(&format!(
-                "{} {nombre}",
-                e.modelo_descargar
-            ))]);
+            nombrar_boton(&boton, &format!("{} {nombre}", e.modelo_descargar));
             let id = modelo.id;
             let e_boton = e.clone();
             boton.connect_clicked(move |boton| {
