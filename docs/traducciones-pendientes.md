@@ -12,15 +12,22 @@ quedó corta por dos motivos distintos:
   traducción pendiente: las de la ventana de configuración (`settings-remove-yes`, `settings-cancel`,
   `settings-remove-confirm`, las cuatro del llavero, las cuatro de probar la conexión) y las dos de
   estado (`status-mark-snapped`, `status-word-no-fallback`).
-* **5 casos no son deuda** y están separados más abajo, para que no vuelvan a contarse.
+* **5 casos no son deuda** y están separados más abajo, para que no vuelvan a contarse. (Hoy son
+  **cuatro**: uno de aquellos cinco, `settings-remove-no`, no estaba justificado. Se corrigió el 4 de
+  diciembre de 2026 y el apartado correspondiente cuenta por qué.)
 
 El número de hoy es **29 claves reales y 1.133 cadenas**: casi todas afectan a 72 idiomas y unas
 pocas a uno o a siete.
 
-## Las que faltan
+## Las que faltaban: el inventario del 30 de noviembre
 
-29 claves, **1.133 cadenas**. La columna de idiomas es cuántos están en inglés; la lista exacta la
-imprime el script de la sección «Cómo se generó esto», que es la fuente y no esta tabla.
+**Esta tabla es histórica.** Las 29 claves se cerraron en las tandas 1 a 12 (1 de diciembre de 2026)
+y las de la Sesión C en las tandas 13 a 23 (4 de diciembre de 2026). Se conserva porque documenta de
+dónde salió cada decisión de terminología. **El estado vigente está al final del documento**, en
+«Estado del lote de la Sesión C: cerrado».
+
+Eran 29 claves y **1.133 cadenas**. La columna de idiomas era cuántos estaban en inglés; la lista
+exacta la imprimía el script de la sección «Cómo se generó esto», que es la fuente y no esta tabla.
 
 | Clave | Idiomas | Inglés de referencia |
 |---|---|---|
@@ -56,22 +63,48 @@ imprime el script de la sección «Cómo se generó esto», que es la fuente y n
 
 ## Intencionalmente en inglés
 
-Estos cinco casos **no son deuda** y no deben volver a contarse. Si un recuento futuro los saca, es
-que el script no los está excluyendo.
+Estos cuatro casos **no son deuda** y no deben volver a contarse. Si un recuento futuro los saca, es
+que el script no los está excluyendo. Eran cinco hasta el 4 de diciembre de 2026: la quinta,
+`settings-remove-no`, se creía justificada y no lo estaba —el apartado de abajo lo cuenta—.
 
 | Clave | Por qué se queda así |
 |---|---|
 | `app-name` | «Ultra Captions» es el nombre del producto. No se traduce. |
 | `about-copyright` | «© 2026 Demir Ajvazi» es un nombre propio y un año. |
 | `settings-ffmpeg` | «FFmpeg» es el nombre de la herramienta. |
-| `settings-remove-no` | El valor es «No», y en español, italiano y portugués **esa es la palabra**: la comparación con el inglés la marca como pendiente aunque esté traducida. |
 | `status-label` | El valor es «Status», que es también la palabra correcta en alemán, neerlandés, danés, noruego y sueco. |
 
 Quedan anotados aquí para que la próxima medición no los vuelva a meter en la lista: el aviso vale
 también para las claves cortas de «Start» y «Text» en danés, noruego y sueco, donde la palabra
 inglesa puede ser la propia y hay que mirarla una a una antes de darla por pendiente.
 
-### Casos por idioma, que no son cinco sino más
+### `settings-remove-no`: estuvo aquí, y no debía
+
+Esta tabla tenía **seis** filas y ahora tiene **cuatro**. La que falta es la que más costó:
+
+> `settings-remove-no` | El valor es «No», y en español, italiano y portugués **esa es la palabra**: la comparación con el inglés la marca como pendiente aunque esté traducida.
+
+**Era verdad para tres idiomas y falsa para setenta.** El valor era literalmente «No» en **los 74
+ficheros**: no en español, italiano, portugués y catalán, donde «No» es la palabra, sino también en
+alemán («Nein»), japonés («いいえ»), amhárico («አይ»), tailandés («ไม่») y sesenta y seis más.
+
+Y no es una cadena de adorno. Es **el botón de «No»** que sustituye a los botones de la fila cuando
+se pulsa «Eliminar» en un proveedor: el paso donde el foco no se puede mover por código y el primer
+botón recibe el tabulador, así que ese botón es el que recibe quien tabula por inercia. En 70 idiomas
+ponía «No» en inglés.
+
+**Por qué se coló**, que es lo aprovechable: el inventario compara valores con el inglés y decide si
+una coincidencia es sospechosa o intencional. En una clave larga, coincidir con el inglés es
+sospechoso; en una **de una sola palabra, la coincidencia parece una decisión**. El propio sesgo que
+la tabla advertía para «Start» y «Text» —«hay que mirarla una a una antes de darla por pendiente»—
+se aplicó a esa nota y no a esta fila, que llevaba desde el 29 de noviembre en la lista de
+justificadas.
+
+Se corrigió el 4 de diciembre de 2026, al abrir los tres ficheros de la revisión final. **El catalán
+no estaba en la explicación original** y también dice «No»: se vio al comprobar la salida, no al
+leer el inventario. Se quedan como están `en-US`, `es`, `it` y `ca`.
+
+### Casos por idioma, que son muchos más que los de la tabla de arriba
 
 La comparación con el inglés no distingue una palabra sin traducir de una palabra que **es** la
 correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como están:
@@ -654,6 +687,19 @@ verificación de cada caso.
 
 **Ninguna de esas deudas bloquea el cierre.** Lo que no se hace es presentarlas como cerradas.
 
+### Corrección del 4 de diciembre de 2026: «todas justificadas» no era verdad
+
+La fila «**50**, todas justificadas una a una en la tabla de casos» era **optimista**. La revisión de
+consistencia del lote de la Sesión C encontró que una de esas 50 no estaba justificada:
+`settings-remove-no`, el botón de «No» de la confirmación de borrado, valía «No» en los 74
+ficheros. La tabla de casos lo explicaba diciendo que en español, italiano y portugués esa es la
+palabra, y era verdad solo para esos idiomas.
+
+El fallo de método vale más que el dato: **la frase «justificadas una a una» se escribió sin haber
+abierto las cinco filas una a una**. La revisión que sí las abrió fue la del 4 de diciembre, al
+comparar los tres ficheros completos, y ahí apareció. No fue el recuento el que falló —73 idiomas
+con «No» se cuentan solos—: fue dar por revisado lo que solo estaba listado.
+
 ## El lote de la Sesión C: el recuento real
 
 **Medido el 4 de diciembre de 2026**, comparando cada idioma con el inglés, como siempre. **No se
@@ -719,16 +765,48 @@ grande a medias.
 | 16 | af, bg, ca, el, et, fi, hr, id | **cerrada el 4 dic** |
 | 17 | is, ka, kk, lt, lv, mk, ms, mt | **cerrada el 4 dic** |
 | 18 | gl, eu, sl, bs, sq, cy, ga, gd | **cerrada el 4 dic** |
-| resto | los 30 idiomas restantes | pendiente |
+| 19 | uk, be, sr-Cyrl, sr-Latn | **cerrada el 4 dic** |
+| 20 | hi, bn, mr, gu, ta, te, kn | **cerrada el 4 dic** |
+| 21 | az, uz, tt, hy, sw, lb, fil | **cerrada el 4 dic** |
+| 22 | am, as, km, lo, ml, ne | **cerrada el 4 dic** |
+| 23 | kok, mi, or, pa, th, vi | **cerrada el 4 dic** |
 
-**Estado a 4 de diciembre de 2026: 6 tandas cerradas, 736 cadenas traducidas, 43 de 73 idiomas con
-las claves de la Sesión C.** Los 30 que faltan son los de menos hablantes —am, as, az, be, bn, cy
-aparte, fil, gu, hi, hy, km, kn, kok, lb, lo, mi, ml, mr, ne, or, pa, sr-Cyrl, sr-Latn, sw, ta, te,
-th, tt, uk, uz, vi—, el procedimiento está probado seis veces y la terminología se copia de cada
-fichero, así que no hay nada nuevo que decidir.
+**Once tandas** (13 a 23), en cinco sesiones de trabajo del mismo día.
 
-**Lo que queda, y es mecánico:** cuatro tandas más de 7-8 idiomas con el mismo patrón, y después la
-revisión de consistencia final con tres ficheros completos.
+## Estado del lote de la Sesión C: cerrado
+
+**4 de diciembre de 2026.**
+
+| | |
+|---|---|
+| Tandas | **11 cerradas** (13–23) |
+| Idiomas con las 16 claves | **73 de 73** (más el inglés de referencia) |
+| Pares idioma × clave | **1.168** |
+| Con texto propio | **1.092** |
+| Idénticos al inglés, y justificados | **76** — los 73 de `settings-section-ffmpeg` («1. FFmpeg»: es el nombre de la herramienta) y los 3 de `settings-model-selector` en bs, hr y sr-Latn («Whisper model»: ahí «model» es la palabra) |
+| Cadenas escritas en las cinco tandas de este turno | **480** (64 + 112 + 112 + 96 + 96) |
+| Cadenas del mismo turno fuera de tanda | **70**, la corrección de `settings-remove-no` |
+
+**La revisión de consistencia encontró un defecto, y no era de esta sesión.** Al abrir `de.ftl`,
+`fil.ftl` y `ja.ftl` completos para comparar las 16 claves nuevas con las anteriores, apareció que
+`settings-remove-no` —el botón de «No» de la confirmación de borrado— valía literalmente «No» en
+**los 74 ficheros**. Estaba en la tabla de casos intencionales desde el 29 de noviembre con la
+explicación de que en español, italiano y portugués esa es la palabra, y esa explicación solo valía
+para esos idiomas. El apartado `settings-remove-no`: estuvo aquí, y no debía, al principio de este
+documento, cuenta el fallo y por qué se coló.
+
+**Sobre los tres ficheros revisados**, terminología y tratamiento: el alemán usa el infinitivo en
+los botones («Modell … löschen», «Modell { $name } gelöscht») igual que las claves anteriores del
+mismo fichero, y distingue acertadamente «löschen» para borrar un fichero de «entfernen» para quitar
+un proveedor de la lista; el filipino mantiene el préstamo «provider» y su voz verbal («Naalis ang
+modelong { $name }»); el japonés usa です/ます y el «削除しました» que ya gastaba el fichero. Las 16
+claves nuevas no introducen ninguna terminología que las vecinas no tuvieran ya.
+
+**Lo que queda abierto, y no se cierra aquí:** el plural real (`Translator::plural`, documentado
+arriba con su análisis), y las deudas de hablante nativo de `docs/traducciones-revision-nativa.md`
+—las mutaciones de cy, ga y gd, y la segmentación de th, lo y km—. Las claves nuevas de este lote se
+escribieron copiando la pauta de cada fichero, pero eso **no resuelve** esas dudas: siguen esperando
+a alguien que hable las lenguas.
 
 ### Un aviso de método, que casi cuesta una tanda
 
