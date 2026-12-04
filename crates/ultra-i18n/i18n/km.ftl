@@ -145,27 +145,27 @@ media-no-video = ផ្លូវវីដេអូ: គ្មាន
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. បន្ថែមអ្នកផ្តល់សេវា
+settings-section-providers = 2. អ្នកផ្តល់សេវាដែលបានកំណត់
+settings-section-chains = 3. ខ្សែសង្វាក់អ្នកផ្តល់សេវា
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = ផ្នែក៖ { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $position } ក្នុងចំណោម { $total })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = អាចប្រើបាន
+settings-add-pending = បំពេញវាលចាំបាច់ជាមុនសិន
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = ម៉ូដែល Whisper
+settings-model-pending = { $name }៖ រង់ចាំទាញយក
+settings-model-downloading-name = { $name }៖ កំពុងទាញយក... { $percent } %
+settings-model-ready = { $name }៖ រួចរាល់សម្រាប់ប្រើ
+settings-model-delete = លុបម៉ូដែល { $name }
+settings-model-deleted = បានលុបម៉ូដែល { $name }
+settings-model-delete-failed = មិនអាចលុបម៉ូដែលបានទេ៖ { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. ម៉ូដែល Whisper
 
 
 
