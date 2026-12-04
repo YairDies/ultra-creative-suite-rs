@@ -144,27 +144,27 @@ media-no-video = Videospor: finnes ikke
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. Legg til leverandør
+settings-section-providers = 2. Oppsatte leverandører
+settings-section-chains = 3. Leverandørkjeder
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = Del: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $position } av { $total })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = tilgjengelig
+settings-add-pending = fyll ut de obligatoriske feltene først
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = Whisper-modell
+settings-model-pending = { $name }: venter på nedlasting
+settings-model-downloading-name = { $name }: laster ned... { $percent } %
+settings-model-ready = { $name }: klar til bruk
+settings-model-delete = Fjern modellen { $name }
+settings-model-deleted = Modellen { $name } fjernet
+settings-model-delete-failed = Modellen kunne ikke fjernes: { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. Whisper-modeller
 
 
 
