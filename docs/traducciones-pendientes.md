@@ -663,9 +663,11 @@ dosar», «Instalează whisper.cpp din pachetul distribuției tale… apoi alege
 
 Comprobado que no queda ninguna forma de usted en el fichero.
 
-## Estado de la fase de traducciones: cerrada
+## Estado de la fase de traducciones: cerrada (histórico)
 
-**1 de diciembre de 2026.**
+**1 de diciembre de 2026.** `settings-remove-no` aparte, todo lo que dice esta tabla seguía siendo
+verdad al cerrar el lote de la Sesión C. El estado de hoy está al final del documento, en
+[Estado vigente](#estado-vigente--4-de-diciembre-de-2026).
 
 | | |
 |---|---|
@@ -751,11 +753,15 @@ rótulo** —«nombre (1 de 3)»—, no «1 proveedor de 3»; y `settings-model-
 porcentaje pegado, que tampoco concuerda. El plural real sigue siendo deuda documentada y **no se
 mezcla aquí**.
 
-### El plan del lote
+### El plan del lote, y cómo se ejecutó
 
-**3 tandas de 6 idiomas** (18 idiomas), no de 8-10: 6 × 16 claves = 96 cadenas por tanda, que es
-lo que cabe con la calidad de las anteriores. Las tandas pequeñas y verdes son mejores que una
-grande a medias.
+El plan inicial era **3 tandas de 6 idiomas** —6 × 16 = 96 cadenas por tanda— porque es lo que
+cabía con la calidad de las anteriores. Salieron **11 tandas**: los idiomas sin paridad
+morfológica (las lenguas eslavas, las indias, el finés, el turco) se llevaron de 4 a 8 por tanda, y
+las que la tenían se agruparon de 8. Ninguna pasó de 128 cadenas.
+
+Y se empieza siempre por los de más hablantes, para validar la calidad pronto y que los pequeños
+hereden la terminología ya asentada, como en las doce tandas anteriores.
 
 | Tanda | Idiomas | Estado |
 |---|---|---|
@@ -773,42 +779,23 @@ grande a medias.
 
 **Once tandas** (13 a 23), en cinco sesiones de trabajo del mismo día.
 
-## Estado del lote de la Sesión C: cerrado
+### La revisión de consistencia de los tres ficheros
 
-**4 de diciembre de 2026.**
+Abiertos `de.ftl`, `fil.ftl` y `ja.ftl` completos —no medidos, **leídos**— para comparar las 16
+claves nuevas con las 134 anteriores en tres cosas: tratamiento, terminología técnica y tono.
 
-| | |
-|---|---|
-| Tandas | **11 cerradas** (13–23) |
-| Idiomas con las 16 claves | **73 de 73** (más el inglés de referencia) |
-| Pares idioma × clave | **1.168** |
-| Con texto propio | **1.092** |
-| Idénticos al inglés, y justificados | **76** — los 73 de `settings-section-ffmpeg` («1. FFmpeg»: es el nombre de la herramienta) y los 3 de `settings-model-selector` en bs, hr y sr-Latn («Whisper model»: ahí «model» es la palabra) |
-| Cadenas escritas en las cinco tandas de este turno | **480** (64 + 112 + 112 + 96 + 96) |
-| Cadenas del mismo turno fuera de tanda | **70**, la corrección de `settings-remove-no` |
+| Fichero | Tratamiento | Terminología | Tono |
+|---|---|---|---|
+| alemán | infinitivo en los botones, como las claves anteriores del mismo fichero | «löschen» para borrar un fichero y «entfernen» para quitar un proveedor de la lista; pareja «Anbieter/Modell» | coincide |
+| filipino | préstamo «provider» y su voz verbal, como el resto de la ventana | «Naalis ang modelong { $name }», con el artículo ligado | coincide |
+| japonés | です/ます y sustantivo + を + verbo en los botones | «削除しました», el mismo «削除» que ya gastaba el fichero | coincide |
 
-**La revisión de consistencia encontró un defecto, y no era de esta sesión.** Al abrir `de.ftl`,
-`fil.ftl` y `ja.ftl` completos para comparar las 16 claves nuevas con las anteriores, apareció que
-`settings-remove-no` —el botón de «No» de la confirmación de borrado— valía literalmente «No» en
-**los 74 ficheros**. Estaba en la tabla de casos intencionales desde el 29 de noviembre con la
-explicación de que en español, italiano y portugués esa es la palabra, y esa explicación solo valía
-para esos idiomas. El apartado `settings-remove-no`: estuvo aquí, y no debía, al principio de este
-documento, cuenta el fallo y por qué se coló.
+**Las 16 claves nuevas no introducen ninguna terminología que las vecinas no tuvieran ya.** Lo que
+sí apareció, y no era de este lote, fue `settings-remove-no` en inglés en 70 idiomas: el detalle
+está en [`settings-remove-no`: estuvo aquí, y no debía](#settings-remove-no-estuvo-aquí-y-no-debía),
+al principio del documento, y en la corrección del estado del 1 de diciembre.
 
-**Sobre los tres ficheros revisados**, terminología y tratamiento: el alemán usa el infinitivo en
-los botones («Modell … löschen», «Modell { $name } gelöscht») igual que las claves anteriores del
-mismo fichero, y distingue acertadamente «löschen» para borrar un fichero de «entfernen» para quitar
-un proveedor de la lista; el filipino mantiene el préstamo «provider» y su voz verbal («Naalis ang
-modelong { $name }»); el japonés usa です/ます y el «削除しました» que ya gastaba el fichero. Las 16
-claves nuevas no introducen ninguna terminología que las vecinas no tuvieran ya.
-
-**Lo que queda abierto, y no se cierra aquí:** el plural real (`Translator::plural`, documentado
-arriba con su análisis), y las deudas de hablante nativo de `docs/traducciones-revision-nativa.md`
-—las mutaciones de cy, ga y gd, y la segmentación de th, lo y km—. Las claves nuevas de este lote se
-escribieron copiando la pauta de cada fichero, pero eso **no resuelve** esas dudas: siguen esperando
-a alguien que hable las lenguas.
-
-### Un aviso de método, que casi cuesta una tanda
+## Un aviso de método, que casi cuesta una tanda
 
 En la primera tentativa, el script que aplica las traducciones buscó el JSON en `$env:TEMP` y el
 fichero se había escrito en la raíz del workspace. **No encontró nada, no aplicó nada y no falló**:
@@ -818,9 +805,6 @@ decir que estaba traducido».
 
 La lección es la de siempre: **verificar la salida, no la intención**. Y una comprobación barata que
 lo habría cazado antes: mirar que el número de líneas cambiadas no fuera cero.
-
-Se empieza por los de más hablantes para validar la calidad pronto y que los pequeños hereden la
-terminología ya asentada, como en las doce tandas anteriores.
 
 ## Cómo se generó esto
 
@@ -843,4 +827,58 @@ Y desde el 30 de noviembre de 2026 hay una segunda red, que era la que faltaba:
 idioma con los del inglés. Antes solo se miraba el inglés, así que una traducción que cambiara
 `{ $name }` por `{ $nombre }` habría dejado el valor sin sustituir y el mensaje con las llaves a la
 vista, sin que ninguna prueba dijera nada. Ahora esa prueba falla nombrando el idioma y la clave.
+
+## Estado vigente — 4 de diciembre de 2026
+
+**Fase de traducciones de la Sesión C: cerrada.** Lo que sigue es el estado de hoy; las tablas de
+arriba son el registro histórico de cómo se llegó aquí.
+
+| | |
+|---|---|
+| Tandas | **11** de esta sesión (13–23), sobre las 12 anteriores |
+| Cadenas escritas en las tandas 19–23 | **480** (64 + 112 + 112 + 96 + 96) |
+| Idiomas con las 16 claves de la Sesión C | **73 de 73** (más el inglés de referencia) |
+| Pares idioma × clave | **1.168** |
+| Con texto propio | **1.092** |
+| Idénticos al inglés, y justificados | **76**: los 73 de `settings-section-ffmpeg` («1. FFmpeg», nombre de la herramienta) y los 3 de `settings-model-selector` en bs, hr y sr-Latn (ahí «model» es la palabra) |
+| Defectos corregidos al cerrar | **2**: `settings-remove-no` en 70 idiomas, y la documentación que lo justificaba mal |
+
+**Lo que las pruebas garantizan**, en los 74 ficheros: que todos los mensajes existen en todos los
+idiomas, que los huecos son idénticos al inglés —ni uno más ni uno menos—, que ningún fichero tiene
+sintaxis rota, y que los plurales existentes se resuelven con las formas de cada lengua.
+
+**Lo que las pruebas no pueden garantizar**, y por eso está documentado aparte: la calidad del
+texto, y que el lector de pantalla anuncie lo que el código declara.
+
+### Lo que queda abierto, y no se cierra aquí
+
+| Deuda | Dónde está documentada | Quién la cierra |
+|---|---|---|
+| **Plural real** (`Translator::plural`) | `### Plural real (pendiente)`, arriba, con el análisis de tamaño y la ruta por partes | Sesión de traducciones posterior |
+| **Hablas nativas**: mutaciones de cy, ga y gd; segmentación de th, lo y km | `docs/traducciones-revision-nativa.md`, con el criterio de verificación de cada caso | Alguien que hable las lenguas |
+| **Verificación con lector de pantalla** | Sección siguiente | El usuario |
+
+**Ninguna de las tres bloquea el cierre del lote.** Lo que no se hace es presentarlas como
+cerradas.
+
+## Verificación pendiente del usuario
+
+**Es lo último que falta, y no lo puede hacer el agente.** El código pone las propiedades; que
+**suenen** como deben solo se comprueba con un lector delante. Las dos listas, con el paso a paso y
+qué significa que esté bien, están en `docs/ultra-ai-settings-ui.md`:
+
+| Lector | Plataforma | Lista | Qué cubre |
+|---|---|---|---|
+| **NVDA** | Windows, ventana de WinUI | [Verificación pendiente: lo que hay que oír con el lector](ultra-ai-settings-ui.md#verificación-pendiente-lo-que-hay-que-oír-con-el-lector), secciones NVDA y «Lo que añadió la Sesión C» | 6 pasos base + 12 de la Sesión C |
+| **Orca** | Linux de escritorio, ventana GTK4 | Mismo apartado, secciones Orca y «Lo que añadió la Sesión C» | 9 pasos base + 12 de la Sesión C |
+
+El enlace apunta al apartado `## Verificación pendiente: lo que hay que oír con el lector` de
+`docs/ultra-ai-settings-ui.md`, que es donde viven las dos listas. **Nada de este lote de
+traducciones está verificado con lector**: lo que se ha comprobado aquí es que las claves existen,
+que los huecos cuadran y que la terminología copia la del fichero, no que se oigan bien.
+
+Los dos avisos que ya están en ese documento y conviene no perder de vista: para Orca **hace falta
+un Linux de escritorio de verdad** —WSL2 no conecta su AT-SPI con el lector y parecería roto—, y en
+la lista de Componentes Locales el **paso 10 es el que más valor tiene**, porque la barra de un
+modelo se quedaba en cero antes de esta sesión.
 
