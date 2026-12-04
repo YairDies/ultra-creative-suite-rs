@@ -407,6 +407,33 @@ borrado:
 El punto 2 y el 3 son los que más valor tienen en GTK, porque **ahí no son nativos**: las
 flechas las implementa `arbol::atajos_de_arbol`, y es lo único de esta navegación que no viene
 puesto por el toolkit.
+#### Lo que añadió la Sesión C — **pendiente de ejecución por el usuario, 4 de diciembre de 2026**
+
+**Proveedores, en las dos ventanas:**
+
+| # | Qué hacer | Qué debe oírse |
+|---|---|---|
+| 1 | Ctrl+1, Ctrl+2, Ctrl+3 | El foco en el título de cada sección y «Sección: N. nombre» |
+| 2 | Flechas arriba y abajo por las filas de proveedores | «Groq — API remota: … (1 de 2)» al cambiar de fila |
+| 3 | Tabulador dentro de una fila | Recorre **sus** botones: Editar y Quitar, no los de la fila vecina |
+| 4 | Escribir en Identificador, Nombre y URL base | Al completar el último, «Dar de alta el proveedor. disponible» |
+| 5 | Pulsar Ctrl+Enter desde cualquier campo | Se da de alta, sin tabular hasta el botón |
+| 6 | Pulsar Ctrl+Enter con el formulario incompleto | «Dar de alta el proveedor. completa antes los campos obligatorios» |
+
+**Componentes Locales, en las dos ventanas:**
+
+| # | Qué hacer | Qué debe oírse |
+|---|---|---|
+| 7 | Recorrer el desplegable de modelos | «Modelo de Whisper», y cada ítem con nombre y tamaño |
+| 8 | Elegir otro modelo | Su estado: «pendiente de descarga» o «listo para usar» |
+| 9 | Llegar al botón | «Descargar modelo large-v3-turbo» o «Eliminar modelo …», con el nombre dentro |
+| 10 | Pulsar «Descargar» | El porcentaje subiendo en la región viva |
+| 11 | Pulsar «Eliminar» en un modelo | La confirmación inline, **con el foco en «No»** |
+| 12 | Ctrl+1 y Ctrl+2 | El foco en «1. FFmpeg» y «2. Modelos de Whisper» |
+
+Un aviso para quien lo pruebe: **el paso 10 es el que más valor tiene**, porque la barra de un
+modelo se quedaba en cero antes de esta sesión —el latido solo miraba a FFmpeg— y el porcentaje no
+aparecía hasta terminar. Si no se oye subir, es que volvió a romperse.
 
 ### Sobre el entorno para probarlo
 
