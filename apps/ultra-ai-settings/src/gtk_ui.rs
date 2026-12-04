@@ -164,6 +164,15 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         &[("language", ultra_i18n::Arg::Text(&idioma_actual))],
     );
     idiomas.update_property(&[accessible::Property::Label(&nombre_del_idioma)]);
+    // Y se **elige** el que está en uso, que no es lo mismo que anunciarlo: sin esto, la etiqueta
+    // decía «Español» y el desplegable mostraba el primero de la lista —«English»—. Se vio al
+    // ejecutar la ventana en la máquina virtual; ninguna comprobación lo habría dicho.
+    if let Some(posicion) = disponibles
+        .iter()
+        .position(|idioma| *idioma == estado.borrow().ajustes.idioma())
+    {
+        idiomas.set_selected(posicion as u32);
+    }
 
     let entrada_id = gtk::Entry::new();
     let entrada_nombre = gtk::Entry::new();
