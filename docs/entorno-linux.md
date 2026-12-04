@@ -157,6 +157,18 @@ Antes de comitear un cambio de GTK hay que pasar **los dos**: el typecheck, y un
 lance `cargo clippy -- -D warnings` (está descrita arriba). O, más simple y definitivo: compilar con
 clippy **en la máquina virtual**, que es la que tiene el código de verdad.
 
+### Un hallazgo pendiente: `AccessibleProperty::Label` no sale como `name`
+
+El volcado AT-SPI muestra los botones con el **nombre pelado**: `Subir`, `Bajar`, `Quitar`, `Editar`.
+En el código todos llevan `AccessibleProperty::Label` con la frase completa («subir Groq en la cadena
+de transcripción»), así que **la propiedad no está llegando al árbol como nombre accesible**.
+
+Si se confirma, es un fallo de accesibilidad de **toda la ventana de GTK**, no de un control: quien use
+Orca oiría «Subir» repetido sin saber de qué fila. Queda **abierto**, con lo que hay que averiguar:
+si el nombre hay que darlo con otra vía (`set_accessible_property` sobre el rol correcto, o
+`automation`/`accessible-name`), y si en los `Entry` de solo lectura sí funciona —ahí sí sale, con
+«1. Añadir un proveedor»—, lo que apunta a una diferencia entre tipos de control.
+
 ### El script de captura
 
 `scripts/captura-gtk.sh` hace todo eso en un paso y deja el informe y la imagen en `/tmp`.

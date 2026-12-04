@@ -390,6 +390,25 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
             });
             atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
         }
+        // Y **Ctrl+Enter** para dar de alta desde cualquier campo, sin tabular hasta el botón.
+        // Va en el mismo controlador y no en un botón, porque un acelerador de botón solo actúa
+        // cuando el botón tiene el foco: aquí se pulsa desde cualquier campo del formulario.
+        if let Some(disparador) = gtk::ShortcutTrigger::parse_string("<Control>Return") {
+            let ui_atajo_alta = Rc::clone(&ui);
+            let accion = gtk::CallbackAction::new(move |_, _| {
+                // La misma condición que el botón: si no está completo, no se intenta y se dice
+                // qué falta, que es lo que el usuario necesita saber.
+                let textos = i18n::textos(ui_atajo_alta.estado.borrow().ajustes.idioma());
+                let e = etiquetas(&textos);
+                if alta_disponible(&ui_atajo_alta) {
+                    aplicar_formulario(&ui_atajo_alta);
+                } else {
+                    anunciar(&ui_atajo_alta, &format!("{}. {}", e.alta, e.alta_pendiente));
+                }
+                gtk::glib::Propagation::Stop
+            });
+            atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
+        }
         ventana.add_controller(atajos);
     }
 
@@ -985,15 +1004,76 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
     }
     caja.append(&fila_con_rotulo(&e.capacidades, &capacidades));
 
+    // El botón arranca **según el formulario**, que puede venir con datos si se está editando.
     let guardar = gtk::Button::with_label(&e.alta);
-    guardar.update_property(&[accessible::Property::Label(&e.alta)]);
+    guardar.set_sensitive(alta_disponible(ui));
+    guardar.update_property(&[accessible::Property::Label(&format!(
+        "{} {}",
+        e.alta,
+        if alta_disponible(ui) {
+            e.alta_disponible.clone()
+        } else {
+            e.alta_pendiente.clone()
+        }
+    ))]);
     let ui_guardar = Rc::clone(ui);
     guardar.connect_clicked(move |_| aplicar_formulario(&ui_guardar));
+
+    // El botón se actualiza **mientras se escribe**, no solo al crearse: un botón que sigue
+    // apagado con el formulario completo deja al usuario sin saber qué más falta.
+    {
+        let boton = guardar.clone();
+        let ui_estado = Rc::clone(ui);
+        let revisar = move || {
+            let disponible = alta_disponible(&ui_estado);
+            boton.set_sensitive(disponible);
+            let textos = i18n::textos(ui_estado.estado.borrow().ajustes.idioma());
+            let e = etiquetas(&textos);
+            boton.update_property(&[accessible::Property::Label(&format!(
+                "{} {}",
+                e.alta,
+                if disponible {
+                    e.alta_disponible.clone()
+                } else {
+                    e.alta_pendiente.clone()
+                }
+            ))]);
+        };
+        for campo in [
+            &ui.entrada_id,
+            &ui.entrada_nombre,
+            &ui.entrada_url,
+            &ui.entrada_credencial,
+        ] {
+            let revisar = revisar.clone();
+            campo.connect_changed(move |_| revisar());
+        }
+        // El tipo de credencial decide si hace falta el campo de la credencial, así que también
+        // cuenta: con «ninguna», el botón puede estar disponible con ese campo vacío.
+        let revisar_tipo = revisar.clone();
+        ui.tipo_credencial
+            .connect_selected_notify(move |_| revisar_tipo());
+    }
+
     caja.append(&guardar);
 
     caja
 }
 
+/// Si el formulario tiene lo imprescindible para dar de alta un proveedor.
+///
+/// Es **una sola fuente** para el botón, para el atajo y para el anuncio: si se calculara en tres
+/// sitios, uno acabaría diciendo «disponible» y otro no. Se pide lo mismo que la validación de
+/// `aplicar_formulario`: identificador, nombre, dirección, y la credencial cuando el tipo la pide
+/// (el tipo 2 es «ninguna»).
+#[must_use]
+fn alta_disponible(ui: &Rc<Ui>) -> bool {
+    let pide_credencial = ui.tipo_credencial.selected() != 2;
+    !ui.entrada_id.text().trim().is_empty()
+        && !ui.entrada_nombre.text().trim().is_empty()
+        && !ui.entrada_url.text().trim().is_empty()
+        && (!pide_credencial || !ui.entrada_credencial.text().trim().is_empty())
+}
 /// Lee el formulario y da de alta (o reemplaza) el proveedor.
 fn aplicar_formulario(ui: &Rc<Ui>) {
     let id = ui.entrada_id.text().to_string();
