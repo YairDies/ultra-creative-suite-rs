@@ -143,3 +143,41 @@ que es lo que el usuario espera. Las flechas recorren las filas; el tabulador en
 
 Está implementado en `apps/ultra-ai-settings/src/win_ui.rs` (las dos listas de la página del
 servicio) y documentado en `docs/ultra-ai-settings-ui.md`.
+
+### El nombre accesible va en la raíz del ítem, y la lista es un `ListBox`
+
+**Medido el 4 de diciembre de 2026**, al probarlo el usuario con NVDA. El lector decía «Elemento de
+lista 1 de 3» y nunca el nombre del proveedor. Eran **dos** fallos distintos:
+
+**1. El nombre no llegaba al elemento de lista.** `ListView::items` exige `DataItem`, y `DataItem` **no tiene
+`automation_name`: el nombre puesto en él —y el del `StackPanel` de dentro— no llega al nodo, que sale
+con `ListItem Name=[]`. La regla de Microsoft es que el nombre va en **la raíz de lo que se
+renderiza como ítem**; pero como `ListView` obliga a `DataItem`, la lista pasa a `ListBox::items`,
+que acepta `Vec<View>`, y ahí el `Border` con `automation_name` **sí** llega. Se probó antes, en el
+mismo binario, ponerlo en el contenido del `DataItem`: el nombre siguió saliendo vacío. **La puerta
+es el tipo de ítem**, no dónde se ponga el nombre.
+
+Detalle que cuesta un rato: `ListBoxItem` **no** implementa `IntoViews`, así que no sirve como
+elemento; el que sirve es `Border`. Y `ListView::items` tiene un `compile_fail` que documenta que
+tampoco acepta vistas.
+
+**2. La región viva anunciaba la etiqueta fija.** El volcado lo dejaba claro:
+
+```
+Name = [Estado de la configuración]     Text = [Groq (1 de 3)]
+```
+
+NVDA anuncia **el nombre**, no el texto, así que el usuario oía «Estado de la configuración». Se le
+pone el mensaje como nombre. Quitarlo del todo —lo primero que se intentó— **tampoco vale**: medido,
+el `TextBlock` desaparece del árbol y con él la región viva, porque una región viva necesita nombre
+para publicarse.
+
+Verificado con UI Automation sobre el binario en marcha y confirmado con NVDA:
+
+```
+Groq (1 de 3) · Mistral (2 de 3) · Whisper en este equipo (3 de 3)
+groq en speech-to-text+word · whisper-local en speech-to-text+word · mistral ...
+mistral en text-generation · groq en text-generation
+```
+
+Y **`Tab` sigue igual**: entra en los botones de dentro de la fila, que es lo que el usuario espera.
