@@ -145,27 +145,27 @@ media-no-video = ஒளித் தடம்: இல்லை
 
 # ── Ventana de configuración del servicio de IA ──────────────────────────────
 # Los títulos de las tres secciones, numerados: el número lo anuncia el lector al ciclar con F6.
-settings-section-new = 1. Add a provider
-settings-section-providers = 2. Configured providers
-settings-section-chains = 3. Provider chains
+settings-section-new = 1. வழங்குநரைச் சேர்
+settings-section-providers = 2. அமைக்கப்பட்ட வழங்குநர்கள்
+settings-section-chains = 3. வழங்குநர் சங்கிலிகள்
 # Lo que se anuncia al saltar a una sección con Ctrl+1/2/3.
-settings-section-announce = Section: { $section }
+settings-section-announce = பிரிவு: { $section }
 # Lo que se anuncia al entrar en una fila. Forma de rótulo con el nombre y su posición.
-settings-row-position = { $name } ({ $position } of { $total })
+settings-row-position = { $name } ({ $total } இல் { $position })
 # El estado del botón de alta, que va en su nombre accesible.
-settings-add-ready = available
-settings-add-pending = complete the required fields first
+settings-add-ready = கிடைக்கிறது
+settings-add-pending = முதலில் தேவையான புலங்களை நிரப்புங்கள்
 # El selector de modelos y su estado.
-settings-model-selector = Whisper model
-settings-model-pending = { $name }: pending download
-settings-model-downloading-name = { $name }: downloading... { $percent } %
-settings-model-ready = { $name }: ready to use
-settings-model-delete = Delete model { $name }
-settings-model-deleted = Model { $name } deleted
-settings-model-delete-failed = Could not delete the model: { $reason }
+settings-model-selector = Whisper மாதிரி
+settings-model-pending = { $name }: பதிவிறக்கம் நிலுவையில்
+settings-model-downloading-name = { $name }: பதிவிறக்குகிறது... { $percent } %
+settings-model-ready = { $name }: பயன்படுத்தத் தயார்
+settings-model-delete = மாதிரி { $name } ஐ நீக்கு
+settings-model-deleted = மாதிரி { $name } நீக்கப்பட்டது
+settings-model-delete-failed = மாதிரியை நீக்க முடியவில்லை: { $reason }
 # Los títulos numerados de las secciones de componentes locales.
 settings-section-ffmpeg = 1. FFmpeg
-settings-section-models = 2. Whisper models
+settings-section-models = 2. Whisper மாதிரிகள்
 
 
 
