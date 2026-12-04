@@ -23,6 +23,7 @@
 //! mensaje** que el de la ventana de subtítulos —«Idioma: X»—, no con el título de la
 //! ventana, que no diría qué es ese control.
 
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -232,6 +233,45 @@ enum Lista {
     Cadena,
 }
 
+/// Las referencias de las filas navegables, **una lista por cada lista de filas**.
+///
+/// No es un vector compartido, y el motivo es un fallo que costó una tarde: los índices de una
+/// lista y de otra empiezan los dos en cero, así que con un solo vector la fila 0 de los
+/// proveedores y la fila 0 de las cadenas eran **la misma** `ElementRef`. El toolkit lo rechaza
+/// al construir la declaración —«element reference declared more than once»— y aborta antes de
+/// pintar nada, así que la ventana no abría y no decía por qué. Un campo por lista hace que
+/// confundirlas no compile.
+#[derive(Default)]
+struct RefsFilas {
+    /// Los proveedores configurados, en el orden en que se pintan.
+    proveedores: Vec<ElementRef<Border>>,
+    /// Los escalones de todas las cadenas, en el orden en que se pintan.
+    cadena: Vec<ElementRef<Border>>,
+}
+
+impl RefsFilas {
+    fn de(&self, lista: Lista) -> &Vec<ElementRef<Border>> {
+        match lista {
+            Lista::Proveedores => &self.proveedores,
+            Lista::Cadena => &self.cadena,
+        }
+    }
+
+    fn de_mut(&mut self, lista: Lista) -> &mut Vec<ElementRef<Border>> {
+        match lista {
+            Lista::Proveedores => &mut self.proveedores,
+            Lista::Cadena => &mut self.cadena,
+        }
+    }
+
+    /// Las vacía todas: las filas se reconstruyen en cada repintado y una referencia vieja
+    /// apuntaría a un control que ya no está.
+    fn limpiar(&mut self) {
+        self.proveedores.clear();
+        self.cadena.clear();
+    }
+}
+
 /// El resultado de probar una conexión, sin texto: lo que cruzó desde el hilo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum ResultadoDePrueba {
@@ -368,7 +408,13 @@ struct AjustesWindow {
     refs_secciones_componentes: [ElementRef<TextBox>; 2],
     /// Una referencia por fila navegable, para poder moverle el foco desde el manejador de las
     /// flechas. Se rehacen en cada repintado porque las filas se reconstruyen enteras.
-    refs_filas: std::cell::RefCell<Vec<ElementRef<Border>>>,
+    ///
+    /// **Una lista por vector**, y no un vector compartido: los índices de una lista y de otra
+    /// empiezan los dos en cero, así que con un solo vector la fila 0 de los proveedores y la
+    /// fila 0 de las cadenas serían *la misma* `ElementRef`, y el toolkit lo rechaza con
+    /// «element reference declared more than once» y aborta antes de pintar nada. El usuario ve
+    /// que la ventana no abre.
+    refs_filas: RefCell<RefsFilas>,
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -442,7 +488,7 @@ impl Component for AjustesWindow {
             total_descarga: None,
             refs_secciones: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
             refs_secciones_componentes: [ElementRef::new(), ElementRef::new()],
-            refs_filas: std::cell::RefCell::new(Vec::new()),
+            refs_filas: RefCell::new(RefsFilas::default()),
         }
     }
 
@@ -484,11 +530,12 @@ impl Component for AjustesWindow {
                     );
                 }
             }
-            Message::MoverFoco(_lista, posicion, salto) => {
+            Message::MoverFoco(lista, posicion, salto) => {
                 // El destino se calcula aquí y no en el cierre de la flecha porque el número de
                 // filas cambia con cada repintado: un destino fijo se quedaría obsoleto en cuanto
                 // se diera de alta o se quitara un proveedor.
-                let filas = self.refs_filas.borrow();
+                let refs = self.refs_filas.borrow();
+                let filas = refs.de(lista);
                 let cuantas = filas.len();
                 if cuantas == 0 {
                     return;
@@ -884,7 +931,7 @@ impl Component for AjustesWindow {
         // Las referencias de fila se rehacen enteras en cada repintado: las filas se
         // reconstruyen y una referencia vieja apuntaría a un control que ya no está. Sin esto,
         // las flechas llevarían el foco a una fila que ya no existe, o a la equivocada.
-        self.refs_filas.borrow_mut().clear();
+        self.refs_filas.borrow_mut().limpiar();
 
         // El idioma, con el nombre accesible que ya usa la ventana de subtítulos: dice qué
         // es el control y cuál está puesto. El título de la ventana no serviría para eso.
@@ -1195,6 +1242,7 @@ impl Component for AjustesWindow {
             // La referencia de cada fila se crea **una vez** y se guarda por índice; el ayudante
             // la recibe prestada. `ElementRef` no se clona, así que no puede viajar por valor.
             let mut refs = self.refs_filas.borrow_mut();
+            let refs = refs.de_mut(Lista::Proveedores);
             while refs.len() <= indice {
                 refs.push(ElementRef::new());
             }
@@ -1268,6 +1316,7 @@ impl Component for AjustesWindow {
                 // se anuncia es la de la fila **dentro de su cadena**, y el nombre lleva la
                 // capacidad para que no se diga «Groq (1/2)» sin decir de qué cadena.
                 let mut refs = self.refs_filas.borrow_mut();
+                let refs = refs.de_mut(Lista::Cadena);
                 let indice_fila = total_filas_cadena;
                 while refs.len() <= indice_fila {
                     refs.push(ElementRef::new());
