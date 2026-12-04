@@ -132,6 +132,20 @@ Ninguna prueba automática de las que tenemos lo habría dicho.
   (`ultra-ai-settin`), así que `pgrep -c ultra-ai-settings` devuelve 0 aunque la aplicación esté
   viva. Hay que usar `pgrep -fc`.
 
+### Dos trampas más, y la segunda es de método
+
+**`gtk::Application` deduplica por `application_id`.** Si queda una instancia viva, la nueva **se
+conecta a ella**, hace `present()` de la ventana **vieja** y se cierra. El volcado enseña entonces la
+configuración anterior y parece que la aplicación ignora el fichero que se le pasa. Hay que matar
+todo antes de arrancar, y el script lo hace con `pkill -9` y lo comprueba.
+
+**Y la de método: sincronizar la máquina virtual de verdad.** Durante una sesión entera se
+verificaron cambios **copiados con `scp`** sin hacer `git pull`, así que la VM tenía un `main.rs` de
+días antes. El síntoma fue `Opción desconocida --config`: el binario era más viejo que la opción. El
+ciclo correcto es **commit → push → `git pull` en la VM**, y `scp` solo para el fichero que se está
+iterando. Comprobarlo antes de medir: `git log --oneline -1` en la VM tiene que coincidir con el de
+aquí, y la fecha de `main.rs` con la del binario.
+
 ### El script de captura
 
 `scripts/captura-gtk.sh` hace todo eso en un paso y deja el informe y la imagen en `/tmp`.
