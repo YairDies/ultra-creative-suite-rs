@@ -1,0 +1,114 @@
+# El entorno de Linux para verificar GTK
+
+**3 de diciembre de 2026.** Hasta hoy, GTK era «compila o no compila»: no había forma de ejecutarlo
+desde este equipo, así que cada cambio en la interfaz de Linux se verificaba con el guion de MSYS2 y
+poco más. Eso cambió al montar una **máquina virtual de Ubuntu Desktop con GTK4, Orca y AT-SPI**,
+accesible por `ssh`, en la que la aplicación **se ejecuta** y su árbol de accesibilidad **se vuelca**.
+
+## La máquina
+
+* **Ubuntu Desktop 26.04.1 LTS**, con sesión de escritorio (Wayland) y `systemd --user`.
+* **GTK 4.22.4** (`pkg-config --modversion gtk4`).
+* **AT-SPI activo**: `at-spi-dbus-bus.service` en `active (running)` bajo el bus del usuario.
+* Acceso por `ssh ubuntu-vm`.
+
+## Lo que hubo que instalar
+
+No venía casi nada de lo necesario. La lista exacta, en un solo comando:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y \
+  python3-pyatspi xvfb scrot imagemagick \
+  git libasound2-dev libayatana-appindicator3-dev
+```
+
+Y Rust, que **no viene en los repositorios de Ubuntu** en una versión aceptable: se instala con
+`rustup`, que es además lo que respeta la `rust-version` del proyecto.
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+source "$HOME/.cargo/env"
+rustup component add rustfmt clippy
+```
+
+Lo que **ya estaba**: `libgtk-4-dev`, `build-essential`, `libssl-dev` y `pkg-config`.
+
+## El ciclo de verificación
+
+Cada cambio de GTK pasa por los tres escalones: compila, se ejecuta, y **su árbol de accesibilidad se
+compara con la checklist**.
+
+### 1. Sincronizar y compilar
+
+```bash
+ssh ubuntu-vm 'source $HOME/.cargo/env && cd ~/ultra-creative-suite-rs && git pull && cargo build -p ultra-ai-settings'
+```
+
+Para iterar sin commitear, se copia el fichero cambiado:
+
+```bash
+scp apps/ultra-ai-settings/src/gtk_ui.rs ubuntu-vm:~/ultra-creative-suite-rs/apps/ultra-ai-settings/src/
+```
+
+### 2. Ejecutar sobre Xvfb y capturar
+
+Sirve para **ver** la ventana sin molestar la sesión real, y es reproducible.
+
+```bash
+ssh ubuntu-vm '
+  cd ~/ultra-creative-suite-rs
+  Xvfb :99 -screen 0 1280x800x24 >/tmp/xvfb.log 2>&1 &
+  sleep 1
+  DISPLAY=:99 ./target/debug/ultra-ai-settings >/tmp/app.log 2>&1 &
+  sleep 5
+  DISPLAY=:99 scrot -o /tmp/shot.png
+  kill %1 %2 2>/dev/null
+'
+scp ubuntu-vm:/tmp/shot.png ./shot-gtk.png
+```
+
+Si la aplicación no arranca, `ssh ubuntu-vm 'cat /tmp/app.log'` dice por qué.
+
+### 3. Volcar el árbol de accesibilidad
+
+**Esto es lo que sustituye a «oír a Orca»**: en vez de escuchar, se le pide a AT-SPI exactamente lo
+que Orca recibe. El script vive en `scripts/dump_atspi.py`.
+
+Necesita la **sesión real**, no la de `ssh`: hay que tomar el bus del escritorio.
+
+```bash
+ssh ubuntu-vm '
+  cd ~/ultra-creative-suite-rs
+  eval $(systemctl --user show-environment | grep -E "^(DISPLAY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS)=" | sed "s/^/export /")
+  ./target/debug/ultra-ai-settings >/tmp/app-real.log 2>&1 &
+  sleep 5
+  python3 scripts/dump_atspi.py ultra-ai-settings > /tmp/atspi.txt
+  kill %1 2>/dev/null
+'
+scp ubuntu-vm:/tmp/atspi.txt ./atspi-gtk.txt
+```
+
+## Qué se comprueba en el volcado
+
+Contra la checklist de `docs/ultra-ai-settings-ui.md`:
+
+* los nodos de sección con su rol y su **nombre numerado**;
+* el estado `EXPANDED`/`COLLAPSED` donde corresponda;
+* que las filas lleven **la posición en el nombre** («N de M»);
+* que cada botón diga **qué hace y sobre qué** («subir Groq en la cadena de transcripción»);
+* que existan las **regiones vivas**.
+
+## Lo que este entorno no puede verificar
+
+* **El oído de Orca**: el volcado dice *qué* se anuncia; si suena natural y en el orden correcto en
+  tiempo real, eso es del usuario.
+* **La navegación con teclado en vivo**: el árbol muestra el estado del foco; que moverse con las
+  flechas «se sienta bien» es del usuario.
+* **NVDA en Windows**, que sigue siendo la verificación pendiente de los pasos 1 a 6 de esa ventana.
+
+## El guion de MSYS2
+
+`scripts/typecheck-gtk.ps1` **sigue sirviendo** para comprobar desde Windows que el código de GTK
+compila, y es útil para no esperar a la máquina virtual. Lo que ya no es: la verificación principal.
+Compilar no dice si la ventana se abre, ni si el lector anuncia lo que debe.
