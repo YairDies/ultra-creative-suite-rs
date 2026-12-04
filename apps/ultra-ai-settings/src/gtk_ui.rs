@@ -39,6 +39,11 @@ struct Estado {
     /// repintado siguiente: si no, el foco se queda en el aire al desaparecer el botón que lo
     /// tenía.
     devolver_foco: Option<String>,
+    /// Los tres títulos de sección de la página de servicio, para llevarles el foco con Ctrl+1/2/3.
+    ///
+    /// Se guardan aquí porque `repintar` los reconstruye en cada cambio: una referencia al título
+    /// viejo apuntaría a un control que ya no está en la ventana.
+    refs_secciones: std::rc::Rc<std::cell::RefCell<Vec<gtk::Entry>>>,
 }
 
 /// Los widgets que se crean una sola vez.
@@ -129,6 +134,7 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         ruta,
         confirmando: None,
         devolver_foco: None,
+        refs_secciones: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
     }));
 
     aplicacion.connect_activate(move |aplicacion| {
@@ -334,6 +340,58 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     cuerpo.append(&guardar);
 
     ventana.set_child(Some(&cuerpo));
+    // ── Los atajos de sección ───────────────────────────────────────────────
+    //
+    // Ctrl+1, Ctrl+2 y Ctrl+3 llevan a cada sección de la página de servicio y **mueven el foco
+    // a su título**. Sin lo segundo el anuncio sería falso: diría «sección 2» con el foco todavía
+    // en la 1, y el siguiente Tab seguiría donde estaba.
+    //
+    // El controlador va en la **ventana** y no en la página: así funciona también cuando el foco
+    // está dentro de un `Entry`, que consume las teclas que le llegan. Una sección de la página
+    // no interceptaría el atajo si el foco estuviera en un campo de otra.
+    {
+        let atajos = gtk::ShortcutController::new();
+        atajos.set_scope(gtk::ShortcutScope::Global);
+        let ui_atajo = Rc::clone(&ui);
+        for (numero, tecla) in [(0usize, "<Control>1"), (1, "<Control>2"), (2, "<Control>3")] {
+            let Some(disparador) = gtk::ShortcutTrigger::parse_string(tecla) else {
+                continue;
+            };
+            let ui_tecla = Rc::clone(&ui_atajo);
+            let accion = gtk::CallbackAction::new(move |_, _| {
+                let titulo = ui_tecla
+                    .estado
+                    .borrow()
+                    .refs_secciones
+                    .borrow()
+                    .get(numero)
+                    .cloned();
+                if let Some(titulo) = titulo {
+                    // `grab_focus` da el foco a la ventana a la que pertenece el control, y el
+                    // título ya está en ella: se pide aquí, no antes de colgarlo.
+                    let _ = titulo.grab_focus();
+                    let textos = i18n::textos(ui_tecla.estado.borrow().ajustes.idioma());
+                    let e = etiquetas(&textos);
+                    let rotulo = match numero {
+                        0 => e.seccion_alta.clone(),
+                        1 => e.seccion_proveedores.clone(),
+                        _ => e.seccion_cadenas.clone(),
+                    };
+                    anunciar(
+                        &ui_tecla,
+                        &textos_con(
+                            &textos.text("settings-section-announce"),
+                            "{ $section }",
+                            &rotulo,
+                        ),
+                    );
+                }
+                gtk::glib::Propagation::Stop
+            });
+            atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
+        }
+        ventana.add_controller(atajos);
+    }
 
     // El idioma se elige por posición, que es lo que entiende la acción.
     let ui_idioma = Rc::clone(&ui);
@@ -449,12 +507,25 @@ fn repintar(ui: &Rc<Ui>) {
     let titulo_alta = texto_que_se_oye(&e.seccion_alta);
     titulo_alta.add_css_class("heading");
     ui.cuerpo.append(&titulo_alta);
+    // Se guarda para que Ctrl+1 pueda llevar el foco aquí. El vector se rehace entero en cada
+    // repintado, porque los títulos también.
+    ui.estado.borrow().refs_secciones.borrow_mut().clear();
+    ui.estado
+        .borrow()
+        .refs_secciones
+        .borrow_mut()
+        .push(titulo_alta.clone());
     ui.cuerpo.append(&ui.formulario);
 
     // ── Sección 2: los proveedores configurados ─────────────────────────────
     let titulo_proveedores = texto_que_se_oye(&e.seccion_proveedores);
     titulo_proveedores.add_css_class("heading");
     ui.cuerpo.append(&titulo_proveedores);
+    ui.estado
+        .borrow()
+        .refs_secciones
+        .borrow_mut()
+        .push(titulo_proveedores.clone());
 
     if vista.proveedores.is_empty() {
         let vacio = texto_que_se_oye("todavía no hay ninguno");
@@ -607,6 +678,11 @@ fn repintar(ui: &Rc<Ui>) {
     let titulo_cadenas = texto_que_se_oye(&e.seccion_cadenas);
     titulo_cadenas.add_css_class("heading");
     ui.cuerpo.append(&titulo_cadenas);
+    ui.estado
+        .borrow()
+        .refs_secciones
+        .borrow_mut()
+        .push(titulo_cadenas.clone());
     for seccion in &vista.cadenas {
         let caja = gtk::Box::new(Orientation::Vertical, 4);
         let titulo = texto_que_se_oye(&seccion.capacidad);
