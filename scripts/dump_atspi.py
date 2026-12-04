@@ -32,11 +32,29 @@ ESTADOS_UTILES = {
 
 
 def estados(acc):
+    """Los estados que interesan, en palabras.
+
+    getStates() devuelve una lista vacia en la version de pyatspi de Ubuntu 26.04: los estados no
+    salen por ahi. Lo que funciona es stateToString, que los convierte en texto. Se recorrio el
+    enum y se filtro.
+    """
     try:
-        presentes = {str(s) for s in acc.getState().getStates()}
+        conjunto = acc.getState()
     except Exception:
         return []
-    return sorted(presentes & ESTADOS_UTILES)
+    presentes = []
+    for nombre in dir(pyatspi):
+        if not nombre.startswith("STATE_"):
+            continue
+        limpio = nombre[len("STATE_") :]
+        if limpio not in ESTADOS_UTILES:
+            continue
+        try:
+            if conjunto.contains(getattr(pyatspi, nombre)):
+                presentes.append(limpio)
+        except Exception:
+            continue
+    return sorted(presentes)
 
 
 def walk(acc, depth=0):
@@ -52,13 +70,16 @@ def walk(acc, depth=0):
     except Exception as fallo:  # un nodo que se va a mitad del recorrido no corta el volcado
         print(f"{sangria}<error: {fallo}>", flush=True)
 
+    # El metodo es getChildAtIndex y NO getChildAt: en la version de pyatspi de Ubuntu 26.04 el
+    # segundo no existe, y usarlo hacia que el recorrido devolviera solo la raiz. Se descubrio
+    # ejecutando, con la lista de metodos delante.
     try:
-        cuantos = acc.childCount
+        cuantos = acc.getChildCount()
     except Exception:
         return
     for indice in range(cuantos):
         try:
-            hijo = acc.getChildAt(indice)
+            hijo = acc.getChildAtIndex(indice)
         except Exception:
             continue
         if hijo is not None:
