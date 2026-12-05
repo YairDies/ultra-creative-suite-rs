@@ -63,7 +63,11 @@ column-start = Začetek
 column-end = Konec
 column-text = Besedilo
 
-caption-row-label = od { $start } do { $end }: { $text }
+caption-row-label = { $number } od { $total }: { $start } do { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Prazna vrstica
+list-line-shortened = { $text }…
 
 detail-selected-line = Izbrana vrstica
 detail-text-label = Besedilo:
@@ -232,4 +236,3 @@ settings-models = Modeli GGML
 settings-model-download = Prenesi
 settings-model-cached = V predpomnilniku
 settings-model-downloading = Prenašanje...
-

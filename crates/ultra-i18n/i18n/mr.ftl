@@ -54,7 +54,11 @@ column-start = सुरुवात
 column-end = शेवट
 column-text = मजकूर
 
-caption-row-label = { $start } पासून { $end } पर्यंत: { $text }
+caption-row-label = { $total } पैकी { $number }: { $start } ते { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = रिकामी ओळ
+list-line-shortened = { $text }…
 
 detail-selected-line = निवडलेली ओळ
 detail-text-label = मजकूर:
@@ -221,4 +225,3 @@ settings-models = GGML मॉडेल्स
 settings-model-download = डाउनलोड करा
 settings-model-cached = कॅशमध्ये
 settings-model-downloading = डाउनलोड होत आहे...
-

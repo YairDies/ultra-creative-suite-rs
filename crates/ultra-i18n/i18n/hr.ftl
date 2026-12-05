@@ -58,7 +58,11 @@ column-start = Početak
 column-end = Kraj
 column-text = Tekst
 
-caption-row-label = od { $start } do { $end }: { $text }
+caption-row-label = { $number } od { $total }: { $start } do { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Prazna linija
+list-line-shortened = { $text }…
 
 detail-selected-line = Odabrani redak
 detail-text-label = Tekst:
@@ -226,4 +230,3 @@ settings-models = GGML modeli
 settings-model-download = Preuzmi
 settings-model-cached = U predmemoriji
 settings-model-downloading = Preuzimanje...
-

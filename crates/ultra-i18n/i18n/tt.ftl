@@ -54,7 +54,11 @@ column-start = Башлангыч
 column-end = Ахыр
 column-text = Текст
 
-caption-row-label = { $start } дән { $end } гә кадәр: { $text }
+caption-row-label = { $number } { $total }: { $start } - { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Буш сызык
+list-line-shortened = { $text }…
 
 detail-selected-line = Сайланган юл
 detail-text-label = Текст:
@@ -221,4 +225,3 @@ settings-models = GGML модельләре
 settings-model-download = Йөкләү
 settings-model-cached = Кэштә
 settings-model-downloading = Йөкләнә...
-

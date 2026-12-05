@@ -62,7 +62,11 @@ column-text = Text
 
 # Etiqueta de una fila para el lector de pantalla: principio, fin y texto en un
 # solo anuncio, sin tener que recorrer columnas.
-caption-row-label = { $start } to { $end }: { $text }
+caption-row-label = { $number } of { $total }: { $start } to { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Empty line
+list-line-shortened = { $text }…
 
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Selected line
@@ -242,4 +246,3 @@ settings-models = GGML models
 settings-model-download = Download
 settings-model-cached = In cache
 settings-model-downloading = Downloading...
-

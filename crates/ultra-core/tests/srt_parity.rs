@@ -5,7 +5,7 @@
 //! la aplicación.
 
 use std::time::Duration;
-use ultra_core::{CaptionEntry, format_mmss_ff, format_timestamp, parse, write};
+use ultra_core::{CaptionEntry, format_hhmmss, format_mmss_ff, format_timestamp, parse, write};
 
 /// Un fichero `.srt` normal, con finales de línea de Windows.
 const TIPICO: &str = "1\r\n00:00:01,000 --> 00:00:03,500\r\nHola, mundo.\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,250\r\nSegunda línea.\r\n\r\n";
@@ -128,4 +128,25 @@ fn calcula_la_duracion_sin_desbordar() {
         "fin antes que inicio",
     );
     assert_eq!(linea.duration(), Duration::ZERO);
+}
+
+#[test]
+fn la_etiqueta_de_la_lista_es_hhmmss_y_no_da_la_vuelta() {
+    // La columna del tiempo de la lista enseña horas de verdad: un subtítulo de dos horas
+    // llega a 01:59:59, y el minuto 61 no existe.
+    assert_eq!(format_hhmmss(Duration::from_secs(0)), "00:00:00");
+    assert_eq!(format_hhmmss(Duration::from_millis(1_234)), "00:00:01");
+    assert_eq!(format_hhmmss(Duration::from_secs(125)), "00:02:05");
+    assert_eq!(format_hhmmss(Duration::from_secs(3_600 + 125)), "01:02:05");
+    assert_eq!(
+        format_hhmmss(Duration::from_secs(3_600 + 59 * 60 + 59)),
+        "01:59:59"
+    );
+}
+
+#[test]
+fn la_linea_usa_la_etiqueta_larga() {
+    let linea = CaptionEntry::new(Duration::from_secs(65), Duration::from_secs(67), "hola");
+    assert_eq!(linea.start_display(), "00:01:05");
+    assert_eq!(linea.end_display(), "00:01:07");
 }

@@ -53,7 +53,11 @@ column-start = Inicio
 column-end = Final
 column-text = Texto
 
-caption-row-label = de { $start } a { $end }: { $text }
+caption-row-label = { $number } de { $total }: { $start } a { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Liña baleira
+list-line-shortened = { $text }…
 
 detail-selected-line = Liña seleccionada
 detail-text-label = Texto:
@@ -220,4 +224,3 @@ settings-models = Modelos GGML
 settings-model-download = Descargar
 settings-model-cached = Na caché
 settings-model-downloading = Descargando...
-

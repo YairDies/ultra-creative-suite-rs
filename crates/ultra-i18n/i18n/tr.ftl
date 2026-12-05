@@ -54,7 +54,11 @@ column-start = Başlangıç
 column-end = Bitiş
 column-text = Metin
 
-caption-row-label = { $start } ile { $end } arası: { $text }
+caption-row-label = { $total }'in { $number }'i: { $start }'den { $end }'e: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Boş satır
+list-line-shortened = { $text }…
 
 detail-selected-line = Seçili satır
 detail-text-label = Metin:
@@ -221,4 +225,3 @@ settings-models = GGML modelleri
 settings-model-download = İndir
 settings-model-cached = Önbellekte
 settings-model-downloading = İndiriliyor...
-

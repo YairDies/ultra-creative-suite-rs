@@ -53,7 +53,11 @@ column-start = Ufank
 column-end = Enn
 column-text = Text
 
-caption-row-label = vum { $start } bis { $end }: { $text }
+caption-row-label = { $number } vun { $total }: { $start } zu { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Leer Zeil
+list-line-shortened = { $text }…
 
 detail-selected-line = Ausgewielt Zeil
 detail-text-label = Text:
@@ -220,4 +224,3 @@ settings-models = GGML-Modeller
 settings-model-download = Eroflueden
 settings-model-cached = Am Cache
 settings-model-downloading = Gëtt erofgelueden...
-

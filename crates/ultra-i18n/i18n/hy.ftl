@@ -55,7 +55,11 @@ column-start = Սկիզբ
 column-end = Վերջ
 column-text = Տեքստ
 
-caption-row-label = { $start }-ից { $end }՝ { $text }
+caption-row-label = { $number } { $total }-ից՝ { $start }-ից { $end }՝ { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Դատարկ գիծ
+list-line-shortened = { $text }…
 
 detail-selected-line = Ընտրված տող
 detail-text-label = Տեքստ՝
@@ -222,4 +226,3 @@ settings-models = GGML մոդելներ
 settings-model-download = Ներբեռնել
 settings-model-cached = Պահոցում
 settings-model-downloading = Ներբեռնվում է...
-

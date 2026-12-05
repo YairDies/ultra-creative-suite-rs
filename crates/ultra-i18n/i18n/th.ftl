@@ -54,7 +54,11 @@ column-start = เริ่ม
 column-end = สิ้นสุด
 column-text = ข้อความ
 
-caption-row-label = { $start } ถึง { $end }: { $text }
+caption-row-label = { $number } ของ { $total }: { $start } ถึง { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = เส้นเปล่า
+list-line-shortened = { $text }…
 
 detail-selected-line = บรรทัดที่เลือก
 detail-text-label = ข้อความ:
@@ -221,4 +225,3 @@ settings-models = โมเดล GGML
 settings-model-download = ดาวน์โหลด
 settings-model-cached = อยู่ในแคช
 settings-model-downloading = กำลังดาวน์โหลด...
-

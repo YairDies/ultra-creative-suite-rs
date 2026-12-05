@@ -54,7 +54,11 @@ column-start = ಆರಂಭ
 column-end = ಅಂತ್ಯ
 column-text = ಪಠ್ಯ
 
-caption-row-label = { $start } ರಿಂದ { $end } ವರೆಗೆ: { $text }
+caption-row-label = { $total } ನ { $number }: { $start } ರಿಂದ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ಖಾಲಿ ಸಾಲು
+list-line-shortened = { $text }…
 
 detail-selected-line = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲು
 detail-text-label = ಪಠ್ಯ:
@@ -221,4 +225,3 @@ settings-models = GGML ಮಾದರಿಗಳು
 settings-model-download = ಡೌನ್‌ಲೋಡ್
 settings-model-cached = ಕ್ಯಾಶ್‌ನಲ್ಲಿ
 settings-model-downloading = ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ...
-

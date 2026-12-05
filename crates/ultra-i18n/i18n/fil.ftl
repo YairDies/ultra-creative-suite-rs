@@ -54,7 +54,11 @@ column-start = Simula
 column-end = Wakas
 column-text = Teksto
 
-caption-row-label = mula { $start } hanggang { $end }: { $text }
+caption-row-label = { $number } ng { $total }: { $start } hanggang { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Walang laman na linya
+list-line-shortened = { $text }…
 
 detail-selected-line = Napiling linya
 detail-text-label = Teksto:
@@ -221,4 +225,3 @@ settings-models = Mga modelong GGML
 settings-model-download = I-download
 settings-model-cached = Nasa cache
 settings-model-downloading = Dina-download...
-

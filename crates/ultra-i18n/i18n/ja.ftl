@@ -53,7 +53,11 @@ column-start = 開始
 column-end = 終了
 column-text = テキスト
 
-caption-row-label = { $start } から { $end }：{ $text }
+caption-row-label = { $number } の { $total }: { $start } から { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = 空行
+list-line-shortened = { $text }…
 
 detail-selected-line = 選択中の行
 detail-text-label = テキスト：
@@ -220,4 +224,3 @@ settings-models = GGML モデル
 settings-model-download = ダウンロード
 settings-model-cached = キャッシュ済み
 settings-model-downloading = ダウンロード中...
-

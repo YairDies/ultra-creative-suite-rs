@@ -53,7 +53,11 @@ column-start = Upphaf
 column-end = Lok
 column-text = Texti
 
-caption-row-label = frá { $start } til { $end }: { $text }
+caption-row-label = { $number } af { $total }: { $start } til { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tóm lína
+list-line-shortened = { $text }…
 
 detail-selected-line = Valin lína
 detail-text-label = Texti:
@@ -220,4 +224,3 @@ settings-models = GGML-líkön
 settings-model-download = Sækja
 settings-model-cached = Í skyndiminni
 settings-model-downloading = Sæki...
-

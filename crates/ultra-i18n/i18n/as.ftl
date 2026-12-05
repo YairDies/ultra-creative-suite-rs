@@ -54,7 +54,11 @@ column-start = আৰম্ভ
 column-end = সমাপ্তি
 column-text = পাঠ্য
 
-caption-row-label = { $start } ৰ পৰা { $end } লৈ: { $text }
+caption-row-label = { $total } ৰ { $number }: { $start } ৰ পৰা { $end }: { $text } লৈ
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = খালী লাইন
+list-line-shortened = { $text }…
 
 detail-selected-line = বাছনি কৰা শাৰী
 detail-text-label = পাঠ্য:
@@ -221,4 +225,3 @@ settings-models = GGML মডেল
 settings-model-download = ডাউনলোড কৰক
 settings-model-cached = কেশত আছে
 settings-model-downloading = ডাউনলোড কৰি আছে...
-

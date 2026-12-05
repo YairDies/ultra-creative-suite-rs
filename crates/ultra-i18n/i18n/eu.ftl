@@ -54,7 +54,11 @@ column-start = Hasiera
 column-end = Amaiera
 column-text = Testua
 
-caption-row-label = { $start }(e)tik { $end }(e)ra: { $text }
+caption-row-label = { $number } { $total }: { $start } { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Lerro hutsa
+list-line-shortened = { $text }…
 
 detail-selected-line = Hautatutako lerroa
 detail-text-label = Testua:
@@ -221,4 +225,3 @@ settings-models = GGML modeloak
 settings-model-download = Deskargatu
 settings-model-cached = Cachean
 settings-model-downloading = Deskargatzen...
-

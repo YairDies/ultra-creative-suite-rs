@@ -53,7 +53,11 @@ column-start = Begin
 column-end = Einde
 column-text = Tekst
 
-caption-row-label = { $start } tot { $end }: { $text }
+caption-row-label = { $number } van { $total }: { $start } tot { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Lege regel
+list-line-shortened = { $text }…
 
 detail-selected-line = Geselecteerde regel
 detail-text-label = Tekst:
@@ -220,4 +224,3 @@ settings-models = GGML-modellen
 settings-model-download = Downloaden
 settings-model-cached = In de cache
 settings-model-downloading = Downloaden...
-

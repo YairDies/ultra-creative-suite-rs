@@ -53,7 +53,11 @@ column-start = Begin
 column-end = Einde
 column-text = Teks
 
-caption-row-label = { $start } tot { $end }: { $text }
+caption-row-label = { $number } van { $total }: { $start } na { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Leë lyn
+list-line-shortened = { $text }…
 
 detail-selected-line = Gekose reël
 detail-text-label = Teks:
@@ -220,4 +224,3 @@ settings-models = GGML-modelle
 settings-model-download = Laai af
 settings-model-cached = In kas
 settings-model-downloading = Laai af...
-

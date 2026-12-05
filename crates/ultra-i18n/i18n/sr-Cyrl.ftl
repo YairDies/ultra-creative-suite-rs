@@ -61,7 +61,11 @@ column-start = Почетак
 column-end = Крај
 column-text = Текст
 
-caption-row-label = { $start } до { $end }: { $text }
+caption-row-label = { $number } од { $total }: { $start } до { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Празна линија
+list-line-shortened = { $text }…
 
 detail-selected-line = Изабрани ред
 detail-text-label = Текст:
@@ -229,4 +233,3 @@ settings-models = GGML модели
 settings-model-download = Преузми
 settings-model-cached = У кешу
 settings-model-downloading = Преузимање...
-

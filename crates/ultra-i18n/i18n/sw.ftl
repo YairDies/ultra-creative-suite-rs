@@ -53,7 +53,11 @@ column-start = Mwanzo
 column-end = Mwisho
 column-text = Maandishi
 
-caption-row-label = kutoka { $start } hadi { $end }: { $text }
+caption-row-label = { $number } ya { $total }: { $start } hadi { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Mstari tupu
+list-line-shortened = { $text }…
 
 detail-selected-line = Mstari uliochaguliwa
 detail-text-label = Maandishi:
@@ -220,4 +224,3 @@ settings-models = Modeli za GGML
 settings-model-download = Pakua
 settings-model-cached = Ipo kwenye kashe
 settings-model-downloading = Inapakua...
-

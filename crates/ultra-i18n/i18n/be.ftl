@@ -58,7 +58,11 @@ column-start = Пачатак
 column-end = Канец
 column-text = Тэкст
 
-caption-row-label = з { $start } па { $end }: { $text }
+caption-row-label = { $number } ад { $total }: { $start } да { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Пусты радок
+list-line-shortened = { $text }…
 
 detail-selected-line = Выбраны радок
 detail-text-label = Тэкст:
@@ -226,4 +230,3 @@ settings-models = Мадэлі GGML
 settings-model-download = Спампаваць
 settings-model-cached = У кэшы
 settings-model-downloading = Спампоўванне...
-

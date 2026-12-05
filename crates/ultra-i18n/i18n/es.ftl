@@ -59,7 +59,11 @@ list-captions = Líneas de subtítulo
 column-start = Inicio
 column-end = Fin
 column-text = Texto
-caption-row-label = { $start } a { $end }: { $text }
+caption-row-label = { $number } de { $total }: { $start } a { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Línea vacía
+list-line-shortened = { $text }…
 
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Línea seleccionada
@@ -234,4 +238,3 @@ settings-models = Modelos GGML
 settings-model-download = Descargar
 settings-model-cached = En caché
 settings-model-downloading = Descargando...
-

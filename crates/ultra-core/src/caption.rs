@@ -102,20 +102,36 @@ impl CaptionEntry {
 
     /// Representación del inicio para la lista y el panel de detalle.
     ///
-    /// Se corresponde con `StartDisplay` del original (`mm:ss.ff`).
+    /// Es `HH:MM:SS` —sin centésimas—, que es lo que se pidió para la lista: un subtítulo se
+    /// revisa a ojo de segundo, y los dos dígitos de las centésimas ensucian la fila sin decir
+    /// nada que se use. El original enseñaba `mm:ss.ff`; el cambio es deliberado y está en
+    /// `docs/ultra-captions-ui.md`.
     pub fn start_display(&self) -> String {
-        format_mmss_ff(self.start)
+        format_hhmmss(self.start)
     }
 
     /// Representación del fin para la lista y el panel de detalle.
     pub fn end_display(&self) -> String {
-        format_mmss_ff(self.end)
+        format_hhmmss(self.end)
     }
 
     /// Duración de la línea, o cero si el fin es anterior al inicio.
     pub fn duration(&self) -> Duration {
         self.end.saturating_sub(self.start)
     }
+}
+
+/// Formatea una duración como `HH:MM:SS`, con las horas sin recortar.
+///
+/// Es el formato de la lista de líneas y del panel de detalle. Un subtítulo de dos horas
+/// enseña `01:59:59` y no da la vuelta, que es lo que hacía el formato de minutos del
+/// original y lo que haría confundir el minuto 1 con el 61.
+pub fn format_hhmmss(t: Duration) -> String {
+    let total = t.as_secs();
+    let hours = total / 3_600;
+    let minutes = (total / 60) % 60;
+    let seconds = total % 60;
+    format!("{hours:02}:{minutes:02}:{seconds:02}")
 }
 
 /// Formatea una duración como `mm:ss.ff`, igual que el original.

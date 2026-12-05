@@ -58,7 +58,11 @@ column-start = Початок
 column-end = Кінець
 column-text = Текст
 
-caption-row-label = з { $start } по { $end }: { $text }
+caption-row-label = { $number } від { $total }: { $start } до { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Порожній рядок
+list-line-shortened = { $text }…
 
 detail-selected-line = Вибраний рядок
 detail-text-label = Текст:
@@ -226,4 +230,3 @@ settings-models = Моделі GGML
 settings-model-download = Завантажити
 settings-model-cached = У кеші
 settings-model-downloading = Завантаження...
-

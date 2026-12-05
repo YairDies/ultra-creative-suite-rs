@@ -54,7 +54,11 @@ column-start = ເລີ່ມ
 column-end = ສິ້ນສຸດ
 column-text = ຂໍ້ຄວາມ
 
-caption-row-label = ຈາກ { $start } ຫາ { $end }: { $text }
+caption-row-label = { $number } ຂອງ { $total }: { $start } ຫາ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ເສັ້ນເປົ່າ
+list-line-shortened = { $text }…
 
 detail-selected-line = ແຖວທີ່ເລືອກ
 detail-text-label = ຂໍ້ຄວາມ:
@@ -221,4 +225,3 @@ settings-models = ຕົວແບບ GGML
 settings-model-download = ດາວໂຫຼດ
 settings-model-cached = ຢູ່ໃນແຄັຊ
 settings-model-downloading = ກຳລັງດາວໂຫຼດ...
-

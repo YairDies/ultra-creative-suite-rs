@@ -53,7 +53,11 @@ column-start = 开始
 column-end = 结束
 column-text = 文本
 
-caption-row-label = { $start } 到 { $end }：{ $text }
+caption-row-label = { $total } 的 { $number }：{ $start } 至 { $end }：{ $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = 空行
+list-line-shortened = { $text }…
 
 detail-selected-line = 选中的行
 detail-text-label = 文本：
@@ -220,4 +224,3 @@ settings-models = GGML 模型
 settings-model-download = 下载
 settings-model-cached = 已在缓存中
 settings-model-downloading = 正在下载...
-

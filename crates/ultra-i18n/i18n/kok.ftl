@@ -54,7 +54,11 @@ column-start = सुरवात
 column-end = शेवट
 column-text = मजकूर
 
-caption-row-label = { $start } कडेन { $end } मेरेन: { $text }
+caption-row-label = { $total } च्या { $number }: { $start } ते { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = रिती ओळ
+list-line-shortened = { $text }…
 
 detail-selected-line = निवडलली ओळ
 detail-text-label = मजकूर:
@@ -221,4 +225,3 @@ settings-models = GGML मॉडेलां
 settings-model-download = डाउनलोड करात
 settings-model-cached = कॅशांत आसा
 settings-model-downloading = डाउनलोड जाता...
-

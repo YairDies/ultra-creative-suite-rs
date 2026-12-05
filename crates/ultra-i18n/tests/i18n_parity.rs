@@ -199,6 +199,12 @@ fn message_ids(source: &str) -> Vec<String> {
 /// que añadir un mensaje con valores obligue a decidirlo a conciencia.
 const NECESITAN_ARGUMENTOS: &[&str] = &[
     "caption-row-label",
+    // La fila de la lista: el tiempo y el texto van dentro, y el nombre accesible añade la
+    // posición. Son los mismos datos en dos formas, y las dos se piden con valores.
+    "caption-row-visible",
+    // El recorte lleva el texto dentro: el aviso de que hay más va detrás del texto, no
+    // suelto, para que una fila corta y una larga digan cosas distintas sin ambigüedad.
+    "list-line-shortened",
     "error-open-media",
     "error-settings",
     "status-account-copied",

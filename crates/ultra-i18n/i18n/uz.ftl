@@ -54,7 +54,11 @@ column-start = Boshlanish
 column-end = Oxir
 column-text = Matn
 
-caption-row-label = { $start } dan { $end } gacha: { $text }
+caption-row-label = { $number } ning { $total }: { $start } dan { $end }gacha: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Bo'sh qator
+list-line-shortened = { $text }…
 
 detail-selected-line = Tanlangan qator
 detail-text-label = Matn:
@@ -221,4 +225,3 @@ settings-models = GGML modellari
 settings-model-download = Yuklab olish
 settings-model-cached = Keshda
 settings-model-downloading = Yuklanmoqda...
-

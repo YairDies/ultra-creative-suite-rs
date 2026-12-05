@@ -53,7 +53,11 @@ column-start = Fillimi
 column-end = Fundi
 column-text = Teksti
 
-caption-row-label = nga { $start } deri { $end }: { $text }
+caption-row-label = { $number } nga { $total }: { $start } në { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Linjë bosh
+list-line-shortened = { $text }…
 
 detail-selected-line = Rreshti i zgjedhur
 detail-text-label = Teksti:
@@ -220,4 +224,3 @@ settings-models = Modelet GGML
 settings-model-download = Shkarko
 settings-model-cached = Në memorje
 settings-model-downloading = Po shkarkohet...
-

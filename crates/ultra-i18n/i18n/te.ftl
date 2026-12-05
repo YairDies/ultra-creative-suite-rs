@@ -54,7 +54,11 @@ column-start = ప్రారంభం
 column-end = ముగింపు
 column-text = వచనం
 
-caption-row-label = { $start } నుండి { $end } వరకు: { $text }
+caption-row-label = { $total } యొక్క { $number }: { $start } నుండి { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ఖాళీ లైన్
+list-line-shortened = { $text }…
 
 detail-selected-line = ఎంచుకున్న పంక్తి
 detail-text-label = వచనం:
@@ -221,4 +225,3 @@ settings-models = GGML మోడళ్లు
 settings-model-download = డౌన్‌లోడ్
 settings-model-cached = కాష్‌లో ఉంది
 settings-model-downloading = డౌన్‌లోడ్ అవుతోంది...
-

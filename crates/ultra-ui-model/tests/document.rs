@@ -367,3 +367,109 @@ fn el_corte_se_ajusta_a_la_palabra_cuando_las_hay() {
     let captions = doc.captions();
     assert_eq!(captions[0].start, Duration::from_millis(500));
 }
+
+// ── Las dos caras de una fila ───────────────────────────────────────────────
+//
+// La fila enseña una cosa y anuncia otra, y esa diferencia es el punto: lo que cabe en una
+// lista no es lo que hay que oír. Estas pruebas fijan las dos por separado para que una no
+// se cambie creyendo que se cambia la otra.
+
+#[test]
+fn la_fila_anuncia_posicion_tiempo_y_texto() {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    document.set_text("En vivo");
+    document.mark(Edge::End, Duration::from_secs(1));
+
+    document.add_line(Duration::from_secs(5));
+    document.set_text("Y ahora, otra");
+
+    let filas = document.rows();
+    assert_eq!(filas.len(), 2);
+    let primera = &filas[0].label;
+
+    // La posición y el total, que es lo que el lector no puede deducir de una lista.
+    assert!(
+        primera.contains('1'),
+        "debería decir la posición: {primera}"
+    );
+    assert!(primera.contains('2'), "debería decir el total: {primera}");
+    // El tiempo, en el formato de la lista.
+    assert!(
+        primera.contains("00:00"),
+        "debería decir el tiempo: {primera}"
+    );
+    // Y el texto.
+    assert!(
+        primera.contains("En vivo"),
+        "debería leer el texto: {primera}"
+    );
+}
+
+#[test]
+fn el_nombre_no_se_recorta_aunque_la_fila_si() {
+    // Lo que se ve va recortado para que quepa; lo que se oye, no. Una línea larga oída a
+    // medias es peor que una línea larga recortada en pantalla.
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    let larga = "uno dos tres cuatro cinco seis siete ocho nueve diez once doce";
+    document.set_text(larga);
+
+    let fila = &document.rows()[0];
+    assert!(
+        fila.label.contains(larga),
+        "el nombre lleva el texto entero: {}",
+        fila.label
+    );
+    assert!(
+        !fila.visible.contains(larga),
+        "la fila lo recorta: {}",
+        fila.visible
+    );
+}
+
+#[test]
+fn una_linea_vacia_se_llama_linea_vacia() {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+
+    let fila = &document.rows()[0];
+    assert!(fila.label.contains("Empty line"), "{}", fila.label);
+    assert!(fila.visible.contains("Empty line"), "{}", fila.visible);
+}
+
+#[test]
+fn elegir_una_linea_anuncia_su_posicion_y_su_tiempo() {
+    // Antes se anunciaba solo el texto, y con las flechas en una lista de 173 líneas eso no
+    // dice dónde está uno.
+    let mut document = documento();
+    for segundo in 0..3 {
+        document.add_line(Duration::from_secs(segundo));
+    }
+    let _ = document.take_announcement();
+
+    document.select(Some(2));
+
+    let dicho = anuncio(&mut document).expect("debería anunciar la línea");
+    assert!(dicho.contains('3'), "debería decir «3 de 3»: {dicho}");
+    assert!(dicho.contains("00:00"), "debería decir el tiempo: {dicho}");
+}
+
+#[test]
+fn recortar_corta_por_palabra_y_no_por_letra() {
+    // Una fila que acaba a mitad de palabra se lee como un error de la aplicación.
+    let recortado = ultra_ui_model::recortar("uno dos tres cuatro cinco", 12);
+    assert_eq!(recortado, "uno dos tres");
+}
+
+#[test]
+fn recortar_no_toca_lo_que_cabe() {
+    assert_eq!(ultra_ui_model::recortar("corto", 40), "corto");
+}
+
+#[test]
+fn recortar_una_palabra_mas_larga_que_el_ancho_corta_por_letra() {
+    // Peor es no enseñar nada: si la primera palabra no cabe, se corta por carácter.
+    let recortado = ultra_ui_model::recortar("electroencefalografista", 10);
+    assert_eq!(recortado, "electroenc");
+}

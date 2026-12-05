@@ -54,7 +54,11 @@ column-start = ଆରମ୍ଭ
 column-end = ଶେଷ
 column-text = ପାଠ
 
-caption-row-label = { $start } ରୁ { $end } ପର୍ଯ୍ୟନ୍ତ: { $text }
+caption-row-label = { $total } ର { $number }: { $start } ରୁ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ଖାଲି ରେଖା |
+list-line-shortened = { $text }…
 
 detail-selected-line = ଚୟନିତ ଧାଡ଼ି
 detail-text-label = ପାଠ:
@@ -221,4 +225,3 @@ settings-models = GGML ମଡେଲ
 settings-model-download = ଡାଉନଲୋଡ଼ କରନ୍ତୁ
 settings-model-cached = କ୍ୟାସରେ ଅଛି
 settings-model-downloading = ଡାଉନଲୋଡ଼ ହେଉଛି...
-

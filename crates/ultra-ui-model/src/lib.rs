@@ -39,6 +39,62 @@ pub enum Edge {
     End,
 }
 
+/// Cuántos caracteres del texto de una línea caben en la fila.
+///
+/// Cuarenta es lo que se lee de un vistazo en una fila de lista sin que el tiempo de la
+/// izquierda se coma el texto. No es una medida exacta en píxeles: es un tope para que las
+/// filas tengan todas el mismo tamaño, y el recorte **solo afecta a lo que se ve**, nunca al
+/// nombre accesible, que lleva el texto entero.
+pub const ANCHO_DE_LA_FILA: usize = 40;
+
+/// Una fila de la lista, con sus dos caras.
+///
+/// Va en el modelo y no en cada interfaz porque las dos tienen que enseñar y anunciar lo
+/// mismo: un nombre accesible compuesto dos veces se separa a la primera corrección.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+    /// Lo que se ve: el tiempo y el texto, recortado si no cabe.
+    pub visible: String,
+    /// Lo que el lector anuncia: posición, tiempo y texto entero.
+    pub label: String,
+}
+
+/// Recorta un texto a un número de caracteres, por límites de palabra.
+///
+/// Se corta por palabra y no por carácter porque una fila que acaba a mitad de palabra se lee
+/// como un error de la aplicación. Si la primera palabra ya no cabe, se corta por carácter:
+/// peor es no enseñar nada.
+#[must_use]
+pub fn recortar(texto: &str, ancho: usize) -> String {
+    let texto = texto.trim();
+    if texto.chars().count() <= ancho {
+        return texto.to_string();
+    }
+
+    let mut salida = String::new();
+    for palabra in texto.split_whitespace() {
+        let candidato = if salida.is_empty() {
+            palabra.chars().count()
+        } else {
+            salida.chars().count() + 1 + palabra.chars().count()
+        };
+
+        if candidato > ancho {
+            break;
+        }
+        if !salida.is_empty() {
+            salida.push(' ');
+        }
+        salida.push_str(palabra);
+    }
+
+    if salida.is_empty() {
+        texto.chars().take(ancho).collect()
+    } else {
+        salida
+    }
+}
+
 /// Los textos que la interfaz pone en sus controles.
 ///
 /// Se devuelven juntos, en una sola estructura, en vez de que cada interfaz pida
@@ -150,12 +206,83 @@ impl Document {
         self.selected
     }
 
-    /// Las etiquetas de las filas, para la lista.
-    pub fn rows(&self) -> Vec<String> {
+    /// Las filas de la lista: lo que se ve y lo que el lector anuncia.
+    ///
+    /// Las dos caras no son la misma cadena y no pueden serlo. Lo que se ve tiene que caber en
+    /// una fila, así que el texto va recortado. Lo que se **oye** no se recorta: un lector de
+    /// pantalla no tiene ancho, y oír «En vivo comparando los dos…» cuando la línea sigue es
+    /// peor que oírla entera.
+    pub fn rows(&self) -> Vec<Row> {
+        let total = self.captions.len();
         self.captions
             .iter()
-            .map(|caption| self.row_label(caption))
+            .enumerate()
+            .map(|(indice, caption)| Row {
+                visible: self.row_visible(caption),
+                label: self.row_label(indice, total, caption),
+            })
             .collect()
+    }
+
+    /// Lo que se ve en la fila, sin recortar: el tiempo y el texto tal cual.
+    ///
+    /// Es la parte común de las dos caras, y por eso está aparte: la fila y el nombre accesible
+    /// dicen el mismo tiempo y el mismo texto, y escribir el formato dos veces es la forma de
+    /// que un día digan cosas distintas.
+    fn row_visible(&self, caption: &CaptionEntry) -> String {
+        let texto = if caption.text.trim().is_empty() {
+            self.text("list-empty-line")
+        } else {
+            let recortado = recortar(&caption.text, ANCHO_DE_LA_FILA);
+            // El aviso de que hay más va **detrás** del recorte, no dentro: si estuviera dentro,
+            // el ancho visible dependería de si la línea se cortó, y una fila larga se vería más
+            // corta que una corta.
+            if recortado.len() < caption.text.trim().len() {
+                self.translator
+                    .format("list-line-shortened", &[("text", Arg::Text(&recortado))])
+            } else {
+                recortado
+            }
+        };
+
+        self.translator.format(
+            "caption-row-visible",
+            &[
+                ("start", Arg::Text(&caption.start_display())),
+                ("end", Arg::Text(&caption.end_display())),
+                ("text", Arg::Text(&texto)),
+            ],
+        )
+    }
+
+    /// El nombre accesible de una fila: posición, tiempo y texto.
+    ///
+    /// La posición va la primera y con el total dentro —«Línea 5 de 173»— porque es lo que un
+    /// lector de pantalla no puede deducir: los elementos de una lista se cuentan, pero el
+    /// total solo se sabe si se dice.
+    fn row_label(&self, indice: usize, total: usize, caption: &CaptionEntry) -> String {
+        let texto = if caption.text.trim().is_empty() {
+            self.text("list-empty-line")
+        } else {
+            caption.text.trim().to_string()
+        };
+
+        // Un documento con mas lineas que i64::MAX no cabe en memoria, y con mas que
+        // i32::MAX tampoco es un subtitulo: la conversion no puede fallar, y si fallara,
+        // decir un numero grande es mejor que no decir nada.
+        let numero = i64::try_from(indice + 1).unwrap_or(i64::MAX);
+        let total = i64::try_from(total).unwrap_or(i64::MAX);
+
+        self.translator.format(
+            "caption-row-label",
+            &[
+                ("number", Arg::Number(numero)),
+                ("total", Arg::Number(total)),
+                ("start", Arg::Text(&caption.start_display())),
+                ("end", Arg::Text(&caption.end_display())),
+                ("text", Arg::Text(&texto)),
+            ],
+        )
     }
 
     /// El texto de la línea elegida, para la caja de edición.
@@ -164,18 +291,6 @@ impl Document {
             .and_then(|index| self.captions.get(index))
             .map(|caption| caption.text.clone())
             .unwrap_or_default()
-    }
-
-    /// La etiqueta de una línea, con sus tiempos y su texto.
-    fn row_label(&self, caption: &CaptionEntry) -> String {
-        self.translator.format(
-            "caption-row-label",
-            &[
-                ("start", Arg::Text(&caption.start_display())),
-                ("end", Arg::Text(&caption.end_display())),
-                ("text", Arg::Text(&caption.text)),
-            ],
-        )
     }
 
     /// La posición y la duración, como en la barra del original.
@@ -299,12 +414,14 @@ impl Document {
     }
 
     /// Elige una línea y anuncia cuál es.
+    ///
+    /// Se anuncia la posición y el tiempo, no solo el texto: quien se mueve con las flechas
+    /// necesita saber dónde está dentro del documento, y «En vivo» a secas no lo dice.
     pub fn select(&mut self, index: Option<usize>) {
         self.selected = index;
-        if let Some(label) = index
-            .and_then(|index| self.captions.get(index))
-            .map(|caption| self.row_label(caption))
-        {
+        if let Some(indice) = index.filter(|indice| *indice < self.captions.len()) {
+            let total = self.captions.len();
+            let label = self.row_label(indice, total, &self.captions[indice]);
             self.live.publish(label, Priority::Polite);
         }
     }

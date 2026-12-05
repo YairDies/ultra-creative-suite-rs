@@ -54,7 +54,11 @@ column-start = தொடக்கம்
 column-end = முடிவு
 column-text = உரை
 
-caption-row-label = { $start } முதல் { $end } வரை: { $text }
+caption-row-label = { $total } இன் { $number }: { $start } முதல் { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = வெற்று வரி
+list-line-shortened = { $text }…
 
 detail-selected-line = தேர்ந்தெடுத்த வரி
 detail-text-label = உரை:
@@ -221,4 +225,3 @@ settings-models = GGML மாதிரிகள்
 settings-model-download = பதிவிறக்கு
 settings-model-cached = தற்காலிகச் சேமிப்பில்
 settings-model-downloading = பதிவிறக்குகிறது...
-

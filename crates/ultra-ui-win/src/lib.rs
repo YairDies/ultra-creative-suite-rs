@@ -458,25 +458,41 @@ impl Component for CaptionsWindow {
         // el que falte se ve en un sitio, y no en una pantalla a la que nadie miró.
         let texts = self.document.texts();
 
-        // Cada fila lleva su clave, y no su índice: así, al insertar o borrar,
-        // las demás conservan su identidad y el lector no pierde el sitio.
-        let rows: Vec<DataItem> = self
+        // La lista es un `ListBox` de `ListBoxItem`, y no un `ListView` de `DataItem`, y el
+        // motivo está medido en la ventana de ajustes: `ListView::items` exige `DataItem`,
+        // que sale de una plantilla de datos y **no tiene `automation_name`** —no hay
+        // contrato para esa propiedad en un `DataItem`—, así que cada elemento se anunciaba
+        // con lo que el lector deduce de la plantilla, y acaba diciendo «elemento de lista 1
+        // de 3». `ListBoxItem` sí lo tiene, y además lleva `tag`, que es lo que devuelve el
+        // evento de selección. En esta revisión de Reactor el `ListBox` no expone
+        // `selected_index`: la selección se pone con `is_selected` en el elemento y se lee
+        // por la etiqueta, que es el índice.
+        //
+        // Cada fila enseña su tiempo y el principio del texto —recortado para que la fila no
+        // crezca sin fin— y **anuncia** la posición, el tiempo y el texto entero. Son dos
+        // cadenas distintas y no pueden ser la misma: lo que cabe en una fila no es lo que
+        // hay que oír.
+        let elegida = self.document.selected();
+        let rows: Vec<View> = self
             .document
             .rows()
             .into_iter()
             .enumerate()
-            .map(|(index, label)| DataItem::new(format!("linea-{index}"), label))
+            .map(|(index, row)| {
+                ListBoxItem::new()
+                    .automation_name(row.label)
+                    .tag(index.to_string())
+                    .is_selected(elegida == Some(index))
+                    .content(TextBlock::new().text(row.visible))
+                    .into()
+            })
             .collect();
 
-        // Cada elemento lleva el texto de la línea como **contenido**, y es lo que el
-        // lector lee: el contenedor de la lista no toma nombre propio —eso es cosa de
-        // WinUI—, pero el texto está expuesto dentro, comprobado con UI Automation. En
-        // GTK hubo que ponerlo a mano porque no se exponía.
-        let list = ListView::new()
+        let list = ListBox::new()
             .automation_name(texts.list_captions.clone())
-            .selection_mode(ListViewSelectionMode::Single)
-            .selected_index(self.document.selected())
-            .on_selection_changed(context.callback(Message::Select))
+            .on_selected_tag_changed(context.callback(|etiqueta: Option<std::rc::Rc<str>>| {
+                Message::Select(etiqueta.and_then(|etiqueta| etiqueta.parse().ok()))
+            }))
             .items(rows);
 
         // Los atajos cuelgan de un `Border` que envuelve la lista, y el porqué tiene

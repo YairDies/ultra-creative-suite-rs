@@ -55,7 +55,11 @@ column-start = Algus
 column-end = Lõpp
 column-text = Tekst
 
-caption-row-label = { $start } kuni { $end }: { $text }
+caption-row-label = { $number } või { $total }: { $start } kuni { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tühi rida
+list-line-shortened = { $text }…
 
 detail-selected-line = Valitud rida
 detail-text-label = Tekst:
@@ -222,4 +226,3 @@ settings-models = GGML-mudelid
 settings-model-download = Laadi alla
 settings-model-cached = Vahemälus
 settings-model-downloading = Allalaadimine...
-

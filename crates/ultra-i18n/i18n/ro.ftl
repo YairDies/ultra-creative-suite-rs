@@ -59,7 +59,11 @@ column-start = Început
 column-end = Sfârșit
 column-text = Text
 
-caption-row-label = de la { $start } la { $end }: { $text }
+caption-row-label = { $number } din { $total }: { $start } până la { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Linie goală
+list-line-shortened = { $text }…
 
 detail-selected-line = Rândul selectat
 detail-text-label = Text:
@@ -227,4 +231,3 @@ settings-models = Modele GGML
 settings-model-download = Descarcă
 settings-model-cached = În memoria cache
 settings-model-downloading = Se descarcă...
-

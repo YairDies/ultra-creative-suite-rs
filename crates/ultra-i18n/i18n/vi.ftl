@@ -54,7 +54,11 @@ column-start = Bắt đầu
 column-end = Kết thúc
 column-text = Văn bản
 
-caption-row-label = Từ { $start } đến { $end }: { $text }
+caption-row-label = { $number } của { $total }: { $start } đến { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Dòng trống
+list-line-shortened = { $text }…
 
 detail-selected-line = Dòng đã chọn
 detail-text-label = Văn bản:
@@ -221,4 +225,3 @@ settings-models = Mô hình GGML
 settings-model-download = Tải về
 settings-model-cached = Trong bộ nhớ đệm
 settings-model-downloading = Đang tải...
-

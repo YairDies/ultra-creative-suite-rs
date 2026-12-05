@@ -53,7 +53,11 @@ column-start = Αρχή
 column-end = Τέλος
 column-text = Κείμενο
 
-caption-row-label = από { $start } έως { $end }: { $text }
+caption-row-label = { $number } από { $total }: { $start } έως { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Κενή γραμμή
+list-line-shortened = { $text }…
 
 detail-selected-line = Επιλεγμένη γραμμή
 detail-text-label = Κείμενο:
@@ -220,4 +224,3 @@ settings-models = Μοντέλα GGML
 settings-model-download = Λήψη
 settings-model-cached = Στη μνήμη cache
 settings-model-downloading = Γίνεται λήψη...
-

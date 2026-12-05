@@ -54,7 +54,11 @@ column-start = დასაწყისი
 column-end = დასასრული
 column-text = ტექსტი
 
-caption-row-label = { $start }-დან { $end }-მდე: { $text }
+caption-row-label = { $number } { $total }-დან: { $start }-დან { $end }-მდე: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ცარიელი ხაზი
+list-line-shortened = { $text }…
 
 detail-selected-line = მონიშნული სტრიქონი
 detail-text-label = ტექსტი:
@@ -221,4 +225,3 @@ settings-models = GGML მოდელები
 settings-model-download = ჩამოტვირთვა
 settings-model-cached = ქეშშია
 settings-model-downloading = მიმდინარეობს ჩამოტვირთვა...
-

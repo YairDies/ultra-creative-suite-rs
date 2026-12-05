@@ -53,7 +53,11 @@ column-start = শুরু
 column-end = শেষ
 column-text = টেক্সট
 
-caption-row-label = { $start } থেকে { $end }: { $text }
+caption-row-label = { $total } এর { $number }: { $start } থেকে { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = খালি লাইন
+list-line-shortened = { $text }…
 
 detail-selected-line = নির্বাচিত লাইন
 detail-text-label = টেক্সট:
@@ -220,4 +224,3 @@ settings-models = GGML মডেল
 settings-model-download = ডাউনলোড করুন
 settings-model-cached = ক্যাশে আছে
 settings-model-downloading = ডাউনলোড হচ্ছে...
-

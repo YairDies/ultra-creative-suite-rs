@@ -64,7 +64,11 @@ column-start = Bidu
 column-end = Tmiem
 column-text = Test
 
-caption-row-label = minn { $start } sa { $end }: { $text }
+caption-row-label = { $number } ta' { $total }: { $start } sa { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Linja vojta
+list-line-shortened = { $text }…
 
 detail-selected-line = Il-linja magħżula
 detail-text-label = Test:
@@ -233,4 +237,3 @@ settings-models = Mudelli GGML
 settings-model-download = Niżżel
 settings-model-cached = Fil-cache
 settings-model-downloading = Qed jinġibed...
-

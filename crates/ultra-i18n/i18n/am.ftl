@@ -53,7 +53,11 @@ column-start = መጀመሪያ
 column-end = መጨረሻ
 column-text = ጽሑፍ
 
-caption-row-label = ከ{ $start } እስከ { $end }: { $text }
+caption-row-label = { $number } የ { $total }: { $start } ወደ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ባዶ መስመር
+list-line-shortened = { $text }…
 
 detail-selected-line = የተመረጠው መስመር
 detail-text-label = ጽሑፍ:
@@ -220,4 +224,3 @@ settings-models = የGGML ሞዴሎች
 settings-model-download = አውርድ
 settings-model-cached = በመሸጎጫ ውስጥ
 settings-model-downloading = በማውረድ ላይ...
-

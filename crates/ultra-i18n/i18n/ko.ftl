@@ -54,7 +54,11 @@ column-start = 시작
 column-end = 끝
 column-text = 텍스트
 
-caption-row-label = { $start }부터 { $end }까지: { $text }
+caption-row-label = { $number }의 { $total }: { $start } ~ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = 빈 줄
+list-line-shortened = { $text }…
 
 detail-selected-line = 선택한 줄
 detail-text-label = 텍스트:
@@ -221,4 +225,3 @@ settings-models = GGML 모델
 settings-model-download = 내려받기
 settings-model-cached = 캐시에 있음
 settings-model-downloading = 내려받는 중...
-

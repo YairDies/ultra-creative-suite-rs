@@ -64,7 +64,11 @@ column-start = Tòiseachadh
 column-end = Deireadh
 column-text = Teacsa
 
-caption-row-label = bho { $start } gu { $end }: { $text }
+caption-row-label = { $number } de { $total }: { $start } gu { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Loidhne falamh
+list-line-shortened = { $text }…
 
 detail-selected-line = An loidhne a thagh thu
 detail-text-label = Teacsa:
@@ -233,4 +237,3 @@ settings-models = Modailean GGML
 settings-model-download = Luchdaich a-nuas
 settings-model-cached = San tasgadan
 settings-model-downloading = A' luchdachadh a-nuas...
-

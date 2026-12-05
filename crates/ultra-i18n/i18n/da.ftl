@@ -53,7 +53,11 @@ column-start = Start
 column-end = Slut
 column-text = Tekst
 
-caption-row-label = { $start } til { $end }: { $text }
+caption-row-label = { $number } af { $total }: { $start } til { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tom linje
+list-line-shortened = { $text }…
 
 detail-selected-line = Valgt linje
 detail-text-label = Tekst:
@@ -220,4 +224,3 @@ settings-models = GGML-modeller
 settings-model-download = Hent
 settings-model-cached = I cachen
 settings-model-downloading = Henter...
-

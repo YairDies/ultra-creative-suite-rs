@@ -54,7 +54,11 @@ column-start = തുടക്കം
 column-end = അവസാനം
 column-text = വാചകം
 
-caption-row-label = { $start } മുതൽ { $end } വരെ: { $text }
+caption-row-label = { $number } / { $total }: { $start } മുതൽ { $end } വരെ: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ശൂന്യമായ ലൈൻ
+list-line-shortened = { $text }…
 
 detail-selected-line = തിരഞ്ഞെടുത്ത വരി
 detail-text-label = വാചകം:
@@ -221,4 +225,3 @@ settings-models = GGML മോഡലുകൾ
 settings-model-download = ഡൗൺലോഡ്
 settings-model-cached = കാഷെയിൽ
 settings-model-downloading = ഡൗൺലോഡ് ചെയ്യുന്നു...
-

@@ -53,7 +53,11 @@ column-start = Inici
 column-end = Final
 column-text = Text
 
-caption-row-label = de { $start } a { $end }: { $text }
+caption-row-label = { $number } de { $total }: { $start } a { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Línia buida
+list-line-shortened = { $text }…
 
 detail-selected-line = Línia seleccionada
 detail-text-label = Text:
@@ -220,4 +224,3 @@ settings-models = Models GGML
 settings-model-download = Baixa
 settings-model-cached = A la memòria cau
 settings-model-downloading = S'està baixant...
-

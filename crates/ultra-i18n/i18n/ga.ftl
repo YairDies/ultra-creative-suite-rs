@@ -66,7 +66,11 @@ column-start = Tús
 column-end = Deireadh
 column-text = Téacs
 
-caption-row-label = ó { $start } go { $end }: { $text }
+caption-row-label = { $number } de { $total }: { $start } go { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Líne folamh
+list-line-shortened = { $text }…
 
 detail-selected-line = Líne roghnaithe
 detail-text-label = Téacs:
@@ -236,4 +240,3 @@ settings-models = Samhlacha GGML
 settings-model-download = Íoslódáil
 settings-model-cached = Sa taisce
 settings-model-downloading = Á íoslódáil...
-

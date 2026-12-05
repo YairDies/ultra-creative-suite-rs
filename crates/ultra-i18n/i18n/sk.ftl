@@ -58,7 +58,11 @@ column-start = Začiatok
 column-end = Koniec
 column-text = Text
 
-caption-row-label = od { $start } do { $end }: { $text }
+caption-row-label = { $number } z { $total }: { $start } až { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Prázdny riadok
+list-line-shortened = { $text }…
 
 detail-selected-line = Vybraný riadok
 detail-text-label = Text:
@@ -226,4 +230,3 @@ settings-models = Modely GGML
 settings-model-download = Prevziať
 settings-model-cached = V medzipamäti
 settings-model-downloading = Sťahuje sa...
-

@@ -130,3 +130,38 @@ y con Orca en la máquina virtual.
 
 Ese cuarto paso es el que decide si esto está bien: la decisión de arriba se tomó porque este
 recorrido es el que los lectores anuncian bien, y eso hay que oírlo, no suponerlo.
+
+## Lo que cambió la fase 4A, y por qué
+
+### 4A.1: los botones dejan de nombrar un formato
+
+«Transcribir con Whisper», «Importar .srt» y «Exportar .srt» prometían un modelo y dos formatos
+que el programa ya no elige. Ahora dicen «Transcribir el medio», «Importar subtítulos» y
+«Exportar subtítulos», y con ellas cambiaron `status-transcribing` —decía «Transcribiendo con
+Whisper» cuando el modelo lo decide el daemon— y `dialog-filter-srt` → `dialog-filter-subtitles`.
+
+### 4A.2: la fila tiene dos caras, y no son la misma cadena
+
+La fila **enseña** `00:00:00 – 00:00:01  En vivo, comparando los dos` y **anuncia**
+`Línea 2 de 173: 00:00:00 a 00:00:01: En vivo, comparando los dos agentes`. Lo que se ve va
+recortado a 40 caracteres por límite de palabra; lo que se oye **no se recorta**. Una línea
+larga oída a medias es peor que una línea larga recortada en pantalla, y un lector no tiene
+ancho que justifique el recorte.
+
+**El formato del tiempo cambia, y es deliberado.** La lista enseñaba `mm:ss.ff` —`00:01.23`,
+con centésimas y el minuto dando la vuelta a los 60—, que es lo que hacía el original. Ahora
+enseña `HH:MM:SS`: `00:00:01`, y un subtítulo de dos horas llega a `01:59:59` sin dar la vuelta.
+Un subtítulo se revisa a ojo de segundo y las centésimas ensucian la fila; el minuto 61, en
+cambio, es una errata esperando a ocurrir. `format_mmss_ff` **se queda**: lo usa la exportación
+y su prueba sigue pasando.
+
+En **WinUI**, el nombre accesible no puede ir en un `DataItem`: esta revisión de Reactor no
+tiene contrato para `automation_name` en un elemento de datos, y el lector acababa diciendo
+«elemento de lista 1 de 3». La lista pasó a ser un `ListBox` de `ListBoxItem`, que sí lleva
+`automation_name` y además `tag`, y en esta revisión el `ListBox` no expone `selected_index`:
+la selección se pone con `is_selected` y se lee por la etiqueta. Está medido en la ventana de
+ajustes, y es la misma solución.
+
+En **GTK**, el rótulo visible y el nombre accesible son dos propiedades distintas del mismo
+`ListBoxRow`, así que el reparto fue directo: el `Label` lleva `visible` y el `update_property`
+del `Label` accesible lleva `label`.

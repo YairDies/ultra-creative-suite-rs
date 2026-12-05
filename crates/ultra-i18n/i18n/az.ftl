@@ -55,7 +55,11 @@ column-start = Başlanğıc
 column-end = Son
 column-text = Mətn
 
-caption-row-label = { $start } ilə { $end } arası: { $text }
+caption-row-label = { $number } / { $total }: { $start } – { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Boş xətt
+list-line-shortened = { $text }…
 
 detail-selected-line = Seçilmiş sətir
 detail-text-label = Mətn:
@@ -222,4 +226,3 @@ settings-models = GGML modelləri
 settings-model-download = Endir
 settings-model-cached = Keşdə
 settings-model-downloading = Endirilir...
-

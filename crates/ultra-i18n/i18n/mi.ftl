@@ -54,7 +54,11 @@ column-start = Tīmatanga
 column-end = Mutunga
 column-text = Kuputuhi
 
-caption-row-label = mai i { $start } ki { $end }: { $text }
+caption-row-label = { $number } o { $total }: { $start } ki { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Raina kau
+list-line-shortened = { $text }…
 
 detail-selected-line = Rārangi kua tīpakohia
 detail-text-label = Kuputuhi:
@@ -221,4 +225,3 @@ settings-models = Ngā tauira GGML
 settings-model-download = Tikiake
 settings-model-cached = Kei te keteroki
 settings-model-downloading = E tikiake ana...
-

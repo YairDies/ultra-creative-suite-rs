@@ -16,5 +16,5 @@ mod caption;
 mod srt;
 
 pub use agrupar::en_lineas;
-pub use caption::{CaptionEntry, CaptionWord, format_mmss_ff};
+pub use caption::{CaptionEntry, CaptionWord, format_hhmmss, format_mmss_ff};
 pub use srt::{export, format_timestamp, import, parse, write};

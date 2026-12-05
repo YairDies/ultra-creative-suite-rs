@@ -53,7 +53,11 @@ column-start = Alku
 column-end = Loppu
 column-text = Teksti
 
-caption-row-label = kohdasta { $start } kohtaan { $end }: { $text }
+caption-row-label = { $number } / { $total }: { $start } - { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tyhjä rivi
+list-line-shortened = { $text }…
 
 detail-selected-line = Valittu rivi
 detail-text-label = Teksti:
@@ -220,4 +224,3 @@ settings-models = GGML-mallit
 settings-model-download = Lataa
 settings-model-cached = Välimuistissa
 settings-model-downloading = Ladataan...
-

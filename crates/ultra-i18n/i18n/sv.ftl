@@ -53,7 +53,11 @@ column-start = Start
 column-end = Slut
 column-text = Text
 
-caption-row-label = från { $start } till { $end }: { $text }
+caption-row-label = { $number } av { $total }: { $start } till { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tom linje
+list-line-shortened = { $text }…
 
 detail-selected-line = Vald rad
 detail-text-label = Text:
@@ -220,4 +224,3 @@ settings-models = GGML-modeller
 settings-model-download = Hämta
 settings-model-cached = I cachen
 settings-model-downloading = Hämtar...
-

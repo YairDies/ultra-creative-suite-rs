@@ -59,7 +59,11 @@ column-start = Sākums
 column-end = Beigas
 column-text = Teksts
 
-caption-row-label = no { $start } līdz { $end }: { $text }
+caption-row-label = { $number } no { $total }: { $start } līdz { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tukša rinda
+list-line-shortened = { $text }…
 
 detail-selected-line = Atlasītā rinda
 detail-text-label = Teksts:
@@ -229,4 +233,3 @@ settings-model-download = Lejupielādēt
 # «Opkoda kešatmiņa»— y con opentran. No es un calco inventado: es la forma que usa el software.
 settings-model-cached = Kešatmiņā
 settings-model-downloading = Lejupielādē...
-

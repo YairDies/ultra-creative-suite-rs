@@ -59,7 +59,11 @@ column-start = Pradžia
 column-end = Pabaiga
 column-text = Tekstas
 
-caption-row-label = nuo { $start } iki { $end }: { $text }
+caption-row-label = { $number } iš { $total }: { $start } į { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Tuščia eilutė
+list-line-shortened = { $text }…
 
 detail-selected-line = Pasirinkta eilutė
 detail-text-label = Tekstas:
@@ -230,4 +234,3 @@ settings-model-download = Atsisiųsti
 # es el caso que pide la frase.
 settings-model-cached = Podėlyje
 settings-model-downloading = Atsiunčiama...
-

@@ -55,7 +55,11 @@ column-start = Kezdet
 column-end = Vége
 column-text = Szöveg
 
-caption-row-label = { $start } és { $end } között: { $text }
+caption-row-label = { $number }/{ $total }: { $start }–{ $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Üres sor
+list-line-shortened = { $text }…
 
 detail-selected-line = Kijelölt sor
 detail-text-label = Szöveg:
@@ -222,4 +226,3 @@ settings-models = GGML modellek
 settings-model-download = Letöltés
 settings-model-cached = Gyorsítótárban
 settings-model-downloading = Letöltés...
-

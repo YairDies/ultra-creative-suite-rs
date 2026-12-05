@@ -54,7 +54,11 @@ column-start = ਸ਼ੁਰੂਆਤ
 column-end = ਅੰਤ
 column-text = ਟੈਕਸਟ
 
-caption-row-label = { $start } ਤੋਂ { $end } ਤੱਕ: { $text }
+caption-row-label = { $total } ਦਾ { $number }: { $start } ਤੋਂ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = ਖਾਲੀ ਲਾਈਨ
+list-line-shortened = { $text }…
 
 detail-selected-line = ਚੁਣੀ ਹੋਈ ਲਾਈਨ
 detail-text-label = ਟੈਕਸਟ:
@@ -221,4 +225,3 @@ settings-models = GGML ਮਾਡਲ
 settings-model-download = ਡਾਊਨਲੋਡ ਕਰੋ
 settings-model-cached = ਕੈਸ਼ ਵਿੱਚ
 settings-model-downloading = ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...
-

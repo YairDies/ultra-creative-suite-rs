@@ -44,7 +44,7 @@ use ultra_ai::build;
 use ultra_core::CaptionEntry;
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
-use ultra_ui_model::{Document, Edge, Texts, support};
+use ultra_ui_model::{Document, Edge, Row, Texts, support};
 
 /// Identificador de la aplicación, con la convención de nombre invertido.
 const APP_ID: &str = "org.ultracreativesuite.UltraCaptions";
@@ -462,20 +462,24 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             // Se cambia solo la etiqueta de esa fila, y no se reconstruye la lista:
             // reconstruirla dispararía el manejador de selección en cada tecla y el
             // lector anunciaría la fila una y otra vez mientras se escribe.
-            let (label, selected) = {
+            // Las dos caras de la fila se rehacen: el rótulo visible porque el texto ha
+            // cambiado, y el nombre accesible porque lleva la posición y el tiempo, que aquí
+            // no cambian pero se componen en la misma cadena.
+            let (fila, selected) = {
                 let ui = ui.borrow();
                 let selected = ui.document.selected();
-                let label = selected.and_then(|index| ui.document.rows().into_iter().nth(index));
-                (label, selected)
+                let fila = selected.and_then(|index| ui.document.rows().into_iter().nth(index));
+                (fila, selected)
             };
 
-            if let (Some(label), Some(index)) = (label, selected)
+            if let (Some(fila), Some(index)) = (fila, selected)
                 && let Ok(index) = i32::try_from(index)
                 && let Some(row) = widgets.list.row_at_index(index)
-                && let Some(child) = row.child()
-                && let Some(label_widget) = child.downcast_ref::<Label>()
             {
-                label_widget.set_text(&label);
+                if let Some(label_widget) = row.child().and_downcast_ref::<Label>() {
+                    label_widget.set_text(&fila.visible);
+                }
+                row.update_property(&[accessible::Property::Label(&fila.label)]);
             }
         });
     }
@@ -1222,22 +1226,26 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
 /// La selección se aplica con el préstamo del estado ya cerrado: seleccionar una
 /// fila dispara el manejador de selección, que vuelve a pedir el estado, y tenerlo
 /// prestado en ese momento sería un bloqueo en tiempo de ejecución.
-fn set_rows(rows: &[String], selected: Option<usize>, list: &ListBox) {
+fn set_rows(rows: &[Row], selected: Option<usize>, list: &ListBox) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
     }
 
-    for text in rows {
-        let etiqueta = Label::new(Some(text));
+    for row in rows {
+        let etiqueta = Label::new(Some(&row.visible));
         etiqueta.set_halign(gtk::Align::Start);
 
         // La fila lleva el texto como nombre accesible: GTK no lo deduce del rótulo
         // que tiene dentro —solo lo hace con los botones—, así que sin esto el lector
         // anuncia «elemento de lista» y se queda ahí. Se vio en la auditoría del
         // tabulador, que sacó ocho filas sin nombre.
+        //
+        // Y el nombre es `row.label`, no `row.visible`: lo que se ve va recortado para que
+        // quepa, y lo que se oye no se recorta. Con el visible puesto, una línea larga se
+        // anunciaba a medias y el lector no llegaba nunca al final del texto.
         let fila = ListBoxRow::new();
         fila.set_child(Some(&etiqueta));
-        fila.update_property(&[accessible::Property::Label(text)]);
+        fila.update_property(&[accessible::Property::Label(&row.label)]);
         list.append(&fila);
     }
 

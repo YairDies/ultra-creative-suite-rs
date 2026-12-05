@@ -54,7 +54,11 @@ column-start = Басталуы
 column-end = Аяқталуы
 column-text = Мәтін
 
-caption-row-label = { $start } бастап { $end } дейін: { $text }
+caption-row-label = { $number } { $total }: { $start } – { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Бос жол
+list-line-shortened = { $text }…
 
 detail-selected-line = Таңдалған жол
 detail-text-label = Мәтін:
@@ -221,4 +225,3 @@ settings-models = GGML модельдері
 settings-model-download = Жүктеу
 settings-model-cached = Кэште
 settings-model-downloading = Жүктелуде...
-

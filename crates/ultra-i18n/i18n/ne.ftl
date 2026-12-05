@@ -54,7 +54,11 @@ column-start = सुरुवात
 column-end = अन्त्य
 column-text = पाठ
 
-caption-row-label = { $start } देखि { $end } सम्म: { $text }
+caption-row-label = { $total } को { $number }: { $start } देखि { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = खाली लाइन
+list-line-shortened = { $text }…
 
 detail-selected-line = चयन गरिएको लाइन
 detail-text-label = पाठ:
@@ -221,4 +225,3 @@ settings-models = GGML मोडेलहरू
 settings-model-download = डाउनलोड गर्नुहोस्
 settings-model-cached = क्यासमा
 settings-model-downloading = डाउनलोड हुँदैछ...
-

@@ -62,7 +62,11 @@ list-captions = Redovi titla
 column-start = Početak
 column-end = Kraj
 column-text = Tekst
-caption-row-label = { $start } do { $end }: { $text }
+caption-row-label = { $number } od { $total }: { $start } do { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Prazna linija
+list-line-shortened = { $text }…
 
 # ── Panel sa detaljima ───────────────────────────────────────────────────────
 detail-selected-line = Izabrani red

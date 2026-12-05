@@ -72,7 +72,11 @@ column-start = Dechrau
 column-end = Diwedd
 column-text = Testun
 
-caption-row-label = o { $start } i { $end }: { $text }
+caption-row-label = { $number } o { $total }: { $start } i { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Llinell wag
+list-line-shortened = { $text }…
 
 detail-selected-line = Y llinell a ddewiswyd
 detail-text-label = Testun:
@@ -243,4 +247,3 @@ settings-models = Modelau GGML
 settings-model-download = Llwytho i lawr
 settings-model-cached = Yn y storfa
 settings-model-downloading = Yn llwytho i lawr...
-

@@ -54,7 +54,11 @@ column-start = ចាប់ផ្តើម
 column-end = បញ្ចប់
 column-text = អត្ថបទ
 
-caption-row-label = ពី { $start } ដល់ { $end }: { $text }
+caption-row-label = { $number } នៃ { $total }: { $start } ទៅ { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = បន្ទាត់ទទេ
+list-line-shortened = { $text }…
 
 detail-selected-line = បន្ទាត់ដែលបានជ្រើស
 detail-text-label = អត្ថបទ:
@@ -221,4 +225,3 @@ settings-models = គំរូ GGML
 settings-model-download = ទាញយក
 settings-model-cached = ក្នុងឃ្លាំងសម្ងាត់
 settings-model-downloading = កំពុងទាញយក...
-

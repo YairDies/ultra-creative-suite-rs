@@ -54,7 +54,11 @@ column-start = Awal
 column-end = Akhir
 column-text = Teks
 
-caption-row-label = { $start } sampai { $end }: { $text }
+caption-row-label = { $number } dari { $total }: { $start } hingga { $end }: { $text }
+
+caption-row-visible = { $start } – { $end }  { $text }
+list-empty-line = Garis kosong
+list-line-shortened = { $text }…
 
 detail-selected-line = Baris terpilih
 detail-text-label = Teks:
@@ -221,4 +225,3 @@ settings-models = Model GGML
 settings-model-download = Unduh
 settings-model-cached = Di cache
 settings-model-downloading = Mengunduh...
-
