@@ -323,3 +323,92 @@ la unidad en la que se está trabajando.
 **Lo que no cambia:** el ajuste solo ocurre si la línea trae palabras. Sin ellas el corte queda
 exactamente donde el usuario lo pidió, y el mensaje no menciona palabras —afirmar que se ajustó a
 algo que no existe sería peor que no decirlo—.
+
+## Fase 4C.0: los tres prerequisitos, medidos
+
+Esta fase se pidió **verificar antes de escribir**, y la verificación cambia lo que se puede
+hacer. Los tres datos, y de dónde sale cada uno.
+
+### 1. WinUI: Reactor no tiene control de vídeo
+
+Se listaron los **80 tipos de control** que declara `crates/libs/reactor/src/generated_declarations.rs`
+en la revisión fijada (`c614bab`). No hay `MediaPlayerElement`, ni `MediaPlayer`, ni
+`MediaElement`, ni `VideoView`. Lo que hay con relación al vídeo es `Image`, `SwapChainPanel` y
+`WebView2`.
+
+De los tres:
+
+* **`Image` sirve para mostrar un fotograma, no para reproducir.** Acepta `source_data`, es
+  decir, bytes de imagen, y tiene `on_opened` y `on_failed`. Con `ffmpeg` extrayendo un fotograma
+  por posición se puede enseñar el vídeo **fotograma a fotograma**, que es justo lo que necesita
+  un editor de subtítulos: se marca un corte sobre una imagen quieta, no sobre una que corre.
+* **`SwapChainPanel`** permitiría pintar un `MediaPlayer` de `windows-rs` por debajo, pero eso es
+  salirse de Reactor: habría que crear el `MediaPlayer` a mano, conectarlo a un
+  `MediaPlayerSurface` y gestionar el ciclo de vida del objeto COM dentro del árbol declarativo.
+  Es factible y **no es lo que se hace primero**: es una cantidad de código nativo que hay que
+  mantener, y el fotograma a fotograma ya cubre el trabajo real.
+* **`WebView2`** reproduciría con un `<video>` de HTML, pero mete un motor de navegador entero en
+  la aplicación, con su propio árbol de accesibilidad, para una función que se puede hacer sin él.
+
+**Lo que Reactor sí tiene es `Slider`**, que es lo que hace falta para el timeline de 4C.2, y
+`Image`, que es lo que hace falta para 4C.1 en su forma útil.
+
+### 2. GTK4: GStreamer está, las cabeceras no
+
+Medido en la máquina virtual, no supuesto:
+
+```text
+gst-launch-1.0 version 1.28.2   (GStreamer 1.28.2)
+gst-inspect-1.0 gtk4paintablesink -> «GTK 4 Paintable Sink», Klass Sink/Video
+pkg-config --modversion gstreamer-1.0 -> Package 'gstreamer-1.0' was not found
+```
+
+Es decir: **el motor está y el sumidero de GTK está**, pero faltan los ficheros de desarrollo
+(`libgstreamer1.0-dev`), así que enlazar `gstreamer-rs` desde el crate no compila hoy. `gtk::Video`
+existe en la crate de GTK, pero por dentro necesita GStreamer para pintar nada.
+
+**Lo que sí funciona sin GStreamer y sin dependencias nuevas:** `gtk::Picture` con un `gdk::Texture`
+cargado desde bytes —el mismo camino que en Windows con `Image`— y `ffmpeg` extrayendo el
+fotograma. El control queda enfocable, con nombre accesible, y los botones de fotograma anterior
+y siguiente mueven de verdad la imagen.
+
+Añadir las cabeceras es una línea en el Dockerfile de la CI y un `apt-get install` en la VM, pero
+mete a GStreamer en la cadena de compilación de un proyecto que hasta ahora compila con GTK y
+nada más. **No se hace en esta fase**: se anota como lo que hay que decidir si algún día hace
+falta reproducción continua, y mientras tanto el editor funciona con fotogramas, que para
+subtitular es lo que se usa.
+
+### 3. El daemon: el transporte admite la imagen, la cadena no la declara
+
+Tres piezas, y las tres se comprobaron por separado:
+
+* **El transporte ya lleva bytes opacos.** `InferenceRequest.body` es `Vec<u8>`, así que una imagen
+  en base64 cabe sin tocar el protocolo. `/v1/infer` no distingue texto de imagen, y no tiene por
+  qué: la capacidad es la que dice qué va dentro.
+* **El adaptador sabe mandar una imagen.** `Parte::Imagen { url }` se serializa como
+  `{"type":"image_url","image_url":{"url":…}}`, que es el formato de OpenAI y compañía, y hay una
+  prueba —`la_vision_viaja_como_partes_de_imagen`— que comprueba que una URL `data:image/png;base64,`
+  llega tal cual. **No hace falta adaptador nuevo.**
+* **Lo que falta es la cadena.** Ningún proveedor declara la capacidad `image-understanding` en su
+  catálogo, así que `resolver` no encuentra ruta y el servicio responde `NoRoute`. Eso **no es un
+  fallo silencioso**: es un error con nombre, y la interfaz puede anunciar «No hay proveedor de
+  visión configurado», que es exactamente lo que pide 4D.1.
+
+### Lo que esto implica para 4C y 4D
+
+El reproductor **no se hace como reproductor de vídeo continuo**, y no por comodidad: es que en
+ninguna de las dos plataformas se puede hacer hoy sin meter una dependencia pesada o código nativo
+que no existe. Lo que sí se puede —y es lo que 4C.1 y 4C.2 entregan— es:
+
+* un **control de fotograma** enfocable, con nombre accesible, que muestra el vídeo en la posición
+  actual, extraído con `ffmpeg` (que ya es dependencia del proyecto para `probe` y `decode_pcm`);
+* **fotograma anterior y siguiente**, con `←`/`→`, que mueven la posición exactamente un fotograma;
+* **reproducir**, que avanza la posición con el temporizador que ya existe y va pidiendo fotogramas,
+  con la salvedad honesta de que a 25 fps eso no es suave y el estado lo dirá;
+* el **timeline** de 4C.2, que es independiente del vídeo y se sincroniza con la lista;
+* la **visión** de 4D, con `resolver` diciendo si hay Cadena antes de intentarlo, para poder
+  anunciar «no hay proveedor de visión configurado» sin gastar una llamada.
+
+Y queda anotado, para quien lo retome: la reproducción continua en GTK es cuestión de añadir
+`libgstreamer1.0-dev` y `gstreamer-rs`; en Windows, de bajar un `MediaPlayer` por `SwapChainPanel`.
+Ninguna de las dos es imposible: las dos son más grandes que esta fase.
