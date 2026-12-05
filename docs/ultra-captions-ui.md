@@ -1,6 +1,23 @@
-# La interfaz de edición con marcas por palabra: dos opciones
+# La interfaz de edición con marcas por palabra: la lista expandible
 
-**Estado: documento de decisión. No hay nada implementado, y no debe haberlo hasta que se elija.**
+**Estado: decidido. Se implementa por partes, y la lista de líneas sigue siendo la vista
+principal.**
+
+## La decisión (paso 0)
+
+Se enseña con la **opción B, la lista de líneas que se expande**, y la **línea es la dueña del
+texto**: el texto de una línea se escribe en su caja, como hoy, y sus **palabras son derivadas**
+—se leen, se usan para ajustar las marcas y no se editan una a una—.
+
+El motivo no es el gusto. B **conserva el recorrido por líneas** que el usuario ya conoce y que
+NVDA y Orca ya anuncian bien, y **degrada sin cambiar nada** cuando `words` está vacío, que es
+el caso normal fuera de los proveedores que devuelven marcas por palabra. Que la línea mande
+deja fuera de la primera versión el problema difícil —dos dueños del mismo texto—, y si algún
+día la edición por palabra pasa a ser el trabajo principal, la opción A será la buena; más abajo
+está escrito lo que costaría llegar a ella.
+
+El resto de este documento es el estudio del que sale esa elección, con las dos opciones y lo
+que cuesta cada una.
 
 ## El problema
 
@@ -83,7 +100,8 @@ y al expandir una, sus palabras aparecen dentro.
 
 1. **Quién manda en el texto**: ¿la línea, o sus palabras? Si se puede editar una palabra, el
    texto de la línea deja de poder escribirse a mano; si se puede escribir la línea, las palabras
-   dejan de corresponder. **Hay que elegir una**, y la otra pasa a ser derivada.
+   dejan de corresponder. **Hay que elegir una**, y la otra pasa a ser derivada. Ya está elegida:
+   **manda la línea**.
 2. **Qué se exporta**: el `.srt` sigue siendo por líneas —el formato no tiene otra cosa—, así
    que las palabras se usan para **editar**, no para guardar. Eso ya está decidido y no cambia
    con la opción.
@@ -102,3 +120,13 @@ pero cambia a la vez el modelo mental, el recorrido del teclado y la fuente de v
 
 Ninguna de las dos es urgente: el servicio **ya entrega el JSON estructurado**, así que la
 decisión se puede tomar y ejecutar sin volver a tocar el transporte.
+
+## Cómo se hace, cuando se haga
+
+La decisión se ejecuta en cuatro pasos, cada uno en su commit: la lista enseña las palabras de
+la línea que se despliega; el guardado elige formato —SRT, VTT, ASS con karaoke y YTT—; el
+estado de la transcripción se anuncia como ya se anuncia hoy; y se comprueba con NVDA en Windows
+y con Orca en la máquina virtual.
+
+Ese cuarto paso es el que decide si esto está bien: la decisión de arriba se tomó porque este
+recorrido es el que los lectores anuncian bien, y eso hay que oírlo, no suponerlo.
