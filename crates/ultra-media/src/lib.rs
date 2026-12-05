@@ -27,7 +27,9 @@ mod pcm;
 mod playback;
 
 pub use error::MediaError;
-pub use ffmpeg::{Ffmpeg, decode_pcm, ffmpeg_path, ffprobe_path, is_available, probe};
+pub use ffmpeg::{
+    Ffmpeg, decode_pcm, extract_frame, ffmpeg_path, ffprobe_path, is_available, probe,
+};
 pub use info::{AudioFormat, MediaInfo, PcmFormat, parse_ffprobe_json};
 pub use pcm::PcmAccumulator;
 pub use playback::{PcmBuffer, Player, Sink, SpeakerSink, audio_output_available};

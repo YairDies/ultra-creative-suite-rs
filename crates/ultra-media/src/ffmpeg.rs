@@ -180,6 +180,57 @@ pub fn decode_pcm(
     }))
 }
 
+/// Extrae un fotograma del vídeo, en una posición, como PNG.
+///
+/// Es lo que necesita un editor de subtítulos: marcar un corte sobre una imagen quieta, no sobre
+/// una que corre. Y es lo único que se puede hacer hoy en las dos plataformas sin meter un motor
+/// de vídeo: ni la interfaz de Windows ni la de Linux tienen hoy un control de reproducción, y
+/// añadirlo es más grande que esta fase (ver `docs/ultra-captions-ui.md`).
+///
+/// `-ss` va **antes** de `-i`, como en [`decode_pcm`]: así busca por índice en vez de decodificar y
+/// descartar, y saltar a mitad de un fichero largo es inmediato. Se pide **un** fotograma con
+/// `-frames:v 1`, y la salida va a la tubería como PNG, que es un formato que las dos interfaces
+/// saben cargar desde bytes.
+///
+/// # Errors
+///
+/// Devuelve [`MediaError::FfmpegNotFound`] si no hay FFmpeg y
+/// [`MediaError::DecodeFailed`] si el fichero no tiene vídeo o la posición está fuera de él.
+pub fn extract_frame(path: impl AsRef<Path>, at: Duration) -> Result<Vec<u8>, MediaError> {
+    let salida = Command::new(ffmpeg_path())
+        .arg("-hide_banner")
+        .args(["-v", "error"])
+        .arg("-ss")
+        .arg(format!("{:.3}", at.as_secs_f64()))
+        .arg("-i")
+        .arg(path.as_ref())
+        .args(["-frames:v", "1"])
+        .args(["-f", "image2pipe", "-vcodec", "png"])
+        .arg("-")
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| match error.kind() {
+            io::ErrorKind::NotFound => MediaError::FfmpegNotFound,
+            _ => MediaError::Io(error),
+        })?;
+
+    if !salida.status.success() {
+        return Err(MediaError::DecodeFailed(
+            String::from_utf8_lossy(&salida.stderr).trim().to_string(),
+        ));
+    }
+
+    // Un fichero de audio no da fotograma y el proceso termina bien: salida vacía. Se trata como
+    // lo que es —no hay imagen— en vez de entregar cero bytes y que falle al pintarlo.
+    if salida.stdout.is_empty() {
+        return Err(MediaError::DecodeFailed(
+            "el medio no tiene vídeo en esa posición".to_string(),
+        ));
+    }
+
+    Ok(salida.stdout)
+}
+
 /// Vacía el error estándar de FFmpeg en un hilo aparte.
 ///
 /// Si no se leyera, el proceso se quedaría bloqueado al llenarse la tubería y la
