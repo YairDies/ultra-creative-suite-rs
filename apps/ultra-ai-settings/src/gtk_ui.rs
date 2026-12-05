@@ -763,11 +763,19 @@ fn repintar(ui: &Rc<Ui>) {
         }
 
         lista_proveedores.append(&fila_navegable(caja.upcast_ref(), &posicion_fila));
-        // El foco se pide **después** de colgar la fila de la ventana: `grab_focus` da el foco
-        // «a la ventana a la que pertenece» el control, y uno que todavía no cuelga de ninguna
-        // no puede recibirlo.
+        // El foco se pide cuando la ventana ya ha colocado lo que se acaba de reconstruir, no en
+        // el acto: `grab_focus` durante el repintado **no siempre gana**, porque el contenedor
+        // todavía está colocando a sus hijos.
+        //
+        // Medido el 4 de diciembre de 2026 pulsando de verdad en la máquina virtual: al abrir la
+        // confirmación de borrado, el foco se quedaba en el título «1. Añadir un proveedor» y
+        // **no en el «No»**, que es donde tiene que estar. Los dos botones sí existían y se
+        // alcanzaban tabulando —estaban en su sitio de la lista—, así que el fallo era solo el
+        // momento de pedir el foco. Con un turno de espera se coloca donde debe.
         if let Some(boton) = foco {
-            let _ = boton.grab_focus();
+            gtk::glib::idle_add_local_once(move || {
+                boton.grab_focus();
+            });
         }
     }
     // Solo se añade si hay filas: una lista vacía sería un control de más en el recorrido.
