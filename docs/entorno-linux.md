@@ -263,6 +263,31 @@ La salida es **entrar por el puerto VNC de QEMU**, no por la sesión. El plugin 
 `faizbawa/mcp-qemu-vnc` expone las herramientas `mcp__qemu__*`, y por ahí **el teclado y el ratón sí
 llegan**, porque es el mismo camino por el que llegan cuando se conecta un cliente VNC.
 
+**Esta es la vía preferida para manejar la máquina virtual**: es la única conocida que hace llegar la
+entrada a la aplicación. `xdotool` y `wtype` **no se usan ya para esto** —el primero no llega bajo
+Xwayland y el segundo no lo soporta el compositor—, así que no merecen un intento más.
+
+### Cómo está montado el plugin, en este equipo
+
+Se comprobó el 4 de diciembre de 2026, extremo a extremo, porque «están las herramientas» y «está
+bien configurado» no son lo mismo:
+
+| Pieza | Dónde |
+|---|---|
+| Se declara en | `C:\Users\user\.dsh\profiles\desktop\package.json`, como `"@local/qemu-mcp": "link:C:/Users/user/Downloads/LibreOffice/dsh-qemu-mcp"` |
+| Y se monta en | la lista `dsh.profile.bundles` del mismo fichero |
+| El paquete trae | `cordis.patch.yml`, que **no aporta código**: monta el cliente MCP de DSH con `serverName: qemu` |
+| El servidor es | `C:/Users/user/Documents/qemu_mcp/.venv/Scripts/mcp-qemu-vnc.exe`, por `stdio` |
+| Las herramientas salen como | `mcp__qemu__*` |
+
+Se lanza con el ejecutable del venv y **no con `uvx` ni `npx`**: en Windows `npx` es un `.cmd` y un
+`spawn` sin shell no lo resuelve; el venv deja un `.exe` real, que sí arranca sin shell. Es la misma
+trampa que con otras herramientas de este equipo.
+
+**La máquina virtual tiene que exponer QMP o VNC.** Una arrancada solo con `-display gtk` no tiene ni
+uno ni otro, y las herramientas no la alcanzan hasta reiniciarla con `-qmp`/`-vnc`. Los dos canales
+conviven con `-display gtk` sin problema.
+
 ### Cómo se conecta
 
 ```json
