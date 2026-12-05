@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ცარიელი ხაზი
 list-line-shortened = { $text }…
 
+words-show = სიტყვების ჩვენება
+words-hide = სიტყვების დამალვა
+words-count = { $count } სიტყვები
+words-line = { $text } ({ $start }–{ $end })
+words-announce = ხაზის სიტყვები { $number }: { $words }
+words-hidden = სიტყვები დამალულია
+words-none = ამ ხაზს სიტყვები არ აქვს.
+
 detail-selected-line = მონიშნული სტრიქონი
 detail-text-label = ტექსტი:
 detail-text-help = მონიშნული სტრიქონის სუბტიტრის ტექსტი

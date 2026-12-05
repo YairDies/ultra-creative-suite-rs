@@ -263,3 +263,41 @@ se fue al servicio central: un mínimo que falla siempre enseña a ignorar el gu
 virtual. Los pasos 7, 7b, 7c y 7d de
 [la prueba manual](prueba-manual-accesibilidad.md) cubren justo lo de esta fase, y están escritos
 para que lo que se oiga se pueda apuntar tal cual.
+
+## Fase 4B.1: la línea se despliega, y las palabras son de solo lectura
+
+Cada línea que trae palabras lleva un botón **«Mostrar palabras»**, y al pulsarlo las palabras
+aparecen dentro de la propia fila con sus tiempos: `En (0.0–0.3)`. El botón pasa a
+**«Ocultar palabras»**, y su nombre accesible lleva el recuento —«Mostrar palabras (8)»— porque
+es lo único que dice, antes de pulsarlo, que esa línea **tiene** palabras.
+
+Una línea sin palabras no lleva botón. No es una omisión: es el caso normal, porque el motor
+local devuelve un `.srt` y un `.srt` no tiene palabras. Un botón que no hace nada es peor que un
+botón que no está, y la interfaz sin palabras queda **exactamente** como estaba.
+
+**Lo que se anuncia.** Al desplegar, las palabras con sus tiempos de una vez —«Palabras de la
+línea 1: En (0.0–0.3), vivo (0.3–1.1)»—, no un «desplegado» a secas: lo que se acaba de pedir es
+oírlas, y obligar a navegar después para oír lo que cabía en un anuncio es un paso de más. Al
+plegar, «Palabras ocultas». Y una línea sin palabras, si llega la orden de todos modos, dice
+«Esta línea no tiene palabras» en vez de callarse.
+
+**El tiempo de una palabra va en segundos con una décima** —`0.3`, `12.5`— y no en el formato de
+la línea. Una palabra dura décimas de segundo, así que `HH:MM:SS` diría `00:00:00` para casi
+todas y no distinguiría una de otra; el formato de la línea está pensado para líneas.
+
+**Las palabras son de solo lectura, y la línea manda.** Editar el texto de una línea no toca sus
+palabras: se quedan como las dio la transcripción, y exportar usa **el texto de la línea**, que
+es lo que el usuario escribió. La alternativa —reescribir las palabras al editar la línea—
+obligaría a repartir a mano los tiempos de un texto que ya no corresponde, y eso es inventar
+datos. Si algún día la edición por palabra es el trabajo principal, la decisión se revisa y la
+opción A del principio del documento será la buena; hoy no lo es.
+
+**Las filas desplegadas se guardan por índice y se recolocan al borrar.** Sin eso, tras borrar
+una línea se desplegaría la de al lado sin que nadie la hubiera abierto, que es el tipo de fallo
+que nadie reporta porque parece cosa del lector.
+
+En **GTK** el despliegue es un `Button` dentro del `ListBoxRow` y las palabras son `Label`
+dentro de la misma fila, para que el lector las lea como parte de la línea que se abrió. En
+**WinUI** es un `Button` dentro del `StackPanel` del `ListBoxItem` y `TextBlock` para las
+palabras, por la misma razón. El botón se conecta con un `Rc<dyn Fn(usize)>`, que es lo que exige
+el cierre `'static` de `connect_clicked`.

@@ -57,6 +57,29 @@ pub struct Row {
     pub visible: String,
     /// Lo que el lector anuncia: posición, tiempo y texto entero.
     pub label: String,
+    /// Cuántas palabras trae la línea. Cero es lo normal: el motor local no las da.
+    ///
+    /// La interfaz solo enseña el botón de desplegar cuando esto es mayor que cero: un botón
+    /// que no hace nada es peor que un botón que no está.
+    pub words: usize,
+    /// Si la línea está desplegada.
+    pub expanded: bool,
+    /// Las palabras con sus tiempos, si está desplegada y las tiene.
+    ///
+    /// Vacío cuando está plegada: así la interfaz no puede enseñar por error las palabras de
+    /// una fila que el usuario no ha abierto.
+    pub word_lines: Vec<String>,
+}
+
+/// Formatea un instante como segundos con una décima: `0.3`, `12.5`.
+///
+/// Es la unidad de las palabras, y no la de las líneas. Una palabra dura décimas de segundo,
+/// así que el formato de la línea —`HH:MM:SS`— diría `00:00:00` para casi todas y no
+/// distinguiría una de otra. Con una décima se lee de un vistazo y sigue siendo corto.
+#[must_use]
+pub fn format_segundos(t: Duration) -> String {
+    let decimas = t.as_millis() / 100;
+    format!("{}.{}", decimas / 10, decimas % 10)
 }
 
 /// Recorta un texto a un número de caracteres, por límites de palabra.
@@ -133,6 +156,20 @@ pub struct Texts {
     pub format_label: String,
     /// Los nombres de los formatos, en el orden en que se ofrecen.
     pub formats: Vec<String>,
+    /// El botón de una fila que enseña sus palabras: «Mostrar palabras».
+    pub show_words: String,
+    /// El mismo botón cuando están a la vista: «Ocultar palabras».
+    ///
+    /// Es un texto distinto y no el mismo con otra palabra al lado: el botón dice lo que
+    /// hace al pulsarlo, y un botón que siempre dice «Mostrar palabras» cuando ya están
+    /// mostradas es una pregunta sin respuesta.
+    pub hide_words: String,
+    /// Cuántas palabras tiene una fila, para el nombre del botón: «Mostrar palabras (8)».
+    ///
+    /// Lleva el número porque el botón es lo único que dice, antes de pulsarlo, que esa línea
+    /// **tiene** palabras: una fila sin ellas no lleva botón y no hay forma de saberlo de otro
+    /// modo.
+    pub words_count: String,
     pub language: String,
     /// El idioma **actual**, escrito en su idioma: «Español», «Deutsch». Es lo que enseña
     /// el selector, y no el idioma al que cambiaría.
@@ -178,6 +215,13 @@ pub struct Document {
     translator: Translator,
     captions: Vec<CaptionEntry>,
     selected: Option<usize>,
+    /// Las líneas que enseñan sus palabras, por índice.
+    ///
+    /// Es un conjunto y no un «desplegado sí o no» por fila porque lo que el usuario abre lo
+    /// tiene que poder dejar abierto: al cambiar de línea, al escribir o al marcar un corte,
+    /// una fila desplegada sigue desplegada. Y se guarda por índice porque es lo que la lista
+    /// usa para hablar de sus filas; al borrar una línea se reajustan.
+    expanded: std::collections::BTreeSet<usize>,
     /// La política de anuncios: decide qué llega de verdad al lector.
     live: LiveRegion,
 }
@@ -189,6 +233,7 @@ impl Document {
             translator: Translator::new(language),
             captions: Vec::new(),
             selected: None,
+            expanded: std::collections::BTreeSet::new(),
             live: LiveRegion::new(),
         }
     }
@@ -224,9 +269,19 @@ impl Document {
         self.captions
             .iter()
             .enumerate()
-            .map(|(indice, caption)| Row {
-                visible: self.row_visible(caption),
-                label: self.row_label(indice, total, caption),
+            .map(|(indice, caption)| {
+                let expanded = self.expanded.contains(&indice) && caption.has_words();
+                Row {
+                    visible: self.row_visible(caption),
+                    label: self.row_label(indice, total, caption),
+                    words: caption.words.len(),
+                    expanded,
+                    word_lines: if expanded {
+                        self.word_lines(caption)
+                    } else {
+                        Vec::new()
+                    },
+                }
             })
             .collect()
     }
@@ -260,6 +315,28 @@ impl Document {
                 ("text", Arg::Text(&texto)),
             ],
         )
+    }
+
+    /// Las palabras de una línea, una por elemento, con su intervalo.
+    ///
+    /// Se componen aquí y no en cada interfaz para que las dos digan lo mismo: dos formas de
+    /// escribir «En (0.0–0.3)» se separan a la primera corrección, y este texto es el que
+    /// oye quien usa un lector.
+    fn word_lines(&self, caption: &CaptionEntry) -> Vec<String> {
+        caption
+            .words
+            .iter()
+            .map(|palabra| {
+                self.translator.format(
+                    "words-line",
+                    &[
+                        ("text", Arg::Text(&palabra.text)),
+                        ("start", Arg::Text(&format_segundos(palabra.start))),
+                        ("end", Arg::Text(&format_segundos(palabra.end))),
+                    ],
+                )
+            })
+            .collect()
     }
 
     /// El nombre accesible de una fila: posición, tiempo y texto.
@@ -442,6 +519,71 @@ impl Document {
         }
     }
 
+    /// Despliega o pliega las palabras de una línea, y lo anuncia.
+    ///
+    /// Al desplegar se anuncian **las palabras con sus tiempos**, no un «desplegado» a secas:
+    /// lo que el usuario acaba de pedir es oírlas, y hacerle navegar después para oír lo que
+    /// ya cabía en un anuncio es un paso de más.
+    ///
+    /// Una línea sin palabras no se despliega y lo dice: el botón no debería existir, pero si
+    /// llega la orden de todos modos, decir «no tiene palabras» es mejor que no hacer nada.
+    pub fn toggle_words(&mut self, indice: usize) {
+        let Some(caption) = self.captions.get(indice) else {
+            return;
+        };
+
+        if !caption.has_words() {
+            let aviso = self.text("words-none");
+            self.live.publish(aviso, Priority::Polite);
+            return;
+        }
+
+        if self.expanded.remove(&indice) {
+            let ocultas = self.text("words-hidden");
+            self.live.publish(ocultas, Priority::Polite);
+            return;
+        }
+
+        // Se compone el anuncio ANTES de tocar el estado: las palabras ya estan en la linea,
+        // y pedirlas despues obligaria a prestar self dos veces.
+        let palabras = self.word_lines(caption).join(", ");
+        let numero = i64::try_from(indice + 1).unwrap_or(i64::MAX);
+        let mensaje = self.translator.format(
+            "words-announce",
+            &[
+                ("number", Arg::Number(numero)),
+                ("words", Arg::Text(&palabras)),
+            ],
+        );
+        self.expanded.insert(indice);
+        self.live.publish(mensaje, Priority::Polite);
+    }
+
+    /// Si una línea está desplegada.
+    pub fn is_expanded(&self, indice: usize) -> bool {
+        self.expanded.contains(&indice)
+    }
+
+    /// Recoloca las filas desplegadas después de borrar la que estaba en `borrada`.
+    ///
+    /// La borrada desaparece, y las que estaban por detrás bajan un puesto. Se hace sobre el
+    /// conjunto entero y no sobre la que se borra, porque lo que importa no es ella: es que
+    /// las demás sigan siendo las mismas líneas.
+    fn recolocar_desplegadas_tras_borrar(&mut self, borrada: usize) {
+        self.expanded = self
+            .expanded
+            .iter()
+            .filter(|indice| **indice != borrada)
+            .map(|indice| {
+                if *indice > borrada {
+                    indice - 1
+                } else {
+                    *indice
+                }
+            })
+            .collect();
+    }
+
     /// Añade una línea vacía en la posición indicada y la elige.
     pub fn add_line(&mut self, at: Duration) {
         self.captions.push(CaptionEntry::new(at, at, String::new()));
@@ -463,6 +605,11 @@ impl Document {
         } else {
             Some(index.min(self.captions.len() - 1))
         };
+
+        // Las filas desplegadas se recolocan: la que era 5 ahora es 4, y la que se ha
+        // borrado se olvida. Sin esto, tras borrar una línea se desplegaría la de al lado
+        // sin que nadie la haya abierto.
+        self.recolocar_desplegadas_tras_borrar(index);
 
         let count = self.captions.len();
         let message = self.translator.plural("status-line-count", count, &[]);
@@ -629,6 +776,9 @@ impl Document {
                 &[("format", Arg::Text(Formato::por_defecto().nombre()))],
             ),
             format_label: self.text("dialog-format"),
+            show_words: self.text("words-show"),
+            hide_words: self.text("words-hide"),
+            words_count: self.text("words-count"),
             // El nombre del formato es su nombre propio —«SRT», «VTT», «ASS»— y no se
             // traduce: es lo que pone en la web del formato y lo que el usuario busca.
             formats: Formato::TODOS

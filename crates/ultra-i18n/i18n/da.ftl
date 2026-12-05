@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Tom linje
 list-line-shortened = { $text }…
 
+words-show = Vis ord
+words-hide = Skjul ord
+words-count = { $count } ord
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Ord af linje { $number }: { $words }
+words-hidden = Ord skjult
+words-none = Denne linje har ingen ord.
+
 detail-selected-line = Valgt linje
 detail-text-label = Tekst:
 detail-text-help = Underteksttekst for den valgte linje

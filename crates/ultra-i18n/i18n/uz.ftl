@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Bo'sh qator
 list-line-shortened = { $text }…
 
+words-show = So'zlarni ko'rsatish
+words-hide = So'zlarni yashirish
+words-count = { $count } so'zlar
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } qator so'zlari: { $words }
+words-hidden = Yashirin so'zlar
+words-none = Bu qatorda so'zlar yo'q.
+
 detail-selected-line = Tanlangan qator
 detail-text-label = Matn:
 detail-text-help = Tanlangan qatorning subtitr matni

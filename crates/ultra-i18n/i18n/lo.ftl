@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ເສັ້ນເປົ່າ
 list-line-shortened = { $text }…
 
+words-show = ສະແດງຄຳສັບ
+words-hide = ເຊື່ອງຄຳສັບ
+words-count = { $count } ຄໍາ
+words-line = { $text } ({ $start }–{ $end })
+words-announce = ຄໍາສັບຂອງເສັ້ນ { $number }: { $words }
+words-hidden = ຄຳສັບທີ່ເຊື່ອງໄວ້
+words-none = ເສັ້ນນີ້ບໍ່ມີຄໍາສັບ.
+
 detail-selected-line = ແຖວທີ່ເລືອກ
 detail-text-label = ຂໍ້ຄວາມ:
 detail-text-help = ຂໍ້ຄວາມຄໍາບັນຍາຍຂອງແຖວທີ່ເລືອກ

@@ -64,6 +64,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Prázdny riadok
 list-line-shortened = { $text }…
 
+words-show = Ukáž slová
+words-hide = Skryť slová
+words-count = { $count } slová
+words-line = { $text } ({ $start } – { $end })
+words-announce = Slová riadku { $number }: { $words }
+words-hidden = Slová skryté
+words-none = Tento riadok nemá slová.
+
 detail-selected-line = Vybraný riadok
 detail-text-label = Text:
 detail-text-help = Text titulkov vybraného riadku

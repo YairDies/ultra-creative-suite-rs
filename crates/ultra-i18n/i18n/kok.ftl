@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = रिती ओळ
 list-line-shortened = { $text }…
 
+words-show = शब्द दाखोवचें
+words-hide = उतरां लिपोवप
+words-count = { $count } शब्द
+words-line = { $text } ({ $start }–{ $end })
+words-announce = ओळीचे शब्द { $number }: { $words }
+words-hidden = शब्द लिपलेले
+words-none = हे ओळींत उतरां नात.
+
 detail-selected-line = निवडलली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलले ओळीचो उपशीर्षक मजकूर

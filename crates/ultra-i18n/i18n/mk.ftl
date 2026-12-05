@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Празна линија
 list-line-shortened = { $text }…
 
+words-show = Покажете зборови
+words-hide = Скриј зборови
+words-count = { $count } зборови
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Зборови од редот { $number }: { $words }
+words-hidden = Скриени зборови
+words-none = Оваа линија нема зборови.
+
 detail-selected-line = Избран ред
 detail-text-label = Текст:
 detail-text-help = Текст на титловите од избраниот ред

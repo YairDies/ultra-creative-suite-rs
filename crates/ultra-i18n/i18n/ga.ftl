@@ -72,6 +72,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Líne folamh
 list-line-shortened = { $text }…
 
+words-show = Taispeáin focail
+words-hide = Folaigh focail
+words-count = focail { $count }
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Focail na líne { $number }: { $words }
+words-hidden = Focail i bhfolach
+words-none = Níl focail ar bith ag an líne seo.
+
 detail-selected-line = Líne roghnaithe
 detail-text-label = Téacs:
 detail-text-help = Téacs fotheideal na líne roghnaithe

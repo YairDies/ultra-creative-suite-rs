@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Бос жол
 list-line-shortened = { $text }…
 
+words-show = Сөздерді көрсету
+words-hide = Сөздерді жасыру
+words-count = { $count } сөздер
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } жолының сөздері: { $words }
+words-hidden = Сөздер жасырылды
+words-none = Бұл жолда сөз жоқ.
+
 detail-selected-line = Таңдалған жол
 detail-text-label = Мәтін:
 detail-text-help = Таңдалған жолдың субтитр мәтіні

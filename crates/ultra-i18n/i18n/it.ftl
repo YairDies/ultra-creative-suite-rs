@@ -61,6 +61,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Riga vuota
 list-line-shortened = { $text }…
 
+words-show = Mostra parole
+words-hide = Nascondi le parole
+words-count = { $count } parole
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Parole della riga { $number }: { $words }
+words-hidden = Parole nascoste
+words-none = Questa riga non ha parole.
+
 detail-selected-line = Riga selezionata
 detail-text-label = Testo:
 detail-text-help = Testo dei sottotitoli della riga selezionata

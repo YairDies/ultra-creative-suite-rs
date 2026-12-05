@@ -76,6 +76,8 @@ enum Message {
     ///
     /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
     LanguageChanged(Option<usize>),
+    /// Desplegar o plegar las palabras de una línea.
+    ToggleWords(usize),
     /// Se ha elegido otro formato en el diálogo.
     FormatChanged(Option<usize>),
     /// Se ha cerrado el diálogo de formato, y con qué resultado.
@@ -416,6 +418,11 @@ impl Component for CaptionsWindow {
                 self.sync_status();
             }
 
+            Message::ToggleWords(indice) => {
+                self.document.toggle_words(indice);
+                self.sync_status();
+            }
+
             Message::OpenAbout => self.about_open = true,
             Message::AboutClosed(result) => {
                 self.about_open = false;
@@ -501,11 +508,41 @@ impl Component for CaptionsWindow {
             .into_iter()
             .enumerate()
             .map(|(index, row)| {
+                let mut piezas: Vec<View> = vec![TextBlock::new().text(row.visible).into()];
+
+                // El botón de desplegar solo existe si la línea tiene palabras: el motor
+                // local no las da nunca, y un botón que no hace nada es peor que no tenerlo.
+                if row.words > 0 {
+                    let texto = if row.expanded {
+                        &texts.hide_words
+                    } else {
+                        &texts.show_words
+                    };
+                    piezas.push(
+                        Button::new()
+                            .automation_name(format!(
+                                "{texto} ({})",
+                                texts
+                                    .words_count
+                                    .replace("{ $count }", &row.words.to_string())
+                            ))
+                            .on_click(context.message(Message::ToggleWords(index)))
+                            .content(texto.clone())
+                            .into(),
+                    );
+                }
+
+                // Y las palabras, si está desplegada, dentro de la misma fila: así el lector
+                // las lee como parte de la línea que se abrió.
+                for palabra in &row.word_lines {
+                    piezas.push(TextBlock::new().text(palabra.clone()).into());
+                }
+
                 ListBoxItem::new()
                     .automation_name(row.label)
                     .tag(index.to_string())
                     .is_selected(elegida == Some(index))
-                    .content(TextBlock::new().text(row.visible))
+                    .content(StackPanel::new().spacing(2.0).children(piezas))
                     .into()
             })
             .collect();

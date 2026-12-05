@@ -65,6 +65,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Linie goală
 list-line-shortened = { $text }…
 
+words-show = Arată cuvinte
+words-hide = Ascunde cuvintele
+words-count = { $count } cuvinte
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Cuvinte de rând { $number }: { $words }
+words-hidden = Cuvinte ascunse
+words-none = Această linie nu are cuvinte.
+
 detail-selected-line = Rândul selectat
 detail-text-label = Text:
 detail-text-help = Textul subtitrării rândului selectat

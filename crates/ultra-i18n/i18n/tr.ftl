@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Boş satır
 list-line-shortened = { $text }…
 
+words-show = Kelimeleri göster
+words-hide = Kelimeleri gizle
+words-count = { $count } kelimeler
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Satır kelimeleri { $number }: { $words }
+words-hidden = Gizli kelimeler
+words-none = Bu satırın hiçbir kelimesi yok.
+
 detail-selected-line = Seçili satır
 detail-text-label = Metin:
 detail-text-help = Seçili satırın altyazı metni

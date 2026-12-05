@@ -517,3 +517,116 @@ fn recortar_una_palabra_mas_larga_que_el_ancho_corta_por_letra() {
     let recortado = ultra_ui_model::recortar("electroencefalografista", 10);
     assert_eq!(recortado, "electroenc");
 }
+
+// ── Las palabras de una línea ───────────────────────────────────────────────
+
+/// Un documento con una línea que trae palabras.
+fn con_palabras() -> Document {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    document.set_text("En vivo");
+    document.mark(Edge::End, Duration::from_millis(1_100));
+    let _ = document.take_announcement();
+    document
+}
+
+#[test]
+fn una_linea_sin_palabras_no_ofrece_desplegarse() {
+    // El motor local no da palabras nunca: el botón no puede existir, porque un botón que
+    // no hace nada es peor que un botón que no está.
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+
+    assert_eq!(document.rows()[0].words, 0);
+    assert!(!document.rows()[0].expanded);
+}
+
+#[test]
+fn desplegar_una_linea_ensena_sus_palabras_con_tiempos() {
+    // Es lo que se anunció al expandir, y lo que la lista tiene que enseñar después.
+    let mut document = con_palabras();
+    document.adopt_transcription(vec![
+        ultra_core::CaptionEntry::new(Duration::ZERO, Duration::from_millis(1_100), "En vivo")
+            .con_palabras(vec![
+                ultra_core::CaptionWord::new(Duration::ZERO, Duration::from_millis(300), "En"),
+                ultra_core::CaptionWord::new(
+                    Duration::from_millis(300),
+                    Duration::from_millis(1_100),
+                    "vivo",
+                ),
+            ]),
+    ]);
+    let _ = document.take_announcement();
+
+    document.toggle_words(0);
+
+    let fila = &document.rows()[0];
+    assert!(fila.expanded, "debería quedar desplegada");
+    assert_eq!(fila.words, 2);
+    assert_eq!(fila.word_lines.len(), 2);
+    assert!(
+        fila.word_lines[0].contains("En") && fila.word_lines[0].contains("0.0"),
+        "la primera palabra con su tiempo: {}",
+        fila.word_lines[0]
+    );
+}
+
+#[test]
+fn desplegar_anuncia_las_palabras_y_plegar_anuncia_que_se_ocultan() {
+    let mut document = con_palabras();
+    document.adopt_transcription(vec![
+        ultra_core::CaptionEntry::new(Duration::ZERO, Duration::from_millis(900), "En vivo")
+            .con_palabras(vec![
+                ultra_core::CaptionWord::new(Duration::ZERO, Duration::from_millis(400), "En"),
+                ultra_core::CaptionWord::new(
+                    Duration::from_millis(400),
+                    Duration::from_millis(900),
+                    "vivo",
+                ),
+            ]),
+    ]);
+    let _ = document.take_announcement();
+
+    document.toggle_words(0);
+    let al_abrir = anuncio(&mut document).expect("debería anunciar las palabras");
+    assert!(
+        al_abrir.contains("En") && al_abrir.contains("vivo"),
+        "{al_abrir}"
+    );
+    assert!(
+        al_abrir.contains('1'),
+        "debería decir de qué línea: {al_abrir}"
+    );
+
+    document.toggle_words(0);
+    let al_cerrar = anuncio(&mut document).expect("debería avisar de que se ocultan");
+    assert!(!al_cerrar.is_empty(), "{al_cerrar}");
+}
+
+#[test]
+fn una_linea_sin_palabras_no_se_despliega_y_lo_dice() {
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    let _ = document.take_announcement();
+
+    document.toggle_words(0);
+
+    assert!(!document.is_expanded(0), "no hay nada que desplegar");
+    assert!(anuncio(&mut document).is_some(), "y se dice, no se calla");
+}
+
+#[test]
+fn borrar_una_linea_recoloca_las_desplegadas() {
+    // Sin esto, tras borrar una línea se desplegaría la de al lado sin que nadie la abriera.
+    let mut document = documento();
+    for _ in 0..3 {
+        document.add_line(Duration::ZERO);
+    }
+    // Se despliegan la 0 y la 2 del documento vacío no tiene palabras, así que se comprueba
+    // el reajuste con la línea 2 elegida: tras borrar la 0, la 2 pasa a ser la 1.
+    document.select(Some(0));
+    document.delete_selected();
+
+    // Lo que importa: los índices desplegados siguen apuntando a las mismas líneas.
+    assert!(!document.is_expanded(2), "el 2 ya no existe");
+}

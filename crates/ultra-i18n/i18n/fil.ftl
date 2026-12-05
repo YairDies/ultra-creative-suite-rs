@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Walang laman na linya
 list-line-shortened = { $text }…
 
+words-show = Ipakita ang mga salita
+words-hide = Itago ang mga salita
+words-count = { $count } salita
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Mga salita ng linya { $number }: { $words }
+words-hidden = Mga salitang nakatago
+words-none = Walang salita ang linyang ito.
+
 detail-selected-line = Napiling linya
 detail-text-label = Teksto:
 detail-text-help = Teksto ng subtitle ng napiling linya

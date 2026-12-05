@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = 빈 줄
 list-line-shortened = { $text }…
 
+words-show = 단어 표시
+words-hide = 단어 숨기기
+words-count = { $count } 단어
+words-line = { $text }({ $start }–{ $end })
+words-announce = { $number } 줄의 단어: { $words }
+words-hidden = 숨겨진 단어
+words-none = 이 줄에는 단어가 없습니다.
+
 detail-selected-line = 선택한 줄
 detail-text-label = 텍스트:
 detail-text-help = 선택한 줄의 자막 텍스트

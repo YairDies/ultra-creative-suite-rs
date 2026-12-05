@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ባዶ መስመር
 list-line-shortened = { $text }…
 
+words-show = ቃላትን አሳይ
+words-hide = ቃላትን ደብቅ
+words-count = { $count } ቃላት
+words-line = { $text } ({ $start }–{ $end })
+words-announce = የመስመር { $number } ቃላት: { $words }
+words-hidden = የተደበቁ ቃላት
+words-none = ይህ መስመር ምንም ቃላት የለውም.
+
 detail-selected-line = የተመረጠው መስመር
 detail-text-label = ጽሑፍ:
 detail-text-help = የተመረጠው መስመር የንዑስ ጽሑፍ ጽሑፍ

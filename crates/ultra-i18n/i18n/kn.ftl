@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ಖಾಲಿ ಸಾಲು
 list-line-shortened = { $text }…
 
+words-show = ಪದಗಳನ್ನು ತೋರಿಸಿ
+words-hide = ಪದಗಳನ್ನು ಮರೆಮಾಡಿ
+words-count = { $count } ಪದಗಳು
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } ಸಾಲಿನ ಪದಗಳು: { $words }
+words-hidden = ಪದಗಳನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ
+words-none = ಈ ಸಾಲಿನಲ್ಲಿ ಪದಗಳಿಲ್ಲ.
+
 detail-selected-line = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲು
 detail-text-label = ಪಠ್ಯ:
 detail-text-help = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲಿನ ಉಪಶೀರ್ಷಿಕೆ ಪಠ್ಯ

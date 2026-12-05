@@ -68,6 +68,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Empty line
 list-line-shortened = { $text }…
 
+words-show = Show words
+words-hide = Hide words
+words-count = { $count } words
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Words of line { $number }: { $words }
+words-hidden = Words hidden
+words-none = This line has no words.
+
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Selected line
 detail-text-label = Text:

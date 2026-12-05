@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Lerro hutsa
 list-line-shortened = { $text }…
 
+words-show = Erakutsi hitzak
+words-hide = Ezkutatu hitzak
+words-count = { $count } hitzak
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } lerroko hitzak: { $words }
+words-hidden = Hitzak ezkutuan
+words-none = Lerro honek ez du hitzik.
+
 detail-selected-line = Hautatutako lerroa
 detail-text-label = Testua:
 detail-text-help = Hautatutako lerroaren azpititulu-testua

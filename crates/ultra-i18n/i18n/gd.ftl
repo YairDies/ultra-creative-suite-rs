@@ -70,6 +70,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Loidhne falamh
 list-line-shortened = { $text }…
 
+words-show = Seall faclan
+words-hide = Falaich faclan
+words-count = { $count } faclan
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Faclan na loidhne { $number }: { $words }
+words-hidden = Faclan falaichte
+words-none = Chan eil faclan aig an loidhne seo.
+
 detail-selected-line = An loidhne a thagh thu
 detail-text-label = Teacsa:
 detail-text-help = Teacsa fo-thiotal na loidhne a thagh thu

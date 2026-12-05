@@ -70,6 +70,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Linja vojta
 list-line-shortened = { $text }…
 
+words-show = Uri kliem
+words-hide = Aħbi l-kliem
+words-count = { $count } kliem
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Kliem tal-linja { $number }: { $words }
+words-hidden = Kliem moħbi
+words-none = Din il-linja m'għandhiex kliem.
+
 detail-selected-line = Il-linja magħżula
 detail-text-label = Test:
 detail-text-help = Test tas-sottotitlu tal-linja magħżula

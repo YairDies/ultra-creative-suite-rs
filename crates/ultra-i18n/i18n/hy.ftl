@@ -61,6 +61,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Դատարկ գիծ
 list-line-shortened = { $text }…
 
+words-show = Ցույց տալ բառերը
+words-hide = Թաքցնել բառերը
+words-count = { $count } բառեր
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Տողային բառեր { $number }՝ { $words }
+words-hidden = Բառեր թաքնված
+words-none = Այս տողը բառեր չունի։
+
 detail-selected-line = Ընտրված տող
 detail-text-label = Տեքստ՝
 detail-text-help = Ընտրված տողի ենթագրի տեքստը

@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = เส้นเปล่า
 list-line-shortened = { $text }…
 
+words-show = แสดงคำ
+words-hide = ซ่อนคำ
+words-count = { $count } คำ
+words-line = { $text } ({ $start }–{ $end })
+words-announce = คำในบรรทัด { $number }: { $words }
+words-hidden = คำที่ซ่อนอยู่
+words-none = บรรทัดนี้ไม่มีคำพูด
+
 detail-selected-line = บรรทัดที่เลือก
 detail-text-label = ข้อความ:
 detail-text-help = ข้อความคำบรรยายของบรรทัดที่เลือก

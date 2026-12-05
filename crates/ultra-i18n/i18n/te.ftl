@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ఖాళీ లైన్
 list-line-shortened = { $text }…
 
+words-show = పదాలు చూపించు
+words-hide = పదాలను దాచండి
+words-count = { $count } పదాలు
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } లైన్ పదాలు: { $words }
+words-hidden = పదాలు దాచబడ్డాయి
+words-none = ఈ లైన్‌లో పదాలు లేవు.
+
 detail-selected-line = ఎంచుకున్న పంక్తి
 detail-text-label = వచనం:
 detail-text-help = ఎంచుకున్న పంక్తి యొక్క సబ్‌టైటిల్ వచనం

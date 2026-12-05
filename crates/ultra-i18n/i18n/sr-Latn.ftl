@@ -68,6 +68,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Prazna linija
 list-line-shortened = { $text }…
 
+words-show = Prikaži reči
+words-hide = Sakrij reči
+words-count = { $count } reči
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Reči linije { $number }: { $words }
+words-hidden = Reči skrivene
+words-none = Ova linija nema reči.
+
 # ── Panel sa detaljima ───────────────────────────────────────────────────────
 detail-selected-line = Izabrani red
 detail-text-label = Tekst:

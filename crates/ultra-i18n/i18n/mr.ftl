@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = रिकामी ओळ
 list-line-shortened = { $text }…
 
+words-show = शब्द दाखवा
+words-hide = शब्द लपवा
+words-count = { $count } शब्द
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } ओळीचे शब्द: { $words }
+words-hidden = शब्द लपलेले
+words-none = या ओळीत शब्द नाहीत.
+
 detail-selected-line = निवडलेली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलेल्या ओळीचा उपशीर्षक मजकूर

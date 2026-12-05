@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Κενή γραμμή
 list-line-shortened = { $text }…
 
+words-show = Δείξτε λέξεις
+words-hide = Απόκρυψη λέξεων
+words-count = { $count } λέξεις
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Λέξεις της γραμμής { $number }: { $words }
+words-hidden = Λέξεις κρυμμένες
+words-none = Αυτή η γραμμή δεν έχει λόγια.
+
 detail-selected-line = Επιλεγμένη γραμμή
 detail-text-label = Κείμενο:
 detail-text-help = Κείμενο υποτίτλων της επιλεγμένης γραμμής

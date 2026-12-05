@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Garis kosong
 list-line-shortened = { $text }…
 
+words-show = Tunjukkan kata-kata
+words-hide = Sembunyikan kata-kata
+words-count = kata-kata { $count }
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Kata-kata baris { $number }: { $words }
+words-hidden = Kata-kata disembunyikan
+words-none = Baris ini tidak memiliki kata-kata.
+
 detail-selected-line = Baris terpilih
 detail-text-label = Teks:
 detail-text-help = Teks subtitle untuk baris terpilih

@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Lege regel
 list-line-shortened = { $text }…
 
+words-show = Laat woorden zien
+words-hide = Woorden verbergen
+words-count = { $count }-woorden
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Woorden uit de regel { $number }: { $words }
+words-hidden = Woorden verborgen
+words-none = Deze regel heeft geen woorden.
+
 detail-selected-line = Geselecteerde regel
 detail-text-label = Tekst:
 detail-text-help = Ondertiteltekst van de geselecteerde regel

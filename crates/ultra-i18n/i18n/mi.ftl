@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Raina kau
 list-line-shortened = { $text }…
 
+words-show = Whakaatu kupu
+words-hide = Huna kupu
+words-count = { $count } kupu
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Nga kupu raina { $number }: { $words }
+words-hidden = Nga kupu huna
+words-none = Karekau he kupu o tenei rarangi.
+
 detail-selected-line = Rārangi kua tīpakohia
 detail-text-label = Kuputuhi:
 detail-text-help = Kuputuhi hauraro o te rārangi kua tīpakohia

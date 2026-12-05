@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ખાલી લાઇન
 list-line-shortened = { $text }…
 
+words-show = શબ્દો બતાવો
+words-hide = શબ્દો છુપાવો
+words-count = { $count } શબ્દો
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } રેખાના શબ્દો: { $words }
+words-hidden = શબ્દો છુપાયેલા
+words-none = આ પંક્તિમાં કોઈ શબ્દો નથી.
+
 detail-selected-line = પસંદ કરેલી લીટી
 detail-text-label = ટેક્સ્ટ:
 detail-text-help = પસંદ કરેલી લીટીનો સબટાઇટલ ટેક્સ્ટ

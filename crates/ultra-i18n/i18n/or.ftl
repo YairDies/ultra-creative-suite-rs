@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ଖାଲି ରେଖା |
 list-line-shortened = { $text }…
 
+words-show = ଶବ୍ଦ ଦେଖାନ୍ତୁ |
+words-hide = ଶବ୍ଦ ଲୁଚାନ୍ତୁ |
+words-count = { $count } ଶବ୍ଦ |
+words-line = { $text } ({ $start } - { $end })
+words-announce = ଧାଡିର ଶବ୍ଦ { $number }: { $words } |
+words-hidden = ଶବ୍ଦ ଲୁକ୍କାୟିତ |
+words-none = ଏହି ଧାଡିରେ କ words ଣସି ଶବ୍ଦ ନାହିଁ |
+
 detail-selected-line = ଚୟନିତ ଧାଡ଼ି
 detail-text-label = ପାଠ:
 detail-text-help = ଚୟନିତ ଧାଡ଼ିର ସବଟାଇଟଲ ପାଠ

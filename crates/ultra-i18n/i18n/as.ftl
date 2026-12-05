@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = খালী লাইন
 list-line-shortened = { $text }…
 
+words-show = শব্দ দেখুৱাওক
+words-hide = শব্দ লুকুৱাই ৰাখক
+words-count = { $count } শব্দ
+words-line = { $text } ({ $start }–{ $end })
+words-announce = শাৰীৰ শব্দ { $number }: { $words }
+words-hidden = লুকাই থকা শব্দ
+words-none = এই শাৰীটোৰ কোনো শব্দ নাই।
+
 detail-selected-line = বাছনি কৰা শাৰী
 detail-text-label = পাঠ্য:
 detail-text-help = বাছনি কৰা শাৰীৰ উপশিৰোনাম পাঠ্য

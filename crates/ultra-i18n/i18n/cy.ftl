@@ -78,6 +78,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Llinell wag
 list-line-shortened = { $text }…
 
+words-show = Dangos geiriau
+words-hide = Cuddio geiriau
+words-count = { $count } geiriau
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Geiriau llinell { $number }: { $words }
+words-hidden = Geiriau cudd
+words-none = Nid oes gan y llinell hon eiriau.
+
 detail-selected-line = Y llinell a ddewiswyd
 detail-text-label = Testun:
 detail-text-help = Testun is-deitl y llinell a ddewiswyd

@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = खाली लाइन
 list-line-shortened = { $text }…
 
+words-show = शब्दहरू देखाउनुहोस्
+words-hide = शब्दहरू लुकाउनुहोस्
+words-count = { $count } शब्दहरू
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } लाइनका शब्दहरू: { $words }
+words-hidden = शब्दहरू लुकेका छन्
+words-none = यो लाइनमा कुनै शब्द छैन।
+
 detail-selected-line = चयन गरिएको लाइन
 detail-text-label = पाठ:
 detail-text-help = चयन गरिएको लाइनको उपशीर्षक पाठ

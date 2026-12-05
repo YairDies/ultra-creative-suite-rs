@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Празен ред
 list-line-shortened = { $text }…
 
+words-show = Покажете думи
+words-hide = Скриване на думи
+words-count = { $count } думи
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Думи от реда { $number }: { $words }
+words-hidden = Скрити думи
+words-none = Този ред няма думи.
+
 detail-selected-line = Избран ред
 detail-text-label = Текст:
 detail-text-help = Текст на субтитрите от избрания ред

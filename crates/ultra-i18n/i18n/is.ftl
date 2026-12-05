@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Tóm lína
 list-line-shortened = { $text }…
 
+words-show = Sýndu orð
+words-hide = Fela orð
+words-count = { $count } orð
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Línuorð { $number }: { $words }
+words-hidden = Orð falin
+words-none = Þessi lína á ekki orð.
+
 detail-selected-line = Valin lína
 detail-text-label = Texti:
 detail-text-help = Skjátexti valinnar línu

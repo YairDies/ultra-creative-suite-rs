@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = បន្ទាត់ទទេ
 list-line-shortened = { $text }…
 
+words-show = បង្ហាញពាក្យ
+words-hide = លាក់ពាក្យ
+words-count = ពាក្យ { $count }
+words-line = { $text } ({ $start }–{ $end })
+words-announce = ពាក្យនៃបន្ទាត់ { $number }: { $words }
+words-hidden = ពាក្យលាក់
+words-none = បន្ទាត់នេះមិនមានពាក្យទេ។
+
 detail-selected-line = បន្ទាត់ដែលបានជ្រើស
 detail-text-label = អត្ថបទ:
 detail-text-help = អត្ថបទចំណងជើងរងរបស់បន្ទាត់ដែលបានជ្រើស

@@ -65,6 +65,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Tukša rinda
 list-line-shortened = { $text }…
 
+words-show = Parādiet vārdus
+words-hide = Slēpt vārdus
+words-count = { $count } vārdi
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } rindas vārdi: { $words }
+words-hidden = Vārdi paslēpti
+words-none = Šajā rindā nav vārdu.
+
 detail-selected-line = Atlasītā rinda
 detail-text-label = Teksts:
 detail-text-help = Atlasītās rindas subtitru teksts

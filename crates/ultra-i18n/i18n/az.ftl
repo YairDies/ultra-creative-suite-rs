@@ -61,6 +61,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Boş xətt
 list-line-shortened = { $text }…
 
+words-show = Sözləri göstərin
+words-hide = Sözləri gizlət
+words-count = { $count } sözləri
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } sətir sözləri: { $words }
+words-hidden = Sözlər gizlədilib
+words-none = Bu sətirdə söz yoxdur.
+
 detail-selected-line = Seçilmiş sətir
 detail-text-label = Mətn:
 detail-text-help = Seçilmiş sətrin altyazı mətni

@@ -69,6 +69,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Prazna vrstica
 list-line-shortened = { $text }…
 
+words-show = Pokaži besede
+words-hide = Skrij besede
+words-count = { $count } besede
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Besede vrstice { $number }: { $words }
+words-hidden = Besede skrite
+words-none = Ta vrstica nima besed.
+
 detail-selected-line = Izbrana vrstica
 detail-text-label = Besedilo:
 detail-text-help = Besedilo podnapisov izbrane vrstice

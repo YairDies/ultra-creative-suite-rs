@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Leer Zeil
 list-line-shortened = { $text }…
 
+words-show = Wierder weisen
+words-hide = Wierder verstoppen
+words-count = { $count } Wierder
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Wierder vun Linn { $number }: { $words }
+words-hidden = Wierder verstoppt
+words-none = Dës Linn huet keng Wierder.
+
 detail-selected-line = Ausgewielt Zeil
 detail-text-label = Text:
 detail-text-help = Ënnertiteltext vun der ausgewielter Zeil

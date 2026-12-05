@@ -1215,7 +1215,7 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
     // Todo se lee en un préstamo que se cierra enseguida, y los controles se tocan
     // después: tocar un control puede disparar su manejador, y ese manejador vuelve
     // a pedir el estado.
-    let (rows, selected, position, line_text) = {
+    let (rows, selected, position, line_text, texts) = {
         let ui = ui.borrow();
         let duration = ui
             .playback
@@ -1227,10 +1227,21 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
             ui.document.selected(),
             ui.document.position_text(ui.playback.position, duration),
             ui.document.text_of_selected(),
+            ui.document.texts(),
         )
     };
 
-    set_rows(&rows, selected, &widgets.list);
+    // El despliegue cambia el estado y vuelve a pintar: el manejador vive aquí y no dentro de
+    // `set_rows` para que esa función siga sin tocar el documento.
+    {
+        let ui_cierre = Rc::clone(ui);
+        let widgets_cierre = widgets.clone();
+        let al_desplegar: Rc<dyn Fn(usize)> = Rc::new(move |indice: usize| {
+            ui_cierre.borrow_mut().document.toggle_words(indice);
+            after_change(&ui_cierre, &widgets_cierre);
+        });
+        set_rows(&rows, selected, &texts, &al_desplegar, &widgets.list);
+    }
     widgets.position.set_text(&position);
 
     // Solo se escribe si cambia: poner el mismo texto dispararía el manejador de
@@ -1354,12 +1365,18 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
 /// La selección se aplica con el préstamo del estado ya cerrado: seleccionar una
 /// fila dispara el manejador de selección, que vuelve a pedir el estado, y tenerlo
 /// prestado en ese momento sería un bloqueo en tiempo de ejecución.
-fn set_rows(rows: &[Row], selected: Option<usize>, list: &ListBox) {
+fn set_rows(
+    rows: &[Row],
+    selected: Option<usize>,
+    texts: &Texts,
+    al_desplegar: &Rc<dyn Fn(usize)>,
+    list: &ListBox,
+) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
     }
 
-    for row in rows {
+    for (indice, row) in rows.iter().enumerate() {
         let etiqueta = Label::new(Some(&row.visible));
         etiqueta.set_halign(gtk::Align::Start);
 
@@ -1371,8 +1388,50 @@ fn set_rows(rows: &[Row], selected: Option<usize>, list: &ListBox) {
         // Y el nombre es `row.label`, no `row.visible`: lo que se ve va recortado para que
         // quepa, y lo que se oye no se recorta. Con el visible puesto, una línea larga se
         // anunciaba a medias y el lector no llegaba nunca al final del texto.
+        let contenido = gtk::Box::new(Orientation::Vertical, 2);
+        contenido.append(&etiqueta);
+
+        // El botón de desplegar solo existe si la línea **tiene** palabras: un botón que no
+        // hace nada es peor que un botón que no está, y el motor local no las da nunca.
+        if row.words > 0 {
+            let alternar = Button::with_label(if row.expanded {
+                &texts.hide_words
+            } else {
+                &texts.show_words
+            });
+            alternar.set_halign(gtk::Align::Start);
+            alternar.add_css_class("flat");
+            // El nombre accesible lleva cuántas palabras, que es lo único que dice, antes
+            // de pulsarlo, que esa línea **tiene** palabras.
+            alternar.update_property(&[accessible::Property::Label(&format!(
+                "{} ({})",
+                alternar.label().unwrap_or_default(),
+                texts
+                    .words_count
+                    .replace("{ $count }", &row.words.to_string())
+            ))]);
+            {
+                let al_desplegar = Rc::clone(al_desplegar);
+                alternar.connect_clicked(move |_| al_desplegar(indice));
+            }
+            contenido.append(&alternar);
+        }
+
+        // Y las palabras, si está desplegada. Van dentro de la misma fila y no en una lista
+        // aparte: así el lector las lee como parte de la línea que se abrió, y no como un
+        // elemento suelto que aparece en otro sitio de la ventana.
+        if row.expanded {
+            for palabra in &row.word_lines {
+                let detalle = Label::new(Some(palabra));
+                detalle.set_xalign(0.0);
+                detalle.set_margin_start(24);
+                detalle.add_css_class("dim-label");
+                contenido.append(&detalle);
+            }
+        }
+
         let fila = ListBoxRow::new();
-        fila.set_child(Some(&etiqueta));
+        fila.set_child(Some(&contenido));
         fila.update_property(&[accessible::Property::Label(&row.label)]);
         list.append(&fila);
     }

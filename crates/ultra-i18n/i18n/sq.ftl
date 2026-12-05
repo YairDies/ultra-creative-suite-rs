@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Linjë bosh
 list-line-shortened = { $text }…
 
+words-show = Trego fjalët
+words-hide = Fshih fjalët
+words-count = { $count } fjalë
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Fjalë të linjës { $number }: { $words }
+words-hidden = Fjalët e fshehura
+words-none = Kjo rresht nuk ka fjalë.
+
 detail-selected-line = Rreshti i zgjedhur
 detail-text-label = Teksti:
 detail-text-help = Teksti i titrave për rreshtin e zgjedhur

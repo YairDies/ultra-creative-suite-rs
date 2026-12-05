@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Tyhjä rivi
 list-line-shortened = { $text }…
 
+words-show = Näytä sanat
+words-hide = Piilota sanat
+words-count = { $count } sanat
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Rivin sanat { $number }: { $words }
+words-hidden = Sanat piilossa
+words-none = Tällä rivillä ei ole sanoja.
+
 detail-selected-line = Valittu rivi
 detail-text-label = Teksti:
 detail-text-help = Valitun rivin tekstitysteksti

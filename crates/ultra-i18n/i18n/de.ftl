@@ -62,6 +62,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Leere Zeile
 list-line-shortened = { $text }…
 
+words-show = Wörter anzeigen
+words-hide = Wörter verstecken
+words-count = { $count } Wörter
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Wörter der Zeile { $number }: { $words }
+words-hidden = Worte versteckt
+words-none = Diese Zeile enthält keine Worte.
+
 detail-selected-line = Ausgewählte Zeile
 detail-text-label = Text:
 detail-text-help = Untertiteltext der ausgewählten Zeile

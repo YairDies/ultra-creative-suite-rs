@@ -64,6 +64,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Пусты радок
 list-line-shortened = { $text }…
 
+words-show = Паказаць словы
+words-hide = Схаваць словы
+words-count = { $count } словы
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Словы радка { $number }: { $words }
+words-hidden = Словы схаваныя
+words-none = У гэтым радку няма слоў.
+
 detail-selected-line = Выбраны радок
 detail-text-label = Тэкст:
 detail-text-help = Тэкст субтытраў выбранага радка

@@ -64,6 +64,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Порожній рядок
 list-line-shortened = { $text }…
 
+words-show = Показати слова
+words-hide = Сховати слова
+words-count = { $count } слова
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Слова рядка { $number }: { $words }
+words-hidden = Слова приховані
+words-none = У цьому рядку немає слів.
+
 detail-selected-line = Вибраний рядок
 detail-text-label = Текст:
 detail-text-help = Текст субтитрів вибраного рядка

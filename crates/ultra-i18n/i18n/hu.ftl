@@ -61,6 +61,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Üres sor
 list-line-shortened = { $text }…
 
+words-show = Szavak megjelenítése
+words-hide = Szavak elrejtése
+words-count = { $count } szavak
+words-line = { $text } ({ $start }–{ $end })
+words-announce = A { $number } sor szavai: { $words }
+words-hidden = Elrejtett szavak
+words-none = Ennek a sornak nincsenek szavak.
+
 detail-selected-line = Kijelölt sor
 detail-text-label = Szöveg:
 detail-text-help = A kijelölt sor feliratszövege

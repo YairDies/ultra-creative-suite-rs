@@ -204,6 +204,11 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "caption-row-visible",
     // El botón de guardar del diálogo de formato lleva dentro el formato elegido.
     "dialog-save-as",
+    // Las palabras de una línea: el recuento del botón, la palabra con sus tiempos, y el
+    // anuncio al desplegar, que lleva el número de línea y las palabras ya compuestas.
+    "words-count",
+    "words-line",
+    "words-announce",
     // El recorte lleva el texto dentro: el aviso de que hay más va detrás del texto, no
     // suelto, para que una fila corta y una larga digan cosas distintas sin ambigüedad.
     "list-line-shortened",

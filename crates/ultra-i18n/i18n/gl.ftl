@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Liña baleira
 list-line-shortened = { $text }…
 
+words-show = Mostrar palabras
+words-hide = Ocultar palabras
+words-count = { $count } palabras
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Palabras da liña { $number }: { $words }
+words-hidden = Palabras ocultas
+words-none = Esta liña non ten palabras.
+
 detail-selected-line = Liña seleccionada
 detail-text-label = Texto:
 detail-text-help = Texto do subtítulo da liña seleccionada

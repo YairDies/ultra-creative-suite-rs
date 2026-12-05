@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = 空行
 list-line-shortened = { $text }…
 
+words-show = 単語を表示する
+words-hide = 単語を隠す
+words-count = { $count }の言葉
+words-line = { $text } ({ $start } – { $end })
+words-announce = セリフ { $number }: { $words }
+words-hidden = 隠された言葉
+words-none = この行には言葉がありません。
+
 detail-selected-line = 選択中の行
 detail-text-label = テキスト：
 detail-text-help = 選択した行の字幕テキスト

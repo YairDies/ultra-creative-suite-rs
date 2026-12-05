@@ -64,6 +64,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Prazna linija
 list-line-shortened = { $text }…
 
+words-show = Pokaži riječi
+words-hide = Sakrij riječi
+words-count = { $count } riječi
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Riječi retka { $number }: { $words }
+words-hidden = Riječi skrivene
+words-none = Ova linija nema riječi.
+
 detail-selected-line = Odabrani redak
 detail-text-label = Tekst:
 detail-text-help = Tekst titlova odabranog retka

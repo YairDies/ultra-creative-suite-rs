@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = வெற்று வரி
 list-line-shortened = { $text }…
 
+words-show = வார்த்தைகளைக் காட்டு
+words-hide = வார்த்தைகளை மறை
+words-count = { $count } வார்த்தைகள்
+words-line = { $text } ({ $start }–{ $end })
+words-announce = வரி வார்த்தைகள் { $number }: { $words }
+words-hidden = வார்த்தைகள் மறைக்கப்பட்டுள்ளன
+words-none = இந்த வரியில் வார்த்தைகள் இல்லை.
+
 detail-selected-line = தேர்ந்தெடுத்த வரி
 detail-text-label = உரை:
 detail-text-help = தேர்ந்தெடுத்த வரியின் வசன உரை

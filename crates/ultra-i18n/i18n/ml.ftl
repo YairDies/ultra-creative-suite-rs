@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = ശൂന്യമായ ലൈൻ
 list-line-shortened = { $text }…
 
+words-show = വാക്കുകൾ കാണിക്കുക
+words-hide = വാക്കുകൾ മറയ്ക്കുക
+words-count = { $count } വാക്കുകൾ
+words-line = { $text } ({ $start }–{ $end })
+words-announce = വരിയുടെ വാക്കുകൾ { $number }: { $words }
+words-hidden = വാക്കുകൾ മറച്ചു
+words-none = ഈ വരിയിൽ വാക്കുകളില്ല.
+
 detail-selected-line = തിരഞ്ഞെടുത്ത വരി
 detail-text-label = വാചകം:
 detail-text-help = തിരഞ്ഞെടുത്ത വരിയുടെ സബ്‌ടൈറ്റിൽ വാചകം

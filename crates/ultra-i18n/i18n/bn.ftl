@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = খালি লাইন
 list-line-shortened = { $text }…
 
+words-show = শব্দ দেখান
+words-hide = শব্দ লুকান
+words-count = { $count } শব্দ
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } লাইনের শব্দ: { $words }
+words-hidden = শব্দ লুকানো
+words-none = এই লাইনে কোন শব্দ নেই।
+
 detail-selected-line = নির্বাচিত লাইন
 detail-text-label = টেক্সট:
 detail-text-help = নির্বাচিত লাইনের সাবটাইটেল টেক্সট

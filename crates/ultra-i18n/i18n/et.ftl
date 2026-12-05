@@ -61,6 +61,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Tühi rida
 list-line-shortened = { $text }…
 
+words-show = Näita sõnu
+words-hide = Peida sõnad
+words-count = { $count } sõnad
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Rea sõnad { $number }: { $words }
+words-hidden = Sõnad peidetud
+words-none = Sellel real pole sõnu.
+
 detail-selected-line = Valitud rida
 detail-text-label = Tekst:
 detail-text-help = Valitud rea subtiitri tekst

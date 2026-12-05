@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Dòng trống
 list-line-shortened = { $text }…
 
+words-show = Hiển thị từ
+words-hide = Ẩn từ
+words-count = Từ { $count }
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Lời của dòng { $number }: { $words }
+words-hidden = Từ ẩn
+words-none = Dòng này không có từ nào.
+
 detail-selected-line = Dòng đã chọn
 detail-text-label = Văn bản:
 detail-text-help = Văn bản phụ đề của dòng đã chọn

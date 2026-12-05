@@ -60,6 +60,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Буш сызык
 list-line-shortened = { $text }…
 
+words-show = Сүзләр күрсәт
+words-hide = Сүзләрне яшер
+words-count = { $count } сүзләре
+words-line = { $text } ({ $start } - { $end })
+words-announce = { $number } сызыгы сүзләре: { $words }
+words-hidden = Яшерен сүзләр
+words-none = Бу юлда сүз юк.
+
 detail-selected-line = Сайланган юл
 detail-text-label = Текст:
 detail-text-help = Сайланган юлның субтитр тексты

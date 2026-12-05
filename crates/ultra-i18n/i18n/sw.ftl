@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Mstari tupu
 list-line-shortened = { $text }…
 
+words-show = Onyesha maneno
+words-hide = Ficha maneno
+words-count = Maneno ya { $count }
+words-line = { $text } ({ $start }–{ $end })
+words-announce = Maneno ya mstari { $number }: { $words }
+words-hidden = Maneno yaliyofichwa
+words-none = Mstari huu hauna maneno.
+
 detail-selected-line = Mstari uliochaguliwa
 detail-text-label = Maandishi:
 detail-text-help = Maandishi ya manukuu ya mstari uliochaguliwa

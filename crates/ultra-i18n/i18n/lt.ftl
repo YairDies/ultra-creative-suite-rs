@@ -65,6 +65,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = Tuščia eilutė
 list-line-shortened = { $text }…
 
+words-show = Rodyti žodžius
+words-hide = Slėpti žodžius
+words-count = { $count } žodžiai
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number } eilutės žodžiai: { $words }
+words-hidden = Paslėpti žodžiai
+words-none = Šioje eilutėje nėra žodžių.
+
 detail-selected-line = Pasirinkta eilutė
 detail-text-label = Tekstas:
 detail-text-help = Pasirinktos eilutės subtitrų tekstas

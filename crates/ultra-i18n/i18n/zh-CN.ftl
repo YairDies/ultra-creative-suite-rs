@@ -59,6 +59,14 @@ caption-row-visible = { $start } – { $end }  { $text }
 list-empty-line = 空行
 list-line-shortened = { $text }…
 
+words-show = 显示单词
+words-hide = 隐藏单词
+words-count = { $count }字
+words-line = { $text } ({ $start }–{ $end })
+words-announce = { $number }行字：{ $words }
+words-hidden = 隐藏的话
+words-none = 这行字没有字。
+
 detail-selected-line = 选中的行
 detail-text-label = 文本：
 detail-text-help = 选中行的字幕文本
