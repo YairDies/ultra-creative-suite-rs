@@ -12,7 +12,7 @@ status-mark-start = Begin gemerk by { $time }.
 status-mark-snapped = Sny na die naaste woord geskuif: { $time }
 status-word-no-fallback = Woordvlak-transkripsie het geen eksterne fallback nie. As Groq nie beskikbaar is nie, word transkripsie sonder woordtye gebruik.
 status-mark-end = Einde gemerk by { $time }.
-status-transcribing = Whisper transkribeer — by lang lêers kan dit 'n ruk duur…
+status-transcribing = Transkribeer – dit kan 'n rukkie neem vir langer lêers...
 status-transcription-failed = Transkripsie het misluk: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Die lêer kon nie oopgemaak word nie: { $error }
 
 toolbar-open-media = Maak media oop...
 toolbar-open-media-help = Maak medialêer oop
-toolbar-transcribe = Transkribeer met Whisper
-toolbar-transcribe-help = Transkribeer media met Whisper
-toolbar-import-srt = Voer .srt in
-toolbar-import-srt-help = Voer SRT-lêer in
-toolbar-export-srt = Voer .srt uit
-toolbar-export-srt-help = Voer SRT-lêer uit
+toolbar-transcribe = Transkribeer media
+toolbar-transcribe-help = Transkribeer die medialêer
+toolbar-import-subtitles = Voer onderskrifte in
+toolbar-import-subtitles-help = Voer 'n onderskriflêer in
+toolbar-export-subtitles = Voer onderskrifte uit
+toolbar-export-subtitles-help = Voer die onderskrifte uit na 'n lêer
 toolbar-new-line = Nuwe reël (Ctrl+N)
 toolbar-new-line-help = Voeg nuwe onderskrifreël by
 toolbar-delete-line = Vee reël uit
@@ -71,7 +71,7 @@ play-pause-help = Speel of pouseer
 playback-position = Afspeelposisie
 
 dialog-filter-media = Medialêers
-dialog-filter-srt = SubRip-onderskrifte
+dialog-filter-subtitles = Onderskrif lêers
 dialog-filter-all = Alle lêers
 
 about = Oor

@@ -14,7 +14,7 @@ status-mark-start = Пачатак пазначаны ў { $time }.
 status-mark-snapped = Разрэз перанесены да найбліжэйшага слова: { $time }
 status-word-no-fallback = Транскрыпцыя на ўзроўні слоў не мае знешняга рэзерву. Калі Groq недаступны, транскрыпцыя будзе выканана без часу слоў.
 status-mark-end = Канец пазначаны ў { $time }.
-status-transcribing = Ідзе транскрыпцыя з Whisper — для доўгіх файлаў гэта можа заняць час…
+status-transcribing = Транскрыпцыя - гэта можа заняць некаторы час для больш доўгіх файлаў...
 status-transcription-failed = Транскрыпцыя не ўдалася: { $error }
 
 status-transcription-done = { $count ->
@@ -42,12 +42,12 @@ error-open-media = Не ўдалося адкрыць файл: { $error }
 
 toolbar-open-media = Адкрыць медыя...
 toolbar-open-media-help = Адкрыць медыяфайл
-toolbar-transcribe = Транскрыбіраваць з Whisper
-toolbar-transcribe-help = Транскрыбіраваць медыя з Whisper
-toolbar-import-srt = Імпарт .srt
-toolbar-import-srt-help = Імпартаваць файл SRT
-toolbar-export-srt = Экспарт .srt
-toolbar-export-srt-help = Экспартаваць файл SRT
+toolbar-transcribe = Транскрыбаваць носьбіты
+toolbar-transcribe-help = Расшыфруйце медыяфайл
+toolbar-import-subtitles = Імпартаваць субтытры
+toolbar-import-subtitles-help = Імпартаваць файл субтытраў
+toolbar-export-subtitles = Экспарт субтытраў
+toolbar-export-subtitles-help = Экспартаваць субтытры ў файл
 toolbar-new-line = Новы радок (Ctrl+N)
 toolbar-new-line-help = Дадаць новы радок субтытраў
 toolbar-delete-line = Выдаліць радок
@@ -76,7 +76,7 @@ play-pause-help = Прайграць або прыпыніць
 playback-position = Пазіцыя прайгравання
 
 dialog-filter-media = Медыяфайлы
-dialog-filter-srt = Субтытры SubRip
+dialog-filter-subtitles = Файлы субтытраў
 dialog-filter-all = Усе файлы
 
 about = Пра праграму

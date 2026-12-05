@@ -12,7 +12,7 @@ status-mark-start = Início marcado em { $time }.
 status-mark-snapped = Corte movido para a palavra mais próxima: { $time }
 status-word-no-fallback = A transcrição em nível de palavra não tem alternativa externa. Se o Groq não estiver disponível, será usada a transcrição sem os tempos das palavras.
 status-mark-end = Fim marcado em { $time }.
-status-transcribing = Transcrevendo com o Whisper — em arquivos longos isso pode demorar…
+status-transcribing = Transcrevendo — isso pode demorar um pouco para arquivos mais longos...
 status-transcription-failed = Falha na transcrição: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Não foi possível abrir o arquivo: { $error }
 
 toolbar-open-media = Abrir mídia...
 toolbar-open-media-help = Abrir arquivo de mídia
-toolbar-transcribe = Transcrever com Whisper
-toolbar-transcribe-help = Transcrever mídia com o Whisper
-toolbar-import-srt = Importar .srt
-toolbar-import-srt-help = Importar arquivo SRT
-toolbar-export-srt = Exportar .srt
-toolbar-export-srt-help = Exportar arquivo SRT
+toolbar-transcribe = Transcrever mídia
+toolbar-transcribe-help = Transcreva o arquivo de mídia
+toolbar-import-subtitles = Importar legendas
+toolbar-import-subtitles-help = Importe um arquivo de legenda
+toolbar-export-subtitles = Exportar legendas
+toolbar-export-subtitles-help = Exporte as legendas para um arquivo
 toolbar-new-line = Nova linha (Ctrl+N)
 toolbar-new-line-help = Adicionar nova linha de legenda
 toolbar-delete-line = Excluir linha
@@ -71,7 +71,7 @@ play-pause-help = Reproduzir ou pausar
 playback-position = Posição da reprodução
 
 dialog-filter-media = Arquivos de mídia
-dialog-filter-srt = Legenda SubRip
+dialog-filter-subtitles = Arquivos de legenda
 dialog-filter-all = Todos os arquivos
 
 about = Sobre

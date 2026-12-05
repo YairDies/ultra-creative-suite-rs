@@ -15,7 +15,7 @@ status-mark-start = Sākums atzīmēts { $time }.
 status-mark-snapped = Griezums pārvietots uz tuvāko vārdu: { $time }
 status-word-no-fallback = Vārdu līmeņa transkribēšanai nav ārējas rezerves. Ja Groq nav pieejams, transkribēšana notiks bez vārdu laikiem.
 status-mark-end = Beigas atzīmētas { $time }.
-status-transcribing = Notiek transkribēšana ar Whisper — garos failos tas var aizņemt laiku…
+status-transcribing = Transkribēšana — garākiem failiem tas var aizņemt kādu laiku...
 status-transcription-failed = Transkribēšana neizdevās: { $error }
 
 status-transcription-done = { $count ->
@@ -43,12 +43,12 @@ error-open-media = Neizdevās atvērt failu: { $error }
 
 toolbar-open-media = Atvērt mediju...
 toolbar-open-media-help = Atvērt mediju failu
-toolbar-transcribe = Transkribēt ar Whisper
-toolbar-transcribe-help = Transkribēt mediju ar Whisper
-toolbar-import-srt = Importēt .srt
-toolbar-import-srt-help = Importēt SRT failu
-toolbar-export-srt = Eksportēt .srt
-toolbar-export-srt-help = Eksportēt SRT failu
+toolbar-transcribe = Transkribēt multividi
+toolbar-transcribe-help = Transkribējiet multivides failu
+toolbar-import-subtitles = Importēt subtitrus
+toolbar-import-subtitles-help = Importējiet subtitru failu
+toolbar-export-subtitles = Eksportēt subtitrus
+toolbar-export-subtitles-help = Eksportējiet subtitrus failā
 toolbar-new-line = Jauna rinda (Ctrl+N)
 toolbar-new-line-help = Pievienot jaunu subtitru rindu
 toolbar-delete-line = Dzēst rindu
@@ -77,7 +77,7 @@ play-pause-help = Atskaņot vai apturēt
 playback-position = Atskaņošanas pozīcija
 
 dialog-filter-media = Mediju faili
-dialog-filter-srt = SubRip subtitri
+dialog-filter-subtitles = Subtitru faili
 dialog-filter-all = Visi faili
 
 about = Par programmu

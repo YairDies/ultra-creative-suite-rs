@@ -12,7 +12,7 @@ status-mark-start = { $time }-এ শুরু চিহ্নিত করা �
 status-mark-snapped = কাটটি নিকটতম শব্দে সরানো হয়েছে: { $time }
 status-word-no-fallback = শব্দ-স্তরের প্রতিলিপির কোনো বাহ্যিক বিকল্প নেই। Groq উপলব্ধ না থাকলে শব্দের সময় ছাড়া প্রতিলিপি করা হবে।
 status-mark-end = { $time }-এ শেষ চিহ্নিত করা হয়েছে।
-status-transcribing = Whisper দিয়ে ট্রান্সক্রাইব করা হচ্ছে — বড় ফাইলে সময় লাগতে পারে…
+status-transcribing = ট্রান্সক্রাইব করা হচ্ছে - এটি দীর্ঘ ফাইলগুলির জন্য কিছু সময় নিতে পারে...
 status-transcription-failed = ট্রান্সক্রিপশন ব্যর্থ: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = ফাইল খোলা যায়নি: { $error }
 
 toolbar-open-media = মিডিয়া খুলুন...
 toolbar-open-media-help = মিডিয়া ফাইল খুলুন
-toolbar-transcribe = Whisper দিয়ে ট্রান্সক্রাইব করুন
-toolbar-transcribe-help = Whisper দিয়ে মিডিয়া ট্রান্সক্রাইব করুন
-toolbar-import-srt = .srt ইমপোর্ট করুন
-toolbar-import-srt-help = SRT ফাইল ইমপোর্ট করুন
-toolbar-export-srt = .srt এক্সপোর্ট করুন
-toolbar-export-srt-help = SRT ফাইল এক্সপোর্ট করুন
+toolbar-transcribe = মিডিয়া প্রতিলিপি
+toolbar-transcribe-help = মিডিয়া ফাইল প্রতিলিপি
+toolbar-import-subtitles = সাবটাইটেল আমদানি করুন
+toolbar-import-subtitles-help = একটি সাবটাইটেল ফাইল আমদানি করুন
+toolbar-export-subtitles = সাবটাইটেল রপ্তানি করুন
+toolbar-export-subtitles-help = একটি ফাইলে সাবটাইটেল রপ্তানি করুন
 toolbar-new-line = নতুন লাইন (Ctrl+N)
 toolbar-new-line-help = নতুন সাবটাইটেল লাইন যোগ করুন
 toolbar-delete-line = লাইন মুছুন
@@ -71,7 +71,7 @@ play-pause-help = প্লেব্যাক চালান বা বির�
 playback-position = প্লেব্যাকের অবস্থান
 
 dialog-filter-media = মিডিয়া ফাইল
-dialog-filter-srt = SubRip সাবটাইটেল
+dialog-filter-subtitles = সাবটাইটেল ফাইল
 dialog-filter-all = সব ফাইল
 
 about = সম্পর্কে

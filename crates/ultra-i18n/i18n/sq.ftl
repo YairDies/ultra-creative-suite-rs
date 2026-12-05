@@ -12,7 +12,7 @@ status-mark-start = Fillimi u shënua në { $time }.
 status-mark-snapped = Prerja u zhvendos te fjala më e afërt: { $time }
 status-word-no-fallback = Transkriptimi në nivel fjale nuk ka rezervë të jashtme. Nëse Groq nuk është i disponueshëm, transkriptimi do të bëhet pa kohët e fjalëve.
 status-mark-end = Fundi u shënua në { $time }.
-status-transcribing = Po transkriptohet me Whisper — për skedarë të gjatë kjo mund të zgjasë…
+status-transcribing = Transkriptimi - kjo mund të marrë pak kohë për skedarë më të gjatë...
 status-transcription-failed = Transkriptimi dështoi: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Skedari nuk mund të hapej: { $error }
 
 toolbar-open-media = Hap media...
 toolbar-open-media-help = Hap skedar media
-toolbar-transcribe = Transkripto me Whisper
-toolbar-transcribe-help = Transkripto mediat me Whisper
-toolbar-import-srt = Importo .srt
-toolbar-import-srt-help = Importo skedar SRT
-toolbar-export-srt = Eksporto .srt
-toolbar-export-srt-help = Eksporto skedar SRT
+toolbar-transcribe = Transkripto media
+toolbar-transcribe-help = Transkriptoni skedarin mediatik
+toolbar-import-subtitles = Importoni titrat
+toolbar-import-subtitles-help = Importoni një skedar titrash
+toolbar-export-subtitles = Eksporto titrat
+toolbar-export-subtitles-help = Eksporto titrat në një skedar
 toolbar-new-line = Rresht i ri (Ctrl+N)
 toolbar-new-line-help = Shto një rresht të ri titrash
 toolbar-delete-line = Fshi rreshtin
@@ -71,7 +71,7 @@ play-pause-help = Luaj ose pauzo riprodhimin
 playback-position = Pozicioni i riprodhimit
 
 dialog-filter-media = Skedarë media
-dialog-filter-srt = Titra SubRip
+dialog-filter-subtitles = Skedarët e titrave
 dialog-filter-all = Të gjithë skedarët
 
 about = Rreth

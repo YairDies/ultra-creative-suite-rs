@@ -13,7 +13,7 @@ status-mark-start = { $time } ত আৰম্ভণি চিহ্নিত �
 status-mark-snapped = কাটক নিকটতম শব্দলৈ স্থানান্তৰ কৰা হৈছে: { $time }
 status-word-no-fallback = শব্দ-স্তৰীয় প্ৰতিলিপিৰ কোনো বাহ্যিক বিকল্প নাই। যদি Groq উপলব্ধ নহয়, শব্দৰ সময় অবিহনে প্ৰতিলিপি কৰা হ'ব।
 status-mark-end = { $time } ত সমাপ্তি চিহ্নিত কৰা হৈছে।
-status-transcribing = Whisper ৰ সৈতে ট্ৰেন্সক্ৰাইব কৰি আছে — দীঘল ফাইলত সময় লাগিব পাৰে…
+status-transcribing = লিপিবদ্ধ কৰা — এইটোৱে দীঘলীয়া ফাইলসমূহৰ বাবে কিছু সময় ল'ব পাৰে...
 status-transcription-failed = ট্ৰেন্সক্ৰিপশন ব্যৰ্থ: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ফাইল খুলিব পৰা নগ'ল: { $error }
 
 toolbar-open-media = মিডিয়া খোলক...
 toolbar-open-media-help = মিডিয়া ফাইল খোলক
-toolbar-transcribe = Whisper ৰ সৈতে ট্ৰেন্সক্ৰাইব কৰক
-toolbar-transcribe-help = Whisper ৰ সৈতে মিডিয়া ট্ৰেন্সক্ৰাইব কৰক
-toolbar-import-srt = .srt আমদানি কৰক
-toolbar-import-srt-help = SRT ফাইল আমদানি কৰক
-toolbar-export-srt = .srt ৰপ্তানি কৰক
-toolbar-export-srt-help = SRT ফাইল ৰপ্তানি কৰক
+toolbar-transcribe = মাধ্যম লিপিবদ্ধ কৰক
+toolbar-transcribe-help = মাধ্যম ফাইলটো লিপিবদ্ধ কৰক
+toolbar-import-subtitles = উপশিৰোনামা আমদানি কৰক
+toolbar-import-subtitles-help = এটা উপশিৰোনামা ফাইল আমদানি কৰক
+toolbar-export-subtitles = উপশিৰোনামা ৰপ্তানি কৰক
+toolbar-export-subtitles-help = উপশিৰোনামাসমূহ এটা ফাইললৈ ৰপ্তানি কৰক
 toolbar-new-line = নতুন শাৰী (Ctrl+N)
 toolbar-new-line-help = নতুন উপশিৰোনাম শাৰী যোগ কৰক
 toolbar-delete-line = শাৰী মচক
@@ -72,7 +72,7 @@ play-pause-help = চলাওক বা বিৰতি দিয়ক
 playback-position = প্লেবেক স্থান
 
 dialog-filter-media = মিডিয়া ফাইল
-dialog-filter-srt = SubRip উপশিৰোনাম
+dialog-filter-subtitles = উপশিৰোনামা ফাইলসমূহ
 dialog-filter-all = সকলো ফাইল
 
 about = সম্পৰ্কে

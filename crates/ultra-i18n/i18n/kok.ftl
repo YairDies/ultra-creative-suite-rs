@@ -13,7 +13,7 @@ status-mark-start = { $time } वेळार सुरवात चिन्ह
 status-mark-snapped = कट लागींच्या उतराक हालयलो: { $time }
 status-word-no-fallback = उतरा-पातळेच्या प्रतिलिपीक बाह्य पर्याय ना. Groq उपलब्ध नासताना उतरांच्या वेळांशिवाय प्रतिलिपी जातली.
 status-mark-end = { $time } वेळार शेवट चिन्हांकित जालो.
-status-transcribing = Whisper कडेन उतारा जाता — व्हड फायलींनी वेळ लागूं येता…
+status-transcribing = प्रतिलिपी करप — हाका चड वेळ फायलीं खातीर कांय वेळ लागूं येता...
 status-transcription-failed = उतारा अपेस जालो: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = फायल उगडूंक जाली ना: { $error
 
 toolbar-open-media = मिडिया उगडात...
 toolbar-open-media-help = मिडिया फायल उगडात
-toolbar-transcribe = Whisper कडेन उतारा करात
-toolbar-transcribe-help = Whisper कडेन मिडिया उतारा करात
-toolbar-import-srt = .srt आयात करात
-toolbar-import-srt-help = SRT फायल आयात करात
-toolbar-export-srt = .srt निर्यात करात
-toolbar-export-srt-help = SRT फायल निर्यात करात
+toolbar-transcribe = माध्यमांची प्रतिलिपी करप
+toolbar-transcribe-help = मिडिया फायल लिपीबद्ध करात
+toolbar-import-subtitles = उपशीर्षकां आयात करात
+toolbar-import-subtitles-help = उपशीर्षक फायल आयात करात
+toolbar-export-subtitles = उपशीर्षकां निर्यात करात
+toolbar-export-subtitles-help = उपशीर्षकां फायलीन निर्यात करात
 toolbar-new-line = नवी ओळ (Ctrl+N)
 toolbar-new-line-help = नवी उपशीर्षक ओळ जोडात
 toolbar-delete-line = ओळ काडात
@@ -72,7 +72,7 @@ play-pause-help = चलयात वा थांबयात
 playback-position = प्लेबॅक जागो
 
 dialog-filter-media = मिडिया फायली
-dialog-filter-srt = SubRip उपशीर्षकां
+dialog-filter-subtitles = उपशीर्षक फायली
 dialog-filter-all = सगळ्यो फायली
 
 about = विशीं

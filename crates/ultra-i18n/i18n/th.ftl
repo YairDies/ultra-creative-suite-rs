@@ -13,7 +13,7 @@ status-mark-start = ทำเครื่องหมายจุดเริ่
 status-mark-snapped = ย้ายจุดตัดไปยังคำที่ใกล้ที่สุด: { $time }
 status-word-no-fallback = การถอดความระดับคำไม่มีการสำรองภายนอก หาก Groq ไม่พร้อมใช้งาน ระบบจะถอดความโดยไม่มีเวลาของคำ
 status-mark-end = ทำเครื่องหมายจุดสิ้นสุดที่ { $time }
-status-transcribing = กำลังถอดเสียงด้วย Whisper — ไฟล์ยาวอาจใช้เวลาสักครู่…
+status-transcribing = กำลังถอดเสียง — การดำเนินการนี้อาจใช้เวลาสักครู่เพื่อให้ไฟล์ยาวขึ้น...
 status-transcription-failed = ถอดเสียงไม่สำเร็จ: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = เปิดไฟล์ไม่ได้: { $error }
 
 toolbar-open-media = เปิดสื่อ...
 toolbar-open-media-help = เปิดไฟล์สื่อ
-toolbar-transcribe = ถอดเสียงด้วย Whisper
-toolbar-transcribe-help = ถอดเสียงสื่อด้วย Whisper
-toolbar-import-srt = นำเข้า .srt
-toolbar-import-srt-help = นำเข้าไฟล์ SRT
-toolbar-export-srt = ส่งออก .srt
-toolbar-export-srt-help = ส่งออกไฟล์ SRT
+toolbar-transcribe = ถอดเสียงสื่อ
+toolbar-transcribe-help = ถอดเสียงไฟล์มีเดีย
+toolbar-import-subtitles = นำเข้าคำบรรยาย
+toolbar-import-subtitles-help = นำเข้าไฟล์คำบรรยาย
+toolbar-export-subtitles = ส่งออกคำบรรยาย
+toolbar-export-subtitles-help = ส่งออกคำบรรยายเป็นไฟล์
 toolbar-new-line = บรรทัดใหม่ (Ctrl+N)
 toolbar-new-line-help = เพิ่มบรรทัดคำบรรยายใหม่
 toolbar-delete-line = ลบบรรทัด
@@ -72,7 +72,7 @@ play-pause-help = เล่นหรือหยุดการเล่นช�
 playback-position = ตำแหน่งการเล่น
 
 dialog-filter-media = ไฟล์สื่อ
-dialog-filter-srt = คำบรรยาย SubRip
+dialog-filter-subtitles = ไฟล์คำบรรยาย
 dialog-filter-all = ไฟล์ทั้งหมด
 
 about = เกี่ยวกับ

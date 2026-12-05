@@ -14,7 +14,7 @@ status-mark-start = Početak označen na { $time }.
 status-mark-snapped = Rez je pomeren na najbližu reč: { $time }
 status-word-no-fallback = Transkripcija na nivou reči nema spoljnu rezervu. Ako Groq nije dostupan, koristiće se transkripcija bez vremena reči.
 status-mark-end = Kraj označen na { $time }.
-status-transcribing = Transkribujem pomoću Whisper-a — za duže fajlove ovo može da potraje...
+status-transcribing = Transkribujem — za duže fajlove ovo može da potraje...
 status-transcription-failed = Transkripcija nije uspela: { $error }
 
 # U porukama sa brojem, `$count` bira oblik množenine, a `$count_text` je broj
@@ -46,12 +46,12 @@ error-open-media = Nije moguće otvoriti fajl: { $error }
 # ── Traka sa alatkama ────────────────────────────────────────────────────────
 toolbar-open-media = Otvori medij...
 toolbar-open-media-help = Otvori medijski fajl
-toolbar-transcribe = Transkribuj pomoću Whisper-a
-toolbar-transcribe-help = Transkribuj medij pomoću Whisper-a
-toolbar-import-srt = Uvezi .srt
-toolbar-import-srt-help = Uvezi SRT fajl
-toolbar-export-srt = Izvezi .srt
-toolbar-export-srt-help = Izvezi SRT fajl
+toolbar-transcribe = Transkribuj medij
+toolbar-transcribe-help = Transkribuj otvoreni medij
+toolbar-import-subtitles = Uvezi titlove
+toolbar-import-subtitles-help = Uvezi fajl sa titlovima
+toolbar-export-subtitles = Izvezi titlove
+toolbar-export-subtitles-help = Izvezi titlove u fajl
 toolbar-new-line = Novi red (Ctrl+N)
 toolbar-new-line-help = Dodaj novi red titla
 toolbar-delete-line = Obriši red
@@ -84,7 +84,7 @@ playback-position = Pozicija reprodukcije
 
 # ── Dijalozi za fajlove ──────────────────────────────────────────────────────
 dialog-filter-media = Medijski fajlovi
-dialog-filter-srt = SubRip titl
+dialog-filter-subtitles = Fajlovi sa titlovima
 dialog-filter-all = Svi fajlovi
 
 # ── O programu ───────────────────────────────────────────────────────────────

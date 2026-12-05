@@ -52,6 +52,13 @@ const APP_ID: &str = "org.ultracreativesuite.UltraCaptions";
 /// Cada cuánto se refresca la posición mientras suena.
 const TICK: Duration = Duration::from_millis(200);
 
+/// Las extensiones que el diálogo de subtítulos ofrece hoy.
+///
+/// Vive aquí, y no en cada diálogo, para que importar y exportar ofrezcan **lo mismo**:
+/// una lista en el de importar y otra en el de exportar se separan en cuanto se añade un
+/// formato, y el desajuste se ve como un fichero que se puede guardar y no abrir.
+const EXTENSIONES_DE_SUBTITULOS: [&str; 1] = ["srt"];
+
 /// El medio que está abierto.
 struct LoadedMedia {
     path: std::path::PathBuf,
@@ -387,9 +394,9 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         let ui = Rc::clone(&ui);
         let widgets = widgets.clone();
         widgets.import.clone().connect_clicked(move |_| {
-            let filter = { ui.borrow().document.text("dialog-filter-srt") };
+            let filter = { ui.borrow().document.text("dialog-filter-subtitles") };
             let elegido = rfd::FileDialog::new()
-                .add_filter(&filter, &["srt"])
+                .add_filter(&filter, &EXTENSIONES_DE_SUBTITULOS)
                 .pick_file();
 
             let Some(path) = elegido else {
@@ -404,9 +411,9 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         let ui = Rc::clone(&ui);
         let widgets = widgets.clone();
         widgets.export.clone().connect_clicked(move |_| {
-            let filter = { ui.borrow().document.text("dialog-filter-srt") };
+            let filter = { ui.borrow().document.text("dialog-filter-subtitles") };
             let destino = rfd::FileDialog::new()
-                .add_filter(&filter, &["srt"])
+                .add_filter(&filter, &EXTENSIONES_DE_SUBTITULOS)
                 .set_file_name("captions.srt")
                 .save_file();
 
@@ -1153,8 +1160,16 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
             &texts.delete_line,
             &texts.delete_line_help,
         ),
-        (&widgets.import, &texts.import_srt, &texts.import_srt_help),
-        (&widgets.export, &texts.export_srt, &texts.export_srt_help),
+        (
+            &widgets.import,
+            &texts.import_subtitles,
+            &texts.import_subtitles_help,
+        ),
+        (
+            &widgets.export,
+            &texts.export_subtitles,
+            &texts.export_subtitles_help,
+        ),
     ];
 
     for (button, label, help) in pairs {

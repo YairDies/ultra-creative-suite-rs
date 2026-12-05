@@ -13,7 +13,7 @@ status-mark-start = Hasiera { $time }(e)an markatu da.
 status-mark-snapped = Ebakia hurbileneko hitzera eraman da: { $time }
 status-word-no-fallback = Hitz mailako transkripzioak ez du kanpoko ordezkoa. Groq erabilgarri ez badago, transkripzioa hitzen denborarik gabe egingo da.
 status-mark-end = Amaiera { $time }(e)an markatu da.
-status-transcribing = Whisper bidez transkribatzen ari da — fitxategi luzeetan denbora har dezake…
+status-transcribing = Transkribatzen: denbora pixka bat behar izan dezake fitxategi luzeagoetarako...
 status-transcription-failed = Transkripzioak huts egin du: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Ezin izan da fitxategia ireki: { $error }
 
 toolbar-open-media = Ireki multimedia...
 toolbar-open-media-help = Ireki multimedia fitxategia
-toolbar-transcribe = Transkribatu Whisper-ekin
-toolbar-transcribe-help = Transkribatu multimedia Whisper-ekin
-toolbar-import-srt = Inportatu .srt
-toolbar-import-srt-help = Inportatu SRT fitxategia
-toolbar-export-srt = Esportatu .srt
-toolbar-export-srt-help = Esportatu SRT fitxategia
+toolbar-transcribe = Hedabideak transkribatu
+toolbar-transcribe-help = Transkribatu multimedia fitxategia
+toolbar-import-subtitles = Inportatu azpitituluak
+toolbar-import-subtitles-help = Inportatu azpititulu fitxategi bat
+toolbar-export-subtitles = Esportatu azpitituluak
+toolbar-export-subtitles-help = Esportatu azpitituluak fitxategi batera
 toolbar-new-line = Lerro berria (Ctrl+N)
 toolbar-new-line-help = Gehitu azpititulu-lerro berria
 toolbar-delete-line = Ezabatu lerroa
@@ -72,7 +72,7 @@ play-pause-help = Erreproduzitu edo pausatu
 playback-position = Erreprodukzio-posizioa
 
 dialog-filter-media = Multimedia fitxategiak
-dialog-filter-srt = SubRip azpitituluak
+dialog-filter-subtitles = Azpitituluen fitxategiak
 dialog-filter-all = Fitxategi guztiak
 
 about = Honi buruz

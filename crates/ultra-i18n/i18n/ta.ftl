@@ -13,7 +13,7 @@ status-mark-start = { $time } இல் தொடக்கம் குறிக
 status-mark-snapped = வெட்டு அருகிலுள்ள சொல்லுக்கு நகர்த்தப்பட்டது: { $time }
 status-word-no-fallback = சொல்-நிலை படியெடுப்புக்கு வெளிப்புற மாற்று இல்லை. Groq கிடைக்கவில்லை என்றால், சொல் நேரங்கள் இல்லாமல் படியெடுக்கப்படும்.
 status-mark-end = { $time } இல் முடிவு குறிக்கப்பட்டது.
-status-transcribing = Whisper மூலம் படியெடுக்கப்படுகிறது — நீண்ட கோப்புகளில் நேரம் ஆகலாம்…
+status-transcribing = டிரான்ஸ்கிரிப்ட் - நீண்ட கோப்புகளுக்கு சிறிது நேரம் ஆகலாம்...
 status-transcription-failed = படியெடுப்பு தோல்வியடைந்தது: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = கோப்பைத் திறக்க முடிய�
 
 toolbar-open-media = ஊடகத்தைத் திற...
 toolbar-open-media-help = ஊடகக் கோப்பைத் திற
-toolbar-transcribe = Whisper மூலம் படியெடு
-toolbar-transcribe-help = Whisper மூலம் ஊடகத்தைப் படியெடு
-toolbar-import-srt = .srt இறக்குமதி
-toolbar-import-srt-help = SRT கோப்பை இறக்குமதி செய்
-toolbar-export-srt = .srt ஏற்றுமதி
-toolbar-export-srt-help = SRT கோப்பை ஏற்றுமதி செய்
+toolbar-transcribe = மீடியாவை எழுது
+toolbar-transcribe-help = மீடியா கோப்பை படியெடுக்கவும்
+toolbar-import-subtitles = வசன வரிகளை இறக்குமதி செய்யவும்
+toolbar-import-subtitles-help = வசன கோப்பை இறக்குமதி செய்யவும்
+toolbar-export-subtitles = உபதலைப்புகளை ஏற்றுமதி செய்யவும்
+toolbar-export-subtitles-help = ஒரு கோப்பிற்கு வசனங்களை ஏற்றுமதி செய்யவும்
 toolbar-new-line = புதிய வரி (Ctrl+N)
 toolbar-new-line-help = புதிய வசன வரியைச் சேர்
 toolbar-delete-line = வரியை நீக்கு
@@ -72,7 +72,7 @@ play-pause-help = இயக்கு அல்லது இடைநிறுத
 playback-position = இயக்க நிலை
 
 dialog-filter-media = ஊடகக் கோப்புகள்
-dialog-filter-srt = SubRip வசன வரிகள்
+dialog-filter-subtitles = வசன கோப்புகள்
 dialog-filter-all = அனைத்து கோப்புகள்
 
 about = பற்றி

@@ -13,7 +13,7 @@ status-mark-start = { $time } 'ਤੇ ਸ਼ੁਰੂਆਤ ਨਿਸ਼ਾਨ�
 status-mark-snapped = ਕਟ ਨੂੰ ਸਭ ਤੋਂ ਨੇੜਲੇ ਸ਼ਬਦ 'ਤੇ ਭੇਜਿਆ ਗਿਆ: { $time }
 status-word-no-fallback = ਸ਼ਬਦ-ਪੱਧਰੀ ਲਿਪੀਅੰਤਰਨ ਦਾ ਕੋਈ ਬਾਹਰੀ ਬਦਲ ਨਹੀਂ ਹੈ। ਜੇ Groq ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਤਾਂ ਸ਼ਬਦਾਂ ਦੇ ਸਮੇਂ ਤੋਂ ਬਿਨਾਂ ਲਿਪੀਅੰਤਰਨ ਕੀਤਾ ਜਾਵੇਗਾ।
 status-mark-end = { $time } 'ਤੇ ਅੰਤ ਨਿਸ਼ਾਨਿਤ ਕੀਤਾ।
-status-transcribing = Whisper ਨਾਲ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਹੋ ਰਿਹਾ ਹੈ — ਲੰਮੀਆਂ ਫਾਈਲਾਂ ਵਿੱਚ ਸਮਾਂ ਲੱਗ ਸਕਦਾ ਹੈ…
+status-transcribing = ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਕਰਨਾ — ਲੰਬੀਆਂ ਫਾਈਲਾਂ ਲਈ ਇਸ ਵਿੱਚ ਕੁਝ ਸਮਾਂ ਲੱਗ ਸਕਦਾ ਹੈ...
 status-transcription-failed = ਟ੍ਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਸਫਲ: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ਫਾਈਲ ਖੋਲ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ
 
 toolbar-open-media = ਮੀਡੀਆ ਖੋਲ੍ਹੋ...
 toolbar-open-media-help = ਮੀਡੀਆ ਫਾਈਲ ਖੋਲ੍ਹੋ
-toolbar-transcribe = Whisper ਨਾਲ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ
-toolbar-transcribe-help = Whisper ਨਾਲ ਮੀਡੀਆ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ
-toolbar-import-srt = .srt ਆਯਾਤ ਕਰੋ
-toolbar-import-srt-help = SRT ਫਾਈਲ ਆਯਾਤ ਕਰੋ
-toolbar-export-srt = .srt ਨਿਰਯਾਤ ਕਰੋ
-toolbar-export-srt-help = SRT ਫਾਈਲ ਨਿਰਯਾਤ ਕਰੋ
+toolbar-transcribe = ਮੀਡੀਆ ਪ੍ਰਤੀਲਿਪੀ
+toolbar-transcribe-help = ਮੀਡੀਆ ਫਾਈਲ ਨੂੰ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ
+toolbar-import-subtitles = ਉਪਸਿਰਲੇਖ ਆਯਾਤ ਕਰੋ
+toolbar-import-subtitles-help = ਇੱਕ ਉਪਸਿਰਲੇਖ ਫਾਈਲ ਆਯਾਤ ਕਰੋ
+toolbar-export-subtitles = ਉਪਸਿਰਲੇਖ ਨਿਰਯਾਤ ਕਰੋ
+toolbar-export-subtitles-help = ਉਪਸਿਰਲੇਖਾਂ ਨੂੰ ਇੱਕ ਫਾਈਲ ਵਿੱਚ ਨਿਰਯਾਤ ਕਰੋ
 toolbar-new-line = ਨਵੀਂ ਲਾਈਨ (Ctrl+N)
 toolbar-new-line-help = ਨਵੀਂ ਸਬਟਾਈਟਲ ਲਾਈਨ ਸ਼ਾਮਲ ਕਰੋ
 toolbar-delete-line = ਲਾਈਨ ਮਿਟਾਓ
@@ -72,7 +72,7 @@ play-pause-help = ਚਲਾਓ ਜਾਂ ਰੋਕੋ
 playback-position = ਪਲੇਬੈਕ ਸਥਾਨ
 
 dialog-filter-media = ਮੀਡੀਆ ਫਾਈਲਾਂ
-dialog-filter-srt = SubRip ਸਬਟਾਈਟਲ
+dialog-filter-subtitles = ਉਪਸਿਰਲੇਖ ਫਾਈਲਾਂ
 dialog-filter-all = ਸਾਰੀਆਂ ਫਾਈਲਾਂ
 
 about = ਬਾਰੇ

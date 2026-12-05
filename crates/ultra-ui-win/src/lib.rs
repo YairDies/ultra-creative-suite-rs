@@ -293,15 +293,15 @@ impl Component for CaptionsWindow {
             }
 
             Message::ImportSrt => {
-                let filter = self.document.text("dialog-filter-srt");
-                if let Some(path) = pick_file(&filter, "srt") {
+                let filter = self.document.text("dialog-filter-subtitles");
+                if let Some(path) = pick_file(&filter) {
                     self.import_from(path);
                     self.sync_status();
                 }
             }
 
             Message::ExportSrt => {
-                let filter = self.document.text("dialog-filter-srt");
+                let filter = self.document.text("dialog-filter-subtitles");
                 if let Some(path) = save_file(&filter, "srt", "captions.srt") {
                     let name = file_name(&path);
                     let count = self.document.captions().len();
@@ -544,13 +544,13 @@ impl Component for CaptionsWindow {
                     .on_click(context.message(Message::DeleteLine))
                     .content(texts.delete_line),
                 Button::new()
-                    .automation_name(texts.import_srt_help)
+                    .automation_name(texts.import_subtitles_help)
                     .on_click(context.message(Message::ImportSrt))
-                    .content(texts.import_srt),
+                    .content(texts.import_subtitles),
                 Button::new()
-                    .automation_name(texts.export_srt_help)
+                    .automation_name(texts.export_subtitles_help)
                     .on_click(context.message(Message::ExportSrt))
-                    .content(texts.export_srt),
+                    .content(texts.export_subtitles),
                 // El idioma: un desplegable con los que ya tienen traducción y el actual
                 // puesto. Su nombre accesible dice cuál está —«Idioma: Español»— y su
                 // **valor** es el nombre del idioma, que es lo que el lector dice al
@@ -849,9 +849,9 @@ fn file_name(path: &std::path::Path) -> String {
 ///
 /// Se usa el diálogo del sistema y no uno propio: es el que el usuario conoce, el
 /// que su lector de pantalla ya sabe leer, y el que respeta sus marcadores.
-fn pick_file(filter_name: &str, extension: &str) -> Option<PathBuf> {
+fn pick_file(filter_name: &str) -> Option<PathBuf> {
     rfd::FileDialog::new()
-        .add_filter(filter_name, &[extension])
+        .add_filter(filter_name, &EXTENSIONES_DE_SUBTITULOS)
         .pick_file()
 }
 
@@ -862,6 +862,12 @@ fn save_file(filter_name: &str, extension: &str, suggested: &str) -> Option<Path
         .set_file_name(suggested)
         .save_file()
 }
+
+/// Las extensiones que el diálogo de importar ofrece hoy.
+///
+/// Es la misma lista que la del exportar salvo la del formato por defecto, y vive aquí
+/// por el mismo motivo: para que añadir un formato sea tocar un sitio.
+const EXTENSIONES_DE_SUBTITULOS: [&str; 1] = ["srt"];
 
 /// Pide un medio para abrir, con las extensiones que sabe leer la aplicación.
 fn pick_media(filter_name: &str) -> Option<PathBuf> {

@@ -17,7 +17,7 @@ status-mark-start = Tòiseachadh air a chomharrachadh aig { $time }.
 status-mark-snapped = Chaidh an gearradh a ghluasad chun an fhacail as fhaisge: { $time }
 status-word-no-fallback = Chan eil roghainn sheòrsa eile aig tar-sgrìobhadh aig ìre fhacal. Mura h-eil Groq rim fhaighinn, thèid tar-sgrìobhadh a dhèanamh gun amannan fhacal.
 status-mark-end = Deireadh air a chomharrachadh aig { $time }.
-status-transcribing = Tar-sgrìobhadh le Whisper — airson faidhlichean fada faodaidh seo ùine a ghabhail…
+status-transcribing = Ath-sgrìobhadh - faodaidh seo ùine a thoirt airson faidhlichean nas fhaide ...
 status-transcription-failed = Dh'fhàillig an tar-sgrìobhadh: { $error }
 
 status-transcription-done = { $count ->
@@ -48,12 +48,12 @@ error-open-media = Cha b' urrainn dhuinn am faidhle fhosgladh: { $error }
 
 toolbar-open-media = Fosgail meadhan...
 toolbar-open-media-help = Fosgail faidhle meadhan
-toolbar-transcribe = Tar-sgrìobh le Whisper
-toolbar-transcribe-help = Tar-sgrìobh meadhan le Whisper
-toolbar-import-srt = Ion-phortaich .srt
-toolbar-import-srt-help = Ion-phortaich faidhle SRT
-toolbar-export-srt = Às-phortaich .srt
-toolbar-export-srt-help = Às-phortaich faidhle SRT
+toolbar-transcribe = Tar-sgrìobhadh meadhanan
+toolbar-transcribe-help = Ath-sgrìobh am faidhle meadhanan
+toolbar-import-subtitles = Cuir a-steach fo-thiotalan
+toolbar-import-subtitles-help = Cuir a-steach faidhle fo-thiotal
+toolbar-export-subtitles = Às-mhalairt fo-thiotalan
+toolbar-export-subtitles-help = Às-mhalairt na fo-thiotalan gu faidhle
 toolbar-new-line = Loidhne ùr (Ctrl+N)
 toolbar-new-line-help = Cuir loidhne fo-thiotal ùr ris
 toolbar-delete-line = Sguab às an loidhne
@@ -82,7 +82,7 @@ play-pause-help = Cluich no cuir stad air
 playback-position = Àite cluiche
 
 dialog-filter-media = Faidhlichean meadhan
-dialog-filter-srt = Fo-thiotalan SubRip
+dialog-filter-subtitles = Faidhlichean fo-thiotal
 dialog-filter-all = A h-uile faidhle
 
 about = Mu dheidhinn

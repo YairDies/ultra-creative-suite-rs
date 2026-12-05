@@ -14,7 +14,7 @@ status-mark-start = Début marqué à { $time }.
 status-mark-snapped = Coupe déplacée vers le mot le plus proche : { $time }
 status-word-no-fallback = La transcription au niveau du mot n’a pas de solution de repli externe. Si Groq n’est pas disponible, la transcription se fera sans horodatage des mots.
 status-mark-end = Fin marquée à { $time }.
-status-transcribing = Whisper transcrit — cela peut prendre du temps pour les fichiers longs…
+status-transcribing = Transcription — cela peut prendre un certain temps pour les fichiers plus longs...
 status-transcription-failed = Échec de la transcription : { $error }
 
 status-transcription-done = { $count ->
@@ -39,12 +39,12 @@ error-open-media = Impossible d’ouvrir le fichier : { $error }
 
 toolbar-open-media = Ouvrir un média...
 toolbar-open-media-help = Ouvrir un fichier multimédia
-toolbar-transcribe = Transcrire avec Whisper
-toolbar-transcribe-help = Transcrire un média avec Whisper
-toolbar-import-srt = Importer un .srt
-toolbar-import-srt-help = Importer un fichier SRT
-toolbar-export-srt = Exporter le .srt
-toolbar-export-srt-help = Exporter un fichier SRT
+toolbar-transcribe = Transcrire les médias
+toolbar-transcribe-help = Transcrire le fichier multimédia
+toolbar-import-subtitles = Importer des sous-titres
+toolbar-import-subtitles-help = Importer un fichier de sous-titres
+toolbar-export-subtitles = Exporter les sous-titres
+toolbar-export-subtitles-help = Exporter les sous-titres vers un fichier
 toolbar-new-line = Nouvelle ligne (Ctrl+N)
 toolbar-new-line-help = Ajouter une ligne de sous-titre
 toolbar-delete-line = Supprimer la ligne
@@ -73,7 +73,7 @@ play-pause-help = Lancer ou mettre en pause la lecture
 playback-position = Position de lecture
 
 dialog-filter-media = Fichiers multimédias
-dialog-filter-srt = Sous-titres SubRip
+dialog-filter-subtitles = Fichiers de sous-titres
 dialog-filter-all = Tous les fichiers
 
 about = À propos

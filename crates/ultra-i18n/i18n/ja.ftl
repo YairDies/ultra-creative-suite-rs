@@ -12,7 +12,7 @@ status-mark-start = { $time } に開始をマークしました。
 status-mark-snapped = カットを最も近い単語に移動しました: { $time }
 status-word-no-fallback = 単語単位の文字起こしには外部の代替がありません。Groq が利用できない場合は、単語の時刻なしで文字起こしが行われます。
 status-mark-end = { $time } に終了をマークしました。
-status-transcribing = Whisper で文字起こししています — 長いファイルでは時間がかかることがあります…
+status-transcribing = 文字起こし - ファイルが長い場合は時間がかかることがあります...
 status-transcription-failed = 文字起こしに失敗しました：{ $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = ファイルを開けませんでした：{ $error }
 
 toolbar-open-media = メディアを開く...
 toolbar-open-media-help = メディアファイルを開く
-toolbar-transcribe = Whisper で文字起こし
-toolbar-transcribe-help = Whisper でメディアを文字起こし
-toolbar-import-srt = .srt を読み込む
-toolbar-import-srt-help = SRT ファイルを読み込む
-toolbar-export-srt = .srt を書き出す
-toolbar-export-srt-help = SRT ファイルを書き出す
+toolbar-transcribe = メディアの転写
+toolbar-transcribe-help = メディアファイルを文字に起こす
+toolbar-import-subtitles = 字幕をインポートする
+toolbar-import-subtitles-help = 字幕ファイルをインポートする
+toolbar-export-subtitles = 字幕のエクスポート
+toolbar-export-subtitles-help = 字幕をファイルにエクスポートする
 toolbar-new-line = 新しい行 (Ctrl+N)
 toolbar-new-line-help = 字幕行を追加
 toolbar-delete-line = 行を削除
@@ -71,7 +71,7 @@ play-pause-help = 再生または一時停止
 playback-position = 再生位置
 
 dialog-filter-media = メディアファイル
-dialog-filter-srt = SubRip 字幕
+dialog-filter-subtitles = 字幕ファイル
 dialog-filter-all = すべてのファイル
 
 about = このアプリについて

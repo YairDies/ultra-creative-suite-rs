@@ -14,7 +14,7 @@ status-mark-start = Inicio marcado en { $time }.
 status-mark-snapped = Corte ajustado a la palabra más cercana: { $time }
 status-word-no-fallback = La transcripción con marcas por palabra no tiene respaldo externo. Si Groq no está disponible, se usará la transcripción sin marcas por palabra.
 status-mark-end = Fin marcado en { $time }.
-status-transcribing = Transcribiendo con Whisper: en archivos largos esto puede tardar...
+status-transcribing = Transcribiendo: en archivos largos esto puede tardar...
 status-transcription-failed = La transcripción falló: { $error }
 
 # En los mensajes con recuento, `$count` elige la forma del plural y
@@ -43,12 +43,12 @@ error-open-media = No se pudo abrir el archivo: { $error }
 # ── Barra de herramientas ────────────────────────────────────────────────────
 toolbar-open-media = Abrir medio...
 toolbar-open-media-help = Abrir un archivo de medios
-toolbar-transcribe = Transcribir con Whisper
-toolbar-transcribe-help = Transcribir el medio con Whisper
-toolbar-import-srt = Importar .srt
-toolbar-import-srt-help = Importar un archivo SRT
-toolbar-export-srt = Exportar .srt
-toolbar-export-srt-help = Exportar un archivo SRT
+toolbar-transcribe = Transcribir el medio
+toolbar-transcribe-help = Transcribir el medio abierto
+toolbar-import-subtitles = Importar subtítulos
+toolbar-import-subtitles-help = Importar un archivo de subtítulos
+toolbar-export-subtitles = Exportar subtítulos
+toolbar-export-subtitles-help = Exportar los subtítulos a un archivo
 toolbar-new-line = Nueva línea (Ctrl+N)
 toolbar-new-line-help = Añadir una nueva línea de subtítulo
 toolbar-delete-line = Borrar línea
@@ -81,7 +81,7 @@ playback-position = Posición de reproducción
 
 # ── Diálogos de archivo ──────────────────────────────────────────────────────
 dialog-filter-media = Archivos de medios
-dialog-filter-srt = Subtítulo SubRip
+dialog-filter-subtitles = Archivos de subtítulos
 dialog-filter-all = Todos los archivos
 
 # ── Acerca de ────────────────────────────────────────────────────────────────

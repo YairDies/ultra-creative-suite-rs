@@ -59,7 +59,7 @@ exacta la imprimía el script de la sección «Cómo se generó esto», que es l
 | `settings-whisper-engine` | 1 | Whisper engine |
 | `status-mark-snapped` | 72 | Cut moved to the nearest word: { $time } |
 | `status-word-no-fallback` | 72 | Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used. |
-| `toolbar-import-srt` | 1 | Import .srt |
+| `toolbar-import-subtitles` | 1 | Import .srt |
 
 ## Intencionalmente en inglés
 
@@ -130,7 +130,7 @@ correcta en ese idioma. Fueron apareciendo al abrir cada tanda, y se quedan como
 | bs, sl | `settings-model` | «Model» es la palabra en las dos lenguas («Модел» en macedonio ya está traducida). |
 | az | `settings-model` | «Model» es la palabra azerí. |
 | uz, id | `settings-model` | «Model» es la palabra en las dos lenguas. |
-| ms | `settings-model`, `toolbar-import-srt` | «Model» e «Import» son las palabras malayas; el fichero ya usa «Eksport .srt» al lado. |
+| ms | `settings-model`, `toolbar-import-subtitles` | «Model» e «Import» son las palabras malayas; el fichero ya usa «Eksport .srt» al lado. |
 | fil | `settings-provider` | El fichero usa «provider» como préstamo en todo él: «Mga provider», «Magdagdag ng provider». |
 | fil | `settings-connection-error`, `settings-identifier` | «Error» e «Identifier» son las formas que usa la localización filipina para esos términos técnicos. |
 | ca | `settings-model`, `column-text`, `detail-text-label`, `settings-connection-error` | «Model», «Text», «Text:» y «Error» son las palabras catalanas. |
@@ -475,7 +475,7 @@ medir después, y se tradujeron en el mismo commit. **El recuento las cazó, la 
 **Y tres que no son deuda**, con la prueba en el propio fichero: `settings-provider` (el filipino usa
 «provider» como préstamo: «Mga provider», «Magdagdag ng provider»), `settings-connection-error`
 («Error» es la forma filipina del término) y `settings-identifier`. En malayo, `settings-model`
-(«Model») y `toolbar-import-srt` («Import .srt», que convive con «Eksport .srt»).
+(«Model») y `toolbar-import-subtitles` («Import .srt», que convive con «Eksport .srt»).
 
 **Quedan:** 469 cadenas medidas; con 41 casos documentados que se quedan, el trabajo real es **428**.
 
@@ -732,7 +732,7 @@ El script encuentra **27 claves** con texto inglés en algún idioma. De esas:
 
 * **11 son casos ya documentados** de fases anteriores: `settings-model` (18 idiomas), `column-text`
   y `detail-text-label` (7), `column-start` y `detail-start-label` (4), `settings-connection-error`
-  (3), `settings-provider` (2), `about-license` (2), `settings-name`, `toolbar-import-srt` y
+  (3), `settings-provider` (2), `about-license` (2), `settings-name`, `toolbar-import-subtitles` y
   `settings-identifier` (1 cada uno). Están justificados en la tabla de casos por idioma de arriba y
   **no se tocan aquí**.
 
@@ -882,3 +882,42 @@ un Linux de escritorio de verdad** —WSL2 no conecta su AT-SPI con el lector y 
 la lista de Componentes Locales el **paso 10 es el que más valor tiene**, porque la barra de un
 modelo se quedaba en cero antes de esta sesión.
 
+
+## Lote de la fase 4A.1: los botones dejan de nombrar un formato
+
+**5 de diciembre de 2026.** Cierra la deuda que abrió este lote, y no deja ninguna.
+
+La fase 4A empieza pidiendo lo que este documento llevaba meses señalando: que un botón no
+prometa un modelo ni un formato concreto. «Transcribir con Whisper» prometía Whisper cuando el
+daemon puede usar Groq, y «Exportar .srt» prometía SubRip cuando el importador ya acepta más de
+un formato. Las tres parejas de claves cambian de nombre **y** de texto:
+
+| Clave vieja | Clave nueva | Inglés |
+|---|---|---|
+| `toolbar-transcribe` | `toolbar-transcribe` | Transcribe media |
+| `toolbar-transcribe-help` | `toolbar-transcribe-help` | Transcribe the media file |
+| `toolbar-import-srt` | `toolbar-import-subtitles` | Import subtitles |
+| `toolbar-import-srt-help` | `toolbar-import-subtitles-help` | Import a subtitle file |
+| `toolbar-export-srt` | `toolbar-export-subtitles` | Export subtitles |
+| `toolbar-export-srt-help` | `toolbar-export-subtitles-help` | Export the subtitles to a file |
+
+Y dos más que también nombraban lo que ya no son: `status-transcribing` decía «Transcribiendo
+con Whisper» —el modelo lo elige el daemon— y `dialog-filter-srt` se llamaba «SubRip subtitle»
+cuando el filtro pasó a ofrecer todos los formatos de subtítulo. Ahora es
+`dialog-filter-subtitles`, «Subtitle files».
+
+**Medición antes de traducir, y el resultado.** Ocho cadenas por idioma: 71 idiomas × 8 = **568
+cadenas**. Se midió primero —las seis de los botones quedaron en inglés como marcador y las dos
+de estado y filtro también—, y se cerró el lote entero en esta misma sesión con el traductor
+automático, revisando a ojo la muestra de siempre: alemán, francés, japonés, ruso y chino.
+
+El recuento final es **0 cadenas en inglés** en los 74 ficheros, que es lo que la prueba de
+huecos exige y lo que este documento lleva contando desde el 29 de noviembre.
+
+**Dos idiomas se escriben a mano** y no se traducen nunca: el inglés, que es el origen, y el
+español y el serbio latino, que son los que el proyecto mantiene con voz propia.
+
+Un aviso que queda anotado: **el cheroqui (`chr`) y el quechua (`qu`) están en `idiomas.txt` y
+no tienen fichero `.ftl`**. El traductor público rechaza el cheroqui con un 400 en la misma
+dirección que sí acepta los otros 71, así que no es un fallo del guion. No entra en este lote
+porque un idioma sin fichero no tiene cadenas que traducir; se decide al abrir el siguiente.

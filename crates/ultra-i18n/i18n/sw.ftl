@@ -12,7 +12,7 @@ status-mark-start = Mwanzo umewekwa alama saa { $time }.
 status-mark-snapped = Mkato umehamishwa hadi neno lililo karibu zaidi: { $time }
 status-word-no-fallback = Unukuzi wa kiwango cha neno hauna njia mbadala ya nje. Ikiwa Groq haipatikani, utatumika unukuzi bila nyakati za maneno.
 status-mark-end = Mwisho umewekwa alama saa { $time }.
-status-transcribing = Inanukuliwa kwa Whisper — kwa faili ndefu hii inaweza kuchukua muda…
+status-transcribing = Inanukuu - hii inaweza kuchukua muda kwa faili ndefu...
 status-transcription-failed = Unukuzi umeshindikana: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Haikuwezekana kufungua faili: { $error }
 
 toolbar-open-media = Fungua midia...
 toolbar-open-media-help = Fungua faili ya midia
-toolbar-transcribe = Nukua kwa Whisper
-toolbar-transcribe-help = Nukua midia kwa Whisper
-toolbar-import-srt = Ingiza .srt
-toolbar-import-srt-help = Ingiza faili ya SRT
-toolbar-export-srt = Toa .srt
-toolbar-export-srt-help = Toa faili ya SRT
+toolbar-transcribe = Nakili media
+toolbar-transcribe-help = Nakili faili ya midia
+toolbar-import-subtitles = Ingiza manukuu
+toolbar-import-subtitles-help = Ingiza faili ya manukuu
+toolbar-export-subtitles = Hamisha manukuu
+toolbar-export-subtitles-help = Hamisha manukuu kwa faili
 toolbar-new-line = Mstari mpya (Ctrl+N)
 toolbar-new-line-help = Ongeza mstari mpya wa manukuu
 toolbar-delete-line = Futa mstari
@@ -71,7 +71,7 @@ play-pause-help = Cheza au simamisha
 playback-position = Nafasi ya uchezaji
 
 dialog-filter-media = Faili za midia
-dialog-filter-srt = Manukuu ya SubRip
+dialog-filter-subtitles = Faili za manukuu
 dialog-filter-all = Faili zote
 
 about = Kuhusu

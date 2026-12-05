@@ -13,7 +13,7 @@ status-mark-start = { $time } ನಲ್ಲಿ ಆರಂಭ ಗುರುತಿಸ
 status-mark-snapped = ಕಟ್ ಅನ್ನು ಹತ್ತಿರದ ಪದಕ್ಕೆ ಸರಿಸಲಾಗಿದೆ: { $time }
 status-word-no-fallback = ಪದ-ಮಟ್ಟದ ಪ್ರತಿಲೇಖನಕ್ಕೆ ಯಾವುದೇ ಬಾಹ್ಯ ಪರ್ಯಾಯವಿಲ್ಲ. Groq ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ, ಪದಗಳ ಸಮಯವಿಲ್ಲದೆ ಪ್ರತಿಲೇಖನ ಮಾಡಲಾಗುತ್ತದೆ.
 status-mark-end = { $time } ನಲ್ಲಿ ಅಂತ್ಯ ಗುರುತಿಸಲಾಗಿದೆ.
-status-transcribing = Whisper ನೊಂದಿಗೆ ಲಿಪ್ಯಂತರಣ ನಡೆಯುತ್ತಿದೆ — ದೊಡ್ಡ ಫೈಲ್‌ಗಳಲ್ಲಿ ಸಮಯ ತಗಲಬಹುದು…
+status-transcribing = ನಕಲು ಮಾಡಲಾಗುತ್ತಿದೆ — ದೀರ್ಘವಾದ ಫೈಲ್‌ಗಳಿಗಾಗಿ ಇದು ಸ್ವಲ್ಪ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು...
 status-transcription-failed = ಲಿಪ್ಯಂತರಣ ವಿಫಲವಾಯಿತು: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ಫೈಲ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗ�
 
 toolbar-open-media = ಮಾಧ್ಯಮ ತೆರೆಯಿರಿ...
 toolbar-open-media-help = ಮಾಧ್ಯಮ ಫೈಲ್ ತೆರೆಯಿರಿ
-toolbar-transcribe = Whisper ನೊಂದಿಗೆ ಲಿಪ್ಯಂತರಿಸಿ
-toolbar-transcribe-help = Whisper ನೊಂದಿಗೆ ಮಾಧ್ಯಮ ಲಿಪ್ಯಂತರಿಸಿ
-toolbar-import-srt = .srt ಆಮದು ಮಾಡಿ
-toolbar-import-srt-help = SRT ಫೈಲ್ ಆಮದು ಮಾಡಿ
-toolbar-export-srt = .srt ರಫ್ತು ಮಾಡಿ
-toolbar-export-srt-help = SRT ಫೈಲ್ ರಫ್ತು ಮಾಡಿ
+toolbar-transcribe = ಮಾಧ್ಯಮವನ್ನು ಲಿಪ್ಯಂತರ ಮಾಡಿ
+toolbar-transcribe-help = ಮಾಧ್ಯಮ ಫೈಲ್ ಅನ್ನು ಲಿಪ್ಯಂತರ ಮಾಡಿ
+toolbar-import-subtitles = ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ಆಮದು ಮಾಡಿ
+toolbar-import-subtitles-help = ಉಪಶೀರ್ಷಿಕೆ ಫೈಲ್ ಅನ್ನು ಆಮದು ಮಾಡಿ
+toolbar-export-subtitles = ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ರಫ್ತು ಮಾಡಿ
+toolbar-export-subtitles-help = ಫೈಲ್‌ಗೆ ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ರಫ್ತು ಮಾಡಿ
 toolbar-new-line = ಹೊಸ ಸಾಲು (Ctrl+N)
 toolbar-new-line-help = ಹೊಸ ಉಪಶೀರ್ಷಿಕೆ ಸಾಲು ಸೇರಿಸಿ
 toolbar-delete-line = ಸಾಲು ಅಳಿಸಿ
@@ -72,7 +72,7 @@ play-pause-help = ಪ್ಲೇ ಮಾಡಿ ಅಥವಾ ವಿರಾಮ ಕೊ�
 playback-position = ಪ್ಲೇಬ್ಯಾಕ್ ಸ್ಥಾನ
 
 dialog-filter-media = ಮಾಧ್ಯಮ ಫೈಲ್‌ಗಳು
-dialog-filter-srt = SubRip ಉಪಶೀರ್ಷಿಕೆಗಳು
+dialog-filter-subtitles = ಉಪಶೀರ್ಷಿಕೆ ಕಡತಗಳು
 dialog-filter-all = ಎಲ್ಲಾ ಫೈಲ್‌ಗಳು
 
 about = ಬಗ್ಗೆ

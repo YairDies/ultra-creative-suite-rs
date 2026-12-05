@@ -12,7 +12,7 @@ status-mark-start = 已在 { $time } 标记开始。
 status-mark-snapped = 切点已移到最近的单词: { $time }
 status-word-no-fallback = 逐词转写没有外部后备。如果 Groq 不可用,将使用不带单词时间的转写。
 status-mark-end = 已在 { $time } 标记结束。
-status-transcribing = 正在用 Whisper 转录——文件较长时可能需要一些时间……
+status-transcribing = 转录 - 对于较长的文件，这可能需要一段时间......
 status-transcription-failed = 转录失败：{ $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = 无法打开文件：{ $error }
 
 toolbar-open-media = 打开媒体…
 toolbar-open-media-help = 打开媒体文件
-toolbar-transcribe = 用 Whisper 转录
-toolbar-transcribe-help = 使用 Whisper 转录媒体
-toolbar-import-srt = 导入 .srt
-toolbar-import-srt-help = 导入 SRT 文件
-toolbar-export-srt = 导出 .srt
-toolbar-export-srt-help = 导出 SRT 文件
+toolbar-transcribe = 转录媒体
+toolbar-transcribe-help = 转录媒体文件
+toolbar-import-subtitles = 导入字幕
+toolbar-import-subtitles-help = 导入字幕文件
+toolbar-export-subtitles = 导出字幕
+toolbar-export-subtitles-help = 将字幕导出到文件
 toolbar-new-line = 新建行 (Ctrl+N)
 toolbar-new-line-help = 添加新的字幕行
 toolbar-delete-line = 删除行
@@ -71,7 +71,7 @@ play-pause-help = 播放或暂停
 playback-position = 播放位置
 
 dialog-filter-media = 媒体文件
-dialog-filter-srt = SubRip 字幕
+dialog-filter-subtitles = 字幕文件
 dialog-filter-all = 所有文件
 
 about = 关于

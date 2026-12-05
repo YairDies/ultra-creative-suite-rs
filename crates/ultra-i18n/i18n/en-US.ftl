@@ -14,7 +14,7 @@ status-mark-start = Start marked at { $time }.
 status-mark-snapped = Cut moved to the nearest word: { $time }
 status-word-no-fallback = Word-level transcription has no external fallback. If Groq is unavailable, transcription without word timings will be used.
 status-mark-end = End marked at { $time }.
-status-transcribing = Transcribing with Whisper — this can take a while for longer files...
+status-transcribing = Transcribing — this can take a while for longer files...
 status-transcription-failed = Transcription failed: { $error }
 
 # En los mensajes con recuento, `$count` elige la forma del plural y
@@ -43,12 +43,12 @@ error-open-media = Could not open the file: { $error }
 # ── Barra de herramientas ────────────────────────────────────────────────────
 toolbar-open-media = Open Media...
 toolbar-open-media-help = Open media file
-toolbar-transcribe = Transcribe with Whisper
-toolbar-transcribe-help = Transcribe media with Whisper
-toolbar-import-srt = Import .srt
-toolbar-import-srt-help = Import SRT file
-toolbar-export-srt = Export .srt
-toolbar-export-srt-help = Export SRT file
+toolbar-transcribe = Transcribe media
+toolbar-transcribe-help = Transcribe the media file
+toolbar-import-subtitles = Import subtitles
+toolbar-import-subtitles-help = Import a subtitle file
+toolbar-export-subtitles = Export subtitles
+toolbar-export-subtitles-help = Export the subtitles to a file
 toolbar-new-line = New Line (Ctrl+N)
 toolbar-new-line-help = Add new caption line
 toolbar-delete-line = Delete Line
@@ -85,7 +85,7 @@ playback-position = Playback position
 # ── Diálogos de fichero ──────────────────────────────────────────────────────
 # Solo el texto visible: las listas de extensiones son código, no traducción.
 dialog-filter-media = Media files
-dialog-filter-srt = SubRip subtitle
+dialog-filter-subtitles = Subtitle files
 dialog-filter-all = All files
 
 # ── Acerca de ────────────────────────────────────────────────────────────────

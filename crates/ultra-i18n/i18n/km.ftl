@@ -13,7 +13,7 @@ status-mark-start = ចំណុចចាប់ផ្តើមត្រូវប
 status-mark-snapped = បានផ្លាស់ចំណុចកាត់ទៅពាក្យជិតបំផុត: { $time }
 status-word-no-fallback = ការសរសេរអក្សរតាមសំឡេងនៅកម្រិតពាក្យមិនមានការបម្រុងខាងក្រៅទេ។ ប្រសិនបើ Groq មិនអាចប្រើបាន ប្រព័ន្ធនឹងសរសេរអក្សរតាមសំឡេងដោយគ្មានពេលវេលារបស់ពាក្យ។
 status-mark-end = ចំណុចបញ្ចប់ត្រូវបានសម្គាល់នៅ { $time }។
-status-transcribing = កំពុងចម្លងសំឡេងជាមួយ Whisper — សម្រាប់ឯកសារវែងអាចយូរ…
+status-transcribing = ការ​ចម្លង — វា​អាច​ចំណាយ​ពេល​មួយ​រយៈ​សម្រាប់​ឯកសារ​យូរ​ជាង​នេះ...
 status-transcription-failed = ការចម្លងសំឡេងបរាជ័យ: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = មិនអាចបើកឯកសារបានទេ: { 
 
 toolbar-open-media = បើកមេឌៀ...
 toolbar-open-media-help = បើកឯកសារមេឌៀ
-toolbar-transcribe = ចម្លងសំឡេងជាមួយ Whisper
-toolbar-transcribe-help = ចម្លងសំឡេងមេឌៀជាមួយ Whisper
-toolbar-import-srt = នាំចូល .srt
-toolbar-import-srt-help = នាំចូលឯកសារ SRT
-toolbar-export-srt = នាំចេញ .srt
-toolbar-export-srt-help = នាំចេញឯកសារ SRT
+toolbar-transcribe = ចម្លងប្រព័ន្ធផ្សព្វផ្សាយ
+toolbar-transcribe-help = ចម្លងឯកសារមេឌៀ
+toolbar-import-subtitles = នាំចូលចំណងជើងរង
+toolbar-import-subtitles-help = នាំចូលឯកសារចំណងជើងរង
+toolbar-export-subtitles = នាំចេញចំណងជើងរង
+toolbar-export-subtitles-help = នាំចេញចំណងជើងរងទៅជាឯកសារ
 toolbar-new-line = បន្ទាត់ថ្មី (Ctrl+N)
 toolbar-new-line-help = បន្ថែមបន្ទាត់ចំណងជើងរងថ្មី
 toolbar-delete-line = លុបបន្ទាត់
@@ -72,7 +72,7 @@ play-pause-help = លេង ឬផ្អាក
 playback-position = ទីតាំងលេង
 
 dialog-filter-media = ឯកសារមេឌៀ
-dialog-filter-srt = ចំណងជើងរង SubRip
+dialog-filter-subtitles = ឯកសារចំណងជើងរង
 dialog-filter-all = ឯកសារទាំងអស់
 
 about = អំពី

@@ -13,7 +13,7 @@ status-mark-start = Kua tohua te tīmatanga i { $time }.
 status-mark-snapped = Kua nukuhia te tapahi ki te kupu tata: { $time }
 status-word-no-fallback = Kāore he kōwhiringa waho mō te tuhinga ā-kupu. Ki te kore a Groq e wātea, ka mahia te tuhinga ā-kupu kāore he wā o ngā kupu.
 status-mark-end = Kua tohua te mutunga i { $time }.
-status-transcribing = Kei te tuhi aunoa ki te Whisper — mō ngā kōnae roa ka roa pea…
+status-transcribing = Te tuhi — ka roa pea tenei mo nga konae roa...
 status-transcription-failed = I rahua te tuhi aunoa: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Kāore i taea te huaki te kōnae: { $error }
 
 toolbar-open-media = Huaki pāpāho...
 toolbar-open-media-help = Huaki kōnae pāpāho
-toolbar-transcribe = Tuhia ki Whisper
-toolbar-transcribe-help = Tuhia te pāpāho ki Whisper
-toolbar-import-srt = Kōkuhu .srt
-toolbar-import-srt-help = Kōkuhu kōnae SRT
-toolbar-export-srt = Kaweake .srt
-toolbar-export-srt-help = Kaweake kōnae SRT
+toolbar-transcribe = Tuhia te pāpāho
+toolbar-transcribe-help = Tuhia te kōnae pāpāho
+toolbar-import-subtitles = Kawemai kupu hauraro
+toolbar-import-subtitles-help = Kawemai he kōnae taitararoto
+toolbar-export-subtitles = Kaweake hauraro
+toolbar-export-subtitles-help = Kaweake i nga kupu hauraro ki tetahi konae
 toolbar-new-line = Rārangi hou (Ctrl+N)
 toolbar-new-line-help = Tāpirihia he rārangi hauraro hou
 toolbar-delete-line = Mukua te rārangi
@@ -72,7 +72,7 @@ play-pause-help = Purei, whakatā rānei
 playback-position = Tūnga purei
 
 dialog-filter-media = Ngā kōnae pāpāho
-dialog-filter-srt = Hauraro SubRip
+dialog-filter-subtitles = Ngā kōnae taitararoto
 dialog-filter-all = Ngā kōnae katoa
 
 about = Mō te papatono

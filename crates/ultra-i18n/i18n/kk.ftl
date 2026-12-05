@@ -13,7 +13,7 @@ status-mark-start = Басталуы { $time } уақытында белгіле
 status-mark-snapped = Кесу ең жақын сөзге жылжытылды: { $time }
 status-word-no-fallback = Сөз деңгейіндегі транскрипцияның сыртқы қоры жоқ. Groq қолжетімсіз болса, транскрипция сөз уақыттарынсыз орындалады.
 status-mark-end = Аяқталуы { $time } уақытында белгіленді.
-status-transcribing = Whisper-мен транскрипциялануда — ұзақ файлдарда уақыт алуы мүмкін…
+status-transcribing = Транскрипциялау — бұл ұзағырақ файлдар үшін біраз уақыт алуы мүмкін...
 status-transcription-failed = Транскрипция сәтсіз аяқталды: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Файлды ашу мүмкін болмады: { $error }
 
 toolbar-open-media = Медиа ашу...
 toolbar-open-media-help = Медиа файлын ашу
-toolbar-transcribe = Whisper-мен транскрипциялау
-toolbar-transcribe-help = Медианы Whisper-мен транскрипциялау
-toolbar-import-srt = .srt импорттау
-toolbar-import-srt-help = SRT файлын импорттау
-toolbar-export-srt = .srt экспорттау
-toolbar-export-srt-help = SRT файлын экспорттау
+toolbar-transcribe = Медиа транскрипциясы
+toolbar-transcribe-help = Медиа файлды транскрипциялаңыз
+toolbar-import-subtitles = Субтитрлерді импорттау
+toolbar-import-subtitles-help = Субтитр файлын импорттау
+toolbar-export-subtitles = Субтитрлерді экспорттау
+toolbar-export-subtitles-help = Субтитрлерді файлға экспорттаңыз
 toolbar-new-line = Жаңа жол (Ctrl+N)
 toolbar-new-line-help = Жаңа субтитр жолын қосу
 toolbar-delete-line = Жолды жою
@@ -72,7 +72,7 @@ play-pause-help = Ойнату немесе кідірту
 playback-position = Ойнату позициясы
 
 dialog-filter-media = Медиа файлдар
-dialog-filter-srt = SubRip субтитрлері
+dialog-filter-subtitles = Субтитр файлдары
 dialog-filter-all = Барлық файлдар
 
 about = Бағдарлама туралы

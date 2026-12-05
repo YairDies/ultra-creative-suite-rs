@@ -13,7 +13,7 @@ status-mark-start = Awal ditandai pada { $time }.
 status-mark-snapped = Potongan dipindahkan ke kata terdekat: { $time }
 status-word-no-fallback = Transkripsi tingkat kata tidak punya cadangan eksternal. Jika Groq tidak tersedia, transkripsi dilakukan tanpa waktu kata.
 status-mark-end = Akhir ditandai pada { $time }.
-status-transcribing = Mentranskripsi dengan Whisper — untuk berkas panjang ini bisa memakan waktu…
+status-transcribing = Mentranskripsikan — ini mungkin memakan waktu cukup lama untuk file yang lebih panjang...
 status-transcription-failed = Transkripsi gagal: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Tidak dapat membuka berkas: { $error }
 
 toolbar-open-media = Buka media...
 toolbar-open-media-help = Buka berkas media
-toolbar-transcribe = Transkripsi dengan Whisper
-toolbar-transcribe-help = Transkripsi media dengan Whisper
-toolbar-import-srt = Impor .srt
-toolbar-import-srt-help = Impor berkas SRT
-toolbar-export-srt = Ekspor .srt
-toolbar-export-srt-help = Ekspor berkas SRT
+toolbar-transcribe = Transkrip media
+toolbar-transcribe-help = Transkripsikan file media
+toolbar-import-subtitles = Impor subtitle
+toolbar-import-subtitles-help = Impor file subtitle
+toolbar-export-subtitles = Ekspor subtitle
+toolbar-export-subtitles-help = Ekspor subtitle ke file
 toolbar-new-line = Baris baru (Ctrl+N)
 toolbar-new-line-help = Tambahkan baris subtitle baru
 toolbar-delete-line = Hapus baris
@@ -72,7 +72,7 @@ play-pause-help = Putar atau jeda pemutaran
 playback-position = Posisi pemutaran
 
 dialog-filter-media = Berkas media
-dialog-filter-srt = Subtitle SubRip
+dialog-filter-subtitles = File subjudul
 dialog-filter-all = Semua berkas
 
 about = Tentang

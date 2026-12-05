@@ -13,7 +13,7 @@ status-mark-start = { $time } вакытында башлангыч билгел
 status-mark-snapped = Кыю иң якын сүзгә күчерелде: { $time }
 status-word-no-fallback = Сүз дәрәҗәсендәге транскрипциянең тышкы запасы юк. Groq мөмкин булмаса, транскрипция сүз вакытларыннан башка башкарыла.
 status-mark-end = { $time } вакытында ахыр билгеләнде.
-status-transcribing = Whisper белән транскрипцияләнә — озын файлларда вакыт китәргә мөмкин…
+status-transcribing = Транскрипция - бу озын файллар өчен бераз вакыт алырга мөмкин ...
 status-transcription-failed = Транскрипция уңышсыз тәмамланды: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Файлны ачарга мөмкин булмады: { $err
 
 toolbar-open-media = Медиа ачу...
 toolbar-open-media-help = Медиа файлын ачу
-toolbar-transcribe = Whisper белән транскрипцияләү
-toolbar-transcribe-help = Медианы Whisper белән транскрипцияләү
-toolbar-import-srt = .srt импортлау
-toolbar-import-srt-help = SRT файлын импортлау
-toolbar-export-srt = .srt экспортлау
-toolbar-export-srt-help = SRT файлын экспортлау
+toolbar-transcribe = Медиа транскрипциясе
+toolbar-transcribe-help = Медиа файлны транскрипцияләгез
+toolbar-import-subtitles = Субтитрларны импортлау
+toolbar-import-subtitles-help = Субтитр файлын импортлау
+toolbar-export-subtitles = Субтитрларны экспортлау
+toolbar-export-subtitles-help = Субтитрларны файлга экспортлагыз
 toolbar-new-line = Яңа юл (Ctrl+N)
 toolbar-new-line-help = Яңа субтитр юлы өстәү
 toolbar-delete-line = Юлны бетерү
@@ -72,7 +72,7 @@ play-pause-help = Уйнату яки туктату
 playback-position = Уйнату урыны
 
 dialog-filter-media = Медиа файллар
-dialog-filter-srt = SubRip субтитрлары
+dialog-filter-subtitles = Субтитр файллары
 dialog-filter-all = Барлык файллар
 
 about = Программа турында

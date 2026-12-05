@@ -15,7 +15,7 @@ status-mark-start = Pradžia pažymėta { $time }.
 status-mark-snapped = Kirpimas perkeltas prie artimiausio žodžio: { $time }
 status-word-no-fallback = Žodžių lygio transkribavimas neturi išorinės atsarginės galimybės. Jei Groq nepasiekiamas, transkribuojama be žodžių laikų.
 status-mark-end = Pabaiga pažymėta { $time }.
-status-transcribing = Vyksta perrašymas su Whisper — ilguose failuose tai gali užtrukti…
+status-transcribing = Transkribuojama – tai gali užtrukti ilgesniems failams...
 status-transcription-failed = Perrašymas nepavyko: { $error }
 
 status-transcription-done = { $count ->
@@ -43,12 +43,12 @@ error-open-media = Nepavyko atidaryti failo: { $error }
 
 toolbar-open-media = Atidaryti mediją...
 toolbar-open-media-help = Atidaryti medijos failą
-toolbar-transcribe = Perrašyti su Whisper
-toolbar-transcribe-help = Perrašyti mediją su Whisper
-toolbar-import-srt = Importuoti .srt
-toolbar-import-srt-help = Importuoti SRT failą
-toolbar-export-srt = Eksportuoti .srt
-toolbar-export-srt-help = Eksportuoti SRT failą
+toolbar-transcribe = Transkribuoti laikmeną
+toolbar-transcribe-help = Transkribuokite medijos failą
+toolbar-import-subtitles = Importuoti subtitrus
+toolbar-import-subtitles-help = Importuokite subtitrų failą
+toolbar-export-subtitles = Eksportuoti subtitrus
+toolbar-export-subtitles-help = Eksportuokite subtitrus į failą
 toolbar-new-line = Nauja eilutė (Ctrl+N)
 toolbar-new-line-help = Pridėti naują subtitrų eilutę
 toolbar-delete-line = Ištrinti eilutę
@@ -77,7 +77,7 @@ play-pause-help = Groti arba pristabdyti
 playback-position = Atkūrimo pozicija
 
 dialog-filter-media = Medijos failai
-dialog-filter-srt = SubRip subtitrai
+dialog-filter-subtitles = Subtitrų failai
 dialog-filter-all = Visi failai
 
 about = Apie programą

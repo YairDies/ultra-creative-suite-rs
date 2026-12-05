@@ -12,7 +12,7 @@ status-mark-start = Alku merkitty kohtaan { $time }.
 status-mark-snapped = Leikkaus siirretty lähimpään sanaan: { $time }
 status-word-no-fallback = Sanatason litteroinnilla ei ole ulkoista varavaihtoehtoa. Jos Groq ei ole käytettävissä, litterointi tehdään ilman sanojen aikoja.
 status-mark-end = Loppu merkitty kohtaan { $time }.
-status-transcribing = Whisper litteroi — pitkillä tiedostoilla tämä voi kestää hetken…
+status-transcribing = Transkriptio – tämä voi kestää jonkin aikaa pidemmillä tiedostoilla...
 status-transcription-failed = Litterointi epäonnistui: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Tiedostoa ei voitu avata: { $error }
 
 toolbar-open-media = Avaa media...
 toolbar-open-media-help = Avaa mediatiedosto
-toolbar-transcribe = Litteroi Whisperillä
-toolbar-transcribe-help = Litteroi media Whisperillä
-toolbar-import-srt = Tuo .srt
-toolbar-import-srt-help = Tuo SRT-tiedosto
-toolbar-export-srt = Vie .srt
-toolbar-export-srt-help = Vie SRT-tiedosto
+toolbar-transcribe = Literoi media
+toolbar-transcribe-help = Literoi mediatiedosto
+toolbar-import-subtitles = Tuo tekstitykset
+toolbar-import-subtitles-help = Tuo tekstitystiedosto
+toolbar-export-subtitles = Vie tekstitykset
+toolbar-export-subtitles-help = Vie tekstitykset tiedostoon
 toolbar-new-line = Uusi rivi (Ctrl+N)
 toolbar-new-line-help = Lisää uusi tekstitysrivi
 toolbar-delete-line = Poista rivi
@@ -71,7 +71,7 @@ play-pause-help = Toista tai keskeytä toisto
 playback-position = Toistokohta
 
 dialog-filter-media = Mediatiedostot
-dialog-filter-srt = SubRip-tekstitykset
+dialog-filter-subtitles = Tekstitystiedostot
 dialog-filter-all = Kaikki tiedostot
 
 about = Tietoja

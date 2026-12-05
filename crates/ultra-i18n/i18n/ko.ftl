@@ -13,7 +13,7 @@ status-mark-start = { $time }에 시작을 표시했습니다.
 status-mark-snapped = 컷을 가장 가까운 단어로 옮겼습니다: { $time }
 status-word-no-fallback = 단어 단위 받아쓰기에는 외부 대체가 없습니다. Groq을 사용할 수 없으면 단어 시각 없이 받아쓰기를 합니다.
 status-mark-end = { $time }에 끝을 표시했습니다.
-status-transcribing = Whisper로 전사하는 중입니다 — 긴 파일은 시간이 걸릴 수 있습니다…
+status-transcribing = 스크립트 작성 중 - 긴 파일의 경우 시간이 좀 걸릴 수 있습니다...
 status-transcription-failed = 전사 실패: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = 파일을 열지 못했습니다: { $error }
 
 toolbar-open-media = 미디어 열기...
 toolbar-open-media-help = 미디어 파일 열기
-toolbar-transcribe = Whisper로 전사
-toolbar-transcribe-help = Whisper로 미디어 전사
-toolbar-import-srt = .srt 가져오기
-toolbar-import-srt-help = SRT 파일 가져오기
-toolbar-export-srt = .srt 내보내기
-toolbar-export-srt-help = SRT 파일 내보내기
+toolbar-transcribe = 미디어 기록
+toolbar-transcribe-help = 미디어 파일 복사
+toolbar-import-subtitles = 자막 가져오기
+toolbar-import-subtitles-help = 자막 파일 가져오기
+toolbar-export-subtitles = 자막 내보내기
+toolbar-export-subtitles-help = 자막을 파일로 내보내기
 toolbar-new-line = 새 줄 (Ctrl+N)
 toolbar-new-line-help = 새 자막 줄 추가
 toolbar-delete-line = 줄 삭제
@@ -72,7 +72,7 @@ play-pause-help = 재생하거나 일시정지
 playback-position = 재생 위치
 
 dialog-filter-media = 미디어 파일
-dialog-filter-srt = SubRip 자막
+dialog-filter-subtitles = 자막 파일
 dialog-filter-all = 모든 파일
 
 about = 정보

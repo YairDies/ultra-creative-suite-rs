@@ -13,7 +13,7 @@ status-mark-start = Permulaan ditanda pada { $time }.
 status-mark-snapped = Potongan dipindahkan ke perkataan terdekat: { $time }
 status-word-no-fallback = Transkripsi peringkat perkataan tiada sandaran luaran. Jika Groq tidak tersedia, transkripsi tanpa masa perkataan akan digunakan.
 status-mark-end = Penghujung ditanda pada { $time }.
-status-transcribing = Sedang menyalin dengan Whisper — untuk fail panjang ini mungkin mengambil masa…
+status-transcribing = Mentranskripsi — ini boleh mengambil sedikit masa untuk fail yang lebih panjang...
 status-transcription-failed = Transkripsi gagal: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Tidak dapat membuka fail: { $error }
 
 toolbar-open-media = Buka media...
 toolbar-open-media-help = Buka fail media
-toolbar-transcribe = Salin dengan Whisper
-toolbar-transcribe-help = Salin media dengan Whisper
-toolbar-import-srt = Import .srt
-toolbar-import-srt-help = Import fail SRT
-toolbar-export-srt = Eksport .srt
-toolbar-export-srt-help = Eksport fail SRT
+toolbar-transcribe = Transkripsikan media
+toolbar-transcribe-help = Transkripsikan fail media
+toolbar-import-subtitles = Import sari kata
+toolbar-import-subtitles-help = Import fail sari kata
+toolbar-export-subtitles = Eksport sari kata
+toolbar-export-subtitles-help = Eksport sari kata ke fail
 toolbar-new-line = Baris baharu (Ctrl+N)
 toolbar-new-line-help = Tambah baris sari kata baharu
 toolbar-delete-line = Padam baris
@@ -72,7 +72,7 @@ play-pause-help = Main atau jeda
 playback-position = Kedudukan main
 
 dialog-filter-media = Fail media
-dialog-filter-srt = Sari kata SubRip
+dialog-filter-subtitles = Fail sari kata
 dialog-filter-all = Semua fail
 
 about = Perihal

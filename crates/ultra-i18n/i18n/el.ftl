@@ -12,7 +12,7 @@ status-mark-start = Η αρχή σημειώθηκε στις { $time }.
 status-mark-snapped = Η τομή μετακινήθηκε στην πλησιέστερη λέξη: { $time }
 status-word-no-fallback = Η μεταγραφή σε επίπεδο λέξης δεν έχει εξωτερικό εφεδρικό. Αν το Groq δεν είναι διαθέσιμο, θα χρησιμοποιηθεί μεταγραφή χωρίς χρόνους λέξεων.
 status-mark-end = Το τέλος σημειώθηκε στις { $time }.
-status-transcribing = Γίνεται μεταγραφή με το Whisper — στα μεγάλα αρχεία μπορεί να πάρει ώρα…
+status-transcribing = Μεταγραφή — αυτό μπορεί να διαρκέσει λίγο για μεγαλύτερα αρχεία...
 status-transcription-failed = Η μεταγραφή απέτυχε: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Δεν ήταν δυνατό το άνοιγμα του αρ�
 
 toolbar-open-media = Άνοιγμα πολυμέσων...
 toolbar-open-media-help = Άνοιγμα αρχείου πολυμέσων
-toolbar-transcribe = Μεταγραφή με Whisper
-toolbar-transcribe-help = Μεταγραφή πολυμέσων με Whisper
-toolbar-import-srt = Εισαγωγή .srt
-toolbar-import-srt-help = Εισαγωγή αρχείου SRT
-toolbar-export-srt = Εξαγωγή .srt
-toolbar-export-srt-help = Εξαγωγή αρχείου SRT
+toolbar-transcribe = Μεταγραφή μέσων
+toolbar-transcribe-help = Μεταγράψτε το αρχείο πολυμέσων
+toolbar-import-subtitles = Εισαγωγή υπότιτλων
+toolbar-import-subtitles-help = Εισαγάγετε ένα αρχείο υπότιτλων
+toolbar-export-subtitles = Εξαγωγή υπότιτλων
+toolbar-export-subtitles-help = Εξαγωγή των υπότιτλων σε αρχείο
 toolbar-new-line = Νέα γραμμή (Ctrl+N)
 toolbar-new-line-help = Προσθήκη νέας γραμμής υποτίτλων
 toolbar-delete-line = Διαγραφή γραμμής
@@ -71,7 +71,7 @@ play-pause-help = Έναρξη ή παύση αναπαραγωγής
 playback-position = Θέση αναπαραγωγής
 
 dialog-filter-media = Αρχεία πολυμέσων
-dialog-filter-srt = Υπότιτλοι SubRip
+dialog-filter-subtitles = Αρχεία υπότιτλων
 dialog-filter-all = Όλα τα αρχεία
 
 about = Σχετικά

@@ -12,7 +12,7 @@ status-mark-start = Inici marcat a { $time }.
 status-mark-snapped = El tall s'ha mogut a la paraula més propera: { $time }
 status-word-no-fallback = La transcripció per paraules no té cap alternativa externa. Si Groq no està disponible, es farà servir la transcripció sense temps de paraula.
 status-mark-end = Final marcat a { $time }.
-status-transcribing = S'està transcrivint amb Whisper — en fitxers llargs pot trigar…
+status-transcribing = Transcripció: això pot trigar una estona per a fitxers més llargs...
 status-transcription-failed = La transcripció ha fallat: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = No s'ha pogut obrir el fitxer: { $error }
 
 toolbar-open-media = Obre mitjans...
 toolbar-open-media-help = Obre un fitxer multimèdia
-toolbar-transcribe = Transcriu amb Whisper
-toolbar-transcribe-help = Transcriu els mitjans amb Whisper
-toolbar-import-srt = Importa .srt
-toolbar-import-srt-help = Importa un fitxer SRT
-toolbar-export-srt = Exporta .srt
-toolbar-export-srt-help = Exporta un fitxer SRT
+toolbar-transcribe = Transcriure els mitjans
+toolbar-transcribe-help = Transcriviu el fitxer multimèdia
+toolbar-import-subtitles = Importa subtítols
+toolbar-import-subtitles-help = Importa un fitxer de subtítols
+toolbar-export-subtitles = Exporta subtítols
+toolbar-export-subtitles-help = Exporta els subtítols a un fitxer
 toolbar-new-line = Línia nova (Ctrl+N)
 toolbar-new-line-help = Afegeix una línia de subtítol nova
 toolbar-delete-line = Elimina la línia
@@ -71,7 +71,7 @@ play-pause-help = Reprodueix o posa en pausa
 playback-position = Posició de reproducció
 
 dialog-filter-media = Fitxers multimèdia
-dialog-filter-srt = Subtítols SubRip
+dialog-filter-subtitles = Fitxers de subtítols
 dialog-filter-all = Tots els fitxers
 
 about = Quant a

@@ -14,7 +14,7 @@ status-mark-start = Kezdet megjelölve: { $time }.
 status-mark-snapped = A vágás a legközelebbi szóhoz került: { $time }
 status-word-no-fallback = A szó szintű átírásnak nincs külső tartaléka. Ha a Groq nem érhető el, az átírás szóidőpontok nélkül történik.
 status-mark-end = Vége megjelölve: { $time }.
-status-transcribing = Átírás Whisperrel — hosszú fájloknál ez eltarthat egy ideig…
+status-transcribing = Átírás – ez hosszabb fájlok esetén eltarthat egy ideig...
 status-transcription-failed = Az átírás nem sikerült: { $error }
 
 status-transcription-done = { $count ->
@@ -39,12 +39,12 @@ error-open-media = A fájlt nem sikerült megnyitni: { $error }
 
 toolbar-open-media = Média megnyitása...
 toolbar-open-media-help = Médiafájl megnyitása
-toolbar-transcribe = Átírás Whisperrel
-toolbar-transcribe-help = Média átírása Whisperrel
-toolbar-import-srt = .srt importálása
-toolbar-import-srt-help = SRT-fájl importálása
-toolbar-export-srt = .srt exportálása
-toolbar-export-srt-help = SRT-fájl exportálása
+toolbar-transcribe = Média átírása
+toolbar-transcribe-help = Írja át a médiafájlt
+toolbar-import-subtitles = Feliratok importálása
+toolbar-import-subtitles-help = Feliratfájl importálása
+toolbar-export-subtitles = Feliratok exportálása
+toolbar-export-subtitles-help = Exportálja a feliratokat egy fájlba
 toolbar-new-line = Új sor (Ctrl+N)
 toolbar-new-line-help = Új feliratsor hozzáadása
 toolbar-delete-line = Sor törlése
@@ -73,7 +73,7 @@ play-pause-help = Lejátszás vagy szünet
 playback-position = Lejátszási pozíció
 
 dialog-filter-media = Médiafájlok
-dialog-filter-srt = SubRip feliratok
+dialog-filter-subtitles = Feliratfájlok
 dialog-filter-all = Minden fájl
 
 about = Névjegy

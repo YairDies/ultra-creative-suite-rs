@@ -13,7 +13,7 @@ status-mark-start = Đã đánh dấu bắt đầu tại { $time }.
 status-mark-snapped = Điểm cắt đã chuyển đến từ gần nhất: { $time }
 status-word-no-fallback = Bản chép lời theo từng từ không có phương án dự phòng bên ngoài. Nếu Groq không khả dụng, bản chép lời sẽ không có mốc thời gian từng từ.
 status-mark-end = Đã đánh dấu kết thúc tại { $time }.
-status-transcribing = Đang phiên âm bằng Whisper — với tệp dài có thể mất một lúc…
+status-transcribing = Phiên âm — quá trình này có thể mất chút thời gian đối với các tệp dài hơn...
 status-transcription-failed = Phiên âm thất bại: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Không mở được tệp: { $error }
 
 toolbar-open-media = Mở phương tiện...
 toolbar-open-media-help = Mở tệp phương tiện
-toolbar-transcribe = Phiên âm bằng Whisper
-toolbar-transcribe-help = Phiên âm phương tiện bằng Whisper
-toolbar-import-srt = Nhập .srt
-toolbar-import-srt-help = Nhập tệp SRT
-toolbar-export-srt = Xuất .srt
-toolbar-export-srt-help = Xuất tệp SRT
+toolbar-transcribe = Phiên âm phương tiện
+toolbar-transcribe-help = Phiên âm tập tin phương tiện
+toolbar-import-subtitles = Nhập phụ đề
+toolbar-import-subtitles-help = Nhập tệp phụ đề
+toolbar-export-subtitles = Xuất phụ đề
+toolbar-export-subtitles-help = Xuất phụ đề sang tập tin
 toolbar-new-line = Dòng mới (Ctrl+N)
 toolbar-new-line-help = Thêm dòng phụ đề mới
 toolbar-delete-line = Xóa dòng
@@ -72,7 +72,7 @@ play-pause-help = Phát hoặc tạm dừng
 playback-position = Vị trí phát
 
 dialog-filter-media = Tệp phương tiện
-dialog-filter-srt = Phụ đề SubRip
+dialog-filter-subtitles = Tệp phụ đề
 dialog-filter-all = Tất cả tệp
 
 about = Giới thiệu

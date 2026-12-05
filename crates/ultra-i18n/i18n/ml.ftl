@@ -13,7 +13,7 @@ status-mark-start = { $time } ന് തുടക്കം അടയാളപ്
 status-mark-snapped = കട്ട് അടുത്തുള്ള വാക്കിലേക്ക് നീക്കി: { $time }
 status-word-no-fallback = വാക്ക്-തല ട്രാൻസ്ക്രിപ്ഷന് ബാഹ്യ ബദലില്ല. Groq ലഭ്യമല്ലെങ്കിൽ, വാക്കുകളുടെ സമയമില്ലാതെ ട്രാൻസ്ക്രിപ്ഷൻ നടത്തും.
 status-mark-end = { $time } ന് അവസാനം അടയാളപ്പെടുത്തി.
-status-transcribing = Whisper ഉപയോഗിച്ച് ട്രാൻസ്ക്രൈബ് ചെയ്യുന്നു — വലിയ ഫയലുകളിൽ സമയമെടുത്തേക്കാം…
+status-transcribing = ട്രാൻസ്‌ക്രൈബുചെയ്യുന്നു - ദൈർഘ്യമേറിയ ഫയലുകൾക്ക് ഇത് കുറച്ച് സമയമെടുത്തേക്കാം...
 status-transcription-failed = ട്രാൻസ്ക്രിപ്ഷൻ പരാജയപ്പെട്ടു: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ഫയൽ തുറക്കാനായില്ല: { $erro
 
 toolbar-open-media = മീഡിയ തുറക്കുക...
 toolbar-open-media-help = മീഡിയ ഫയൽ തുറക്കുക
-toolbar-transcribe = Whisper ഉപയോഗിച്ച് ട്രാൻസ്ക്രൈബ് ചെയ്യുക
-toolbar-transcribe-help = Whisper ഉപയോഗിച്ച് മീഡിയ ട്രാൻസ്ക്രൈബ് ചെയ്യുക
-toolbar-import-srt = .srt ഇറക്കുമതി ചെയ്യുക
-toolbar-import-srt-help = SRT ഫയൽ ഇറക്കുമതി ചെയ്യുക
-toolbar-export-srt = .srt കയറ്റുമതി ചെയ്യുക
-toolbar-export-srt-help = SRT ഫയൽ കയറ്റുമതി ചെയ്യുക
+toolbar-transcribe = മീഡിയ ട്രാൻസ്ക്രൈബ് ചെയ്യുക
+toolbar-transcribe-help = മീഡിയ ഫയൽ ട്രാൻസ്ക്രൈബ് ചെയ്യുക
+toolbar-import-subtitles = സബ്ടൈറ്റിലുകൾ ഇറക്കുമതി ചെയ്യുക
+toolbar-import-subtitles-help = ഒരു സബ്ടൈറ്റിൽ ഫയൽ ഇറക്കുമതി ചെയ്യുക
+toolbar-export-subtitles = സബ്ടൈറ്റിലുകൾ കയറ്റുമതി ചെയ്യുക
+toolbar-export-subtitles-help = ഒരു ഫയലിലേക്ക് സബ്‌ടൈറ്റിലുകൾ എക്‌സ്‌പോർട്ടുചെയ്യുക
 toolbar-new-line = പുതിയ വരി (Ctrl+N)
 toolbar-new-line-help = പുതിയ സബ്‌ടൈറ്റിൽ വരി ചേർക്കുക
 toolbar-delete-line = വരി ഇല്ലാതാക്കുക
@@ -72,7 +72,7 @@ play-pause-help = പ്ലേ ചെയ്യുക അല്ലെങ്കി
 playback-position = പ്ലേബാക്ക് സ്ഥാനം
 
 dialog-filter-media = മീഡിയ ഫയലുകൾ
-dialog-filter-srt = SubRip സബ്‌ടൈറ്റിലുകൾ
+dialog-filter-subtitles = സബ്ടൈറ്റിൽ ഫയലുകൾ
 dialog-filter-all = എല്ലാ ഫയലുകളും
 
 about = കുറിച്ച്

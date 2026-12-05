@@ -13,7 +13,7 @@ status-mark-start = დასაწყისი მონიშნულია {
 status-mark-snapped = ჭრა გადატანილია უახლოეს სიტყვაზე: { $time }
 status-word-no-fallback = სიტყვების დონეზე ტრანსკრიფციას გარე რეზერვი არ აქვს. თუ Groq მიუწვდომელია, ტრანსკრიფცია შესრულდება სიტყვების დროების გარეშე.
 status-mark-end = დასასრული მონიშნულია { $time }-ზე.
-status-transcribing = მიმდინარეობს ტრანსკრიფცია Whisper-ით — გრძელ ფაილებზე შეიძლება დრო დასჭირდეს…
+status-transcribing = ტრანსკრიფცია — ამას შეიძლება გარკვეული დრო დასჭირდეს უფრო ხანგრძლივი ფაილებისთვის...
 status-transcription-failed = ტრანსკრიფცია ვერ მოხერხდა: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ფაილის გახსნა ვერ მოხე�
 
 toolbar-open-media = მედიის გახსნა...
 toolbar-open-media-help = მედია ფაილის გახსნა
-toolbar-transcribe = ტრანსკრიბირება Whisper-ით
-toolbar-transcribe-help = მედიის ტრანსკრიბირება Whisper-ით
-toolbar-import-srt = .srt-ის იმპორტი
-toolbar-import-srt-help = SRT ფაილის იმპორტი
-toolbar-export-srt = .srt-ის ექსპორტი
-toolbar-export-srt-help = SRT ფაილის ექსპორტი
+toolbar-transcribe = მედიის ტრანსკრიფცია
+toolbar-transcribe-help = მედია ფაილის ტრანსკრიფცია
+toolbar-import-subtitles = სუბტიტრების იმპორტი
+toolbar-import-subtitles-help = სუბტიტრების ფაილის იმპორტი
+toolbar-export-subtitles = სუბტიტრების ექსპორტი
+toolbar-export-subtitles-help = სუბტიტრების ექსპორტი ფაილში
 toolbar-new-line = ახალი სტრიქონი (Ctrl+N)
 toolbar-new-line-help = ახალი სუბტიტრის სტრიქონის დამატება
 toolbar-delete-line = სტრიქონის წაშლა
@@ -72,7 +72,7 @@ play-pause-help = დაკვრა ან პაუზა
 playback-position = დაკვრის პოზიცია
 
 dialog-filter-media = მედია ფაილები
-dialog-filter-srt = SubRip სუბტიტრები
+dialog-filter-subtitles = სუბტიტრების ფაილები
 dialog-filter-all = ყველა ფაილი
 
 about = პროგრამის შესახებ

@@ -14,7 +14,7 @@ status-mark-start = Začátek označen v { $time }.
 status-mark-snapped = Střih přesunut k nejbližšímu slovu: { $time }
 status-word-no-fallback = Přepis na úrovni slov nemá vnější náhradu. Pokud Groq není dostupný, přepis proběhne bez časů slov.
 status-mark-end = Konec označen v { $time }.
-status-transcribing = Probíhá přepis pomocí Whisper — u dlouhých souborů to může chvíli trvat…
+status-transcribing = Přepis – u delších souborů to může chvíli trvat...
 status-transcription-failed = Přepis selhal: { $error }
 
 status-transcription-done = { $count ->
@@ -42,12 +42,12 @@ error-open-media = Soubor se nepodařilo otevřít: { $error }
 
 toolbar-open-media = Otevřít média...
 toolbar-open-media-help = Otevřít mediální soubor
-toolbar-transcribe = Přepsat pomocí Whisper
-toolbar-transcribe-help = Přepsat média pomocí Whisper
-toolbar-import-srt = Importovat .srt
-toolbar-import-srt-help = Importovat soubor SRT
-toolbar-export-srt = Exportovat .srt
-toolbar-export-srt-help = Exportovat soubor SRT
+toolbar-transcribe = Přepis médií
+toolbar-transcribe-help = Přepište mediální soubor
+toolbar-import-subtitles = Import titulků
+toolbar-import-subtitles-help = Importujte soubor s titulky
+toolbar-export-subtitles = Export titulků
+toolbar-export-subtitles-help = Exportujte titulky do souboru
 toolbar-new-line = Nový řádek (Ctrl+N)
 toolbar-new-line-help = Přidat nový řádek titulků
 toolbar-delete-line = Smazat řádek
@@ -76,7 +76,7 @@ play-pause-help = Přehrát nebo pozastavit přehrávání
 playback-position = Pozice přehrávání
 
 dialog-filter-media = Mediální soubory
-dialog-filter-srt = Titulky SubRip
+dialog-filter-subtitles = Soubory s titulky
 dialog-filter-all = Všechny soubory
 
 about = O aplikaci

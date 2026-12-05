@@ -14,7 +14,7 @@ status-mark-start = Algus märgitud kohas { $time }.
 status-mark-snapped = Lõige viidud lähima sõna juurde: { $time }
 status-word-no-fallback = Sõnatasemelisel transkribeerimisel pole välist varuvõimalust. Kui Groq pole saadaval, kasutatakse transkribeerimist ilma sõnade aegadeta.
 status-mark-end = Lõpp märgitud kohas { $time }.
-status-transcribing = Whisper transkribeerib — pikkade failide puhul võib see aega võtta…
+status-transcribing = Transkribeerimine – pikemate failide puhul võib see veidi aega võtta...
 status-transcription-failed = Transkribeerimine ebaõnnestus: { $error }
 
 status-transcription-done = { $count ->
@@ -39,12 +39,12 @@ error-open-media = Faili ei õnnestunud avada: { $error }
 
 toolbar-open-media = Ava meedia...
 toolbar-open-media-help = Ava meediafail
-toolbar-transcribe = Transkribeeeri Whisperiga
-toolbar-transcribe-help = Transkribeeeri meedia Whisperiga
-toolbar-import-srt = Impordi .srt
-toolbar-import-srt-help = Impordi SRT-fail
-toolbar-export-srt = Ekspordi .srt
-toolbar-export-srt-help = Ekspordi SRT-fail
+toolbar-transcribe = Transkribeeri meedia
+toolbar-transcribe-help = Transkribeeri meediumifail
+toolbar-import-subtitles = Importige subtiitrid
+toolbar-import-subtitles-help = Importige subtiitrite fail
+toolbar-export-subtitles = Ekspordi subtiitrid
+toolbar-export-subtitles-help = Subtiitrite eksportimine faili
 toolbar-new-line = Uus rida (Ctrl+N)
 toolbar-new-line-help = Lisa uus subtiitri rida
 toolbar-delete-line = Kustuta rida
@@ -73,7 +73,7 @@ play-pause-help = Esita või peata esitus
 playback-position = Esituse koht
 
 dialog-filter-media = Meediafailid
-dialog-filter-srt = SubRip subtiitrid
+dialog-filter-subtitles = Subtiitrite failid
 dialog-filter-all = Kõik failid
 
 about = Teave

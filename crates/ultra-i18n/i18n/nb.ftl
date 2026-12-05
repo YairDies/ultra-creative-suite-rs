@@ -12,7 +12,7 @@ status-mark-start = Start merket ved { $time }.
 status-mark-snapped = Klippet flyttet til nærmeste ord: { $time }
 status-word-no-fallback = Transkripsjon på ordnivå har ingen ekstern erstatning. Hvis Groq ikke er tilgjengelig, brukes transkripsjon uten ordtider.
 status-mark-end = Slutt merket ved { $time }.
-status-transcribing = Whisper transskriberer — for lange filer kan dette ta tid…
+status-transcribing = Transkribering – dette kan ta en stund for lengre filer...
 status-transcription-failed = Transkripsjonen mislyktes: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Kunne ikke åpne filen: { $error }
 
 toolbar-open-media = Åpne media...
 toolbar-open-media-help = Åpne mediefil
-toolbar-transcribe = Transskriber med Whisper
-toolbar-transcribe-help = Transskriber media med Whisper
-toolbar-import-srt = Importer .srt
-toolbar-import-srt-help = Importer SRT-fil
-toolbar-export-srt = Eksporter .srt
-toolbar-export-srt-help = Eksporter SRT-fil
+toolbar-transcribe = Transkribere media
+toolbar-transcribe-help = Transkriber mediefilen
+toolbar-import-subtitles = Importer undertekster
+toolbar-import-subtitles-help = Importer en undertekstfil
+toolbar-export-subtitles = Eksporter undertekster
+toolbar-export-subtitles-help = Eksporter undertekstene til en fil
 toolbar-new-line = Ny linje (Ctrl+N)
 toolbar-new-line-help = Legg til ny undertekstlinje
 toolbar-delete-line = Slett linje
@@ -71,7 +71,7 @@ play-pause-help = Spill av eller sett på pause
 playback-position = Avspillingsposisjon
 
 dialog-filter-media = Mediafiler
-dialog-filter-srt = SubRip-undertekster
+dialog-filter-subtitles = Undertekstfiler
 dialog-filter-all = Alle filer
 
 about = Om

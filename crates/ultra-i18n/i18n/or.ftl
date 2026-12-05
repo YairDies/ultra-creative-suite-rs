@@ -13,7 +13,7 @@ status-mark-start = { $time } ରେ ଆରମ୍ଭ ଚିହ୍ନିତ ହ�
 status-mark-snapped = କଟକୁ ନିକଟତମ ଶବ୍ଦକୁ ନିଆଗଲା: { $time }
 status-word-no-fallback = ଶବ୍ଦ-ସ୍ତରୀୟ ଟ୍ରାନ୍ସକ୍ରିପ୍ସନର କୌଣସି ବାହ୍ୟ ବିକଳ୍ପ ନାହିଁ। ଯଦି Groq ଉପଲବ୍ଧ ନାହିଁ, ଶବ୍ଦ ସମୟ ବିନା ଟ୍ରାନ୍ସକ୍ରିପ୍ସନ କରାଯିବ।
 status-mark-end = { $time } ରେ ଶେଷ ଚିହ୍ନିତ ହେଲା।
-status-transcribing = Whisper ସହିତ ଟ୍ରାନ୍ସକ୍ରାଇବ ହେଉଛି — ବଡ଼ ଫାଇଲରେ ସମୟ ଲାଗିପାରେ…
+status-transcribing = ଟ୍ରାନ୍ସକ୍ରିପସନ୍ - ଲମ୍ବା ଫାଇଲ୍ ପାଇଁ ଏହା କିଛି ସମୟ ନେଇପାରେ ...
 status-transcription-failed = ଟ୍ରାନ୍ସକ୍ରିପସନ ବିଫଳ ହେଲା: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ଫାଇଲ ଖୋଲିବାକୁ ସମ୍ଭବ ହେ�
 
 toolbar-open-media = ମିଡିଆ ଖୋଲନ୍ତୁ...
 toolbar-open-media-help = ମିଡିଆ ଫାଇଲ ଖୋଲନ୍ତୁ
-toolbar-transcribe = Whisper ସହିତ ଟ୍ରାନ୍ସକ୍ରାଇବ କରନ୍ତୁ
-toolbar-transcribe-help = Whisper ସହିତ ମିଡିଆ ଟ୍ରାନ୍ସକ୍ରାଇବ କରନ୍ତୁ
-toolbar-import-srt = .srt ଆମଦାନୀ କରନ୍ତୁ
-toolbar-import-srt-help = SRT ଫାଇଲ ଆମଦାନୀ କରନ୍ତୁ
-toolbar-export-srt = .srt ରପ୍ତାନି କରନ୍ତୁ
-toolbar-export-srt-help = SRT ଫାଇଲ ରପ୍ତାନି କରନ୍ତୁ
+toolbar-transcribe = ମିଡିଆ ଟ୍ରାନ୍ସକ୍ରିପ୍ କରନ୍ତୁ |
+toolbar-transcribe-help = ମିଡିଆ ଫାଇଲ୍ ଟ୍ରାନ୍ସକ୍ରିପ୍ କରନ୍ତୁ |
+toolbar-import-subtitles = ଉପ ଆଖ୍ୟାଗୁଡିକ ଆମଦାନି କରନ୍ତୁ |
+toolbar-import-subtitles-help = ଏକ ସବ୍ଟାଇଟ୍ ଫାଇଲ୍ ଆମଦାନୀ କରନ୍ତୁ |
+toolbar-export-subtitles = ସବ୍ଟାଇଟ୍ ରପ୍ତାନି କରନ୍ତୁ |
+toolbar-export-subtitles-help = ଏକ ଫାଇଲ୍ କୁ ସବ୍ଟାଇଟ୍ ରପ୍ତାନି କରନ୍ତୁ |
 toolbar-new-line = ନୂଆ ଧାଡ଼ି (Ctrl+N)
 toolbar-new-line-help = ନୂଆ ସବଟାଇଟଲ ଧାଡ଼ି ଯୋଡ଼ନ୍ତୁ
 toolbar-delete-line = ଧାଡ଼ି ବିଲୋପ କରନ୍ତୁ
@@ -72,7 +72,7 @@ play-pause-help = ଚଲାନ୍ତୁ କିମ୍ବା ବିରାମ ଦ�
 playback-position = ପ୍ଲେବ୍ୟାକ ସ୍ଥାନ
 
 dialog-filter-media = ମିଡିଆ ଫାଇଲ
-dialog-filter-srt = SubRip ସବଟାଇଟଲ
+dialog-filter-subtitles = ସବ୍ଟାଇଟ୍ ଫାଇଲ୍ |
 dialog-filter-all = ସମସ୍ତ ଫାଇଲ
 
 about = ବିଷୟରେ

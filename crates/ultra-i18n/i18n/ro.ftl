@@ -15,7 +15,7 @@ status-mark-start = Început marcat la { $time }.
 status-mark-snapped = Tăietura a fost mutată la cuvântul cel mai apropiat: { $time }
 status-word-no-fallback = Transcrierea la nivel de cuvânt nu are o rezervă externă. Dacă Groq nu este disponibil, transcrierea se va face fără timpii cuvintelor.
 status-mark-end = Sfârșit marcat la { $time }.
-status-transcribing = Se transcrie cu Whisper — la fișierele lungi poate dura…
+status-transcribing = Transcriere — acest lucru poate dura ceva timp pentru fișiere mai lungi...
 status-transcription-failed = Transcrierea a eșuat: { $error }
 
 status-transcription-done = { $count ->
@@ -43,12 +43,12 @@ error-open-media = Fișierul nu a putut fi deschis: { $error }
 
 toolbar-open-media = Deschide media...
 toolbar-open-media-help = Deschide un fișier media
-toolbar-transcribe = Transcrie cu Whisper
-toolbar-transcribe-help = Transcrie media cu Whisper
-toolbar-import-srt = Importă .srt
-toolbar-import-srt-help = Importă un fișier SRT
-toolbar-export-srt = Exportă .srt
-toolbar-export-srt-help = Exportă un fișier SRT
+toolbar-transcribe = Transcrie media
+toolbar-transcribe-help = Transcrie fișierul media
+toolbar-import-subtitles = Importă subtitrări
+toolbar-import-subtitles-help = Importați un fișier de subtitrare
+toolbar-export-subtitles = Exportați subtitrări
+toolbar-export-subtitles-help = Exportați subtitrările într-un fișier
 toolbar-new-line = Rând nou (Ctrl+N)
 toolbar-new-line-help = Adaugă un rând de subtitrare
 toolbar-delete-line = Șterge rândul
@@ -77,7 +77,7 @@ play-pause-help = Pornește sau pune pe pauză redarea
 playback-position = Poziția de redare
 
 dialog-filter-media = Fișiere media
-dialog-filter-srt = Subtitrări SubRip
+dialog-filter-subtitles = Fișiere de subtitrare
 dialog-filter-all = Toate fișierele
 
 about = Despre

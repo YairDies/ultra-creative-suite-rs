@@ -6,7 +6,7 @@
 //! **propio identificador** como último recurso: «al menos dice qué falta». Es una
 //! decisión razonable, y tiene un efecto secundario incómodo: un identificador mal
 //! escrito **no falla**, se anuncia tal cual. La interfaz diría
-//! `toolbar-import-srt-helpp` en voz alta y nada lo impediría.
+//! `toolbar-import-subtitles-helpp` en voz alta y nada lo impediría.
 //!
 //! Aquí se leen los ficheros de la interfaz, se sacan los identificadores que de
 //! verdad se piden y se comprueba que cada uno está en los tres idiomas.

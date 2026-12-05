@@ -61,10 +61,15 @@ pub struct Texts {
     pub new_line_help: String,
     pub delete_line: String,
     pub delete_line_help: String,
-    pub import_srt: String,
-    pub import_srt_help: String,
-    pub export_srt: String,
-    pub export_srt_help: String,
+    /// Importar subtítulos: el nombre ya no ata a un formato.
+    ///
+    /// El botón decía «Importar .srt», y eso dejó de ser verdad en cuanto el filtro del
+    /// diálogo aceptó más de un formato y el programa aprendió a leerlos. Un botón que
+    /// nombra un formato concreto obliga a cambiarlo cada vez que se añade otro.
+    pub import_subtitles: String,
+    pub import_subtitles_help: String,
+    pub export_subtitles: String,
+    pub export_subtitles_help: String,
     pub language: String,
     /// El idioma **actual**, escrito en su idioma: «Español», «Deutsch». Es lo que enseña
     /// el selector, y no el idioma al que cambiaría.
@@ -468,10 +473,10 @@ impl Document {
             new_line_help: self.text("toolbar-new-line-help"),
             delete_line: self.text("toolbar-delete-line"),
             delete_line_help: self.text("toolbar-delete-line-help"),
-            import_srt: self.text("toolbar-import-srt"),
-            import_srt_help: self.text("toolbar-import-srt-help"),
-            export_srt: self.text("toolbar-export-srt"),
-            export_srt_help: self.text("toolbar-export-srt-help"),
+            import_subtitles: self.text("toolbar-import-subtitles"),
+            import_subtitles_help: self.text("toolbar-import-subtitles-help"),
+            export_subtitles: self.text("toolbar-export-subtitles"),
+            export_subtitles_help: self.text("toolbar-export-subtitles-help"),
             language: next.native_name().to_string(),
             language_current: actual.native_name().to_string(),
             language_announce,

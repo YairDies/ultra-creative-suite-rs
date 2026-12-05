@@ -12,7 +12,7 @@ status-mark-start = መጀመሪያ በ{ $time } ምልክት ተደርጓል።
 status-mark-snapped = ቁርጥራጩ ወደ ቅርቡ ቃል ተዛውሯል: { $time }
 status-word-no-fallback = በቃል ደረጃ ትራንስክሪፕሽን የውጭ ምትክ የለውም። Groq ካልተገኘ በቃላት ጊዜ ያለ ትራንስክሪፕሽን ይደረጋል።
 status-mark-end = መጨረሻ በ{ $time } ምልክት ተደርጓል።
-status-transcribing = በWhisper እየተገለበጠ ነው — ለረጅም ፋይሎች ጊዜ ሊወስድ ይችላል…
+status-transcribing = በመገልበጥ ላይ - ይህ ለረጅም ፋይሎች ጊዜ ሊወስድ ይችላል...
 status-transcription-failed = ግልባጩ አልተሳካም: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = ፋይሉ ሊከፈት አልቻለም: { $error }
 
 toolbar-open-media = ሚዲያ ክፈት...
 toolbar-open-media-help = የሚዲያ ፋይል ክፈት
-toolbar-transcribe = በWhisper ግለጽ
-toolbar-transcribe-help = ሚዲያውን በWhisper ግለጽ
-toolbar-import-srt = .srt አስገባ
-toolbar-import-srt-help = SRT ፋይል አስገባ
-toolbar-export-srt = .srt አውጣ
-toolbar-export-srt-help = SRT ፋይል አውጣ
+toolbar-transcribe = ሚዲያ ገልብጥ
+toolbar-transcribe-help = የሚዲያ ፋይሉን ገልብጥ
+toolbar-import-subtitles = የትርጉም ጽሑፎችን አስመጣ
+toolbar-import-subtitles-help = የትርጉም ጽሑፍ ፋይል አስመጣ
+toolbar-export-subtitles = የትርጉም ጽሑፎችን ወደ ውጭ ላክ
+toolbar-export-subtitles-help = የትርጉም ጽሁፎቹን ወደ ፋይል ይላኩ።
 toolbar-new-line = አዲስ መስመር (Ctrl+N)
 toolbar-new-line-help = አዲስ የንዑስ ጽሑፍ መስመር ጨምር
 toolbar-delete-line = መስመሩን ሰርዝ
@@ -71,7 +71,7 @@ play-pause-help = አጫውት ወይም አቁም
 playback-position = የማጫወቻ ቦታ
 
 dialog-filter-media = የሚዲያ ፋይሎች
-dialog-filter-srt = የSubRip ንዑስ ጽሑፍ
+dialog-filter-subtitles = የትርጉም ጽሑፎች ፋይሎች
 dialog-filter-all = ሁሉም ፋይሎች
 
 about = ስለ ፕሮግራሙ

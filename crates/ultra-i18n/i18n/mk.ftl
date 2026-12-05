@@ -13,7 +13,7 @@ status-mark-start = Почетокот е означен во { $time }.
 status-mark-snapped = Сечењето е преместено до најблискиот збор: { $time }
 status-word-no-fallback = Транскрипцијата на ниво на збор нема надворешна резерва. Ако Groq не е достапен, ќе се користи транскрипција без времиња на зборовите.
 status-mark-end = Крајот е означен во { $time }.
-status-transcribing = Се препишува со Whisper — кај долгите датотеки може да потрае…
+status-transcribing = Се препишува - ова може да потрае некое време за подолги датотеки...
 status-transcription-failed = Препишувањето не успеа: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Датотеката не можеше да се отвори
 
 toolbar-open-media = Отвори медиум...
 toolbar-open-media-help = Отвори медиумска датотека
-toolbar-transcribe = Препиши со Whisper
-toolbar-transcribe-help = Препиши го медиумот со Whisper
-toolbar-import-srt = Увези .srt
-toolbar-import-srt-help = Увези SRT датотека
-toolbar-export-srt = Извези .srt
-toolbar-export-srt-help = Извези SRT датотека
+toolbar-transcribe = Транскрипција на медиуми
+toolbar-transcribe-help = Транскрипирајте ја медиумската датотека
+toolbar-import-subtitles = Увезете преводи
+toolbar-import-subtitles-help = Увезете датотека со титл
+toolbar-export-subtitles = Извезете преводи
+toolbar-export-subtitles-help = Извезете ги преводите во датотека
 toolbar-new-line = Нов ред (Ctrl+N)
 toolbar-new-line-help = Додај нов ред титлови
 toolbar-delete-line = Избриши ред
@@ -72,7 +72,7 @@ play-pause-help = Репродуцирај или паузирај
 playback-position = Позиција на репродукција
 
 dialog-filter-media = Медиумски датотеки
-dialog-filter-srt = SubRip титлови
+dialog-filter-subtitles = Датотеки со титлови
 dialog-filter-all = Сите датотеки
 
 about = За програмата

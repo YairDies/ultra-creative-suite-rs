@@ -16,7 +16,7 @@ status-mark-start = Tús marcáilte ag { $time }.
 status-mark-snapped = Bogadh an gearradh chuig an bhfocal is gaire: { $time }
 status-word-no-fallback = Níl aon rogha sheachtrach ag tras-scríobh ar leibhéal focal. Mura bhfuil Groq ar fáil, déanfar tras-scríobh gan amanna focal.
 status-mark-end = Deireadh marcáilte ag { $time }.
-status-transcribing = Tá trascríobh á dhéanamh le Whisper — i gcás comhad fada is féidir leis a bheith ina ghlac…
+status-transcribing = Trascríobh - d'fhéadfadh go dtógfaidh sé seo tamall le comhaid níos faide ...
 status-transcription-failed = Theip ar an trascríobh: { $error }
 
 status-transcription-done = { $count ->
@@ -50,12 +50,12 @@ error-open-media = Níorbh fhéidir an comhad a oscailt: { $error }
 
 toolbar-open-media = Oscail meán...
 toolbar-open-media-help = Oscail comhad meáin
-toolbar-transcribe = Trascríobh le Whisper
-toolbar-transcribe-help = Trascríobh meán le Whisper
-toolbar-import-srt = Iompórtáil .srt
-toolbar-import-srt-help = Iompórtáil comhad SRT
-toolbar-export-srt = Easpórtáil .srt
-toolbar-export-srt-help = Easpórtáil comhad SRT
+toolbar-transcribe = Meáin a thrascríobh
+toolbar-transcribe-help = Trascríobh an comhad meán
+toolbar-import-subtitles = Iompórtáil fotheidil
+toolbar-import-subtitles-help = Iompórtáil comhad fotheideal
+toolbar-export-subtitles = Easpórtáil fotheidil
+toolbar-export-subtitles-help = Easpórtáil na fotheidil go comhad
 toolbar-new-line = Líne nua (Ctrl+N)
 toolbar-new-line-help = Cuir líne fotheideil nua leis
 toolbar-delete-line = Scrios an líne
@@ -84,7 +84,7 @@ play-pause-help = Seinn nó cuir ar sos
 playback-position = Suíomh athsheinm
 
 dialog-filter-media = Comhaid mheáin
-dialog-filter-srt = Fotheidil SubRip
+dialog-filter-subtitles = Comhaid fotheideal
 dialog-filter-all = Gach comhad
 
 about = Maidir le

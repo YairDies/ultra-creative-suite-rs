@@ -19,7 +19,7 @@ status-mark-start = Dechrau wedi'i nodi am { $time }.
 status-mark-snapped = Symudwyd y toriad i'r gair agosaf: { $time }
 status-word-no-fallback = Nid oes gan drawsgrifiad ar lefel gair unrhyw ddewis allanol. Os nad yw Groq ar gael, defnyddir trawsgrifiad heb amserau geiriau.
 status-mark-end = Diwedd wedi'i nodi am { $time }.
-status-transcribing = Wrthi'n trawsgrifio â Whisper — gall gymryd amser ar ffeiliau hir…
+status-transcribing = Trawsgrifio - gall hyn gymryd amser i ffeiliau hirach...
 status-transcription-failed = Methodd y trawsgrifio: { $error }
 
 status-transcription-done = { $count ->
@@ -56,12 +56,12 @@ error-open-media = Nid oedd modd agor y ffeil: { $error }
 
 toolbar-open-media = Agor cyfrwng...
 toolbar-open-media-help = Agor ffeil cyfrwng
-toolbar-transcribe = Trawsgrifio â Whisper
-toolbar-transcribe-help = Trawsgrifio cyfrwng â Whisper
-toolbar-import-srt = Mewnforio .srt
-toolbar-import-srt-help = Mewnforio ffeil SRT
-toolbar-export-srt = Allforio .srt
-toolbar-export-srt-help = Allforio ffeil SRT
+toolbar-transcribe = Trawsgrifio cyfryngau
+toolbar-transcribe-help = Trawsgrifio'r ffeil cyfryngau
+toolbar-import-subtitles = Mewnforio isdeitlau
+toolbar-import-subtitles-help = Mewnforio ffeil is-deitl
+toolbar-export-subtitles = Allforio isdeitlau
+toolbar-export-subtitles-help = Allforio'r isdeitlau i ffeil
 toolbar-new-line = Llinell newydd (Ctrl+N)
 toolbar-new-line-help = Ychwanegu llinell is-deitl newydd
 toolbar-delete-line = Dileu'r llinell
@@ -90,7 +90,7 @@ play-pause-help = Chwarae neu oedi
 playback-position = Safle chwarae
 
 dialog-filter-media = Ffeiliau cyfrwng
-dialog-filter-srt = Is-deitlau SubRip
+dialog-filter-subtitles = Ffeiliau is-deitl
 dialog-filter-all = Pob ffeil
 
 about = Ynghylch

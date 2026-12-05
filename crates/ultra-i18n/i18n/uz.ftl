@@ -13,7 +13,7 @@ status-mark-start = Boshlanish { $time } da belgilandi.
 status-mark-snapped = Kesim eng yaqin so'zga ko'chirildi: { $time }
 status-word-no-fallback = So'z darajasidagi transkripsiyaning tashqi zaxirasi yo'q. Agar Groq mavjud bo'lmasa, transkripsiya so'z vaqtlarisiz bajariladi.
 status-mark-end = Oxir { $time } da belgilandi.
-status-transcribing = Whisper bilan transkripsiya qilinmoqda — uzun fayllarda vaqt olishi mumkin…
+status-transcribing = Transkripsiya - bu uzoqroq fayllar uchun biroz vaqt olishi mumkin...
 status-transcription-failed = Transkripsiya muvaffaqiyatsiz bo'ldi: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Faylni ochib bo'lmadi: { $error }
 
 toolbar-open-media = Media ochish...
 toolbar-open-media-help = Media faylini ochish
-toolbar-transcribe = Whisper bilan transkripsiya qilish
-toolbar-transcribe-help = Medianı Whisper bilan transkripsiya qilish
-toolbar-import-srt = .srt import qilish
-toolbar-import-srt-help = SRT faylini import qilish
-toolbar-export-srt = .srt eksport qilish
-toolbar-export-srt-help = SRT faylini eksport qilish
+toolbar-transcribe = Media transkripsiyasi
+toolbar-transcribe-help = Media faylni transkripsiya qiling
+toolbar-import-subtitles = Subtitrlarni import qilish
+toolbar-import-subtitles-help = Subtitr faylini import qiling
+toolbar-export-subtitles = Subtitrlarni eksport qilish
+toolbar-export-subtitles-help = Subtitrlarni faylga eksport qiling
 toolbar-new-line = Yangi qator (Ctrl+N)
 toolbar-new-line-help = Yangi subtitr qatori qo'shish
 toolbar-delete-line = Qatorni o'chirish
@@ -72,7 +72,7 @@ play-pause-help = Ijro qilish yoki pauza qilish
 playback-position = Ijro joyi
 
 dialog-filter-media = Media fayllari
-dialog-filter-srt = SubRip subtitrlar
+dialog-filter-subtitles = Subtitr fayllari
 dialog-filter-all = Barcha fayllar
 
 about = Dastur haqida

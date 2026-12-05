@@ -14,7 +14,7 @@ status-mark-start = Սկիզբը նշված է { $time }-ին։
 status-mark-snapped = Կտրվածքը տեղափոխվել է ամենամոտ բառին՝ { $time }
 status-word-no-fallback = Բառերի մակարդակով տառադարձումը չունի արտաքին պահուստ։ Եթե Groq-ը հասանելի չէ, տառադարձումը կկատարվի առանց բառերի ժամանակների։
 status-mark-end = Վերջը նշված է { $time }-ին։
-status-transcribing = Whisper-ով արտագրվում է — երկար ֆայլերի դեպքում կարող է ժամանակ պահանջվել…
+status-transcribing = Տառադարձում. դա կարող է որոշ ժամանակ տևել ավելի երկար ֆայլերի համար...
 status-transcription-failed = Արտագրումը ձախողվեց՝ { $error }
 
 status-transcription-done = { $count ->
@@ -39,12 +39,12 @@ error-open-media = Ֆայլը չհաջողվեց բացել՝ { $error }
 
 toolbar-open-media = Բացել մեդիա…
 toolbar-open-media-help = Բացել մեդիա ֆայլ
-toolbar-transcribe = Արտագրել Whisper-ով
-toolbar-transcribe-help = Արտագրել մեդիան Whisper-ով
-toolbar-import-srt = Ներմուծել .srt
-toolbar-import-srt-help = Ներմուծել SRT ֆայլ
-toolbar-export-srt = Արտահանել .srt
-toolbar-export-srt-help = Արտահանել SRT ֆայլ
+toolbar-transcribe = Տառադարձեք լրատվամիջոցները
+toolbar-transcribe-help = Տառադարձեք մեդիա ֆայլը
+toolbar-import-subtitles = Ներմուծել ենթագրեր
+toolbar-import-subtitles-help = Ներմուծեք ենթագրերի ֆայլ
+toolbar-export-subtitles = Արտահանել ենթագրեր
+toolbar-export-subtitles-help = Արտահանել ենթագրերը ֆայլ
 toolbar-new-line = Նոր տող (Ctrl+N)
 toolbar-new-line-help = Ավելացնել նոր ենթագրի տող
 toolbar-delete-line = Ջնջել տողը
@@ -73,7 +73,7 @@ play-pause-help = Նվագարկել կամ դադարեցնել
 playback-position = Նվագարկման դիրք
 
 dialog-filter-media = Մեդիա ֆայլեր
-dialog-filter-srt = SubRip ենթագրեր
+dialog-filter-subtitles = Ենթագրերի ֆայլեր
 dialog-filter-all = Բոլոր ֆայլերը
 
 about = Ծրագրի մասին

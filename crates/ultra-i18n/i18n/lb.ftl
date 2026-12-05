@@ -12,7 +12,7 @@ status-mark-start = Ufank markéiert um { $time }.
 status-mark-snapped = De Schnëtt op dat noost Wuert geréckelt: { $time }
 status-word-no-fallback = D'Wortniveau-Transkriptioun huet keng extern Alternativ. Wann Groq net disponibel ass, gëtt d'Transkriptioun ouni Wuertzäiten gemaach.
 status-mark-end = Enn markéiert um { $time }.
-status-transcribing = Whisper transkribéiert — bei laangen Dateien kann dat eng Zäit daueren…
+status-transcribing = Transkriptioun - dëst kann eng Zäit daueren fir méi laang Dateien ...
 status-transcription-failed = D'Transkriptioun ass feelgeschlo: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = D'Datei konnt net opgemaach ginn: { $error }
 
 toolbar-open-media = Medien opmaachen...
 toolbar-open-media-help = Mediendatei opmaachen
-toolbar-transcribe = Mat Whisper transkribéieren
-toolbar-transcribe-help = Medien mat Whisper transkribéieren
-toolbar-import-srt = .srt importéieren
-toolbar-import-srt-help = SRT-Datei importéieren
-toolbar-export-srt = .srt exportéieren
-toolbar-export-srt-help = SRT-Datei exportéieren
+toolbar-transcribe = Transkribéieren Medien
+toolbar-transcribe-help = Transkriptioun vun der Mediendatei
+toolbar-import-subtitles = Import Ënnertitelen
+toolbar-import-subtitles-help = Importéiert eng Ënnertiteldatei
+toolbar-export-subtitles = Export Ënnertitelen
+toolbar-export-subtitles-help = Export den Ënnertitelen op eng Datei
 toolbar-new-line = Nei Zeil (Ctrl+N)
 toolbar-new-line-help = Eng nei Ënnertitelzeil derbäisetzen
 toolbar-delete-line = Zeil läschen
@@ -71,7 +71,7 @@ play-pause-help = Ofspillen oder pauséieren
 playback-position = Ofspillpositioun
 
 dialog-filter-media = Mediendateien
-dialog-filter-srt = SubRip-Ënnertitelen
+dialog-filter-subtitles = Ënnertitel Dateien
 dialog-filter-all = All Dateien
 
 about = Iwwer

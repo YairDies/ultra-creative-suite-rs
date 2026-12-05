@@ -13,7 +13,7 @@ status-mark-start = Başlangıç { $time } olarak işaretlendi.
 status-mark-snapped = Kesim en yakın sözcüğe taşındı: { $time }
 status-word-no-fallback = Sözcük düzeyinde yazıya çevirmede harici yedek yok. Groq kullanılamıyorsa sözcük zamanları olmadan yazıya çevrilir.
 status-mark-end = Bitiş { $time } olarak işaretlendi.
-status-transcribing = Whisper ile deşifre ediliyor — uzun dosyalarda bu biraz sürebilir…
+status-transcribing = Metne dönüştürme — daha uzun dosyalar için bu işlem biraz zaman alabilir...
 status-transcription-failed = Deşifre başarısız: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = Dosya açılamadı: { $error }
 
 toolbar-open-media = Medya aç...
 toolbar-open-media-help = Medya dosyası aç
-toolbar-transcribe = Whisper ile deşifre et
-toolbar-transcribe-help = Medyayı Whisper ile deşifre et
-toolbar-import-srt = .srt içe aktar
-toolbar-import-srt-help = SRT dosyası içe aktar
-toolbar-export-srt = .srt dışa aktar
-toolbar-export-srt-help = SRT dosyası dışa aktar
+toolbar-transcribe = Medyayı metne dönüştür
+toolbar-transcribe-help = Medya dosyasını metne dönüştürün
+toolbar-import-subtitles = Altyazıları içe aktar
+toolbar-import-subtitles-help = Bir altyazı dosyasını içe aktar
+toolbar-export-subtitles = Altyazıları dışa aktar
+toolbar-export-subtitles-help = Altyazıları bir dosyaya aktarın
 toolbar-new-line = Yeni satır (Ctrl+N)
 toolbar-new-line-help = Yeni altyazı satırı ekle
 toolbar-delete-line = Satırı sil
@@ -72,7 +72,7 @@ play-pause-help = Oynatmayı başlat veya duraklat
 playback-position = Oynatma konumu
 
 dialog-filter-media = Medya dosyaları
-dialog-filter-srt = SubRip altyazı
+dialog-filter-subtitles = Altyazı dosyaları
 dialog-filter-all = Tüm dosyalar
 
 about = Hakkında

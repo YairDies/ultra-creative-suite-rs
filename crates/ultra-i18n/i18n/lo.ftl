@@ -13,7 +13,7 @@ status-mark-start = ຫມາຍຈຸດເລີ່ມຕົ້ນແລ້ວ
 status-mark-snapped = ຍ້າຍຈຸດຕັດໄປຫາຄຳທີ່ໃກ້ທີ່ສຸດ: { $time }
 status-word-no-fallback = ການຖອດຂໍ້ຄວາມລະດັບຄຳບໍ່ມີການສຳຮອງພາຍນອກ. ຫາກ Groq ບໍ່ພ້ອມໃຊ້ງານ ລະບົບຈະຖອດຂໍ້ຄວາມໂດຍບໍ່ມີເວລາຂອງຄຳ.
 status-mark-end = ຫມາຍຈຸດສິ້ນສຸດແລ້ວທີ່ { $time }.
-status-transcribing = ກໍາລັງຖອດຂໍ້ຄວາມດ້ວຍ Whisper — ໄຟລ໌ຍາວອາດໃຊ້ເວລາ…
+status-transcribing = ການຖອດຂໍ້ຄວາມ — ອັນນີ້ອາດໃຊ້ເວລາໄລຍະໜຶ່ງສຳລັບໄຟລ໌ທີ່ຍາວກວ່າ...
 status-transcription-failed = ການຖອດຂໍ້ຄວາມລົ້ມເຫຼວ: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ບໍ່ສາມາດເປີດໄຟລ໌ໄດ້: { 
 
 toolbar-open-media = ເປີດສື່...
 toolbar-open-media-help = ເປີດໄຟລ໌ສື່
-toolbar-transcribe = ຖອດຂໍ້ຄວາມດ້ວຍ Whisper
-toolbar-transcribe-help = ຖອດຂໍ້ຄວາມສື່ດ້ວຍ Whisper
-toolbar-import-srt = ນໍາເຂົ້າ .srt
-toolbar-import-srt-help = ນໍາເຂົ້າໄຟລ໌ SRT
-toolbar-export-srt = ສົ່ງອອກ .srt
-toolbar-export-srt-help = ສົ່ງອອກໄຟລ໌ SRT
+toolbar-transcribe = ສື່ການຖອດຂໍ້ຄວາມ
+toolbar-transcribe-help = ຖອດຂໍ້ຄວາມຈາກໄຟລ໌ສື່
+toolbar-import-subtitles = ນໍາເຂົ້າຄໍາບັນຍາຍ
+toolbar-import-subtitles-help = ນໍາເຂົ້າໄຟລ໌ຄໍາບັນຍາຍ
+toolbar-export-subtitles = ສົ່ງອອກຄໍາບັນຍາຍ
+toolbar-export-subtitles-help = ສົ່ງອອກຄໍາບັນຍາຍໄປຍັງໄຟລ໌
 toolbar-new-line = ແຖວໃຫມ່ (Ctrl+N)
 toolbar-new-line-help = ເພີ່ມແຖວຄໍາບັນຍາຍໃຫມ່
 toolbar-delete-line = ລຶບແຖວ
@@ -72,7 +72,7 @@ play-pause-help = ຫຼິ້ນ ຫຼື ຢຸດຊົ່ວຄາວ
 playback-position = ຕໍາແຫນ່ງຫຼິ້ນ
 
 dialog-filter-media = ໄຟລ໌ສື່
-dialog-filter-srt = ຄໍາບັນຍາຍ SubRip
+dialog-filter-subtitles = ໄຟລ໌ຄໍາບັນຍາຍ
 dialog-filter-all = ໄຟລ໌ທັງຫມົດ
 
 about = ກ່ຽວກັບ

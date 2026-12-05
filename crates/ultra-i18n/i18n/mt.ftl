@@ -17,7 +17,7 @@ status-mark-start = Il-bidu mmarkat fil-{ $time }.
 status-mark-snapped = Il-qatgħa tmexxiet għall-eqreb kelma: { $time }
 status-word-no-fallback = It-traskrizzjoni fil-livell tal-kelma m'għandhiex alternattiva esterna. Jekk Groq mhix disponibbli, it-traskrizzjoni ssir mingħajr il-ħinijiet tal-kliem.
 status-mark-end = It-tmiem immarkat fil-{ $time }.
-status-transcribing = Qed isir traskrizzjoni b'Whisper — għal fajls twal dan jista' jieħu ħin…
+status-transcribing = Traskrizzjoni — dan jista' jieħu ftit żmien għal fajls itwal...
 status-transcription-failed = It-traskrizzjoni falliet: { $error }
 
 status-transcription-done = { $count ->
@@ -48,12 +48,12 @@ error-open-media = Ma setax jinfetaħ il-fajl: { $error }
 
 toolbar-open-media = Iftaħ midja...
 toolbar-open-media-help = Iftaħ fajl tal-midja
-toolbar-transcribe = Traskrivi b'Whisper
-toolbar-transcribe-help = Traskrivi l-midja b'Whisper
-toolbar-import-srt = Importa .srt
-toolbar-import-srt-help = Importa fajl SRT
-toolbar-export-srt = Esporta .srt
-toolbar-export-srt-help = Esporta fajl SRT
+toolbar-transcribe = Traskrivi midja
+toolbar-transcribe-help = Traskrivi l-fajl tal-midja
+toolbar-import-subtitles = Importa sottotitli
+toolbar-import-subtitles-help = Importa fajl tas-sottotitoli
+toolbar-export-subtitles = Esportazzjoni sottotitli
+toolbar-export-subtitles-help = Esportazzjoni tas-sottotitli għal fajl
 toolbar-new-line = Linja ġdida (Ctrl+N)
 toolbar-new-line-help = Żid linja ġdida ta' sottotitlu
 toolbar-delete-line = Ħassar il-linja
@@ -82,7 +82,7 @@ play-pause-help = Iddoqq jew ippawża
 playback-position = Pożizzjoni tad-daqq
 
 dialog-filter-media = Fajls tal-midja
-dialog-filter-srt = Sottotitli SubRip
+dialog-filter-subtitles = Fajls tas-sottotitoli
 dialog-filter-all = Il-fajls kollha
 
 about = Dwar

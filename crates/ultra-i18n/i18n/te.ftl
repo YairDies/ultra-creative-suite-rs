@@ -13,7 +13,7 @@ status-mark-start = { $time } కి ప్రారంభం గుర్తి
 status-mark-snapped = కట్‌ను దగ్గరి పదానికి తరలించారు: { $time }
 status-word-no-fallback = పద-స్థాయి ట్రాన్స్‌క్రిప్షన్‌కు బాహ్య ప్రత్యామ్నాయం లేదు. Groq అందుబాటులో లేకపోతే, పదాల సమయాలు లేకుండా ట్రాన్స్‌క్రిప్షన్ చేయబడుతుంది.
 status-mark-end = { $time } కి ముగింపు గుర్తించబడింది.
-status-transcribing = Whisper తో ట్రాన్స్‌క్రైబ్ అవుతోంది — పెద్ద ఫైళ్లలో సమయం పట్టవచ్చు…
+status-transcribing = లిప్యంతరీకరణ — ఇది ఎక్కువ ఫైల్‌ల కోసం కొంత సమయం పట్టవచ్చు...
 status-transcription-failed = ట్రాన్స్‌క్రిప్షన్ విఫలమైంది: { $error }
 
 status-transcription-done = { $count ->
@@ -38,12 +38,12 @@ error-open-media = ఫైల్ తెరవలేకపోయాము: { $erro
 
 toolbar-open-media = మీడియా తెరవండి...
 toolbar-open-media-help = మీడియా ఫైల్ తెరవండి
-toolbar-transcribe = Whisper తో ట్రాన్స్‌క్రైబ్ చేయండి
-toolbar-transcribe-help = Whisper తో మీడియాను ట్రాన్స్‌క్రైబ్ చేయండి
-toolbar-import-srt = .srt దిగుమతి
-toolbar-import-srt-help = SRT ఫైల్ దిగుమతి చేయండి
-toolbar-export-srt = .srt ఎగుమతి
-toolbar-export-srt-help = SRT ఫైల్ ఎగుమతి చేయండి
+toolbar-transcribe = మీడియాను లిప్యంతరీకరించండి
+toolbar-transcribe-help = మీడియా ఫైల్‌ను లిప్యంతరీకరించండి
+toolbar-import-subtitles = ఉపశీర్షికలను దిగుమతి చేయండి
+toolbar-import-subtitles-help = ఉపశీర్షిక ఫైల్‌ను దిగుమతి చేయండి
+toolbar-export-subtitles = ఉపశీర్షికలను ఎగుమతి చేయండి
+toolbar-export-subtitles-help = ఉపశీర్షికలను ఫైల్‌కి ఎగుమతి చేయండి
 toolbar-new-line = కొత్త పంక్తి (Ctrl+N)
 toolbar-new-line-help = కొత్త సబ్‌టైటిల్ పంక్తి జోడించండి
 toolbar-delete-line = పంక్తిని తొలగించండి
@@ -72,7 +72,7 @@ play-pause-help = ప్లే చేయండి లేదా విరామ�
 playback-position = ప్లేబ్యాక్ స్థానం
 
 dialog-filter-media = మీడియా ఫైళ్లు
-dialog-filter-srt = SubRip సబ్‌టైటిల్స్
+dialog-filter-subtitles = ఉపశీర్షిక ఫైళ్లు
 dialog-filter-all = అన్ని ఫైళ్లు
 
 about = గురించి

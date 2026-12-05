@@ -12,7 +12,7 @@ status-mark-start = { $time } पर शुरुआत चिह्नित �
 status-mark-snapped = कट को निकटतम शब्द पर ले जाया गया: { $time }
 status-word-no-fallback = शब्द-स्तरीय ट्रांसक्रिप्शन का कोई बाहरी विकल्प नहीं है। यदि Groq उपलब्ध नहीं है, तो बिना शब्द समय के ट्रांसक्रिप्शन किया जाएगा।
 status-mark-end = { $time } पर अंत चिह्नित किया गया।
-status-transcribing = Whisper से ट्रांसक्राइब किया जा रहा है — बड़ी फ़ाइलों में इसमें समय लग सकता है…
+status-transcribing = ट्रांसक्राइबिंग - लंबी फ़ाइलों के लिए इसमें कुछ समय लग सकता है...
 status-transcription-failed = ट्रांसक्रिप्शन विफल: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = फ़ाइल नहीं खोली जा सकी: {
 
 toolbar-open-media = मीडिया खोलें...
 toolbar-open-media-help = मीडिया फ़ाइल खोलें
-toolbar-transcribe = Whisper से ट्रांसक्राइब करें
-toolbar-transcribe-help = Whisper से मीडिया ट्रांसक्राइब करें
-toolbar-import-srt = .srt आयात करें
-toolbar-import-srt-help = SRT फ़ाइल आयात करें
-toolbar-export-srt = .srt निर्यात करें
-toolbar-export-srt-help = SRT फ़ाइल निर्यात करें
+toolbar-transcribe = मीडिया प्रतिलेखन
+toolbar-transcribe-help = मीडिया फ़ाइल को ट्रांसक्राइब करें
+toolbar-import-subtitles = उपशीर्षक आयात करें
+toolbar-import-subtitles-help = एक उपशीर्षक फ़ाइल आयात करें
+toolbar-export-subtitles = उपशीर्षक निर्यात करें
+toolbar-export-subtitles-help = उपशीर्षक को किसी फ़ाइल में निर्यात करें
 toolbar-new-line = नई पंक्ति (Ctrl+N)
 toolbar-new-line-help = नई उपशीर्षक पंक्ति जोड़ें
 toolbar-delete-line = पंक्ति हटाएँ
@@ -71,7 +71,7 @@ play-pause-help = प्लेबैक चलाएँ या रोकें
 playback-position = प्लेबैक स्थिति
 
 dialog-filter-media = मीडिया फ़ाइलें
-dialog-filter-srt = SubRip उपशीर्षक
+dialog-filter-subtitles = उपशीर्षक फ़ाइलें
 dialog-filter-all = सभी फ़ाइलें
 
 about = बारे में

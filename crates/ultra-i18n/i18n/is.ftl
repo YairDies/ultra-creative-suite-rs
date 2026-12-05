@@ -12,7 +12,7 @@ status-mark-start = Upphaf merkt á { $time }.
 status-mark-snapped = Klipping færð að næsta orði: { $time }
 status-word-no-fallback = Umritun á orðastigi hefur engan utanaðkomandi varamöguleika. Ef Groq er ekki tiltækt verður umritun notuð án orðatíma.
 status-mark-end = Lok merkt á { $time }.
-status-transcribing = Whisper er að umrita — í löngum skrám getur þetta tekið tíma…
+status-transcribing = Umritun - þetta getur tekið smá stund fyrir lengri skrár...
 status-transcription-failed = Umritun mistókst: { $error }
 
 status-transcription-done = { $count ->
@@ -37,12 +37,12 @@ error-open-media = Ekki tókst að opna skrána: { $error }
 
 toolbar-open-media = Opna miðil...
 toolbar-open-media-help = Opna miðilsskrá
-toolbar-transcribe = Umrita með Whisper
-toolbar-transcribe-help = Umrita miðil með Whisper
-toolbar-import-srt = Flytja inn .srt
-toolbar-import-srt-help = Flytja inn SRT-skrá
-toolbar-export-srt = Flytja út .srt
-toolbar-export-srt-help = Flytja út SRT-skrá
+toolbar-transcribe = Umrita fjölmiðla
+toolbar-transcribe-help = Skrifaðu upp fjölmiðlaskrána
+toolbar-import-subtitles = Flytja inn texta
+toolbar-import-subtitles-help = Flytja inn textaskrá
+toolbar-export-subtitles = Flytja út texta
+toolbar-export-subtitles-help = Flyttu út textana í skrá
 toolbar-new-line = Ný lína (Ctrl+N)
 toolbar-new-line-help = Bæta við nýrri skjátextalínu
 toolbar-delete-line = Eyða línu
@@ -71,7 +71,7 @@ play-pause-help = Spila eða setja á hlé
 playback-position = Spilunarstaða
 
 dialog-filter-media = Miðilsskrár
-dialog-filter-srt = SubRip skjátextar
+dialog-filter-subtitles = Textaskrár
 dialog-filter-all = Allar skrár
 
 about = Um forritið
