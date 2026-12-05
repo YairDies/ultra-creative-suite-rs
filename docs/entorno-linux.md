@@ -103,8 +103,8 @@ Contra la checklist de `docs/ultra-ai-settings-ui.md`:
 
 * **El oído de Orca**: el volcado dice *qué* se anuncia; si suena natural y en el orden correcto en
   tiempo real, eso es del usuario.
-* **La navegación con teclado en vivo**: el árbol muestra el estado del foco; que moverse con las
-  flechas «se sienta bien» es del usuario.
+* **Que moverse con las flechas «se sienta bien»**: que el foco llegue al sitio correcto ya se mide
+  —ver `mcp-qemu-vnc`, más abajo—; la sensación de recorrerlo, no.
 * **NVDA en Windows**, que sigue siendo la verificación pendiente de los pasos 1 a 6 de esa ventana.
 
 ## Lo que la ejecución encontró, y la compilación no
@@ -250,3 +250,87 @@ text name='Base (cuantizado q5_1): pendiente de descarga'
 `scripts/typecheck-gtk.ps1` **sigue sirviendo** para comprobar desde Windows que el código de GTK
 compila, y es útil para no esperar a la máquina virtual. Lo que ya no es: la verificación principal.
 Compilar no dice si la ventana se abre, ni si el lector anuncia lo que debe.
+
+## Se puede teclear en la máquina virtual: `mcp-qemu-vnc`
+
+**4 de diciembre de 2026.** Hasta hoy la verificación con teclado estaba bloqueada, y no por falta de
+ganas: **la entrada sintética no llegaba a la aplicación**. `xdotool` (XTEST) bajo Xwayland no llega, y
+`wtype` responde «Compositor does not support the virtual keyboard protocol». El síntoma que lo
+delataba era que **ni siquiera `Tab` movía el foco**: las teclas se perdían antes de entrar. Sin eso,
+todo lo que dependa de pulsar algo era del usuario o de nadie.
+
+La salida es **entrar por el puerto VNC de QEMU**, no por la sesión. El plugin de DSH
+`faizbawa/mcp-qemu-vnc` expone las herramientas `mcp__qemu__*`, y por ahí **el teclado y el ratón sí
+llegan**, porque es el mismo camino por el que llegan cuando se conecta un cliente VNC.
+
+### Cómo se conecta
+
+```json
+vm_connect({ "vnc_host": "127.0.0.1", "vnc_port": 5910,
+             "qmp_socket": "127.0.0.1:4444", "serial_socket": "127.0.0.1:6666" })
+```
+
+Tres detalles que cuestan un intento cada uno:
+
+* **`vm_connect` devuelve el `session_id`; no se le pasa.** Pasárselo es un error de validación.
+* Hace falta **al menos uno** de `vnc_host` o `qmp_socket`.
+* Las formas TCP (`127.0.0.1:4444`) se aceptan igual que la ruta de un socket.
+
+La máquina arranca con `-vnc 127.0.0.1:10`, así que el puerto es **5910** (5900 + 10). El QMP está en
+**4444** y la serie en **6666**. El canal del agente invitado (QGA) **no está configurado**, así que
+`guest_exec` y compañía no están disponibles; para eso hay que arrancar QEMU con un
+`virtio-serial` para el agente y activar su servicio dentro.
+
+### La prueba de que llega
+
+Tres medidas, en la misma sesión:
+
+| Qué se pulsó | Qué pasó |
+|---|---|
+| La tecla **Súper** | Se abrió la vista de Actividades de GNOME |
+| **Clic** en el botón Actividades | Se abrió la vista de Actividades |
+| **Tabulador**, con la ventana enfocada | El foco pasó del desplegable de idioma a «1. Añadir un proveedor» |
+
+El tercero es el definitivo: para el `Tab` no vale ningún atajo del compositor —**solo se mueve si la
+tecla llegó a la aplicación**—, y es justo lo que nunca pasaba.
+
+**Hay que darle el foco de ventana a la aplicación antes de teclear**, y para eso sirve un clic en su
+barra de título. Con el foco en otra ventana, las teclas van a la otra.
+
+Las coordenadas del ratón son **las mismas que las de la captura**: 1280x800. `vnc_screenshot` y
+`vnc_click` hablan del mismo sistema, así que se puede pulsar lo que se ve.
+
+### Una trampa al leer el volcado
+
+Para quedarse con el nodo que tiene el foco, el filtro que sale solo es `grep -v FOCUSABLE`, y **está
+mal**: los estados van en una lista, y el nodo con el foco dice
+`states=['FOCUSABLE', 'FOCUSED']`, así que ese filtro **se lleva por delante la línea que se busca** y
+el volcado parece decir que no hay foco en ninguna parte. El que vale:
+
+```bash
+grep -E "states=\[[^]]*'FOCUSED'"
+```
+
+### Lo que se pudo verificar con esto
+
+Es la primera vez que se pulsa de verdad en esta ventana, así que lo de abajo es **medido en el árbol
+de AT-SPI**, no deducido del código:
+
+| Qué se pulsó | Foco | Región viva |
+|---|---|---|
+| Ctrl+1, Ctrl+2, Ctrl+3 en **Servicio** | «1. Añadir un proveedor», «2. Proveedores configurados», «3. Cadenas de proveedores» | «Sección: N. …» en los tres |
+| Ctrl+1, Ctrl+2 en **Componentes locales** | «1. FFmpeg», «2. Modelos de Whisper» | «Sección: 1. FFmpeg», «Sección: 2. Modelos de Whisper» |
+
+Los dos de Componentes **se repiten** sin dejar de funcionar, que era el defecto que se había
+arreglado y luego revertido a propósito por romper otra cosa.
+
+Y las dos preguntas que quedaban abiertas de la sesión de accesibilidad:
+
+* **La posición se anuncia en todas las filas**: proveedores `Groq — API remota: … (1 de 3)`, cadenas
+  `groq en la cadena de speech-to-text+word (1 de 3)`, botones `Editar Groq (1/3)`.
+* **Las flechas recorren las filas** (abajo, abajo, arriba) y **el tabulador entra en los botones de la
+  fila**, uno por uno, sin saltar a la vecina.
+
+**Lo que esto no sustituye** es el oído: el árbol dice *qué* se anuncia. Que suene natural y en el
+orden correcto sigue siendo la parte del usuario. Pero que el foco esté donde debe ya no hay que
+preguntarlo.

@@ -435,6 +435,45 @@ Un aviso para quien lo pruebe: **el paso 10 es el que más valor tiene**, porque
 modelo se quedaba en cero antes de esta sesión —el latido solo miraba a FFmpeg— y el porcentaje no
 aparecía hasta terminar. Si no se oye subir, es que volvió a romperse.
 
+#### Lo que dejó de ser «pendiente», medido el 4 de diciembre de 2026
+
+Se encontró la forma de **pulsar teclas de verdad** en la máquina virtual —por el puerto VNC de QEMU,
+no por la sesión—, así que esto ya no se pregunta: se mide. El montaje está en
+`docs/entorno-linux.md`, «Se puede teclear en la máquina virtual: `mcp-qemu-vnc`».
+
+**Los atajos de las dos páginas, en el árbol de AT-SPI:**
+
+| Se pulsó | Foco | Región viva |
+|---|---|---|
+| Ctrl+1, Ctrl+2, Ctrl+3 en **Servicio** | «1. Añadir un proveedor», «2. Proveedores configurados», «3. Cadenas de proveedores» | «Sección: N. …» en los tres |
+| Ctrl+1, Ctrl+2 en **Componentes locales** | «1. FFmpeg», «2. Modelos de Whisper» | «Sección: 1. FFmpeg», «Sección: 2. Modelos de Whisper» |
+
+Los de Componentes **se repiten** —pulsar Ctrl+1, luego Ctrl+2, luego Ctrl+1 otra vez— sin dejar de
+funcionar. Eso era justo lo que se había arreglado y luego revertido por prudencia.
+
+**El desajuste que se oyó con Orca —Ctrl+2 llevaba a «2. Modelos de Whisper» pero el lector decía
+«2. Proveedores»— no se reproduce en `92c59db`**, y la comprobación lo confirma por los dos lados: el
+foco cae en el nodo de Componentes y la región viva dice el título de Componentes. La causa que lo
+explicaba —**dos bucles de atajos registrando los mismos disparadores sin mirar en qué página se
+está**— ya se había unificado en `f1214d0`; es todo lo que se puede afirmar sin volver a verlo. El
+usuario confirmó de oído que **Ctrl+1 ya funciona**.
+
+**La posición, en todas las filas** (era la otra petición pendiente):
+
+```
+list item name='Groq — API remota: https://api.groq.com/openai/v1 (1 de 3)'
+list item name='groq en la cadena de speech-to-text+word (1 de 3)'
+button    name='Editar Groq (1/3)'
+```
+
+**El tabulador dentro de una fila**, medido parada a parada: fila → su detalle → «Editar Groq (1/3)» →
+«Quitar Groq (1/3)» → la fila siguiente. No se salta a los botones de la vecina. Y **las flechas
+recorren las filas**, que es lo que se buscaba al cambiarlas.
+
+**Lo que sigue siendo del usuario**, porque un árbol no tiene oído: que el anuncio suene natural, en
+el orden correcto y sin repeticiones molestas —los pasos 5, 6 y 10 de la lista de arriba—. Lo
+estructural ya está comprobado.
+
 ### Sobre el entorno para probarlo
 
 Para Orca hace falta un Linux de escritorio de verdad. **WSL2 no sirve bien**: su AT-SPI no
