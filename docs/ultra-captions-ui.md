@@ -521,3 +521,40 @@ pena por algo que cabe en una función y se prueba sola.
 Probado lo que puede fallar en silencio: que `choices[0].message.content` se lea, que un cuerpo
 que ya sea el texto también valga, y que una respuesta vacía **sea un error** en vez de una cadena
 vacía —que la interfaz anunciaría como «Fotograma en 00:00:05: » y nada más—.
+
+## Fase 4D.2: lo verificado, y lo que falta oírlo
+
+**Verificado por el agente, con UI Automation sobre el binario compilado y un vídeo de verdad**
+—no supuesto por el código—. Con `target/muestras/video.mp4` abierto:
+
+```text
+=== BOTONES ===
+[Fotograma anterior]
+[Fotograma siguiente]
+[Describir el fotograma]
+=== SLIDER ===
+nombre=[Posición de reproducción: 00:00:00 de 00:00:03] habilitado=True
+=== IMAGEN ===
+nombre=[Fotograma de vídeo: pausado, en 00:00:00]
+```
+
+Tres cosas que esto sí demuestra: que el control del fotograma **dice su estado** en el nombre
+accesible y no solo lo pinta; que el timeline **dice la duración real del vídeo** y no un hueco; y
+que los tres botones nuevos tienen nombre propio.
+
+**La auditoría estructural** pasa entera con los controles nuevos: 52 elementos, 50 con nombre,
+sin huecos ni identificadores sin traducir.
+
+**Lo que no se puede comprobar desde aquí, y por qué.**
+
+* Que el lector **anuncie** la descripción o el cambio de línea: eso es oído, y es de NVDA y
+  Orca. Los pasos 15 a 22 de [la prueba manual](prueba-manual-accesibilidad.md) los cubren.
+* Que el fotograma **cambie de verdad** al pulsar: la imagen se extrae y se pinta, pero comprobar
+  que los píxeles son otros requiere comparar dos volcados de pantalla, y eso mide la extracción
+  —que ya está probada con PNG y firmas— no la accesibilidad.
+* Que el servicio **describa**: eso depende de que haya un proveedor de visión configurado, que
+  hoy ninguno declara la capacidad. El camino está probado por partes —la petición, el base64, la
+  lectura de la respuesta— y el aviso de «no hay proveedor» es lo que se puede ver sin uno.
+
+Queda como estaba: **la accesibilidad está declarada, no verificada**, hasta que un lector la lea
+en voz alta.

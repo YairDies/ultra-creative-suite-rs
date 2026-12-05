@@ -60,6 +60,20 @@ incorrecto: eso es precisamente el dato que hace falta.
 | 7c | Pulsar «Exportar subtítulos» | Se abre un diálogo llamado «Exportar subtítulos», con un desplegable «Formato» (SRT, VTT, ASS) y un botón que dice «Guardar como SRT» | | |
 | 7d | Cambiar el desplegable a VTT | El botón pasa a decir **«Guardar como VTT»**, y el cambio se anuncia aunque no se mueva el foco | | |
 | 7e | Cancelar el diálogo con `Escape` | Se cierra sin guardar nada y el foco vuelve a «Exportar subtítulos» | | |
+
+**Fase 4C y 4D: el fotograma, el timeline y la visión.** Estos pasos necesitan un vídeo abierto
+(no un `.srt`): «Abrir un archivo de medios» y elegir un `.mp4`.
+
+| # | Paso | Qué debería oírse | ¿Correcto? | Qué se oyó |
+|---|---|---|---|---|
+| 15 | Tabular hasta el control del fotograma | «Fotograma de vídeo: pausado, en 00:00:00». **No** «imagen» a secas | | |
+| 16 | Pulsar «Fotograma siguiente» | Se anuncia el fotograma nuevo: «Fotograma 1, en 00:00:00» y la imagen cambia | | |
+| 17 | Retroceder con «Fotograma anterior» | Vuelve al fotograma de antes | | |
+| 18 | Tabular al timeline | «Posición de reproducción: 00:00:05 de 00:03:20» — **con la duración del vídeo**, no «de --:--:--» | | |
+| 19 | Mover el timeline con `←`/`→` | La posición cambia y **la línea correspondiente se elige sola en la lista**, y se anuncia una sola vez por línea: no repite el mismo anuncio mientras se está en ella | | |
+| 20 | Pulsar «Reproducir» | El control del fotograma pasa a decir «reproduciendo» al volver a él | | |
+| 21 | Pulsar «Describir el fotograma» (o `Ctrl+D`) | Primero «Describiendo el fotograma…» y después «Fotograma en 00:00:05: [descripción]» | | |
+| 22 | Con **ningún** proveedor de visión configurado, pulsar «Describir el fotograma» | «No hay proveedor de visión configurado». **No** un fallo técnico ni silencio | | |
 | 8 | Pulsar «Borrar línea» | Se anuncia el recuento nuevo | | |
 | 9 | Intentar usar todo **sin ratón** | Todo lo anterior se alcanza solo con teclado | | |
 | 10 | Abrir **Acerca de** (último botón de la barra, detrás del de idioma) | Se anuncia el diálogo por su nombre, «Acerca de Ultra Captions» | | |
