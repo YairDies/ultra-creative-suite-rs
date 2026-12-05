@@ -376,30 +376,67 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         let atajos = gtk::ShortcutController::new();
         atajos.set_scope(gtk::ShortcutScope::Global);
         let ui_atajo = Rc::clone(&ui);
+        // **Un solo juego de atajos, que despacha según la página.** Antes había dos bucles con
+        // los MISMOS disparadores —`<Control>1` y `<Control>2` estaban en los dos— y cada uno
+        // filtraba por su página. Funcionaba a medias: al pulsar Ctrl+2 desde Componentes, el
+        // bucle de servicio llevaba el foco a «2. Proveedores» y el de
+        // componentes a «2. Modelos», así que el foco acababa donde debía pero el anuncio decía
+        // lo del otro. El usuario lo oyó con Orca: «dice Proveedores aunque esté en la sección
+        // correcta». Con un solo bucle que mira la página **no hay dos verdades que discrepen**.
+        //
+        // Ctrl+3 solo existe en el servicio: la página de componentes tiene dos secciones, así
+        // que ese disparador no se registra y en componentes no hace nada, que es lo correcto.
         for (numero, tecla) in [(0usize, "<Control>1"), (1, "<Control>2"), (2, "<Control>3")] {
             let Some(disparador) = gtk::ShortcutTrigger::parse_string(tecla) else {
                 continue;
             };
             let ui_tecla = Rc::clone(&ui_atajo);
             let accion = gtk::CallbackAction::new(move |_, _| {
-                let titulo = ui_tecla
-                    .estado
-                    .borrow()
-                    .refs_secciones
-                    .borrow()
-                    .get(numero)
-                    .cloned();
-                if let Some(titulo) = titulo {
-                    // `grab_focus` da el foco a la ventana a la que pertenece el control, y el
-                    // título ya está en ella: se pide aquí, no antes de colgarlo.
-                    let _ = titulo.grab_focus();
+                let en_componentes = ui_tecla.estado.borrow().seccion_componentes;
+                // En componentes solo hay dos secciones: Ctrl+3 no lleva a ninguna.
+                if en_componentes && numero == 2 {
+                    return gtk::glib::Propagation::Stop;
+                }
+                let (titulo, rotulo) = {
                     let textos = i18n::textos(ui_tecla.estado.borrow().ajustes.idioma());
                     let e = etiquetas(&textos);
-                    let rotulo = match numero {
-                        0 => e.seccion_alta.clone(),
-                        1 => e.seccion_proveedores.clone(),
-                        _ => e.seccion_cadenas.clone(),
-                    };
+                    if en_componentes {
+                        let t = ui_tecla
+                            .estado
+                            .borrow()
+                            .refs_secciones_componentes
+                            .borrow()
+                            .get(numero)
+                            .cloned();
+                        // El rótulo sale de la MISMA página que el título: es lo que hacía que se
+                        // anunciara la sección de la otra.
+                        let r = if numero == 0 {
+                            e.seccion_ffmpeg
+                        } else {
+                            e.seccion_modelos
+                        };
+                        (t, r)
+                    } else {
+                        let t = ui_tecla
+                            .estado
+                            .borrow()
+                            .refs_secciones
+                            .borrow()
+                            .get(numero)
+                            .cloned();
+                        let r = match numero {
+                            0 => e.seccion_alta.clone(),
+                            1 => e.seccion_proveedores.clone(),
+                            _ => e.seccion_cadenas.clone(),
+                        };
+                        (t, r)
+                    }
+                };
+                if let Some(titulo) = titulo {
+                    // `grab_focus` lleva el foco a la ventana del control, y el título ya está
+                    // en ella: se pide aquí, no antes de colgarlo.
+                    let _ = titulo.grab_focus();
+                    let textos = i18n::textos(ui_tecla.estado.borrow().ajustes.idioma());
                     anunciar(
                         &ui_tecla,
                         &textos_con(
@@ -408,53 +445,6 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
                             &rotulo,
                         ),
                     );
-                }
-                gtk::glib::Propagation::Stop
-            });
-            atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
-        }
-
-        // Y las **dos secciones de componentes**: Ctrl+1 a FFmpeg y Ctrl+2 a los modelos.
-        //
-        // Son los mismos dos atajos del servicio y no otros, porque la página que se ve es una u
-        // otra: si el usuario está en componentes, «Ctrl+1» significa «la primera sección de lo
-        // que estoy viendo». Con atajos distintos habría que recordar dos juegos según la página.
-        for (numero, tecla) in [(0usize, "<Control>1"), (1, "<Control>2")] {
-            let Some(disparador) = gtk::ShortcutTrigger::parse_string(tecla) else {
-                continue;
-            };
-            let ui_tecla = Rc::clone(&ui);
-            let accion = gtk::CallbackAction::new(move |_, _| {
-                // Solo si la página de componentes es la que está visible: en la de servicio estos
-                // atajos ya los atiende el bucle de arriba, y hacerlo aquí también llevaría el
-                // foco a una sección que no se ve.
-                let en_componentes = ui_tecla.estado.borrow().seccion_componentes;
-                if en_componentes {
-                    let titulo = ui_tecla
-                        .estado
-                        .borrow()
-                        .refs_secciones_componentes
-                        .borrow()
-                        .get(numero)
-                        .cloned();
-                    if let Some(titulo) = titulo {
-                        let _ = titulo.grab_focus();
-                        let textos = i18n::textos(ui_tecla.estado.borrow().ajustes.idioma());
-                        let e = etiquetas(&textos);
-                        let rotulo = if numero == 0 {
-                            e.seccion_ffmpeg.clone()
-                        } else {
-                            e.seccion_modelos.clone()
-                        };
-                        anunciar(
-                            &ui_tecla,
-                            &textos_con(
-                                &textos.text("settings-section-announce"),
-                                "{ $section }",
-                                &rotulo,
-                            ),
-                        );
-                    }
                 }
                 gtk::glib::Propagation::Stop
             });

@@ -1155,14 +1155,26 @@ impl Component for AjustesWindow {
                     ))
                     .into();
 
-                // El nombre lleva la capacidad para que no se diga «Groq (1/2)» sin decir de
-                // qué cadena, y va en el **ítem**: es de donde WinUI lo toma para el elemento
-                // de lista. Con `DataItem` no llega —no tiene `automation_name`—, y con
-                // `ListView::items` el tipo obligatorio es `DataItem`, así que la lista pasa a
-                // ser un `ListBox`, que acepta `Vec<View>`.
+                // El nombre lleva la capacidad **y la posición**, con la misma forma de rótulo
+                // que las filas de proveedores: sin la capacidad no se sabría de qué cadena es
+                // la fila, y sin la posición el lector no dice cuántas hay ni en cuál se está.
+                // Va en el **ítem**, que es de donde WinUI lo toma para el elemento de lista:
+                // con `DataItem` no llega —no tiene `automation_name`—, y como `ListView::items`
+                // obliga a `DataItem`, la lista es un `ListBox`, que acepta `Vec<View>`.
+                // El total es el de **esta** cadena, no el de todas.
+                let mut anuncio = textos_con(
+                    &plantilla_fila,
+                    "{ $position }",
+                    &(posicion + 1).to_string(),
+                );
+                anuncio = textos_con(&anuncio, "{ $total }", &seccion.escalones.len().to_string());
+                anuncio = textos_con(&anuncio, "{ $name }", proveedor);
+                // Y la capacidad, que el rótulo de proveedores no lleva: aquí hay varias cadenas
+                // con el mismo proveedor y sin ella no se sabría de cuál es la fila.
+                let nombre_del_escalon = format!("{anuncio} — {capacidad}");
                 filas_escalones.push(
                     Border::new()
-                        .automation_name(format!("{proveedor} en {capacidad}"))
+                        .automation_name(nombre_del_escalon.clone())
                         .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
                         .content(
                             StackPanel::new()
