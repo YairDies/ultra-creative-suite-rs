@@ -70,6 +70,14 @@ words-announce = { $number } ओळीचे शब्द: { $words }
 words-hidden = शब्द लपलेले
 words-none = या ओळीत शब्द नाहीत.
 
+frame-label = व्हिडिओ फ्रेम
+frame-label-state = { $label }: { $state }
+frame-previous = मागील फ्रेम
+frame-next = पुढील फ्रेम
+frame-position = फ्रेम { $number }, { $time }
+frame-playing = व्हिडिओ प्ले होत आहे
+frame-paused = व्हिडिओ { $time } वर थांबवला आहे
+
 detail-selected-line = निवडलेली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलेल्या ओळीचा उपशीर्षक मजकूर

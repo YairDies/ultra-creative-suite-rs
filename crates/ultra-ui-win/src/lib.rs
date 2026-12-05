@@ -76,6 +76,11 @@ enum Message {
     ///
     /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
     LanguageChanged(Option<usize>),
+    /// Ir al fotograma anterior o al siguiente.
+    ///
+    /// Lleva el sentido porque el mismo manejador sirve para los dos botones y para las dos
+    /// flechas: `true` avanza.
+    StepFrame(bool),
     /// Desplegar o plegar las palabras de una línea.
     ToggleWords(usize),
     /// Se ha elegido otro formato en el diálogo.
@@ -149,6 +154,13 @@ struct CaptionsWindow {
     /// diálogo vive en el árbol siempre y esto es lo que lo abre y lo cierra.
     about_open: bool,
 
+    /// El fotograma que se está enseñando, ya en PNG.
+    ///
+    /// Se guarda porque Reactor pide **bytes** y no un fichero: la imagen vive en memoria y se
+    /// vuelve a declarar en cada vista. Vacío es «no hay fotograma», que es lo que pasa con un
+    /// medio de solo audio.
+    frame_bytes: Option<Vec<u8>>,
+
     /// Si el diálogo de formato está abierto.
     ///
     /// Igual que el «Acerca de»: el diálogo vive en el árbol y esto lo abre. El formato
@@ -188,8 +200,12 @@ impl CaptionsWindow {
                     player: None,
                 });
                 self.document.announce_loaded(&name);
+                // El primer fotograma, ya: abrir un vídeo y ver un hueco vacío obliga a pulsar
+                // una flecha para saber si se ha abierto bien.
+                self.show_frame();
             }
             Err(error) => {
+                self.frame_bytes = None;
                 let detail = error.to_string();
                 self.document.announce_failure("error-open-media", &detail);
             }
@@ -288,6 +304,7 @@ impl Component for CaptionsWindow {
             task: None,
 
             about_open: false,
+            frame_bytes: None,
             format_open: false,
             format_index: 0,
         };
@@ -415,6 +432,26 @@ impl Component for CaptionsWindow {
 
             Message::Select(index) => {
                 self.document.select(index);
+                self.sync_status();
+            }
+
+            Message::StepFrame(adelante) => {
+                self.position =
+                    ultra_ui_model::Document::paso_de_fotograma(self.position, adelante);
+                // Moverse de fotograma para el vídeo: se pide para mirar algo quieto, y dejar
+                // el latido corriendo desharía el movimiento enseguida.
+                if self.playing {
+                    if let Some(media) = &mut self.media
+                        && let Some(player) = &mut media.player
+                    {
+                        let _ = player.pause();
+                    }
+                    self.playing = false;
+                    self.ticker = None;
+                }
+                self.show_frame();
+                self.document
+                    .announce_text(&self.document.fotograma_a_texto(self.position));
                 self.sync_status();
             }
 
@@ -572,6 +609,11 @@ impl Component for CaptionsWindow {
                     VirtualKey(0xDB) => sender.send(Message::MarkStart),
                     VirtualKey(0xDD) => sender.send(Message::MarkEnd),
                     VirtualKey::DELETE => sender.send(Message::DeleteLine),
+                    // Las flechas mueven de fotograma. Al rodear **solo la lista**, las teclas
+                    // actúan donde se trabaja: dentro de la caja de texto las flechas siguen
+                    // moviendo el cursor, que es lo que tienen que hacer ahí.
+                    VirtualKey::LEFT => sender.send(Message::StepFrame(false)),
+                    VirtualKey::RIGHT => sender.send(Message::StepFrame(true)),
                     VirtualKey::N if info.modifiers.contains(InputModifiers::CONTROL) => {
                         sender.send(Message::NewLine)
                     }
@@ -579,6 +621,43 @@ impl Component for CaptionsWindow {
                 }
             }))
             .content(list);
+
+        // El control del fotograma: la imagen con su nombre accesible y los dos botones que la
+        // mueven. Se declara `Image` y no un control de vídeo porque esta revisión de Reactor no
+        // tiene ninguno; ver `docs/ultra-captions-ui.md`, fase 4C.0.
+        let frame_label = self
+            .document
+            .frame_control_label(self.playing, self.position);
+        // Las dos ramas son `View`: `Image` cuando hay fotograma y un `TextBlock` con el nombre
+        // del control cuando no, para que el lector siga encontrando algo que decir en vez de un
+        // hueco mudo. Un medio de solo audio no da fotograma, y no es un error.
+        let imagen: View = match &self.frame_bytes {
+            Some(bytes) => Image::new()
+                .source_data(EncodedImage::new(bytes.clone()))
+                .stretch(Stretch::Uniform)
+                .automation_name(frame_label.clone())
+                .height(240.0)
+                .into(),
+            None => TextBlock::new()
+                .automation_name(frame_label.clone())
+                .text(String::new())
+                .into(),
+        };
+
+        let frame_row = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((
+                Button::new()
+                    .automation_name(texts.frame_previous.clone())
+                    .on_click(context.message(Message::StepFrame(false)))
+                    .content(texts.frame_previous.clone()),
+                imagen,
+                Button::new()
+                    .automation_name(texts.frame_next.clone())
+                    .on_click(context.message(Message::StepFrame(true)))
+                    .content(texts.frame_next.clone()),
+            ));
 
         let media_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
@@ -706,6 +785,7 @@ impl Component for CaptionsWindow {
         let arriba = StackPanel::new().spacing(12.0).children((
             TextBlock::new().text(texts.app_name.clone()),
             media_row,
+            frame_row,
             edit_row,
             settings,
             detail,
@@ -839,6 +919,24 @@ impl CaptionsWindow {
                 self.document.announce_failure("error-settings", &detail);
             }
         }
+    }
+
+    /// Extrae el fotograma de la posición actual y lo deja para pintarlo.
+    ///
+    /// La extracción es síncrona y tarda decenas de milisegundos: hacerla en el hilo de la
+    /// interfaz deja la ventana parada un instante, y es aceptable porque solo ocurre al
+    /// pulsar una flecha. Si algún día molesta, el camino es el mismo que la transcripción:
+    /// `spawn_background` con un mensaje de vuelta.
+    fn show_frame(&mut self) {
+        let Some(media) = &self.media else {
+            self.frame_bytes = None;
+            return;
+        };
+
+        // Un medio de solo audio no tiene fotograma, y no es un error que haya que contar: se
+        // quita la imagen y se sigue. Contarlo en cada flecha sería ruido, y por eso se descarta
+        // el motivo en vez de anunciarlo.
+        self.frame_bytes = ultra_media::extract_frame(&media.path, self.position).ok();
     }
 
     /// Pide al servicio central que abra su ventana de configuración.

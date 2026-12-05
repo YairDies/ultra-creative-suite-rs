@@ -70,6 +70,14 @@ words-announce = { $number } ਲਾਈਨ ਦੇ ਸ਼ਬਦ: { $words }
 words-hidden = ਲਫ਼ਜ਼ ਲੁਕਾਏ ਗਏ
 words-none = ਇਸ ਲਾਈਨ ਵਿੱਚ ਕੋਈ ਸ਼ਬਦ ਨਹੀਂ ਹਨ।
 
+frame-label = ਵੀਡੀਓ ਫਰੇਮ
+frame-label-state = { $label }: { $state }
+frame-previous = ਪਿਛਲਾ ਫਰੇਮ
+frame-next = ਅਗਲਾ ਫਰੇਮ
+frame-position = ਫ੍ਰੇਮ { $number }, { $time }
+frame-playing = ਵੀਡੀਓ ਚੱਲ ਰਿਹਾ ਹੈ
+frame-paused = ਵੀਡੀਓ ਨੂੰ { $time } 'ਤੇ ਰੋਕਿਆ ਗਿਆ ਹੈ
+
 detail-selected-line = ਚੁਣੀ ਹੋਈ ਲਾਈਨ
 detail-text-label = ਟੈਕਸਟ:
 detail-text-help = ਚੁਣੀ ਹੋਈ ਲਾਈਨ ਦਾ ਸਬਟਾਈਟਲ ਟੈਕਸਟ

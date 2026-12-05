@@ -69,6 +69,14 @@ words-announce = Wierder vun Linn { $number }: { $words }
 words-hidden = Wierder verstoppt
 words-none = Dës Linn huet keng Wierder.
 
+frame-label = Video-Frame
+frame-label-state = { $label }: { $state }
+frame-previous = Vireg Frame
+frame-next = Nächste Frame
+frame-position = Frame { $number }, um { $time }
+frame-playing = De Video spillt
+frame-paused = De Video ass op { $time } gestoppt
+
 detail-selected-line = Ausgewielt Zeil
 detail-text-label = Text:
 detail-text-help = Ënnertiteltext vun der ausgewielter Zeil

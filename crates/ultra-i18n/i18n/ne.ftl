@@ -70,6 +70,14 @@ words-announce = { $number } लाइनका शब्दहरू: { $words 
 words-hidden = शब्दहरू लुकेका छन्
 words-none = यो लाइनमा कुनै शब्द छैन।
 
+frame-label = भिडियो फ्रेम
+frame-label-state = { $label }: { $state }
+frame-previous = अघिल्लो फ्रेम
+frame-next = अर्को फ्रेम
+frame-position = फ्रेम { $number }, { $time }
+frame-playing = भिडियो चलिरहेको छ
+frame-paused = भिडियो { $time } मा पज गरिएको छ
+
 detail-selected-line = चयन गरिएको लाइन
 detail-text-label = पाठ:
 detail-text-help = चयन गरिएको लाइनको उपशीर्षक पाठ

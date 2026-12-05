@@ -78,6 +78,14 @@ words-announce = Reči linije { $number }: { $words }
 words-hidden = Reči skrivene
 words-none = Ova linija nema reči.
 
+frame-label = Kadar videa
+frame-label-state = { $label }: { $state }
+frame-previous = Prethodni kadar
+frame-next = Sledeći kadar
+frame-position = Kadar { $number }, na { $time }
+frame-playing = reprodukuje se
+frame-paused = pauzirano na { $time }
+
 # ── Panel sa detaljima ───────────────────────────────────────────────────────
 detail-selected-line = Izabrani red
 detail-text-label = Tekst:

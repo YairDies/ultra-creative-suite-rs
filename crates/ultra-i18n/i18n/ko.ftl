@@ -70,6 +70,14 @@ words-announce = { $number } 줄의 단어: { $words }
 words-hidden = 숨겨진 단어
 words-none = 이 줄에는 단어가 없습니다.
 
+frame-label = 비디오 프레임
+frame-label-state = { $label }: { $state }
+frame-previous = 이전 프레임
+frame-next = 다음 프레임
+frame-position = 프레임 { $number }, { $time }
+frame-playing = 재생 중
+frame-paused = { $time }에서 일시 정지
+
 detail-selected-line = 선택한 줄
 detail-text-label = 텍스트:
 detail-text-help = 선택한 줄의 자막 텍스트

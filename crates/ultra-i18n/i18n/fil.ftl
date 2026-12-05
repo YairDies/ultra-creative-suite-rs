@@ -70,6 +70,14 @@ words-announce = Mga salita ng linya { $number }: { $words }
 words-hidden = Mga salitang nakatago
 words-none = Walang salita ang linyang ito.
 
+frame-label = Frame ng video
+frame-label-state = { $label }: { $state }
+frame-previous = Nakaraang frame
+frame-next = Susunod na frame
+frame-position = Frame { $number }, { $time }
+frame-playing = Nagpe-play ang video
+frame-paused = Naka-pause ang video sa { $time }
+
 detail-selected-line = Napiling linya
 detail-text-label = Teksto:
 detail-text-help = Teksto ng subtitle ng napiling linya

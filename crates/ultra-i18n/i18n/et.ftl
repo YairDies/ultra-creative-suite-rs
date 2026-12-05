@@ -71,6 +71,14 @@ words-announce = Rea sõnad { $number }: { $words }
 words-hidden = Sõnad peidetud
 words-none = Sellel real pole sõnu.
 
+frame-label = Videokaader
+frame-label-state = { $label }: { $state }
+frame-previous = Eelmine kaader
+frame-next = Järgmine kaader
+frame-position = Kaader { $number }, kell { $time }
+frame-playing = Videot esitatakse
+frame-paused = Video on peatatud ajal { $time }
+
 detail-selected-line = Valitud rida
 detail-text-label = Tekst:
 detail-text-help = Valitud rea subtiitri tekst

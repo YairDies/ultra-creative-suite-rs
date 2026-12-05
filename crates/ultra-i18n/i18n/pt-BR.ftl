@@ -69,6 +69,14 @@ words-announce = Palavras da linha { $number }: { $words }
 words-hidden = Palavras escondidas
 words-none = Esta linha não tem palavras.
 
+frame-label = Quadro de vídeo
+frame-label-state = { $label }: { $state }
+frame-previous = Quadro anterior
+frame-next = Próximo quadro
+frame-position = Quadro { $number }, em { $time }
+frame-playing = reproduzindo
+frame-paused = pausado em { $time }
+
 detail-selected-line = Linha selecionada
 detail-text-label = Texto:
 detail-text-help = Texto da legenda da linha selecionada

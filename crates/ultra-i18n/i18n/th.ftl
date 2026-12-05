@@ -70,6 +70,14 @@ words-announce = คำในบรรทัด { $number }: { $words }
 words-hidden = คำที่ซ่อนอยู่
 words-none = บรรทัดนี้ไม่มีคำพูด
 
+frame-label = เฟรมวิดีโอ
+frame-label-state = { $label }: { $state }
+frame-previous = เฟรมก่อนหน้า
+frame-next = เฟรมถัดไป
+frame-position = เฟรมที่ { $number } เวลา { $time }
+frame-playing = กำลังเล่นวิดีโอ
+frame-paused = วิดีโอหยุดชั่วคราวที่ { $time }
+
 detail-selected-line = บรรทัดที่เลือก
 detail-text-label = ข้อความ:
 detail-text-help = ข้อความคำบรรยายของบรรทัดที่เลือก

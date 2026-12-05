@@ -74,6 +74,14 @@ words-announce = Slová riadku { $number }: { $words }
 words-hidden = Slová skryté
 words-none = Tento riadok nemá slová.
 
+frame-label = Snímka videa
+frame-label-state = { $label }: { $state }
+frame-previous = Predchádzajúca snímka
+frame-next = Ďalšia snímka
+frame-position = Snímka { $number }, o { $time }
+frame-playing = Video sa prehráva
+frame-paused = Video je pozastavené na { $time }
+
 detail-selected-line = Vybraný riadok
 detail-text-label = Text:
 detail-text-help = Text titulkov vybraného riadku

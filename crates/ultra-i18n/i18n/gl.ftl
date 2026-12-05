@@ -69,6 +69,14 @@ words-announce = Palabras da liña { $number }: { $words }
 words-hidden = Palabras ocultas
 words-none = Esta liña non ten palabras.
 
+frame-label = Fotograma de vídeo
+frame-label-state = { $label }: { $state }
+frame-previous = Fotograma anterior
+frame-next = Fotograma seguinte
+frame-position = Fotograma { $number }, ás { $time }
+frame-playing = O vídeo estase reproducindo
+frame-paused = O vídeo está en pausa en { $time }
+
 detail-selected-line = Liña seleccionada
 detail-text-label = Texto:
 detail-text-help = Texto do subtítulo da liña seleccionada

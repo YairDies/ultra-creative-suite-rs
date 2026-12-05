@@ -74,6 +74,14 @@ words-announce = Слова рядка { $number }: { $words }
 words-hidden = Слова приховані
 words-none = У цьому рядку немає слів.
 
+frame-label = Кадр відео
+frame-label-state = { $label }: { $state }
+frame-previous = Попередній кадр
+frame-next = Наступний кадр
+frame-position = Кадр { $number }, на { $time }
+frame-playing = відтворення
+frame-paused = пауза на { $time }
+
 detail-selected-line = Вибраний рядок
 detail-text-label = Текст:
 detail-text-help = Текст субтитрів вибраного рядка

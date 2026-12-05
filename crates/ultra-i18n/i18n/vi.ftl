@@ -70,6 +70,14 @@ words-announce = Lời của dòng { $number }: { $words }
 words-hidden = Từ ẩn
 words-none = Dòng này không có từ nào.
 
+frame-label = Khung hình video
+frame-label-state = { $label }: { $state }
+frame-previous = Khung hình trước
+frame-next = Khung hình sau
+frame-position = Khung hình { $number }, lúc { $time }
+frame-playing = Video đang phát
+frame-paused = Video bị tạm dừng tại { $time }
+
 detail-selected-line = Dòng đã chọn
 detail-text-label = Văn bản:
 detail-text-help = Văn bản phụ đề của dòng đã chọn

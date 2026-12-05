@@ -71,6 +71,14 @@ words-announce = Mots de la ligne { $number } : { $words }
 words-hidden = Mots cachés
 words-none = Cette ligne n'a pas de mots.
 
+frame-label = Image fixe
+frame-label-state = { $label }: { $state }
+frame-previous = Image fixe précédente
+frame-next = Image fixe suivante
+frame-position = Image { $number }, à { $time }
+frame-playing = en lecture
+frame-paused = en pause à { $time }
+
 detail-selected-line = Ligne sélectionnée
 detail-text-label = Texte :
 detail-text-help = Texte du sous-titre de la ligne sélectionnée

@@ -70,6 +70,14 @@ words-announce = ଧାଡିର ଶବ୍ଦ { $number }: { $words } |
 words-hidden = ଶବ୍ଦ ଲୁକ୍କାୟିତ |
 words-none = ଏହି ଧାଡିରେ କ words ଣସି ଶବ୍ଦ ନାହିଁ |
 
+frame-label = ଭିଡିଓ ଫ୍ରେମ୍ |
+frame-label-state = { $label }: { $state }
+frame-previous = ପୂର୍ବ ଫ୍ରେମ୍
+frame-next = ପରବର୍ତ୍ତୀ ଫ୍ରେମ୍ |
+frame-position = ଫ୍ରେମ୍  | { $number }, { $time }
+frame-playing = ଭିଡିଓଟି ଖେଳୁଛି |
+frame-paused = ଭିଡିଓଟି { $time } ରେ ଅଟକି ଯାଇଛି |
+
 detail-selected-line = ଚୟନିତ ଧାଡ଼ି
 detail-text-label = ପାଠ:
 detail-text-help = ଚୟନିତ ଧାଡ଼ିର ସବଟାଇଟଲ ପାଠ

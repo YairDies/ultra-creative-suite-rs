@@ -70,6 +70,14 @@ words-announce = শাৰীৰ শব্দ { $number }: { $words }
 words-hidden = লুকাই থকা শব্দ
 words-none = এই শাৰীটোৰ কোনো শব্দ নাই।
 
+frame-label = ভিডিঅ' ফ্ৰেম
+frame-label-state = { $label }: { $state }
+frame-previous = পূৰ্বৰ ফ্ৰেম
+frame-next = পৰৱৰ্তী ফ্ৰেম
+frame-position = ফ্ৰেম { $number }, { $time }
+frame-playing = ভিডিঅ'টো বাজি আছে
+frame-paused = ভিডিঅ'টো { $time } ত থমকি ৰ'ল
+
 detail-selected-line = বাছনি কৰা শাৰী
 detail-text-label = পাঠ্য:
 detail-text-help = বাছনি কৰা শাৰীৰ উপশিৰোনাম পাঠ্য

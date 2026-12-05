@@ -69,6 +69,14 @@ words-announce = የመስመር { $number } ቃላት: { $words }
 words-hidden = የተደበቁ ቃላት
 words-none = ይህ መስመር ምንም ቃላት የለውም.
 
+frame-label = የቪዲዮ ፍሬም
+frame-label-state = { $label }: { $state }
+frame-previous = የቀድሞ ፍሬም
+frame-next = ቀጣይ ፍሬም
+frame-position = ፍሬም { $number }, { $time }
+frame-playing = ቪዲዮው እየተጫወተ ነው።
+frame-paused = ቪዲዮው በ{ $time } ላይ ባለበት ቆሟል
+
 detail-selected-line = የተመረጠው መስመር
 detail-text-label = ጽሑፍ:
 detail-text-help = የተመረጠው መስመር የንዑስ ጽሑፍ ጽሑፍ

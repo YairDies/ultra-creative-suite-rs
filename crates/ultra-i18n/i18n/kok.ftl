@@ -70,6 +70,14 @@ words-announce = ओळीचे शब्द { $number }: { $words }
 words-hidden = शब्द लिपलेले
 words-none = हे ओळींत उतरां नात.
 
+frame-label = व्हिडियो फ्रेम
+frame-label-state = { $label }: { $state }
+frame-previous = आदली चौकट
+frame-next = फुडली चौकट
+frame-position = फ्रेम  हें नांव { $number }, { $time }
+frame-playing = व्हिडियो वाजत आसा
+frame-paused = व्हिडियो { $time } हांगा थांबला
+
 detail-selected-line = निवडलली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलले ओळीचो उपशीर्षक मजकूर

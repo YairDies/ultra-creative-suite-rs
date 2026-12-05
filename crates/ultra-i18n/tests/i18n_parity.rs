@@ -209,6 +209,11 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "words-count",
     "words-line",
     "words-announce",
+    // El control del fotograma: su nombre lleva el estado dentro, la posición lleva el número
+    // y el tiempo, y el estado de pausa lleva el tiempo.
+    "frame-label-state",
+    "frame-position",
+    "frame-paused",
     // El recorte lleva el texto dentro: el aviso de que hay más va detrás del texto, no
     // suelto, para que una fila corta y una larga digan cosas distintas sin ambigüedad.
     "list-line-shortened",

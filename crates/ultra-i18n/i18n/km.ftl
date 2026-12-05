@@ -70,6 +70,14 @@ words-announce = ពាក្យនៃបន្ទាត់ { $number }: { $word
 words-hidden = ពាក្យលាក់
 words-none = បន្ទាត់នេះមិនមានពាក្យទេ។
 
+frame-label = ស៊ុមវីដេអូ
+frame-label-state = { $label }: { $state }
+frame-previous = ស៊ុមពីមុន
+frame-next = ស៊ុមបន្ទាប់
+frame-position = ស៊ុម { $number }, { $time }
+frame-playing = វីដេអូកំពុងលេង
+frame-paused = វីដេអូត្រូវបានផ្អាកនៅ { $time }
+
 detail-selected-line = បន្ទាត់ដែលបានជ្រើស
 detail-text-label = អត្ថបទ:
 detail-text-help = អត្ថបទចំណងជើងរងរបស់បន្ទាត់ដែលបានជ្រើស

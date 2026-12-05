@@ -75,6 +75,14 @@ words-announce = { $number } eilutės žodžiai: { $words }
 words-hidden = Paslėpti žodžiai
 words-none = Šioje eilutėje nėra žodžių.
 
+frame-label = Vaizdo kadras
+frame-label-state = { $label }: { $state }
+frame-previous = Ankstesnis kadras
+frame-next = Kitas kadras
+frame-position = Kadras { $number }, { $time }
+frame-playing = Vaizdo įrašas leidžiamas
+frame-paused = Vaizdo įrašas pristabdytas ties { $time }
+
 detail-selected-line = Pasirinkta eilutė
 detail-text-label = Tekstas:
 detail-text-help = Pasirinktos eilutės subtitrų tekstas

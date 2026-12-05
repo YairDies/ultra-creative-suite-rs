@@ -70,6 +70,14 @@ words-announce = Nga kupu raina { $number }: { $words }
 words-hidden = Nga kupu huna
 words-none = Karekau he kupu o tenei rarangi.
 
+frame-label = Anga ataata
+frame-label-state = { $label }: { $state }
+frame-previous = Anga o mua
+frame-next = Anga muri
+frame-position = Tāpare { $number }, { $time }
+frame-playing = Kei te purei te ataata
+frame-paused = Kua whakataa te ataata ki { $time }
+
 detail-selected-line = Rārangi kua tīpakohia
 detail-text-label = Kuputuhi:
 detail-text-help = Kuputuhi hauraro o te rārangi kua tīpakohia

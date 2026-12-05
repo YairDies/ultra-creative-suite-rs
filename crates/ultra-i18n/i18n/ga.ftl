@@ -82,6 +82,14 @@ words-announce = Focail na líne { $number }: { $words }
 words-hidden = Focail i bhfolach
 words-none = Níl focail ar bith ag an líne seo.
 
+frame-label = Fráma físe
+frame-label-state = { $label }: { $state }
+frame-previous = An fráma roimhe
+frame-next = An chéad fhráma eile
+frame-position = Fráma { $number }, ag { $time }
+frame-playing = Tá an físeán ag imirt
+frame-paused = Tá an físeán ar sos ag { $time }
+
 detail-selected-line = Líne roghnaithe
 detail-text-label = Téacs:
 detail-text-help = Téacs fotheideal na líne roghnaithe

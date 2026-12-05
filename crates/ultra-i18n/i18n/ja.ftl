@@ -69,6 +69,14 @@ words-announce = セリフ { $number }: { $words }
 words-hidden = 隠された言葉
 words-none = この行には言葉がありません。
 
+frame-label = ビデオのフレーム
+frame-label-state = { $label }: { $state }
+frame-previous = 前のフレーム
+frame-next = 次のフレーム
+frame-position = フレーム { $number }、{ $time }
+frame-playing = 再生中
+frame-paused = { $time } で一時停止
+
 detail-selected-line = 選択中の行
 detail-text-label = テキスト：
 detail-text-help = 選択した行の字幕テキスト

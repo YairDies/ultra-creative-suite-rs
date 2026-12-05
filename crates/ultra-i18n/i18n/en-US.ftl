@@ -78,6 +78,14 @@ words-announce = Words of line { $number }: { $words }
 words-hidden = Words hidden
 words-none = This line has no words.
 
+frame-label = Video frame
+frame-label-state = { $label }: { $state }
+frame-previous = Previous frame
+frame-next = Next frame
+frame-position = Frame { $number }, { $time }
+frame-playing = playing
+frame-paused = paused, at { $time }
+
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Selected line
 detail-text-label = Text:

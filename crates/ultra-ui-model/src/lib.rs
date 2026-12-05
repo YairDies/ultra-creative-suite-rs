@@ -156,6 +156,23 @@ pub struct Texts {
     pub format_label: String,
     /// Los nombres de los formatos, en el orden en que se ofrecen.
     pub formats: Vec<String>,
+    /// El nombre accesible del control de fotograma: «Fotograma de vídeo».
+    ///
+    /// Es un control enfocable, y sin nombre el lector diría «imagen» y nada más: no se
+    /// sabría que se puede usar con las flechas.
+    pub frame_label: String,
+    /// El botón que va al fotograma anterior.
+    pub frame_previous: String,
+    /// El botón que va al fotograma siguiente.
+    pub frame_next: String,
+    /// Lo que se anuncia al moverse de fotograma: el tiempo y el número.
+    ///
+    /// El número importa porque es lo que da la sensación de avance: «posición 12» dice que
+    /// se ha movido, y «0.5 segundos» a secas se lee igual que antes de pulsar.
+    pub frame_position: String,
+    /// El estado del control, que va en su nombre accesible: «Reproduciendo» o «Pausado».
+    pub frame_playing: String,
+    pub frame_paused: String,
     /// El botón de una fila que enseña sus palabras: «Mostrar palabras».
     pub show_words: String,
     /// El mismo botón cuando están a la vista: «Ocultar palabras».
@@ -375,6 +392,66 @@ impl Document {
             .and_then(|index| self.captions.get(index))
             .map(|caption| caption.text.clone())
             .unwrap_or_default()
+    }
+
+    /// Cuánto se mueve la posición al pedir un fotograma.
+    ///
+    /// Se usa la cadencia estándar del cine y de la televisión europea, 25 por segundo, porque el
+    /// contenedor no dice la de verdad y `ffprobe` no se está consultando aquí. **A 30 fps el paso
+    /// se queda corto y a 24 se pasa**, y está dicho: sigue llevando a un fotograma distinto, que
+    /// es lo que el botón promete; lo que no promete es el número exacto.
+    pub const PASO_DE_FOTOGRAMA: Duration = Duration::from_millis(40);
+
+    /// La posición de un paso de fotograma a partir de la actual.
+    ///
+    /// Hacia atrás se satura en cero: una posición negativa no existe, y restar de más al
+    /// principio daría un tiempo que ninguna operación de vídeo acepta.
+    #[must_use]
+    pub fn paso_de_fotograma(actual: Duration, adelante: bool) -> Duration {
+        if adelante {
+            actual.saturating_add(Self::PASO_DE_FOTOGRAMA)
+        } else {
+            actual.saturating_sub(Self::PASO_DE_FOTOGRAMA)
+        }
+    }
+
+    /// El anuncio al moverse de fotograma: el tiempo y la posición.
+    ///
+    /// Lleva el número porque es lo que da la sensación de avance: «posición 12» dice que se ha
+    /// movido, y un tiempo a secas se lee igual que antes de pulsar.
+    pub fn fotograma_a_texto(&self, posicion: Duration) -> String {
+        let paso = Self::PASO_DE_FOTOGRAMA.as_millis().max(1);
+        let numero = i64::try_from(posicion.as_millis() / paso).unwrap_or(i64::MAX);
+        let tiempo = ultra_core::format_hhmmss(posicion);
+        self.translator.format(
+            "frame-position",
+            &[
+                ("number", Arg::Number(numero)),
+                ("time", Arg::Text(&tiempo)),
+            ],
+        )
+    }
+
+    /// El nombre accesible del control de fotograma, con su estado dentro.
+    ///
+    /// El estado va en el nombre y no solo en la imagen: quien no ve la imagen no tiene otra
+    /// forma de saber si el vídeo corre o está parado, y es lo que se anuncia al enfocarlo.
+    pub fn frame_control_label(&self, playing: bool, posicion: Duration) -> String {
+        let estado = if playing {
+            self.text("frame-playing")
+        } else {
+            self.translator.format(
+                "frame-paused",
+                &[("time", Arg::Text(&ultra_core::format_hhmmss(posicion)))],
+            )
+        };
+        self.translator.format(
+            "frame-label-state",
+            &[
+                ("label", Arg::Text(&self.text("frame-label"))),
+                ("state", Arg::Text(&estado)),
+            ],
+        )
     }
 
     /// La posición y la duración, como en la barra del original.
@@ -791,6 +868,12 @@ impl Document {
                 &[("format", Arg::Text(Formato::por_defecto().nombre()))],
             ),
             format_label: self.text("dialog-format"),
+            frame_label: self.text("frame-label"),
+            frame_previous: self.text("frame-previous"),
+            frame_next: self.text("frame-next"),
+            frame_position: self.text("frame-position"),
+            frame_playing: self.text("frame-playing"),
+            frame_paused: self.text("frame-paused"),
             show_words: self.text("words-show"),
             hide_words: self.text("words-hide"),
             words_count: self.text("words-count"),

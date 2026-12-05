@@ -69,6 +69,14 @@ words-announce = Woorde van reël { $number }: { $words }
 words-hidden = Woorde versteek
 words-none = Hierdie reël het nie woorde nie.
 
+frame-label = Videoraam
+frame-label-state = { $label }: { $state }
+frame-previous = Vorige raam
+frame-next = Volgende raam
+frame-position = Raam { $number }, by { $time }
+frame-playing = Die video speel
+frame-paused = Die video word onderbreek by { $time }
+
 detail-selected-line = Gekose reël
 detail-text-label = Teks:
 detail-text-help = Onderskrifteks van die gekose reël

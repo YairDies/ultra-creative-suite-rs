@@ -71,6 +71,14 @@ words-announce = A { $number } sor szavai: { $words }
 words-hidden = Elrejtett szavak
 words-none = Ennek a sornak nincsenek szavak.
 
+frame-label = Videokocka
+frame-label-state = { $label }: { $state }
+frame-previous = Előző kocka
+frame-next = Következő kocka
+frame-position = Kocka: { $number }, idő: { $time }
+frame-playing = A videó lejátszása folyamatban van
+frame-paused = A videó szünetel a { $time } időpontban
+
 detail-selected-line = Kijelölt sor
 detail-text-label = Szöveg:
 detail-text-help = A kijelölt sor feliratszövege

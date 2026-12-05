@@ -70,6 +70,14 @@ words-announce = Satır kelimeleri { $number }: { $words }
 words-hidden = Gizli kelimeler
 words-none = Bu satırın hiçbir kelimesi yok.
 
+frame-label = Video karesi
+frame-label-state = { $label }: { $state }
+frame-previous = Önceki kare
+frame-next = Sonraki kare
+frame-position = Kare { $number }, { $time }
+frame-playing = oynatılıyor
+frame-paused = { $time }'te duraklatıldı
+
 detail-selected-line = Seçili satır
 detail-text-label = Metin:
 detail-text-help = Seçili satırın altyazı metni

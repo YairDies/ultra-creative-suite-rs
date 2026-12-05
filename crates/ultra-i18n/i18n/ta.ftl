@@ -70,6 +70,14 @@ words-announce = வரி வார்த்தைகள் { $number }: { $wor
 words-hidden = வார்த்தைகள் மறைக்கப்பட்டுள்ளன
 words-none = இந்த வரியில் வார்த்தைகள் இல்லை.
 
+frame-label = வீடியோ சட்டகம்
+frame-label-state = { $label }: { $state }
+frame-previous = முந்தைய சட்டகம்
+frame-next = அடுத்த சட்டகம்
+frame-position = சட்டகம் { $number }, { $time }
+frame-playing = வீடியோ இயங்குகிறது
+frame-paused = { $time } இல் வீடியோ இடைநிறுத்தப்பட்டது
+
 detail-selected-line = தேர்ந்தெடுத்த வரி
 detail-text-label = உரை:
 detail-text-help = தேர்ந்தெடுத்த வரியின் வசன உரை

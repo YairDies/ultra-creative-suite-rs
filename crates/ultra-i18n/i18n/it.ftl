@@ -71,6 +71,14 @@ words-announce = Parole della riga { $number }: { $words }
 words-hidden = Parole nascoste
 words-none = Questa riga non ha parole.
 
+frame-label = Fotogramma
+frame-label-state = { $label }: { $state }
+frame-previous = Fotogramma precedente
+frame-next = Fotogramma successivo
+frame-position = Fotogramma { $number }, a { $time }
+frame-playing = in riproduzione
+frame-paused = in pausa a { $time }
+
 detail-selected-line = Riga selezionata
 detail-text-label = Testo:
 detail-text-help = Testo dei sottotitoli della riga selezionata

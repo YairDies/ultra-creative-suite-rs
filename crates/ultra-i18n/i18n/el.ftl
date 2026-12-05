@@ -69,6 +69,14 @@ words-announce = Λέξεις της γραμμής { $number }: { $words }
 words-hidden = Λέξεις κρυμμένες
 words-none = Αυτή η γραμμή δεν έχει λόγια.
 
+frame-label = Καρέ βίντεο
+frame-label-state = { $label }: { $state }
+frame-previous = Προηγούμενο καρέ
+frame-next = Επόμενο καρέ
+frame-position = Καρέ { $number }, στο { $time }
+frame-playing = Το βίντεο παίζει
+frame-paused = Το βίντεο έχει τεθεί σε παύση στο { $time }
+
 detail-selected-line = Επιλεγμένη γραμμή
 detail-text-label = Κείμενο:
 detail-text-help = Κείμενο υποτίτλων της επιλεγμένης γραμμής

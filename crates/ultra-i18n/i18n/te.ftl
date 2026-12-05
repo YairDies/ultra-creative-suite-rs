@@ -70,6 +70,14 @@ words-announce = { $number } లైన్ పదాలు: { $words }
 words-hidden = పదాలు దాచబడ్డాయి
 words-none = ఈ లైన్‌లో పదాలు లేవు.
 
+frame-label = వీడియో ఫ్రేమ్
+frame-label-state = { $label }: { $state }
+frame-previous = మునుపటి ఫ్రేమ్
+frame-next = తదుపరి ఫ్రేమ్
+frame-position = ఫ్రేమ్ { $number }, { $time }
+frame-playing = వీడియో ప్లే అవుతోంది
+frame-paused = { $time } వద్ద వీడియో పాజ్ చేయబడింది
+
 detail-selected-line = ఎంచుకున్న పంక్తి
 detail-text-label = వచనం:
 detail-text-help = ఎంచుకున్న పంక్తి యొక్క సబ్‌టైటిల్ వచనం

@@ -70,6 +70,14 @@ words-announce = { $number } сызыгы сүзләре: { $words }
 words-hidden = Яшерен сүзләр
 words-none = Бу юлда сүз юк.
 
+frame-label = Видео каркасы
+frame-label-state = { $label }: { $state }
+frame-previous = Алдагы рам
+frame-next = Киләсе рам
+frame-position = Рамка { $number }, { $time }
+frame-playing = Видео уйный
+frame-paused = Видео { $time } паузасында
+
 detail-selected-line = Сайланган юл
 detail-text-label = Текст:
 detail-text-help = Сайланган юлның субтитр тексты

@@ -71,6 +71,14 @@ words-announce = Տողային բառեր { $number }՝ { $words }
 words-hidden = Բառեր թաքնված
 words-none = Այս տողը բառեր չունի։
 
+frame-label = Տեսանյութի շրջանակ
+frame-label-state = { $label }: { $state }
+frame-previous = Նախորդ շրջանակը
+frame-next = Հաջորդ շրջանակը
+frame-position = Շրջանակ { $number }, { $time }
+frame-playing = Տեսանյութը խաղում է
+frame-paused = Տեսանյութը դադարեցված է { $time }-ում
+
 detail-selected-line = Ընտրված տող
 detail-text-label = Տեքստ՝
 detail-text-help = Ընտրված տողի ենթագրի տեքստը

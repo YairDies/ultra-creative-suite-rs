@@ -70,6 +70,14 @@ words-announce = { $number } lerroko hitzak: { $words }
 words-hidden = Hitzak ezkutuan
 words-none = Lerro honek ez du hitzik.
 
+frame-label = Bideo-fotograma
+frame-label-state = { $label }: { $state }
+frame-previous = Aurreko fotograma
+frame-next = Hurrengo fotograma
+frame-position = Fotograma { $number }, { $time }
+frame-playing = Bideoa erreproduzitzen ari da
+frame-paused = Bideoa pausatuta dago { $time } helbidean
+
 detail-selected-line = Hautatutako lerroa
 detail-text-label = Testua:
 detail-text-help = Hautatutako lerroaren azpititulu-testua

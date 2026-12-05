@@ -70,6 +70,14 @@ words-announce = { $number } ಸಾಲಿನ ಪದಗಳು: { $words }
 words-hidden = ಪದಗಳನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ
 words-none = ಈ ಸಾಲಿನಲ್ಲಿ ಪದಗಳಿಲ್ಲ.
 
+frame-label = ವೀಡಿಯೊ ಫ್ರೇಮ್
+frame-label-state = { $label }: { $state }
+frame-previous = ಹಿಂದಿನ ಫ್ರೇಮ್
+frame-next = ಮುಂದಿನ ಫ್ರೇಮ್
+frame-position = ಫ್ರೇಮ್ { $number }, { $time }
+frame-playing = ವೀಡಿಯೊ ಪ್ಲೇ ಆಗುತ್ತಿದೆ
+frame-paused = { $time } ನಲ್ಲಿ ವೀಡಿಯೊವನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ
+
 detail-selected-line = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲು
 detail-text-label = ಪಠ್ಯ:
 detail-text-help = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲಿನ ಉಪಶೀರ್ಷಿಕೆ ಪಠ್ಯ

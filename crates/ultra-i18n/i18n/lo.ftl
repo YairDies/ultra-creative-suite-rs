@@ -70,6 +70,14 @@ words-announce = ຄໍາສັບຂອງເສັ້ນ { $number }: { $word
 words-hidden = ຄຳສັບທີ່ເຊື່ອງໄວ້
 words-none = ເສັ້ນນີ້ບໍ່ມີຄໍາສັບ.
 
+frame-label = ກອບວິດີໂອ
+frame-label-state = { $label }: { $state }
+frame-previous = ກອບທີ່ຜ່ານມາ
+frame-next = ກອບຕໍ່ໄປ
+frame-position = ກອບ { $number }, { $time }
+frame-playing = ວິດີໂອກຳລັງຫຼິ້ນຢູ່
+frame-paused = ວິດີໂອຖືກຢຸດຊົ່ວຄາວຢູ່ທີ່ { $time }
+
 detail-selected-line = ແຖວທີ່ເລືອກ
 detail-text-label = ຂໍ້ຄວາມ:
 detail-text-help = ຂໍ້ຄວາມຄໍາບັນຍາຍຂອງແຖວທີ່ເລືອກ

@@ -114,6 +114,14 @@ struct Widgets {
     /// La configuración de proveedores ya no se edita aquí: es del servicio, que la
     /// comparte con toda la suite. Por eso no hay campos de dirección, modelo ni clave.
     settings_save: Button,
+    /// El control que enseña el fotograma, con su nombre accesible y el foco.
+    ///
+    /// Es un `Picture` y no un `Video`: la reproducción de vídeo continuo necesita GStreamer,
+    /// que en la máquina de pruebas está sin cabeceras de desarrollo, y esto es lo que se puede
+    /// hacer hoy sin dependencias nuevas. Ver `docs/ultra-captions-ui.md`, fase 4C.
+    frame: gtk::Picture,
+    frame_previous: Button,
+    frame_next: Button,
     position: Label,
     status: Label,
 }
@@ -169,15 +177,21 @@ fn open_media_from(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
 
     match Ffmpeg::open(&path) {
         Ok(source) => {
-            let mut borrowed = ui.borrow_mut();
-            borrowed.playback.media = Some(LoadedMedia {
-                path,
-                source,
-                player: None,
-            });
-            borrowed.playback.position = Duration::ZERO;
-            borrowed.playback.playing = false;
-            borrowed.document.announce_loaded(&name);
+            {
+                let mut borrowed = ui.borrow_mut();
+                borrowed.playback.media = Some(LoadedMedia {
+                    path,
+                    source,
+                    player: None,
+                });
+                borrowed.playback.position = Duration::ZERO;
+                borrowed.playback.playing = false;
+                borrowed.document.announce_loaded(&name);
+            }
+            // El primer fotograma, ya: abrir un vídeo y ver un hueco vacío obliga a pulsar una
+            // flecha para saber si se ha abierto bien. Va **fuera** del préstamo porque la
+            // extracción monta su propio latido y volvería a pedirlo.
+            mostrar_fotograma(ui, widgets, Duration::ZERO);
         }
         Err(error) => {
             let detail = error.to_string();
@@ -241,6 +255,9 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         detail_label: Label::new(None),
         line_text: Entry::new(),
         settings_save: Button::new(),
+        frame: gtk::Picture::new(),
+        frame_previous: Button::new(),
+        frame_next: Button::new(),
         position: Label::new(None),
         status: Label::new(None),
     };
@@ -256,6 +273,18 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     media_row.append(&widgets.play);
     media_row.append(&widgets.mark_start);
     media_row.append(&widgets.mark_end);
+
+    // El control del fotograma va en su propia fila, encima de los botones que lo mueven: es
+    // lo que se mira mientras se marca un corte, y una imagen de vídeo es ancha.
+    let frame_row = gtk::Box::new(Orientation::Horizontal, 8);
+    widgets.frame.set_content_fit(gtk::ContentFit::Contain);
+    widgets.frame.set_can_shrink(true);
+    widgets.frame.set_hexpand(true);
+    frame_row.append(&widgets.frame);
+
+    let frame_buttons = gtk::Box::new(Orientation::Horizontal, 8);
+    frame_buttons.append(&widgets.frame_previous);
+    frame_buttons.append(&widgets.frame_next);
 
     let edit_row = gtk::Box::new(Orientation::Horizontal, 8);
     edit_row.append(&widgets.new_line);
@@ -288,6 +317,8 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     content.append(&edit_row);
     content.append(&detail_row);
     content.append(&settings_row);
+    content.append(&frame_row);
+    content.append(&frame_buttons);
     content.append(&scroller);
     content.append(&widgets.position);
     content.append(&widgets.status);
@@ -352,7 +383,54 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             toggle_play(&ui);
             after_change(&ui, &widgets);
             start_tick(&ui, &widgets);
+            // Al arrancar o parar se enseña el fotograma de donde está: parado en un punto
+            // concreto, la imagen que se ve es la de ese punto y no la de donde se quedó.
+            let posicion = { ui.borrow().playback.position };
+            mostrar_fotograma(&ui, &widgets, posicion);
         });
+    }
+
+    // ── Fotograma anterior y siguiente ──────────────────────────────────────
+    {
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        widgets.frame_previous.clone().connect_clicked(move |_| {
+            mover_fotograma(&ui, &widgets, false);
+        });
+    }
+    {
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        widgets.frame_next.clone().connect_clicked(move |_| {
+            mover_fotograma(&ui, &widgets, true);
+        });
+    }
+
+    // Los atajos de las flechas cuelgan de la **ventana** y no del control de la imagen: una
+    // `Picture` no recibe el teclado. Se comprueba antes si el foco está en una caja de texto,
+    // porque ahí las flechas mueven el cursor y robárselas rompería la edición.
+    {
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        let controller = ShortcutController::new();
+        controller.set_scope(gtk::ShortcutScope::Global);
+        for (tecla, adelante) in [(gdk::Key::Left, false), (gdk::Key::Right, true)] {
+            let ui = Rc::clone(&ui);
+            let widgets = widgets.clone();
+            let atajo = Shortcut::builder()
+                .trigger(&KeyvalTrigger::new(tecla, gdk::ModifierType::empty()))
+                .action(&CallbackAction::new(move |_, _| {
+                    // Con el foco en la caja de texto, la flecha es suya: mueve el cursor.
+                    let en_texto = widgets.line_text.has_focus();
+                    if !en_texto {
+                        mover_fotograma(&ui, &widgets, adelante);
+                    }
+                    glib::Propagation::Proceed
+                }))
+                .build();
+            controller.add_shortcut(atajo);
+        }
+        window.add_controller(controller);
     }
 
     // ── Marcar tiempos ──────────────────────────────────────────────────────
@@ -951,6 +1029,22 @@ fn file_name(path: &std::path::Path) -> String {
     )
 }
 
+/// Para la reproducción, si estaba andando.
+///
+/// Existe porque hay acciones que la paran sin alternarla: moverse de fotograma, por ejemplo,
+/// pide mirar algo quieto. Alternar con `toggle_play` en ese caso la pondría en marcha si estaba
+/// parada, que es lo contrario de lo que se pide.
+fn detener_reproduccion(ui: &Shared) {
+    let mut ui = ui.borrow_mut();
+    if let Some(media) = &mut ui.playback.media
+        && let Some(player) = &mut media.player
+    {
+        let _ = player.pause();
+    }
+    ui.playback.playing = false;
+    ui.playback.ticker = None;
+}
+
 /// Arranca o detiene la reproducción.
 fn toggle_play(ui: &Shared) {
     let mut ui = ui.borrow_mut();
@@ -1210,6 +1304,74 @@ fn formato_elegido(indice: u32) -> Formato {
         .copied()
         .unwrap_or_else(Formato::por_defecto)
 }
+/// Mueve la posición un fotograma y enseña el nuevo.
+///
+/// El paso es el que el modelo tiene definido, y hacia atrás se satura en cero. Tras moverse se
+/// **refresca la imagen**, que es lo que hace que el botón sirva para algo, y se anuncia el
+/// fotograma con su número y su tiempo.
+fn mover_fotograma(ui: &Shared, widgets: &Widgets, adelante: bool) {
+    let nueva = {
+        let mut ui = ui.borrow_mut();
+        ui.playback.position = Document::paso_de_fotograma(ui.playback.position, adelante);
+        ui.playback.position
+    };
+
+    // Con el vídeo andando, moverse de fotograma lo para: se pide para mirar algo, no para
+    // seguir reproduciendo, y dejar el latido corriendo desharía el movimiento enseguida.
+    if ui.borrow().playback.playing {
+        detener_reproduccion(ui);
+    }
+
+    mostrar_fotograma(ui, widgets, nueva);
+    after_change(ui, widgets);
+}
+
+/// Enseña el fotograma de una posición, o lo quita si el medio no tiene vídeo.
+///
+/// La extracción la hace FFmpeg en un hilo aparte: decodificar un fotograma tarda decenas de
+/// milisegundos, y hacerlo en el hilo de la interfaz dejaría la ventana congelada en cada
+/// pulsación de flecha.
+fn mostrar_fotograma(ui: &Shared, widgets: &Widgets, posicion: Duration) {
+    let Some(path) = ui.borrow().playback.media.as_ref().map(|m| m.path.clone()) else {
+        widgets.frame.set_paintable(None::<&gdk::Texture>);
+        return;
+    };
+
+    // El mismo patrón que la transcripción: el trabajo va en su hilo, el resultado se deja en
+    // una caja compartida y un latido lo recoge ya en el hilo de la interfaz, que es el único
+    // que puede tocar los controles. La caja es `Arc` porque cruza de un hilo a otro.
+    let pendiente: Arc<Mutex<Option<Result<Vec<u8>, ultra_media::MediaError>>>> =
+        Arc::new(Mutex::new(None));
+    let caja = Arc::clone(&pendiente);
+    std::thread::spawn(move || {
+        let resultado = ultra_media::extract_frame(&path, posicion);
+        if let Ok(mut caja) = caja.lock() {
+            *caja = Some(resultado);
+        }
+    });
+
+    let frame = widgets.frame.clone();
+    glib::timeout_add_local(Duration::from_millis(50), move || {
+        let resultado = match pendiente.lock() {
+            Ok(mut caja) => caja.take(),
+            Err(_) => None,
+        };
+        let Some(resultado) = resultado else {
+            return glib::ControlFlow::Continue;
+        };
+
+        match resultado {
+            Ok(bytes) => match gdk::Texture::from_bytes(&glib::Bytes::from(&bytes)) {
+                Ok(textura) => frame.set_paintable(Some(&textura)),
+                Err(error) => eprintln!("no se pudo leer el fotograma: {error}"),
+            },
+            // Sin vídeo no hay nada que enseñar, y se quita la imagen: dejar la anterior sería
+            // mentir sobre dónde está la posición.
+            Err(_) => frame.set_paintable(None::<&gdk::Texture>),
+        }
+        glib::ControlFlow::Break
+    });
+}
 /// Refresca todo lo que depende del estado y anuncia lo que toque.
 fn after_change(ui: &Shared, widgets: &Widgets) {
     // Todo se lee en un préstamo que se cierra enseguida, y los controles se tocan
@@ -1242,6 +1404,20 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
         });
         set_rows(&rows, selected, &texts, &al_desplegar, &widgets.list);
     }
+    // El nombre accesible del fotograma dice dónde está y si corre. Se recompone en cada
+    // refresco porque las dos cosas cambian: la posición con las flechas y con el latido, y el
+    // estado al reproducir y al parar.
+    {
+        let etiqueta = {
+            let ui = ui.borrow();
+            ui.document
+                .frame_control_label(ui.playback.playing, ui.playback.position)
+        };
+        widgets
+            .frame
+            .update_property(&[accessible::Property::Label(&etiqueta)]);
+    }
+
     widgets.position.set_text(&position);
 
     // Solo se escribe si cambia: poner el mismo texto dispararía el manejador de
@@ -1349,6 +1525,21 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     widgets
         .line_text
         .update_property(&[accessible::Property::Label(&texts.detail_help)]);
+
+    // El control del fotograma, sus botones y la imagen. El nombre del control lleva el
+    // estado dentro —«Fotograma de vídeo: pausado, en 00:00:05»—, que es lo único que dice
+    // si el vídeo corre o está parado a quien no ve la imagen.
+    widgets.frame_previous.set_label(&texts.frame_previous);
+    widgets
+        .frame_previous
+        .update_property(&[accessible::Property::Label(&texts.frame_previous)]);
+    widgets.frame_next.set_label(&texts.frame_next);
+    widgets
+        .frame_next
+        .update_property(&[accessible::Property::Label(&texts.frame_next)]);
+    widgets
+        .frame
+        .update_property(&[accessible::Property::Label(&texts.frame_label)]);
 
     // El botón que abre la configuración del servicio: el rótulo visible y el nombre
     // accesible llevan **la misma** cadena, que es lo que pide WCAG 2.5.3 («label in

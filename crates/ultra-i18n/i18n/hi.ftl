@@ -69,6 +69,14 @@ words-announce = पंक्ति के शब्द { $number }: { $words }
 words-hidden = शब्द छुपे हुए
 words-none = इस पंक्ति में कोई शब्द नहीं है.
 
+frame-label = वीडियो फ़्रेम
+frame-label-state = { $label }: { $state }
+frame-previous = पिछला फ़्रेम
+frame-next = अगला फ़्रेम
+frame-position = फ़्रेम { $number }, { $time } पर
+frame-playing = वीडियो चल रहा है
+frame-paused = वीडियो { $time } पर रुका हुआ है
+
 detail-selected-line = चयनित पंक्ति
 detail-text-label = पाठ:
 detail-text-help = चयनित पंक्ति का उपशीर्षक पाठ

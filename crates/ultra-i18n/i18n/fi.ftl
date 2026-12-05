@@ -69,6 +69,14 @@ words-announce = Rivin sanat { $number }: { $words }
 words-hidden = Sanat piilossa
 words-none = Tällä rivillä ei ole sanoja.
 
+frame-label = Videokehys
+frame-label-state = { $label }: { $state }
+frame-previous = Edellinen kehys
+frame-next = Seuraava kehys
+frame-position = Kehys { $number }, kohdassa { $time }
+frame-playing = Videota toistetaan
+frame-paused = Video on keskeytetty kohdassa { $time }
+
 detail-selected-line = Valittu rivi
 detail-text-label = Teksti:
 detail-text-help = Valitun rivin tekstitysteksti

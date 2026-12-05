@@ -69,6 +69,14 @@ words-announce = Maneno ya mstari { $number }: { $words }
 words-hidden = Maneno yaliyofichwa
 words-none = Mstari huu hauna maneno.
 
+frame-label = Fremu ya video
+frame-label-state = { $label }: { $state }
+frame-previous = Fremu iliyopita
+frame-next = Fremu inayofuata
+frame-position = Fremu { $number }, saa { $time }
+frame-playing = Video inacheza
+frame-paused = Video imesitishwa kwa { $time }
+
 detail-selected-line = Mstari uliochaguliwa
 detail-text-label = Maandishi:
 detail-text-help = Maandishi ya manukuu ya mstari uliochaguliwa

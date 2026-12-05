@@ -69,6 +69,14 @@ words-announce = Ord av rad { $number }: { $words }
 words-hidden = Ord gömda
 words-none = Den här raden har inga ord.
 
+frame-label = Enskild bildruta
+frame-label-state = { $label }: { $state }
+frame-previous = Föregående bildruta
+frame-next = Nästa bildruta
+frame-position = Bildruta { $number }, vid { $time }
+frame-playing = spelas upp
+frame-paused = pausad vid { $time }
+
 detail-selected-line = Vald rad
 detail-text-label = Text:
 detail-text-help = Undertexttext för den valda raden

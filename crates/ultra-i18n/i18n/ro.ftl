@@ -75,6 +75,14 @@ words-announce = Cuvinte de rând { $number }: { $words }
 words-hidden = Cuvinte ascunse
 words-none = Această linie nu are cuvinte.
 
+frame-label = Cadru video
+frame-label-state = { $label }: { $state }
+frame-previous = Cadru anterior
+frame-next = Cadru următor
+frame-position = Cadrul { $number }, la { $time }
+frame-playing = Se redă videoclipul
+frame-paused = Videoclipul este întrerupt la { $time }
+
 detail-selected-line = Rândul selectat
 detail-text-label = Text:
 detail-text-help = Textul subtitrării rândului selectat

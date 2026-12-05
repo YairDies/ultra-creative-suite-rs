@@ -70,6 +70,14 @@ words-announce = Зборови од редот { $number }: { $words }
 words-hidden = Скриени зборови
 words-none = Оваа линија нема зборови.
 
+frame-label = Кадар од видео
+frame-label-state = { $label }: { $state }
+frame-previous = Претходен кадар
+frame-next = Следен кадар
+frame-position = Кадар { $number }, во { $time }
+frame-playing = Видеото се репродуцира
+frame-paused = Видеото е паузирано на { $time }
+
 detail-selected-line = Избран ред
 detail-text-label = Текст:
 detail-text-help = Текст на титловите од избраниот ред

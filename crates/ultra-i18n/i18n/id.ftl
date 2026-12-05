@@ -70,6 +70,14 @@ words-announce = Kata-kata baris { $number }: { $words }
 words-hidden = Kata-kata disembunyikan
 words-none = Baris ini tidak memiliki kata-kata.
 
+frame-label = Bingkai video
+frame-label-state = { $label }: { $state }
+frame-previous = Bingkai sebelumnya
+frame-next = Bingkai berikutnya
+frame-position = Bingkai { $number }, pada { $time }
+frame-playing = Video sedang diputar
+frame-paused = Video dijeda di { $time }
+
 detail-selected-line = Baris terpilih
 detail-text-label = Teks:
 detail-text-help = Teks subtitle untuk baris terpilih

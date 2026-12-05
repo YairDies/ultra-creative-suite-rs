@@ -70,6 +70,14 @@ words-announce = { $number } жолының сөздері: { $words }
 words-hidden = Сөздер жасырылды
 words-none = Бұл жолда сөз жоқ.
 
+frame-label = Бейне кадр
+frame-label-state = { $label }: { $state }
+frame-previous = Алдыңғы кадр
+frame-next = Келесі кадр
+frame-position = жақтауы { $number }, { $time }
+frame-playing = Бейне ойнатылып жатыр
+frame-paused = Бейне { $time } кезінде кідіртілген
+
 detail-selected-line = Таңдалған жол
 detail-text-label = Мәтін:
 detail-text-help = Таңдалған жолдың субтитр мәтіні

@@ -88,6 +88,14 @@ words-announce = Geiriau llinell { $number }: { $words }
 words-hidden = Geiriau cudd
 words-none = Nid oes gan y llinell hon eiriau.
 
+frame-label = Ffrâm fideo
+frame-label-state = { $label }: { $state }
+frame-previous = Ffrâm flaenorol
+frame-next = Ffrâm nesaf
+frame-position = Ffrâm { $number }, am { $time }
+frame-playing = Mae'r fideo yn chwarae
+frame-paused = Mae'r fideo yn cael ei seibio yn { $time }
+
 detail-selected-line = Y llinell a ddewiswyd
 detail-text-label = Testun:
 detail-text-help = Testun is-deitl y llinell a ddewiswyd

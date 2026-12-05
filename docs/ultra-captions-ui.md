@@ -412,3 +412,44 @@ que no existe. Lo que sí se puede —y es lo que 4C.1 y 4C.2 entregan— es:
 Y queda anotado, para quien lo retome: la reproducción continua en GTK es cuestión de añadir
 `libgstreamer1.0-dev` y `gstreamer-rs`; en Windows, de bajar un `MediaPlayer` por `SwapChainPanel`.
 Ninguna de las dos es imposible: las dos son más grandes que esta fase.
+
+## Fase 4C.1: el control de fotograma
+
+Con la decisión de 4C.0 tomada —fotograma a fotograma, la única vía que evita dependencias
+frágiles y cumple el propósito real de la función— el control quedó así.
+
+**Es una imagen, no un reproductor**, y su nombre accesible lleva el estado dentro:
+«Fotograma de vídeo: pausado, en 00:00:05» o «Fotograma de vídeo: reproduciendo». Quien no ve la
+imagen no tiene otra forma de saber si el vídeo corre o está parado, y por eso el estado va en el
+nombre y no solo en lo que se pinta.
+
+**Dos botones, «Fotograma anterior» y «Fotograma siguiente»**, más `←`/`→`. En GTK los atajos
+cuelgan de la ventana con un `ShortcutController` **y comprueban antes si el foco está en la caja
+de texto**: ahí la flecha mueve el cursor, y robársela rompería la edición. En WinUI cuelgan del
+`Border` que ya rodea la lista, que es lo que hace que actúen donde se trabaja y no mientras se
+escribe.
+
+**El paso es de 40 ms**, que son 25 fotogramas por segundo. Es la cadencia estándar del cine y de
+la televisión europea, y está dicho en el código que **no es la del fichero**: `ffprobe` no se
+consulta para esto. A 30 fps el paso se queda corto y a 24 se pasa; lo que el botón promete es
+llevar a un fotograma distinto, y lo cumple; lo que no promete es el número exacto.
+
+**Moverse de fotograma para la reproducción.** Se pide para mirar algo quieto, y dejar el latido
+corriendo desharía el movimiento enseguida. Por eso hay un `detener_reproduccion` aparte de
+`toggle_play`: en ese punto, alternar pondría en marcha el vídeo si estaba parado, que es lo
+contrario de lo que se pide.
+
+**El fotograma se extrae en un hilo aparte**, con el mismo patrón que la transcripción —
+`Arc<Mutex<Option<…>>>` y un latido que lo recoge en el hilo de la interfaz—. En GTK decodificar
+en el hilo de la interfaz dejaría la ventana congelada en cada pulsación de flecha. En WinUI va
+síncrono y se dice en el código que es aceptable porque solo ocurre al pulsar, y que si algún día
+molesta el camino es `spawn_background`.
+
+**Al abrir un medio se enseña el primer fotograma**, y al arrancar o parar se enseña el de la
+posición: abrir un vídeo y ver un hueco vacío obliga a pulsar una flecha para saber si se ha
+abierto bien. Un medio de solo audio **no da fotograma y no es un error**: se quita la imagen y se
+sigue, sin anunciar nada en cada flecha, que sería ruido.
+
+Verificado con un vídeo de verdad generado con `ffmpeg`: `extract_frame` devuelve un PNG con su
+firma y **dos posiciones distintas dan imágenes distintas**, que es lo que hace que «fotograma
+siguiente» signifique algo. Las tres pruebas de `ultra-media` se saltan solas si no hay FFmpeg.

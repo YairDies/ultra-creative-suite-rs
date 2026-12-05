@@ -69,6 +69,14 @@ words-announce = Ord av linje { $number }: { $words }
 words-hidden = Ord skjult
 words-none = Denne linjen har ingen ord.
 
+frame-label = Enkeltbilde
+frame-label-state = { $label }: { $state }
+frame-previous = Forrige enkeltbilde
+frame-next = Neste enkeltbilde
+frame-position = Bilde { $number }, ved { $time }
+frame-playing = spilles av
+frame-paused = satt på pause ved { $time }
+
 detail-selected-line = Valgt linje
 detail-text-label = Tekst:
 detail-text-help = Underteksttekst for den valgte linjen

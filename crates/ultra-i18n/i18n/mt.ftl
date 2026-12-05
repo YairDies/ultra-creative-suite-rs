@@ -80,6 +80,14 @@ words-announce = Kliem tal-linja { $number }: { $words }
 words-hidden = Kliem moħbi
 words-none = Din il-linja m'għandhiex kliem.
 
+frame-label = Frejm tal-vidjow
+frame-label-state = { $label }: { $state }
+frame-previous = Frejm preċedenti
+frame-next = Frejm li jmiss
+frame-position = Frejm { $number }, fi { $time }
+frame-playing = Il-video qed jilgħab
+frame-paused = Il-video huwa waqfa f'{ $time }
+
 detail-selected-line = Il-linja magħżula
 detail-text-label = Test:
 detail-text-help = Test tas-sottotitlu tal-linja magħżula

@@ -75,6 +75,14 @@ words-announce = { $number } rindas vārdi: { $words }
 words-hidden = Vārdi paslēpti
 words-none = Šajā rindā nav vārdu.
 
+frame-label = Video kadrs
+frame-label-state = { $label }: { $state }
+frame-previous = Iepriekšējais kadrs
+frame-next = Nākamais kadrs
+frame-position = Kadrs { $number }, { $time }
+frame-playing = Tiek atskaņots videoklips
+frame-paused = Videoklips ir apturēts pie { $time }
+
 detail-selected-line = Atlasītā rinda
 detail-text-label = Teksts:
 detail-text-help = Atlasītās rindas subtitru teksts

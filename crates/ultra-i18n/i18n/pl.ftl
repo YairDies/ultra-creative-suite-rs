@@ -74,6 +74,14 @@ words-announce = Słowa linii { $number }: { $words }
 words-hidden = Słowa ukryte
 words-none = Ten wiersz nie ma słów.
 
+frame-label = Klatka wideo
+frame-label-state = { $label }: { $state }
+frame-previous = Poprzednia klatka
+frame-next = Następna klatka
+frame-position = Klatka { $number }, na { $time }
+frame-playing = odtwarzanie
+frame-paused = wstrzymane na { $time }
+
 detail-selected-line = Zaznaczony wiersz
 detail-text-label = Tekst:
 detail-text-help = Tekst napisów zaznaczonego wiersza

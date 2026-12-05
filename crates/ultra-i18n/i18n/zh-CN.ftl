@@ -69,6 +69,14 @@ words-announce = { $number }行字：{ $words }
 words-hidden = 隐藏的话
 words-none = 这行字没有字。
 
+frame-label = 视频帧
+frame-label-state = { $label }: { $state }
+frame-previous = 上一帧
+frame-next = 下一帧
+frame-position = 第 { $number } 帧，{ $time }
+frame-playing = 正在播放
+frame-paused = 已在 { $time } 暂停
+
 detail-selected-line = 选中的行
 detail-text-label = 文本：
 detail-text-help = 选中行的字幕文本

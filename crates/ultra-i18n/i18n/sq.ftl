@@ -69,6 +69,14 @@ words-announce = Fjalë të linjës { $number }: { $words }
 words-hidden = Fjalët e fshehura
 words-none = Kjo rresht nuk ka fjalë.
 
+frame-label = Kuader video
+frame-label-state = { $label }: { $state }
+frame-previous = Kuadri i mëparshëm
+frame-next = Kuadri tjetër
+frame-position = Kuadri { $number }, në { $time }
+frame-playing = Videoja po luhet
+frame-paused = Videoja është ndërprerë në { $time }
+
 detail-selected-line = Rreshti i zgjedhur
 detail-text-label = Teksti:
 detail-text-help = Teksti i titrave për rreshtin e zgjedhur

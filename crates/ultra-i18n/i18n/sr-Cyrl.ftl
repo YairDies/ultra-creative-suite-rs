@@ -77,6 +77,14 @@ words-announce = Речи линије { $number }: { $words }
 words-hidden = Речи скривене
 words-none = Овај ред нема речи.
 
+frame-label = Кадар видеа
+frame-label-state = { $label }: { $state }
+frame-previous = Претходни кадар
+frame-next = Следећи кадар
+frame-position = Кадар { $number }, на { $time }
+frame-playing = репродукује се
+frame-paused = паузирано на { $time }
+
 detail-selected-line = Изабрани ред
 detail-text-label = Текст:
 detail-text-help = Текст титла за изабрани ред

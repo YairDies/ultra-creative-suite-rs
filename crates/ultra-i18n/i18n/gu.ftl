@@ -70,6 +70,14 @@ words-announce = { $number } રેખાના શબ્દો: { $words }
 words-hidden = શબ્દો છુપાયેલા
 words-none = આ પંક્તિમાં કોઈ શબ્દો નથી.
 
+frame-label = વિડિઓ ફ્રેમ
+frame-label-state = { $label }: { $state }
+frame-previous = પાછલી ફ્રેમ
+frame-next = આગામી ફ્રેમ
+frame-position = ફ્રેમ { $number }, { $time }
+frame-playing = વીડિયો ચાલી રહ્યો છે
+frame-paused = વીડિયો { $time } પર થોભાવવામાં આવ્યો છે
+
 detail-selected-line = પસંદ કરેલી લીટી
 detail-text-label = ટેક્સ્ટ:
 detail-text-help = પસંદ કરેલી લીટીનો સબટાઇટલ ટેક્સ્ટ

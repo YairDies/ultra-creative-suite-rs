@@ -69,6 +69,14 @@ words-announce = { $number } লাইনের শব্দ: { $words }
 words-hidden = শব্দ লুকানো
 words-none = এই লাইনে কোন শব্দ নেই।
 
+frame-label = ভিডিও ফ্রেম
+frame-label-state = { $label }: { $state }
+frame-previous = আগের ফ্রেম
+frame-next = পরবর্তী ফ্রেম
+frame-position = ফ্রেম { $number }, { $time }
+frame-playing = ভিডিও চলছে
+frame-paused = ভিডিওটি { $time } এ বিরাম দেওয়া হয়েছে৷
+
 detail-selected-line = নির্বাচিত লাইন
 detail-text-label = টেক্সট:
 detail-text-help = নির্বাচিত লাইনের সাবটাইটেল টেক্সট

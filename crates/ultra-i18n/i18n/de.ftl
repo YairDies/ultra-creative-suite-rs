@@ -72,6 +72,14 @@ words-announce = Wörter der Zeile { $number }: { $words }
 words-hidden = Worte versteckt
 words-none = Diese Zeile enthält keine Worte.
 
+frame-label = Einzelbild
+frame-label-state = { $label }: { $state }
+frame-previous = Vorheriges Einzelbild
+frame-next = Nächstes Einzelbild
+frame-position = Einzelbild { $number }, bei { $time }
+frame-playing = wird abgespielt
+frame-paused = angehalten bei { $time }
+
 detail-selected-line = Ausgewählte Zeile
 detail-text-label = Text:
 detail-text-help = Untertiteltext der ausgewählten Zeile

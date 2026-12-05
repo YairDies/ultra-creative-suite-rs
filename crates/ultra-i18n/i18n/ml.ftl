@@ -70,6 +70,14 @@ words-announce = വരിയുടെ വാക്കുകൾ { $number }: { $
 words-hidden = വാക്കുകൾ മറച്ചു
 words-none = ഈ വരിയിൽ വാക്കുകളില്ല.
 
+frame-label = വീഡിയോ ഫ്രെയിം
+frame-label-state = { $label }: { $state }
+frame-previous = മുമ്പത്തെ ഫ്രെയിം
+frame-next = അടുത്ത ഫ്രെയിം
+frame-position = ഫ്രെയിം { $number }, { $time }
+frame-playing = വീഡിയോ പ്ലേ ചെയ്യുന്നു
+frame-paused = { $time }-ൽ വീഡിയോ താൽക്കാലികമായി നിർത്തി
+
 detail-selected-line = തിരഞ്ഞെടുത്ത വരി
 detail-text-label = വാചകം:
 detail-text-help = തിരഞ്ഞെടുത്ത വരിയുടെ സബ്‌ടൈറ്റിൽ വാചകം

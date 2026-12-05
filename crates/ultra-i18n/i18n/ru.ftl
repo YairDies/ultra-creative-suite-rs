@@ -74,6 +74,14 @@ words-announce = Слова строки { $number }: { $words }
 words-hidden = Слова скрыты
 words-none = В этой строке нет слов.
 
+frame-label = Кадр видео
+frame-label-state = { $label }: { $state }
+frame-previous = Предыдущий кадр
+frame-next = Следующий кадр
+frame-position = Кадр { $number }, на { $time }
+frame-playing = воспроизведение
+frame-paused = пауза на { $time }
+
 detail-selected-line = Выбранная строка
 detail-text-label = Текст:
 detail-text-help = Текст субтитров выбранной строки

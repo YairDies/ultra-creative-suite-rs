@@ -80,6 +80,14 @@ words-announce = Faclan na loidhne { $number }: { $words }
 words-hidden = Faclan falaichte
 words-none = Chan eil faclan aig an loidhne seo.
 
+frame-label = Framaid bhidio
+frame-label-state = { $label }: { $state }
+frame-previous = Am framaid roimhe
+frame-next = An ath-framaid
+frame-position = Framaid { $number }, aig { $time }
+frame-playing = Tha a’ bhidio a’ cluich
+frame-paused = Tha a’ bhidio air a stad aig { $time }
+
 detail-selected-line = An loidhne a thagh thu
 detail-text-label = Teacsa:
 detail-text-help = Teacsa fo-thiotal na loidhne a thagh thu

@@ -71,6 +71,14 @@ words-announce = { $number } sətir sözləri: { $words }
 words-hidden = Sözlər gizlədilib
 words-none = Bu sətirdə söz yoxdur.
 
+frame-label = Video çərçivə
+frame-label-state = { $label }: { $state }
+frame-previous = Əvvəlki çərçivə
+frame-next = Növbəti çərçivə
+frame-position = Çərçivə { $number }, { $time }
+frame-playing = Video oxunur
+frame-paused = Video { $time }-də dayandırılıb
+
 detail-selected-line = Seçilmiş sətir
 detail-text-label = Mətn:
 detail-text-help = Seçilmiş sətrin altyazı mətni

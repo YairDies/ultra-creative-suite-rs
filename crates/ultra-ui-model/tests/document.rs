@@ -681,3 +681,59 @@ fn sin_palabras_el_corte_conserva_el_formato_de_linea() {
     let dicho = anuncio(&mut document).expect("debería anunciarse");
     assert!(dicho.contains("00:00:03"), "formato de línea: {dicho}");
 }
+
+// ── El fotograma ────────────────────────────────────────────────────────────
+
+#[test]
+fn un_paso_de_fotograma_avanza_y_retrocede_lo_mismo() {
+    // Si los dos sentidos no midieran igual, ir y volver no dejaría donde estaba.
+    let paso = Document::PASO_DE_FOTOGRAMA;
+    let desde = Duration::from_secs(5);
+
+    let adelante = Document::paso_de_fotograma(desde, true);
+    assert_eq!(adelante, desde + paso);
+    assert_eq!(Document::paso_de_fotograma(adelante, false), desde);
+}
+
+#[test]
+fn retroceder_al_principio_no_da_un_tiempo_negativo() {
+    // Una posición negativa no existe, y restar de más daría un tiempo que ninguna operación
+    // de vídeo acepta.
+    assert_eq!(
+        Document::paso_de_fotograma(Duration::ZERO, false),
+        Duration::ZERO
+    );
+    assert_eq!(
+        Document::paso_de_fotograma(Duration::from_millis(10), false),
+        Duration::ZERO
+    );
+}
+
+#[test]
+fn el_anuncio_del_fotograma_lleva_el_numero_y_el_tiempo() {
+    // El número es lo que da la sensación de avance: un tiempo a secas se lee igual que antes
+    // de pulsar.
+    let document = documento();
+    let dicho = document.fotograma_a_texto(Duration::from_secs(2));
+
+    assert!(dicho.contains('2'), "debería decir el tiempo: {dicho}");
+    assert!(
+        dicho.contains('5'),
+        "debería decir el número de fotograma: {dicho}"
+    );
+}
+
+#[test]
+fn el_control_del_fotograma_dice_si_se_reproduce_o_esta_pausado() {
+    // Quien no ve la imagen no tiene otra forma de saberlo.
+    let document = documento();
+
+    let reproduciendo = document.frame_control_label(true, Duration::from_secs(1));
+    let pausado = document.frame_control_label(false, Duration::from_secs(5));
+
+    assert_ne!(reproduciendo, pausado);
+    assert!(
+        pausado.contains("00:00:05"),
+        "pausado dice dónde: {pausado}"
+    );
+}

@@ -79,6 +79,14 @@ words-announce = Besede vrstice { $number }: { $words }
 words-hidden = Besede skrite
 words-none = Ta vrstica nima besed.
 
+frame-label = Sličica videa
+frame-label-state = { $label }: { $state }
+frame-previous = Prejšnja sličica
+frame-next = Naslednja sličica
+frame-position = Sličica { $number }, ob { $time }
+frame-playing = Video se predvaja
+frame-paused = Video je zaustavljen na { $time }
+
 detail-selected-line = Izbrana vrstica
 detail-text-label = Besedilo:
 detail-text-help = Besedilo podnapisov izbrane vrstice

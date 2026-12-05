@@ -69,6 +69,14 @@ words-announce = Línuorð { $number }: { $words }
 words-hidden = Orð falin
 words-none = Þessi lína á ekki orð.
 
+frame-label = Myndarammi
+frame-label-state = { $label }: { $state }
+frame-previous = Fyrri rammi
+frame-next = Næsti rammi
+frame-position = Rammi { $number }, kl. { $time }
+frame-playing = Myndbandið er í spilun
+frame-paused = Hlé er gert á myndbandinu á { $time }
+
 detail-selected-line = Valin lína
 detail-text-label = Texti:
 detail-text-help = Skjátexti valinnar línu

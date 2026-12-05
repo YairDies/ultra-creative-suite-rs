@@ -70,6 +70,14 @@ words-announce = { $number } qator so'zlari: { $words }
 words-hidden = Yashirin so'zlar
 words-none = Bu qatorda so'zlar yo'q.
 
+frame-label = Video ramka
+frame-label-state = { $label }: { $state }
+frame-previous = Oldingi ramka
+frame-next = Keyingi ramka
+frame-position = ramkasi { $number }, { $time }
+frame-playing = Video ijro etilmoqda
+frame-paused = Video { $time } da pauza qilingan
+
 detail-selected-line = Tanlangan qator
 detail-text-label = Matn:
 detail-text-help = Tanlangan qatorning subtitr matni

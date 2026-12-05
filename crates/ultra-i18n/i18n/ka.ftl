@@ -70,6 +70,14 @@ words-announce = ხაზის სიტყვები { $number }: { $words 
 words-hidden = სიტყვები დამალულია
 words-none = ამ ხაზს სიტყვები არ აქვს.
 
+frame-label = ვიდეო ჩარჩო
+frame-label-state = { $label }: { $state }
+frame-previous = წინა ჩარჩო
+frame-next = შემდეგი ჩარჩო
+frame-position = ჩარჩო { $number }, { $time }
+frame-playing = ვიდეო უკრავს
+frame-paused = ვიდეო შეჩერებულია { $time }-ზე
+
 detail-selected-line = მონიშნული სტრიქონი
 detail-text-label = ტექსტი:
 detail-text-help = მონიშნული სტრიქონის სუბტიტრის ტექსტი
