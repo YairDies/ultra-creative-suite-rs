@@ -201,11 +201,17 @@ fn cuerpo_de_descripcion(imagen: &[u8], pregunta: &str) -> Result<Vec<u8>, Strin
         "operacion": "conversar",
         "mensajes": [
             {
-                "rol": "usuario",
-                "contenido": [
-                    { "tipo": "texto", "texto": pregunta },
-                    { "tipo": "imagen", "url": format!("data:image/png;base64,{base64}") }
-                ]
+                "rol": "user",
+                // `Contenido` es un enum con variantes, así que un array suelto no encaja:
+                // se serializa como `{"partes": [...]}`. Con el array directo el adaptador
+                // contestaba «invalid type: sequence, expected string or map», que fue
+                // exactamente lo que se vio al probarlo por primera vez.
+                "contenido": {
+                    "partes": [
+                        { "tipo": "texto", "texto": pregunta },
+                        { "tipo": "imagen", "url": format!("data:image/png;base64,{base64}") }
+                    ]
+                }
             }
         ],
         "modelo": null,
@@ -303,17 +309,59 @@ pub fn a_entradas(cuerpo: &[u8]) -> Result<Vec<CaptionEntry>, String> {
 }
 
 /// El motivo de un error del servicio, ya en palabras.
+///
+/// # Lo que se aprendió midiendo
+///
+/// Antes solo se miraba `error` como **cadena**, y el servicio contesta un objeto:
+/// `{"error": {"ChainExhausted": {"attempts": 1, "failures": [...]}}}`. El resultado era que
+/// un fallo de visión se anunciaba como «se intentó la cadena entera (1 intento(s))» y ni el
+/// usuario ni quien depuraba sabían por qué. Se descubrió configurando Token Harbor: el
+/// proveedor estaba bien y el mensaje no lo decía.
+///
+/// Así que ahora se recorren las formas conocidas, de la más concreta a la más general, y se
+/// devuelven **los motivos de los intentos**, que es lo que de verdad hace falta para arreglar
+/// algo.
 fn describir_error(cuerpo: &[u8]) -> String {
     let texto = String::from_utf8_lossy(cuerpo).to_string();
-    match serde_json::from_str::<serde_json::Value>(&texto) {
-        Ok(valor) => valor
-            .get("error")
-            .and_then(|error| error.as_str())
-            .map_or(texto, str::to_string),
-        Err(_) => texto,
+    let Ok(valor) = serde_json::from_str::<serde_json::Value>(&texto) else {
+        return texto;
+    };
+
+    let motivo = motivo_del_error(&valor).unwrap_or_else(|| texto.clone());
+    let intentos = intentos_del_servicio(&valor);
+    if intentos.is_empty() {
+        return motivo;
     }
+
+    // Los intentos se pegan al motivo entre paréntesis: es lo que dice **qué dijo cada
+    // proveedor**, y sin eso un «la cadena se agotó» no se puede arreglar.
+    format!("{motivo} — {}", intentos.join("; "))
+}
+/// El mensaje de error que acompaña a los intentos, si el servicio lo trae.
+///
+/// La forma del servicio es `{"error": "…", "intentos": ["…"]}` —el campo `intentos` está en
+/// `Fallo`, en el daemon—, así que se busca eso y no un `error` objeto que nunca llega.
+fn motivo_del_error(valor: &serde_json::Value) -> Option<String> {
+    valor
+        .get("error")
+        .and_then(|e| e.as_str())
+        .map(str::to_string)
+        .filter(|texto| !texto.trim().is_empty())
 }
 
+/// Los intentos que el servicio cuenta, uno por proveedor probado.
+fn intentos_del_servicio(valor: &serde_json::Value) -> Vec<String> {
+    valor
+        .get("intentos")
+        .and_then(|i| i.as_array())
+        .map(|lista| {
+            lista
+                .iter()
+                .filter_map(|elemento| elemento.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
 /// Se conecta al canal de la aplicación, esperando un poco a que el servicio lo abra.
 fn conectar(app: &str) -> Result<Client, String> {
     let id = AppId::new(app).ok_or("el identificador de la aplicación no vale")?;

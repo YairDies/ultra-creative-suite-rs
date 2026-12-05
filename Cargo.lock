@@ -3128,6 +3128,7 @@ dependencies = [
  "ultra-ai-config",
  "ultra-ai-proto",
  "ultra-core",
+ "ultra-media",
  "widestring",
  "windows-sys",
 ]

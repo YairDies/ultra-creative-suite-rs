@@ -30,6 +30,11 @@ serde_json = "1.0.154"
 slotbus = { workspace = true, optional = true }
 sysinfo = "0.40.4"
 
+# Solo para el ejemplo `describir-fotograma`, que comprueba el camino de `Ctrl+D` a mano
+# contra un vídeo de verdad. No entra en el binario ni cambia el candado.
+[dev-dependencies]
+ultra-media = { workspace = true }
+
 [lints]
 workspace = true
 

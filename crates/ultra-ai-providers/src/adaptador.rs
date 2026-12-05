@@ -412,6 +412,7 @@ impl Backend for AdaptadorOpenAi {
             } => {
                 let modelo = modelo
                     .clone()
+                    .or_else(|| paso.model.clone())
                     .or_else(|| proveedor.default_model.clone())
                     .ok_or_else(|| BackendError {
                         provider: paso.provider.to_string(),
@@ -441,18 +442,37 @@ impl Backend for AdaptadorOpenAi {
                     espera,
                 }
             }
-            Peticion::Conversar { mensajes, modelo } => Solicitud {
-                url: format!("{raiz}/chat/completions"),
-                clave,
-                cuerpo: Cuerpo::Json(serde_json::json!({
-                    "model": modelo.clone().or_else(|| proveedor.default_model.clone()),
+            Peticion::Conversar { mensajes, modelo } => {
+                // El modelo del **paso de la cadena** entra aquí, y no entraba.
+                //
+                // Era el hueco que dejaba la visión sin funcionar: la cadena de
+                // `image-understanding` decía `model = "mimo-v2.6-flash:free"` y el
+                // adaptador lo ignoraba, mandaba `null` y el proveedor contestaba 402. Se
+                // descubrió configurando Token Harbor, con el motivo ya en el mensaje.
+                //
+                // El orden es el de siempre: lo que pide la petición manda; si no, el del
+                // paso de la cadena, que es donde el usuario eligió el modelo; y si no, el
+                // del proveedor.
+                let elegido = modelo
+                    .clone()
+                    .or_else(|| paso.model.clone())
+                    .or_else(|| proveedor.default_model.clone());
+                let mut cuerpo = serde_json::json!({
                     "messages": mensajes
                         .iter()
                         .map(|mensaje| Self::mensaje_json(mensaje, familia))
                         .collect::<Vec<_>>(),
-                })),
-                espera,
-            },
+                });
+                if let Some(modelo) = elegido {
+                    cuerpo["model"] = serde_json::Value::String(modelo);
+                }
+                Solicitud {
+                    url: format!("{raiz}/chat/completions"),
+                    clave,
+                    cuerpo: Cuerpo::Json(cuerpo),
+                    espera,
+                }
+            }
         };
 
         let respuesta = self

@@ -848,3 +848,85 @@ fallo que solo existe en el camino que nadie recorre no lo ve ninguna prueba que
 
 Nada de lo que hay que oír, pero sí una comprobación previa: **antes de empezar con NVDA, mirar
 que el proceso tenga ventana**. Si no la tiene, no es el lector.
+
+## Token Harbor: el proveedor que cierra el hueco de la visión
+
+**Verificado el 5 de diciembre de 2026, contra el servicio real.**
+
+### Es OpenAI-compatible, y se comprobó antes de configurarlo
+
+```text
+GET https://tokenharbor.ai/v1/models   con la clave como Bearer
+HTTP 200  {"data": [{"id": ...}, ...]}   -> 94 modelos
+```
+Responde en el formato de OpenAI —`{"data": [{"id": "…"}]}`— y sin clave contesta 401 con
+`{"error": {"message": "Invalid or revoked API key"}}`, que también es el formato de OpenAI. El
+adaptador actual sirve **sin escribir uno específico**.
+
+**La dirección base es `https://tokenharbor.ai/v1`, con el `/v1` dentro.** El adaptador construye
+`{base_url}/chat/completions`, así que quitarlo daría 404. Está anotado aquí porque es el error que
+se comete una vez.
+
+### Los modelos, y cuáles ven imágenes
+
+De los 94, los que interesan para esta suite:
+
+| Modelo | Ve imágenes | Coste |
+|---|---|---|
+| `mimo-v2.6-flash:free` | **sí** (probado) | gratis |
+| `deepseek-v4.1-flash:free` | **sí** (probado) | gratis |
+| `mimo-v2.5:free` | sí (acepta `image_url`) | gratis |
+| `deepseek-v4.1-flash`, `mimo-v2.6-pro` | sí | 402 sin plan |
+| `mimo-v2.6-flash`, `mimo-v2.5` (sin `:free`) | sí | 402 sin plan |
+
+**La prueba fue mandar un PNG rojo de 2×2 y preguntar el color.** `mimo-v2.6-flash:free` contestó
+«Red» y `deepseek-v4.1-flash:free` contestó «Pink»: los dos ven la imagen. Los identificadores sin
+`:free` responden **402** —«No active plan was found on this account»— aunque el servicio
+sugiere en el propio mensaje que se use la variante `:free`.
+
+### Cómo queda configurado
+
+```toml
+[providers.tokenharbor]
+display_name = "Token Harbor"
+capabilities = [
+    { kind = "image-understanding" },
+    { kind = "text-generation" },
+]
+credential = { from = "env-var", name = "TOKENHARBOR_API_KEY" }
+location = { where = "remote-api", base_url = "https://tokenharbor.ai/v1", flavour = "open-ai-compatible" }
+timeout_seconds = 120
+
+[[chains]]
+capability = { kind = "image-understanding" }
+
+[[chains.steps]]
+provider = "tokenharbor"
+model = "mimo-v2.6-flash:free"
+```
+
+**La clave no está en este fichero.** `credential` dice de dónde sale —una variable de entorno—,
+y el valor lo pone quien administra el equipo. Es la misma forma que ya usaba Groq, y la razón de
+que el repositorio se pueda publicar sin rotar nada.
+
+### Dos fallos que aparecieron al configurarlo, y que ya están corregidos
+
+**1. El adaptador ignoraba el modelo del escalón de la cadena.** La cadena decía
+`model = "mimo-v2.6-flash:free"` y el adaptador no lo miraba: mandaba el del proveedor o `null`,
+y Token Harbor contestaba 402. El orden ahora es: lo que pide la petición, si no el del escalón,
+si no el del proveedor. Afectaba también a la transcripción.
+
+**2. El mensaje de error del bus se comía el motivo.** Decía «se intentó la cadena entera» y
+nada más, cuando el servicio devuelve `{"error": "…", "intentos": ["…"]}`. Ahora se pega el
+motivo y los intentos. Sin eso, configurar esto habría sido adivinar.
+
+### El resultado, con un vídeo real
+
+Describiendo un fotograma del curso de tipografía del usuario, Token Harbor devolvió:
+
+> «This static title frame displays bold pink text **TIPOGRAFÍA** above smaller text **MANUEL
+> PALLARÉS**, set against a dark blue background with stylized lettering; these on-screen texts are
+> the only content to caption, with no spoken dialogue present.»
+
+Ve la imagen y **lee el texto en pantalla**, que es justo lo que un editor de subtítulos necesita
+para decidir qué escribir.

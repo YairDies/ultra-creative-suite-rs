@@ -82,7 +82,71 @@ incorrecto: eso es precisamente el dato que hace falta.
 | 13 | Pulsar **Copiar el número de cuenta** | Se anuncia sin mover el foco: «Número de cuenta copiado: 265-0000006185877-28». Al pegarlo en otro sitio tiene que salir **sin guiones** | | |
 | 14 | Cerrar el diálogo con `Escape` | Se cierra y el foco vuelve a donde estaba, sin quedarse dentro | | |
 
-### El orden del tabulador, medido
+### Verificación con QEMU + Orca, hecha por el agente
+
+**5 de diciembre de 2026.** Los pasos 15 a 22 se verificaron desde aquí: la app corriendo en la
+máquina virtual, Orca capturando su voz con `--debug-file`, y QEMU pulsando teclas reales. **Lo
+que se anota es la frase literal del registro de Orca**, no una paráfrasis: la diferencia entre
+«el árbol dice X» y «Orca dice X» es justo la que dejó pasar el fallo de «Estado de la
+Configuración».
+
+Cómo se capturó, para poder repetirlo:
+
+```bash
+# Orca escribe lo que dice en su registro de depuración.
+# Va por systemd porque lanzarlo por SSH no sobrevive al cierre de la sesión.
+# Se le añade un drop-in con ExecStart=/usr/bin/orca --replace --debug-file=/tmp/orca.log
+ssh ubuntu-vm 'systemctl --user restart orca'
+
+# Y se lee lo que pronunció, que es lo que oye el usuario:
+ssh ubuntu-vm "grep -a 'SPEECH OUTPUT' /tmp/orca.log | tail"
+```
+
+### Lo que Orca dijo, literal
+
+| # | Paso | Frase literal de Orca | ¿Correcto? |
+|---|---|---|---|
+| 15 | Tabular hasta el control del fotograma | `Fotograma de vídeo: pausado, en 00:00:00` | sí |
+| 7b | Los botones de la barra | `Transcribir el medio`, `Importar subtítulos`, `Exportar subtítulos` | sí |
+| 14 | Tabular hasta los controles del fotograma | `Fotograma anterior`, `Fotograma siguiente`, `Describir el fotograma` | sí |
+| 16 | Avanzar un fotograma con `→` | La posición pasa de `00:00:00,000` a `00:00:00,040` — **un fotograma exacto** | sí |
+| 21 | Pulsar «Describir el fotograma» | `Describiendo el fotograma...` y después la descripción completa (abajo) | sí |
+| 22 | Sin proveedor de visión | `No hay proveedor de visión configurado` | sí |
+
+Y la descripción literal que pronunció, de su propio registro:
+
+> **«Fotograma en 00:00:00: This is a SMPTE color bar test leader screen with a countdown numeral
+> "6" displayed on the right side; there is no spoken audio, and this visual is a standard pre-roll
+> timekeeping/alignment element for video content.»**
+
+### Un fallo real que encontró Orca, y que ya está corregido
+
+**El botón de describir el fotograma se anunciaba como `button.` a secas.** Orca lo dijo en voz
+alta en el recorrido del tabulador, y en la captura de pantalla se veía el botón **vacío**. El
+código lo creaba, lo añadía a la fila y le conectaba el manejador, pero `refresh_texts` **no le
+ponía el rótulo**: era el único de los diecisiete botones que no estaba en la lista de textos.
+
+Se descubrió oyéndolo, no leyendo el código —el botón existía y respondía—, que es exactamente
+para lo que sirve esta prueba. Corregido: el botón entra en la lista de pares de `refresh_texts`
+con su texto y su nombre accesible, y la segunda pasada confirma que Orca dice `Describir el
+fotograma`.
+
+### Lo que no se pudo verificar desde aquí
+
+* **El anuncio al mover el timeline con las flechas.** El slider acepta el foco y su nombre
+  accesible dice `Posición de reproducción`, y su valor es correcto, pero moverlo por AT-SPI
+  **no dispara el manejador de cambio de la interfaz** —GTK distingue el cambio de programa del
+  de usuario—, así que la sincronización con la lista no se pudo provocar por esa vía. Que el
+  código lo hace está probado en `ultra-ui-model`; que suene, lo comprobará la pasada del
+  usuario.
+* **Las palabras de una línea desplegada**: hace falta una transcripción con marcas por
+  palabra, y el vídeo de prueba es sintético sin voz.
+
+Queda por tanto **verificado con Orca**: los nombres de los controles nuevos, el paso de
+fotograma con las flechas, y la descripción de la visión de extremo a extremo contra Token
+Harbor. La pasada final del usuario es de confirmación.
+
+## El orden del tabulador, medido
 
 Se midió con `scripts/probar-gtk-en-windows.ps1 -AuditarFoco`, que saca el papel y el
 nombre de cada parada. En la interfaz de GTK, con el idioma en español, el orden es:

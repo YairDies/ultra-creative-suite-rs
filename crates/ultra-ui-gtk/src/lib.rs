@@ -1714,12 +1714,36 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
             &texts.export_subtitles,
             &texts.export_subtitles_help,
         ),
+        // Los del fotograma. Faltaban, y Orca lo dijo en voz alta: el botón de describir se
+        // anunciaba como «button.» a secas porque nadie le había puesto el nombre. Se descubrió
+        // oyéndolo, no leyendo el código.
+        (
+            &widgets.frame_previous,
+            &texts.frame_previous,
+            &texts.frame_previous,
+        ),
+        (&widgets.frame_next, &texts.frame_next, &texts.frame_next),
+        (
+            &widgets.frame_describe,
+            &texts.describe_frame,
+            &texts.describe_frame,
+        ),
     ];
 
     for (button, label, help) in pairs {
         button.set_label(label);
         button.update_property(&[accessible::Property::Label(help)]);
     }
+
+    // El control del fotograma y el timeline: nombre accesible y valor. El del fotograma lo
+    // recompone `after_change` con su estado dentro —«pausado, en 00:00:05»—, que es lo único
+    // que dice si el vídeo corre a quien no ve la imagen.
+    widgets
+        .frame
+        .update_property(&[accessible::Property::Label(&texts.frame_label)]);
+    widgets
+        .timeline
+        .update_property(&[accessible::Property::Label(&texts.timeline_label)]);
 
     // El botón enseña el idioma **actual**, en su idioma, y se anuncia con la palabra
     // delante: quien llega con el tabulador oye «Idioma: Español» y sabe dónde está, que
