@@ -52,11 +52,21 @@ if (-not (Test-Path $ruta)) {
 #     botones del propio Windows (minimizar, maximizar, cerrar) y los internos de la
 #     lista, que no son nuestros y cambian con la versión. Con mínimos, que un control
 #     nuestro desaparezca sigue fallando; que Windows añada un botón interno, no.
+#
+# **Bajó en la fase 4A, y el motivo importa.** Antes se pedían cuatro cajas de edición: el
+# texto de la línea elegida y los tres campos de configuración de proveedores. Esos tres se
+# fueron a la ventana del servicio central cuando la configuración dejó de ser de cada
+# aplicación, así que la ventana tiene una sola caja y el mínimo de cuatro fallaba siempre —
+# el guion se quedó contando controles de una pantalla que ya no existe—. Un mínimo que falla
+# siempre enseña a ignorar el guion, que es peor que no tenerlo.
+#
+# Y subió en la misma fase en lo que de verdad hay: el diálogo de formato añade su
+# `ComboBox` cuando está abierto, que por eso no se cuenta aquí —solo existe mientras dura—.
 $minimo = @{
     'Button'   = 9   # abrir, transcribir, reproducir, marcar dos, nueva, borrar, importar, exportar
     'ComboBox' = 1   # el selector de idioma
     'List'     = 1   # las líneas de subtítulo
-    'Edit'     = 4   # el texto de la línea elegida y los tres campos de los ajustes
+    'Edit'     = 1   # el texto de la línea elegida
 }
 
 # Tipos de control que el usuario puede usar y que por tanto **tienen que** tener

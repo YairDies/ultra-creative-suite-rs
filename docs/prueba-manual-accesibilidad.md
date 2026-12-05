@@ -55,7 +55,11 @@ incorrecto: eso es precisamente el dato que hace falta.
 | 4 | Volver a recorrer con `Tab` | Los nombres de los botones siguen siendo correctos tras el cambio de idioma | | |
 | 5 | Pulsar «Nueva línea» | **Se anuncia solo**, sin mover el foco: algo como «Imported 1 line from —» | | |
 | 6 | Pulsar otra vez «Nueva línea» | El anuncio cambia a dos líneas, y no repite el anterior si no ha cambiado | | |
-| 7 | Bajar con la flecha a la lista | Cada fila se lee entera: «00:00.00 a 00:00.00: » con el texto | | |
+| 7 | Bajar con la flecha a la lista | Cada fila se lee entera y **con su posición**: «Línea 1 de 2, 00:00:00 a 00:00:01, En vivo». **No** «elemento de lista 1 de 2» | | |
+| 7b | Mirar los botones de la barra | Dicen «Transcribir el medio», «Importar subtítulos» y «Exportar subtítulos». **No** dicen «Whisper» ni «SRT» | | |
+| 7c | Pulsar «Exportar subtítulos» | Se abre un diálogo llamado «Exportar subtítulos», con un desplegable «Formato» (SRT, VTT, ASS) y un botón que dice «Guardar como SRT» | | |
+| 7d | Cambiar el desplegable a VTT | El botón pasa a decir **«Guardar como VTT»**, y el cambio se anuncia aunque no se mueva el foco | | |
+| 7e | Cancelar el diálogo con `Escape` | Se cierra sin guardar nada y el foco vuelve a «Exportar subtítulos» | | |
 | 8 | Pulsar «Borrar línea» | Se anuncia el recuento nuevo | | |
 | 9 | Intentar usar todo **sin ratón** | Todo lo anterior se alcanza solo con teclado | | |
 | 10 | Abrir **Acerca de** (último botón de la barra, detrás del de idioma) | Se anuncia el diálogo por su nombre, «Acerca de Ultra Captions» | | |

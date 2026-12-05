@@ -212,3 +212,54 @@ WebVTT. El formato no se traduce: «VTT» se llama así en todas partes.
 ahora un destino con otra extensión y convierte, así que el mismo `.srt` de dos líneas se escribe
 como `.vtt`, como `.ass` y vuelve a `.srt` **idéntico al de entrada** —que es la prueba de
 paridad con el original que ese comando existe para hacer—.
+
+### 4A.4: lo verificado, y lo que falta
+
+**Verificado por el agente, con UI Automation sobre el binario compilado** —no supuesto por el
+código—. El volcado del árbol de la lista con un `.srt` de dos líneas cargado da exactamente
+esto:
+
+```text
+LISTA: nombre=[Líneas de subtítulo]
+  [ControlType.ListItem] NOMBRE=[1 de 2: 00:00:00 a 00:00:01: En vivo, comparando los dos]
+  [ControlType.ListItem] NOMBRE=[2 de 2: 00:00:01 a 00:00:03: agentes de IA]
+```
+
+El nombre está en el **elemento de lista**, no en el contenedor, y lleva posición, tiempo y
+texto. No aparece por ninguna parte «elemento de lista 1 de 2».
+
+Los botones, por sus nombres accesibles:
+
+```text
+[Transcribir el medio abierto]
+[Importar un archivo de subtítulos]
+[Exportar los subtítulos a un archivo]
+```
+
+Ninguno dice «Whisper» ni «SRT».
+
+Y el diálogo de exportar, abierto con `Invoke` sobre el botón:
+
+```text
+VENTANA nombre=[Exportar subtítulos]
+   COMBO nombre=[Formato]
+   BOTON [Guardar como SRT]
+   BOTON [Cerrar]
+```
+
+El desplegable se llama «Formato» —no solo lleva el valor— y el botón dice el formato que se
+va a escribir. El cambio de formato a VTT está cubierto por la prueba
+`el_boton_de_guardar_dice_el_formato`, que recorre el catálogo entero; comprobarlo desde UI
+Automation **se cuelga** en esta versión de WinUI al pedir los patrones del `ComboBox`, y por eso
+no se afirma: es el mismo límite que ya está documentado en `scripts/verificar-accesibilidad.ps1`.
+
+**La auditoría estructural** (`scripts/verificar-accesibilidad.ps1`) pasa entera: 44 elementos,
+42 con nombre, sin huecos, sin identificadores sin traducir, sin nombres con `{$…}` a la vista, y
+el selector de idioma diciendo cuál está puesto. De paso se corrigió el propio guion, que pedía
+**cuatro** cajas de edición cuando la ventana tiene una desde que la configuración de proveedores
+se fue al servicio central: un mínimo que falla siempre enseña a ignorar el guion.
+
+**Lo que falta, y no puede hacer el agente: oírlo.** NVDA en Windows y Orca en la máquina
+virtual. Los pasos 7, 7b, 7c y 7d de
+[la prueba manual](prueba-manual-accesibilidad.md) cubren justo lo de esta fase, y están escritos
+para que lo que se oiga se pueda apuntar tal cual.
