@@ -301,3 +301,25 @@ dentro de la misma fila, para que el lector las lea como parte de la línea que 
 **WinUI** es un `Button` dentro del `StackPanel` del `ListBoxItem` y `TextBlock` para las
 palabras, por la misma razón. El botón se conecta con un `Rc<dyn Fn(usize)>`, que es lo que exige
 el cierre `'static` de `connect_clicked`.
+
+## Fase 4B.2: el corte ajustado dice qué se movió
+
+El ajuste del corte al borde de la palabra **ya estaba** en el modelo desde antes de esta fase:
+`mark` busca la palabra más cercana y pone su `start` o su `end` según el extremo. Lo que
+faltaba era contarlo bien, y había dos cosas mal.
+
+**La primera:** el mensaje era uno solo —«Corte ajustado a la palabra más cercana: …»— y no
+decía **de qué extremo** se trataba. Quien marca el principio y luego el final oía dos veces lo
+mismo y tenía que deducir cuál de los dos había cambiado. Ahora son dos mensajes: «Inicio marcado
+en 0.3 (borde de palabra)» y «Fin marcado en 0.9 (borde de palabra)».
+
+**La segunda:** el tiempo salía en formato de línea —`00:00:00,300`— cuando el corte había caído
+en una **palabra**. Eso obliga a traducir de cabeza entre lo que se vio al desplegar las palabras
+—`En (0.0–0.3)`— y lo que se anuncia. Ahora el tiempo va en el formato de palabra, `0.3`, que es
+el mismo que se lee en la lista. Cuando el corte **no** cayó en una palabra, se conserva el
+formato de línea: no es una incoherencia, es que son dos cosas distintas, y cada una se cuenta en
+la unidad en la que se está trabajando.
+
+**Lo que no cambia:** el ajuste solo ocurre si la línea trae palabras. Sin ellas el corte queda
+exactamente donde el usuario lo pidió, y el mensaje no menciona palabras —afirmar que se ajustó a
+algo que no existe sería peor que no decirlo—.

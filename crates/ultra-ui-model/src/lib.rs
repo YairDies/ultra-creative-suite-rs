@@ -647,14 +647,29 @@ impl Document {
             Edge::End => self.captions[index].end = efectivo,
         }
 
-        let time = ultra_core::format_timestamp(efectivo);
         // El mensaje cambia según si el corte se movió: decir «inicio marcado» cuando la hora
         // no es la que se pidió sería mentir a quien escucha, y no anunciarlo dejaría al usuario
         // sin saber que su corte se fue a otro sitio.
-        let id = match (edge, ajustado.is_some()) {
-            (Edge::Start, false) => "status-mark-start",
-            (Edge::End, false) => "status-mark-end",
-            (Edge::Start | Edge::End, true) => "status-mark-snapped",
+        //
+        // El tiempo se escribe en el formato de **palabra** cuando el corte se ajustó a una,
+        // y en el de línea cuando no. No es una incoherencia: cuando el corte cae en el borde
+        // de una palabra, el instante es el de esa palabra, y `0.3` es lo mismo que se oyó al
+        // desplegarla. Con `00:00:00,300` el usuario tendría que traducir de cabeza entre lo
+        // que vio en la lista y lo que se le anuncia.
+        let Some(ajustado) = ajustado else {
+            let id = match edge {
+                Edge::Start => "status-mark-start",
+                Edge::End => "status-mark-end",
+            };
+            let time = ultra_core::format_timestamp(efectivo);
+            let message = self.translator.format(id, &[("time", Arg::Text(&time))]);
+            self.live.publish(message, Priority::Polite);
+            return;
+        };
+        let time = format_segundos(ajustado);
+        let id = match edge {
+            Edge::Start => "status-mark-snapped-start",
+            Edge::End => "status-mark-snapped-end",
         };
         let message = self.translator.format(id, &[("time", Arg::Text(&time))]);
         self.live.publish(message, Priority::Polite);

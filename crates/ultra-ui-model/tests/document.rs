@@ -630,3 +630,54 @@ fn borrar_una_linea_recoloca_las_desplegadas() {
     // Lo que importa: los índices desplegados siguen apuntando a las mismas líneas.
     assert!(!document.is_expanded(2), "el 2 ya no existe");
 }
+
+#[test]
+fn el_corte_ajustado_dice_de_que_extremo_es_y_que_es_un_borde() {
+    // «Corte ajustado a la palabra más cercana» no decía si era el principio o el final, y
+    // el tiempo salía en formato de línea: el usuario tenía que traducir de cabeza entre lo
+    // que vio en la lista y lo que se le anunciaba.
+    let mut document = documento();
+    document.adopt_transcription(vec![
+        ultra_core::CaptionEntry::new(Duration::ZERO, Duration::from_millis(900), "En vivo")
+            .con_palabras(vec![
+                ultra_core::CaptionWord::new(Duration::ZERO, Duration::from_millis(300), "En"),
+                ultra_core::CaptionWord::new(
+                    Duration::from_millis(300),
+                    Duration::from_millis(900),
+                    "vivo",
+                ),
+            ]),
+    ]);
+    document.select(Some(0));
+    let _ = document.take_announcement();
+
+    // Marcar dentro de la primera palabra: el corte va a su borde inicial, 0.0.
+    document.mark(Edge::Start, Duration::from_millis(150));
+    let inicio = anuncio(&mut document).expect("debería anunciarse");
+    assert!(
+        inicio.contains("0.0"),
+        "el tiempo en formato de palabra: {inicio}"
+    );
+    assert!(
+        !inicio.contains("00:00:00"),
+        "no en formato de línea: {inicio}"
+    );
+
+    // Y el final: dentro de la segunda palabra, va a su borde final, 0.9.
+    document.mark(Edge::End, Duration::from_millis(500));
+    let fin = anuncio(&mut document).expect("debería anunciarse");
+    assert!(fin.contains("0.9"), "{fin}");
+}
+
+#[test]
+fn sin_palabras_el_corte_conserva_el_formato_de_linea() {
+    // El formato de palabra solo tiene sentido cuando el corte cayó en una.
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    document.select(Some(0));
+    let _ = document.take_announcement();
+
+    document.mark(Edge::End, Duration::from_secs(3));
+    let dicho = anuncio(&mut document).expect("debería anunciarse");
+    assert!(dicho.contains("00:00:03"), "formato de línea: {dicho}");
+}

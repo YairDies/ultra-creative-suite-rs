@@ -237,6 +237,10 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-ffmpeg-progress",
     // El corte ajustado a la palabra: se anuncia con el tiempo dentro.
     "status-mark-snapped",
+    // El corte ajustado dice ahora también si es el principio o el final, y que el tiempo
+    // es un borde de palabra.
+    "status-mark-snapped-start",
+    "status-mark-snapped-end",
     // El nombre de la variable de entorno dentro del mensaje.
     "settings-api-key-from-env",
     // La confirmación de borrado lleva el nombre del proveedor dentro.
