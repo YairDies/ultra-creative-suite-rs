@@ -583,18 +583,6 @@ fn repintar(ui: &Rc<Ui>) {
     while let Some(hijo) = ui.cuerpo.first_child() {
         ui.cuerpo.remove(&hijo);
     }
-    // Las referencias a los títulos de las DOS páginas se rehacen enteras aquí: los títulos se
-    // reconstruyen en cada repintado, así que una referencia vieja apuntaría a un control que ya
-    // no está en la ventana.
-    //
-    // El de **componentes** va aquí y no dentro de `componentes_locales`, que solo corre al
-    // montar: con el `clear` allí, el primer repintado dejaba el vector vacío y Ctrl+1 se quedaba
-    // sin destino. Es el mismo reparto que el de servicio, unas líneas más abajo.
-    ui.estado
-        .borrow()
-        .refs_secciones_componentes
-        .borrow_mut()
-        .clear();
     // El formulario sale de la página para volver a entrar donde toca: un hijo de `gtk::Box`
     // no se puede mover de sitio sin quitarlo antes.
     if let Some(padre) = ui.formulario.parent()
@@ -1349,13 +1337,13 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
     let seccion_ffmpeg = texto_que_se_oye(&e.seccion_ffmpeg);
     seccion_ffmpeg.add_css_class("heading");
     caja.append(&seccion_ffmpeg);
-    // Se guardan para que Ctrl+1/2 lleven el foco aquí.
-    //
-    // **El vaciado NO va aquí.** Esta función se llama una sola vez, al montar la ventana —la
-    // página de componentes no se reconstruye en los repintados, solo la de servicio—, así que con
-    // el `clear` aquí el primer repintado dejaba el vector vacío y nadie lo volvía a llenar:
-    // **Ctrl+1 se quedaba sin destino y no hacía nada**. El vaciado va en `repintar`, que es
-    // quien reconstruye; aquí solo se añade.
+    // Se guardan para que Ctrl+1/2 lleven el foco aquí. El vector se rehace entero porque los
+    // títulos también se reconstruyen en cada repintado.
+    ui.estado
+        .borrow()
+        .refs_secciones_componentes
+        .borrow_mut()
+        .clear();
     ui.estado
         .borrow()
         .refs_secciones_componentes
