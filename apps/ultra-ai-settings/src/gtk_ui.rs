@@ -76,6 +76,18 @@ struct Ui {
     formulario: gtk::Box,
     /// La línea de estado, que es la que se anuncia.
     linea: gtk::Label,
+    /// El cuerpo de la página de componentes, que se **rehace entero** en cada repintado.
+    ///
+    /// Medido el 4 de diciembre de 2026, pulsando de verdad en la máquina virtual: esta página se
+    /// construía una sola vez, al montar la ventana, y no se volvía a tocar. Como el repintado
+    /// reemplaza el estado por uno recién compuesto, el botón que había en pantalla seguía
+    /// cerrando sobre el estado **viejo**: pulsar «Eliminar modelo» ponía la confirmación en el
+    /// estado nuevo, que nadie leía, y en la pantalla no pasaba nada. Lo estructural —títulos,
+    /// desplegable, botones— estaba bien; lo que fallaba era que no se reconstruía.
+    ///
+    /// Se reconstruye en cada repintado por la misma razón que el de servicio: el estado es la
+    /// única fuente, y una vista que solo se pinta al principio se queda contando la de antes.
+    cuerpo_componentes: gtk::Box,
     idiomas: gtk::DropDown,
     // El formulario del proveedor: se crea una vez, para no borrar lo que se está
     // escribiendo cada vez que se pulsa algo en las listas.
@@ -257,6 +269,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         estado: Rc::clone(&estado),
         ventana: ventana.clone(),
         cuerpo,
+        cuerpo_componentes: gtk::Box::new(Orientation::Vertical, 12),
         formulario: formulario_ui,
         linea,
         idiomas,
@@ -291,7 +304,9 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
     // Los componentes locales son otra cosa: aquí no se configura el servicio, se instalan las
     // herramientas que la aplicación necesita para funcionar. Por eso son su propia sección.
     let pagina_componentes = gtk::Box::new(Orientation::Vertical, 12);
-    pagina_componentes.append(&componentes_locales(&ui, &textos));
+    // Lo que va dentro lo pone `repintar`, igual que la página de servicio: así esta también
+    // refleja el estado en vez de quedarse con la foto de cuando se montó la ventana.
+    pagina_componentes.append(&ui.cuerpo_componentes);
 
     let paginas = gtk::Stack::new();
     paginas.set_transition_type(gtk::StackTransitionType::Crossfade);
@@ -583,6 +598,11 @@ fn repintar(ui: &Rc<Ui>) {
     while let Some(hijo) = ui.cuerpo.first_child() {
         ui.cuerpo.remove(&hijo);
     }
+    // La página de componentes se rehace aquí y no solo al montar. Ver el campo
+    // `cuerpo_componentes`: sin esto, pulsar «Eliminar modelo» no hacía nada.
+    while let Some(hijo) = ui.cuerpo_componentes.first_child() {
+        ui.cuerpo_componentes.remove(&hijo);
+    }
     // El formulario sale de la página para volver a entrar donde toca: un hijo de `gtk::Box`
     // no se puede mover de sitio sin quitarlo antes.
     if let Some(padre) = ui.formulario.parent()
@@ -601,6 +621,15 @@ fn repintar(ui: &Rc<Ui>) {
     // hay que devolver el foco, porque el botón que lo tenía acaba de desaparecer con el
     // repintado.
     let devolver_foco = ui.estado.borrow_mut().devolver_foco.take();
+
+    // Los dos títulos de la página de componentes se reconstruyen con ella, así que sus
+    // referencias también se rehacen: una guardada del repintado anterior apuntaría a un control
+    // que ya no está en la ventana. El relleno va al final, cuando los títulos ya existen.
+    ui.estado
+        .borrow()
+        .refs_secciones_componentes
+        .borrow_mut()
+        .clear();
 
     // ── Sección 1: el formulario de alta ────────────────────────────────────
     //
@@ -919,6 +948,13 @@ fn repintar(ui: &Rc<Ui>) {
 
         ui.cuerpo.append(&caja);
     }
+
+    // ── La página de componentes ────────────────────────────────────────────
+    //
+    // Se rellena aquí, al final, por lo mismo que los dos vectores de títulos se vacían al
+    // principio: los controles nacen ahora.
+    ui.cuerpo_componentes
+        .append(&componentes_locales(ui, &textos));
 
     ui.ventana.set_title(Some(&vista.titulo));
     ui.linea.set_text(&vista.estado);
@@ -1345,13 +1381,9 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
     let seccion_ffmpeg = texto_que_se_oye(&e.seccion_ffmpeg);
     seccion_ffmpeg.add_css_class("heading");
     caja.append(&seccion_ffmpeg);
-    // Se guardan para que Ctrl+1/2 lleven el foco aquí. El vector se rehace entero porque los
-    // títulos también se reconstruyen en cada repintado.
-    ui.estado
-        .borrow()
-        .refs_secciones_componentes
-        .borrow_mut()
-        .clear();
+    // Se guardan para que Ctrl+1/2 lleven el foco aquí. **El vaciado va en `repintar`**, no
+    // aquí: esta función se llama en cada repintado, y vaciar aquí antes de que el bucle de
+    // atajos lea el vector dejaría Ctrl+1 sin destino.
     ui.estado
         .borrow()
         .refs_secciones_componentes
@@ -1593,6 +1625,16 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                     anunciar(&ui_si, &aviso);
                 });
                 caja.append(&si);
+
+                // El foco va al «No», que es la opción que no destruye nada, igual que en la
+                // confirmación de los proveedores. Y se pide en el turno siguiente por la misma
+                // razón que allí: `grab_focus` durante el repintado no siempre gana, porque el
+                // contenedor todavía está colocando a sus hijos. Medido pulsando de verdad: sin
+                // esto el foco se quedaba en el título de la página.
+                let no_con_foco = no.clone();
+                gtk::glib::idle_add_local_once(move || {
+                    no_con_foco.grab_focus();
+                });
             } else if en_cache {
                 let borrar =
                     gtk::Button::with_label(&textos_con(&e.modelo_eliminar, "{ $name }", &nombre));

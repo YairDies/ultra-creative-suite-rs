@@ -470,6 +470,32 @@ button    name='Editar Groq (1/3)'
 «Quitar Groq (1/3)» → la fila siguiente. No se salta a los botones de la vecina. Y **las flechas
 recorren las filas**, que es lo que se buscaba al cambiarlas.
 
+**Las dos confirmaciones de borrado**, que era lo que quedaba por comprobar de la lista:
+
+| Qué se pulsó | Qué se oyó |
+|---|---|
+| «Quitar Groq» | **«No: Quitar Groq (1/3)»** tiene el foco, y la pregunta lleva el nombre dentro |
+| «No» | El foco vuelve a «Quitar Groq (1/3)» |
+| «Eliminar modelo Base» | **«No: Base (cuantizado q5_1)»** tiene el foco |
+
+Las dos pruebas encontraron un fallo real, y ninguno se veía en el código:
+
+* **El foco no iba al «No»** en ninguna de las dos: se quedaba en el título de la página. Los
+  botones sí existían y se alcanzaban tabulando, así que no era que faltaran. El repintado
+  reconstruye la lista y `grab_focus` durante ese repintado **no siempre gana**, porque el
+  contenedor todavía está colocando a sus hijos. Pedirlo en el turno siguiente lo coloca donde debe.
+
+* **La página de componentes era de una sola vez.** `componentes_locales` se llamaba al montar la
+  ventana y **nunca más**, mientras que el repintado reemplaza el estado por uno recién compuesto.
+  El botón que había en pantalla seguía cerrando sobre el estado **viejo**: pulsar «Eliminar modelo»
+  ponía la confirmación en el estado nuevo, que nadie leía, y **en la pantalla no pasaba nada**. Lo
+  estructural estaba bien; lo que fallaba era que no se reconstruía. Ahora tiene su propio
+  contenedor y se rehace en cada repintado, como la de servicio.
+
+El segundo es el que justifica todo el montaje de poder pulsar: **una comprobación de compilación no
+lo ve, y el árbol de accesibilidad tampoco**, porque el árbol decía la verdad de lo que había en el
+estado. Se vio pulsando, que es distinto de leer.
+
 **Lo que sigue siendo del usuario**, porque un árbol no tiene oído: que el anuncio suene natural, en
 el orden correcto y sin repeticiones molestas —los pasos 5, 6 y 10 de la lista de arriba—. Lo
 estructural ya está comprobado.
