@@ -359,3 +359,27 @@ Y las dos preguntas que quedaban abiertas de la sesión de accesibilidad:
 **Lo que esto no sustituye** es el oído: el árbol dice *qué* se anuncia. Que suene natural y en el
 orden correcto sigue siendo la parte del usuario. Pero que el foco esté donde debe ya no hay que
 preguntarlo.
+
+
+## El gate de la GTK comprobaba menos que la CI
+
+**Medido el 5 de diciembre de 2026, y es la lección de la fase 4.** Tres commits seguidos
+pasaron `cargo test`, `cargo fmt --check`, el clippy de Windows **y** `typecheck-gtk.ps1`,
+y los tres salieron en rojo en la integración continua. El motivo:
+
+* `typecheck-gtk.ps1` hacía `cargo check`, **no** `cargo clippy`.
+* El clippy de Windows no ve el código de GTK: está bajo `cfg(target_os = "linux")`, así que no
+  lo compila y no lo analiza.
+* Y el aviso que se colaba —`clippy::type_complexity`— es de los que solo aparecen con `-D
+  warnings`, que es como corre la CI.
+
+El resultado era un punto ciego exacto: el único código que ningún clippy local miraba era el de
+GTK, y era justo el que más estaba cambiando. **Un gate que comprueba menos que la CI no es un
+gate**: da la sensación de haber comprobado y deja pasar lo que la CI va a rechazar.
+
+El guion pasa a ejecutar `cargo clippy --package … --target x86_64-pc-windows-gnu --all-targets --
+-D warnings`, que es la misma orden que corre en la integración salvo el objetivo. Y el aviso
+queda escrito aquí para que nadie lo vuelva a descubrir de la peor manera: empujando tres veces.
+
+De paso se corrigió lo que encontró: dos `Arc<Mutex<Option<Result<…>>>>` del tamaño de un
+renglón, que ahora tienen alias —`Frame` y `Description`— porque un tipo así no se lee.

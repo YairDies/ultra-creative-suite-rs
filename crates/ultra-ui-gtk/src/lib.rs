@@ -91,6 +91,15 @@ type Shared = Rc<RefCell<Ui>>;
 /// interfaz.
 type Transcription = Result<Vec<CaptionEntry>, String>;
 
+/// El resultado de extraer un fotograma, tal como viaja del hilo de trabajo al de la
+/// interfaz. Tiene alias por el mismo motivo que `Transcription`: sin él, el tipo de la caja
+/// compartida es un `Arc<Mutex<Option<Result<…>>>>` de tres niveles que clippy rechaza, y con
+/// razón —no se lee—.
+type Frame = Result<Vec<u8>, ultra_media::MediaError>;
+
+/// El resultado de describir un fotograma, con el mismo motivo.
+type Description = Result<String, String>;
+
 /// Los controles de la ventana.
 #[derive(Clone)]
 struct Widgets {
@@ -1148,7 +1157,7 @@ fn describir_fotograma(ui: &Shared, widgets: &Widgets) {
         .announce_status("status-describing");
     announce(ui, &widgets.status);
 
-    let pendiente: Arc<Mutex<Option<Result<String, String>>>> = Arc::new(Mutex::new(None));
+    let pendiente: Arc<Mutex<Option<Description>>> = Arc::new(Mutex::new(None));
     let caja = Arc::clone(&pendiente);
     std::thread::spawn(move || {
         let resultado = match ultra_media::extract_frame(&path, posicion) {
@@ -1517,8 +1526,7 @@ fn mostrar_fotograma(ui: &Shared, widgets: &Widgets, posicion: Duration) {
     // El mismo patrón que la transcripción: el trabajo va en su hilo, el resultado se deja en
     // una caja compartida y un latido lo recoge ya en el hilo de la interfaz, que es el único
     // que puede tocar los controles. La caja es `Arc` porque cruza de un hilo a otro.
-    let pendiente: Arc<Mutex<Option<Result<Vec<u8>, ultra_media::MediaError>>>> =
-        Arc::new(Mutex::new(None));
+    let pendiente: Arc<Mutex<Option<Frame>>> = Arc::new(Mutex::new(None));
     let caja = Arc::clone(&pendiente);
     std::thread::spawn(move || {
         let resultado = ultra_media::extract_frame(&path, posicion);

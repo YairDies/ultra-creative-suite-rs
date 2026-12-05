@@ -117,7 +117,12 @@ try {
             Write-Host "Comprobando $($objetivo.Paquete)..." -ForegroundColor Cyan
             Push-Location $raiz
             try {
-                cargo check --package $objetivo.Paquete --target x86_64-pc-windows-gnu
+                # `clippy` y no `check`, y **con los avisos como errores**, que es lo que hace la CI.
+#
+# Con `check` a secas se coló un `clippy::type_complexity` que solo ve el clippy de Linux: el
+# crate de GTK no se compila en Windows, así que el gate de aquí es la única red que lo caza
+# antes de empujar. Un gate que comprueba menos que la CI no es un gate.
+cargo clippy --package $objetivo.Paquete --target x86_64-pc-windows-gnu --all-targets -- -D warnings
                 if ($LASTEXITCODE -ne 0) { $codigo = $LASTEXITCODE }
             }
             finally {
