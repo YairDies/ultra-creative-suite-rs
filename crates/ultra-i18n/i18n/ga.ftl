@@ -90,6 +90,10 @@ frame-position = Fráma { $number }, ag { $time }
 frame-playing = Tá an físeán ag imirt
 frame-paused = Tá an físeán ar sos ag { $time }
 
+timeline-label = Seasamh athsheinm
+timeline-position = { $position } de { $duration }
+timeline-position-only = Seasamh { $position }
+
 detail-selected-line = Líne roghnaithe
 detail-text-label = Téacs:
 detail-text-help = Téacs fotheideal na líne roghnaithe

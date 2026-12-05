@@ -86,6 +86,10 @@ frame-position = Frame { $number }, { $time }
 frame-playing = playing
 frame-paused = paused, at { $time }
 
+timeline-label = Playback position
+timeline-position = { $position } of { $duration }
+timeline-position-only = Position { $position }
+
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Selected line
 detail-text-label = Text:

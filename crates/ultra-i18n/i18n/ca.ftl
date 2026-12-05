@@ -77,6 +77,10 @@ frame-position = Fotograma { $number }, a les { $time }
 frame-playing = S'està reproduint el vídeo
 frame-paused = El vídeo està en pausa a { $time }
 
+timeline-label = Posició de reproducció
+timeline-position = { $position } de { $duration }
+timeline-position-only = Posició { $position }
+
 detail-selected-line = Línia seleccionada
 detail-text-label = Text:
 detail-text-help = Text del subtítol de la línia seleccionada

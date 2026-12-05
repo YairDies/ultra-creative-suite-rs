@@ -78,6 +78,10 @@ frame-position = ಫ್ರೇಮ್ { $number }, { $time }
 frame-playing = ವೀಡಿಯೊ ಪ್ಲೇ ಆಗುತ್ತಿದೆ
 frame-paused = { $time } ನಲ್ಲಿ ವೀಡಿಯೊವನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ
 
+timeline-label = ಪ್ಲೇಬ್ಯಾಕ್ ಸ್ಥಾನ
+timeline-position = { $duration } ನ { $position }
+timeline-position-only = ಸ್ಥಾನ { $position }
+
 detail-selected-line = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲು
 detail-text-label = ಪಠ್ಯ:
 detail-text-help = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲಿನ ಉಪಶೀರ್ಷಿಕೆ ಪಠ್ಯ

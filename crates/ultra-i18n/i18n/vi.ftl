@@ -78,6 +78,10 @@ frame-position = Khung hình { $number }, lúc { $time }
 frame-playing = Video đang phát
 frame-paused = Video bị tạm dừng tại { $time }
 
+timeline-label = Vị trí phát lại
+timeline-position = { $position } của { $duration }
+timeline-position-only = Vị trí { $position }
+
 detail-selected-line = Dòng đã chọn
 detail-text-label = Văn bản:
 detail-text-help = Văn bản phụ đề của dòng đã chọn

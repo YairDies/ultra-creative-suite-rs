@@ -82,6 +82,10 @@ frame-position = Snímka { $number }, o { $time }
 frame-playing = Video sa prehráva
 frame-paused = Video je pozastavené na { $time }
 
+timeline-label = Pozícia prehrávania
+timeline-position = { $position } z { $duration }
+timeline-position-only = Pozícia { $position }
+
 detail-selected-line = Vybraný riadok
 detail-text-label = Text:
 detail-text-help = Text titulkov vybraného riadku

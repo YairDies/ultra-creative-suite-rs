@@ -86,6 +86,10 @@ frame-position = Kadar { $number }, na { $time }
 frame-playing = reprodukuje se
 frame-paused = pauzirano na { $time }
 
+timeline-label = Pozicija reprodukcije
+timeline-position = { $position } od { $duration }
+timeline-position-only = Pozicija { $position }
+
 # ── Panel sa detaljima ───────────────────────────────────────────────────────
 detail-selected-line = Izabrani red
 detail-text-label = Tekst:

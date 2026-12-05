@@ -88,6 +88,10 @@ frame-position = Frejm { $number }, fi { $time }
 frame-playing = Il-video qed jilgħab
 frame-paused = Il-video huwa waqfa f'{ $time }
 
+timeline-label = Pożizzjoni tal-daqq
+timeline-position = { $position } ta' { $duration }
+timeline-position-only = Pożizzjoni { $position }
+
 detail-selected-line = Il-linja magħżula
 detail-text-label = Test:
 detail-text-help = Test tas-sottotitlu tal-linja magħżula

@@ -79,6 +79,10 @@ frame-position = Çərçivə { $number }, { $time }
 frame-playing = Video oxunur
 frame-paused = Video { $time }-də dayandırılıb
 
+timeline-label = Oynatma mövqeyi
+timeline-position = { $position } və { $duration }
+timeline-position-only = Vəzifə { $position }
+
 detail-selected-line = Seçilmiş sətir
 detail-text-label = Mətn:
 detail-text-help = Seçilmiş sətrin altyazı mətni

@@ -88,6 +88,10 @@ frame-position = Framaid { $number }, aig { $time }
 frame-playing = Tha a’ bhidio a’ cluich
 frame-paused = Tha a’ bhidio air a stad aig { $time }
 
+timeline-label = Suidheachadh ath-chluich
+timeline-position = { $position } de { $duration }
+timeline-position-only = Suidheachadh { $position }
+
 detail-selected-line = An loidhne a thagh thu
 detail-text-label = Teacsa:
 detail-text-help = Teacsa fo-thiotal na loidhne a thagh thu

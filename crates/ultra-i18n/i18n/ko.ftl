@@ -78,6 +78,10 @@ frame-position = 프레임 { $number }, { $time }
 frame-playing = 재생 중
 frame-paused = { $time }에서 일시 정지
 
+timeline-label = 재생 위치
+timeline-position = { $duration }의 { $position }
+timeline-position-only = 위치 { $position }
+
 detail-selected-line = 선택한 줄
 detail-text-label = 텍스트:
 detail-text-help = 선택한 줄의 자막 텍스트

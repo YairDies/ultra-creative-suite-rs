@@ -78,6 +78,10 @@ frame-position = ଫ୍ରେମ୍  | { $number }, { $time }
 frame-playing = ଭିଡିଓଟି ଖେଳୁଛି |
 frame-paused = ଭିଡିଓଟି { $time } ରେ ଅଟକି ଯାଇଛି |
 
+timeline-label = ପ୍ଲେକ୍ ସ୍ଥିତି |
+timeline-position = { $duration } ର { $position } |
+timeline-position-only = ଅବସ୍ଥାନ { $position } |
+
 detail-selected-line = ଚୟନିତ ଧାଡ଼ି
 detail-text-label = ପାଠ:
 detail-text-help = ଚୟନିତ ଧାଡ଼ିର ସବଟାଇଟଲ ପାଠ

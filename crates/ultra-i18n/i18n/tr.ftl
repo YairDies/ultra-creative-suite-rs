@@ -78,6 +78,10 @@ frame-position = Kare { $number }, { $time }
 frame-playing = oynatılıyor
 frame-paused = { $time }'te duraklatıldı
 
+timeline-label = Oynatma konumu
+timeline-position = { $duration }'in { $position }'i
+timeline-position-only = Pozisyon { $position }
+
 detail-selected-line = Seçili satır
 detail-text-label = Metin:
 detail-text-help = Seçili satırın altyazı metni

@@ -77,6 +77,10 @@ frame-position = 第 { $number } 帧，{ $time }
 frame-playing = 正在播放
 frame-paused = 已在 { $time } 暂停
 
+timeline-label = 播放位置
+timeline-position = { $duration }的{ $position }
+timeline-position-only = 位置 { $position }
+
 detail-selected-line = 选中的行
 detail-text-label = 文本：
 detail-text-help = 选中行的字幕文本

@@ -78,6 +78,10 @@ frame-position = ഫ്രെയിം { $number }, { $time }
 frame-playing = വീഡിയോ പ്ലേ ചെയ്യുന്നു
 frame-paused = { $time }-ൽ വീഡിയോ താൽക്കാലികമായി നിർത്തി
 
+timeline-label = പ്ലേബാക്ക് സ്ഥാനം
+timeline-position = { $duration }-ൻ്റെ { $position }
+timeline-position-only = സ്ഥാനം { $position }
+
 detail-selected-line = തിരഞ്ഞെടുത്ത വരി
 detail-text-label = വാചകം:
 detail-text-help = തിരഞ്ഞെടുത്ത വരിയുടെ സബ്‌ടൈറ്റിൽ വാചകം

@@ -78,6 +78,10 @@ frame-position = ਫ੍ਰੇਮ { $number }, { $time }
 frame-playing = ਵੀਡੀਓ ਚੱਲ ਰਿਹਾ ਹੈ
 frame-paused = ਵੀਡੀਓ ਨੂੰ { $time } 'ਤੇ ਰੋਕਿਆ ਗਿਆ ਹੈ
 
+timeline-label = ਪਲੇਬੈਕ ਸਥਿਤੀ
+timeline-position = { $duration } ਦਾ { $position }
+timeline-position-only = ਸਥਿਤੀ { $position }
+
 detail-selected-line = ਚੁਣੀ ਹੋਈ ਲਾਈਨ
 detail-text-label = ਟੈਕਸਟ:
 detail-text-help = ਚੁਣੀ ਹੋਈ ਲਾਈਨ ਦਾ ਸਬਟਾਈਟਲ ਟੈਕਸਟ

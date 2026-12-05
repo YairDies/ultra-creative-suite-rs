@@ -77,6 +77,10 @@ frame-position = Frame { $number }, um { $time }
 frame-playing = De Video spillt
 frame-paused = De Video ass op { $time } gestoppt
 
+timeline-label = Playback Positioun
+timeline-position = { $position } vun { $duration }
+timeline-position-only = Positioun { $position }
+
 detail-selected-line = Ausgewielt Zeil
 detail-text-label = Text:
 detail-text-help = Ënnertiteltext vun der ausgewielter Zeil

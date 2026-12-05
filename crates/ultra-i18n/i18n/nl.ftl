@@ -77,6 +77,10 @@ frame-position = Frame { $number }, op { $time }
 frame-playing = wordt afgespeeld
 frame-paused = gepauzeerd op { $time }
 
+timeline-label = Afspeelpositie
+timeline-position = { $position } of { $duration }
+timeline-position-only = Positie { $position }
+
 detail-selected-line = Geselecteerde regel
 detail-text-label = Tekst:
 detail-text-help = Ondertiteltekst van de geselecteerde regel

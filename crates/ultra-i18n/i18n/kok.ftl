@@ -78,6 +78,10 @@ frame-position = फ्रेम  हें नांव { $number }, { $time }
 frame-playing = व्हिडियो वाजत आसा
 frame-paused = व्हिडियो { $time } हांगा थांबला
 
+timeline-label = प्लेबॅक स्थिती
+timeline-position = { $position } च्या { $duration } च्या ZQXJ0QZX
+timeline-position-only = { $position } हें स्थान
+
 detail-selected-line = निवडलली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलले ओळीचो उपशीर्षक मजकूर

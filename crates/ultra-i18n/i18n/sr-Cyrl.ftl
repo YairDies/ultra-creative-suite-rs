@@ -85,6 +85,10 @@ frame-position = Кадар { $number }, на { $time }
 frame-playing = репродукује се
 frame-paused = паузирано на { $time }
 
+timeline-label = Положај репродукције
+timeline-position = { $position } of { $duration }
+timeline-position-only = Position { $position }
+
 detail-selected-line = Изабрани ред
 detail-text-label = Текст:
 detail-text-help = Текст титла за изабрани ред

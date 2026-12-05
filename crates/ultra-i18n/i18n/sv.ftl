@@ -77,6 +77,10 @@ frame-position = Bildruta { $number }, vid { $time }
 frame-playing = spelas upp
 frame-paused = pausad vid { $time }
 
+timeline-label = Uppspelningsposition
+timeline-position = { $position } av { $duration }
+timeline-position-only = Position { $position }
+
 detail-selected-line = Vald rad
 detail-text-label = Text:
 detail-text-help = Undertexttext för den valda raden

@@ -77,6 +77,10 @@ frame-position = Billede { $number }, ved { $time }
 frame-playing = afspilles
 frame-paused = sat på pause ved { $time }
 
+timeline-label = Afspilningsposition
+timeline-position = { $position } af { $duration }
+timeline-position-only = Position { $position }
+
 detail-selected-line = Valgt linje
 detail-text-label = Tekst:
 detail-text-help = Underteksttekst for den valgte linje

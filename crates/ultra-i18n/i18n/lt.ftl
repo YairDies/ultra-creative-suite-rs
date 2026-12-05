@@ -83,6 +83,10 @@ frame-position = Kadras { $number }, { $time }
 frame-playing = Vaizdo įrašas leidžiamas
 frame-paused = Vaizdo įrašas pristabdytas ties { $time }
 
+timeline-label = Atkūrimo padėtis
+timeline-position = { $position } iš { $duration }
+timeline-position-only = Padėtis { $position }
+
 detail-selected-line = Pasirinkta eilutė
 detail-text-label = Tekstas:
 detail-text-help = Pasirinktos eilutės subtitrų tekstas

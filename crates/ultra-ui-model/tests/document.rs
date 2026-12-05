@@ -737,3 +737,94 @@ fn el_control_del_fotograma_dice_si_se_reproduce_o_esta_pausado() {
         "pausado dice dónde: {pausado}"
     );
 }
+
+// ── El timeline y la sincronización con la lista ────────────────────────────
+
+/// Un documento con tres líneas: 0–1, 1–2 y 5–6 segundos.
+fn con_tres_lineas() -> Document {
+    let mut document = documento();
+    document.adopt_transcription(vec![
+        CaptionEntry::new(Duration::ZERO, Duration::from_secs(1), "uno"),
+        CaptionEntry::new(Duration::from_secs(1), Duration::from_secs(2), "dos"),
+        CaptionEntry::new(Duration::from_secs(5), Duration::from_secs(6), "tres"),
+    ]);
+    let _ = document.take_announcement();
+    document
+}
+
+#[test]
+fn la_linea_que_cubre_un_instante_se_encuentra() {
+    let document = con_tres_lineas();
+
+    assert_eq!(document.linea_en(Duration::ZERO), Some(0));
+    assert_eq!(document.linea_en(Duration::from_millis(500)), Some(0));
+    // En el borde exacto de la una, la que empieza.
+    assert_eq!(document.linea_en(Duration::from_secs(1)), Some(0));
+    assert_eq!(document.linea_en(Duration::from_millis(1_500)), Some(1));
+}
+
+#[test]
+fn un_instante_en_un_hueco_devuelve_la_anterior() {
+    // 3 segundos cae entre la segunda (acaba en 2) y la tercera (empieza en 5): lo que el
+    // usuario está viendo es la línea que acaba de pasar, no la que viene.
+    let document = con_tres_lineas();
+    assert_eq!(document.linea_en(Duration::from_secs(3)), Some(1));
+}
+
+#[test]
+fn antes_de_la_primera_no_hay_linea() {
+    let mut document = documento();
+    document.adopt_transcription(vec![CaptionEntry::new(
+        Duration::from_secs(2),
+        Duration::from_secs(3),
+        "tarde",
+    )]);
+
+    assert_eq!(document.linea_en(Duration::ZERO), None);
+}
+
+#[test]
+fn sincronizar_elige_la_linea_y_lo_anuncia() {
+    let mut document = con_tres_lineas();
+    assert_eq!(document.selected(), None);
+
+    assert!(document.sincronizar_con(Duration::from_millis(1_500)));
+    assert_eq!(document.selected(), Some(1));
+
+    let dicho = anuncio(&mut document).expect("debería anunciar la línea");
+    assert!(dicho.contains("dos"), "{dicho}");
+}
+
+#[test]
+fn sincronizar_dos_veces_en_la_misma_linea_no_repite_el_anuncio() {
+    // Con el timeline moviéndose, esto se dispara en cada paso: anunciar la misma línea en
+    // cada uno convertiría el lector en un metrónomo.
+    let mut document = con_tres_lineas();
+    document.sincronizar_con(Duration::from_millis(1_200));
+    let _ = document.take_announcement();
+
+    assert!(!document.sincronizar_con(Duration::from_millis(1_600)));
+    assert_eq!(anuncio(&mut document), None);
+}
+
+#[test]
+fn el_texto_del_timeline_lleva_la_posicion_y_la_duracion() {
+    let document = documento();
+    let texto = document.timeline_text(Duration::from_secs(5), Some(Duration::from_secs(200)));
+
+    assert!(texto.contains("00:00:05"), "{texto}");
+    assert!(texto.contains("00:03:20"), "{texto}");
+}
+
+#[test]
+fn sin_duracion_el_timeline_dice_solo_la_posicion() {
+    // «00:00:05 de --:--:--» no informa de nada y suena a error.
+    let document = documento();
+    let texto = document.timeline_text(Duration::from_secs(5), None);
+
+    assert!(texto.contains("00:00:05"), "{texto}");
+    assert!(
+        !texto.contains("--"),
+        "no debería haber huecos sin rellenar: {texto}"
+    );
+}

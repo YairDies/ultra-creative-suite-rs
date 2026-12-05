@@ -78,6 +78,10 @@ frame-position = ফ্ৰেম { $number }, { $time }
 frame-playing = ভিডিঅ'টো বাজি আছে
 frame-paused = ভিডিঅ'টো { $time } ত থমকি ৰ'ল
 
+timeline-label = প্লেবেক অৱস্থান
+timeline-position = { $duration } ৰ { $position }
+timeline-position-only = স্থান { $position }
+
 detail-selected-line = বাছনি কৰা শাৰী
 detail-text-label = পাঠ্য:
 detail-text-help = বাছনি কৰা শাৰীৰ উপশিৰোনাম পাঠ্য

@@ -78,6 +78,10 @@ frame-position = ស៊ុម { $number }, { $time }
 frame-playing = វីដេអូកំពុងលេង
 frame-paused = វីដេអូត្រូវបានផ្អាកនៅ { $time }
 
+timeline-label = ទីតាំងចាក់សារថ្មី។
+timeline-position = { $position } នៃ { $duration }
+timeline-position-only = ទីតាំង { $position }
+
 detail-selected-line = បន្ទាត់ដែលបានជ្រើស
 detail-text-label = អត្ថបទ:
 detail-text-help = អត្ថបទចំណងជើងរងរបស់បន្ទាត់ដែលបានជ្រើស

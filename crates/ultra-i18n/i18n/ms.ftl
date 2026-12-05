@@ -78,6 +78,10 @@ frame-position = Bingkai { $number }, pada { $time }
 frame-playing = Video sedang dimainkan
 frame-paused = Video dijeda pada { $time }
 
+timeline-label = Kedudukan main semula
+timeline-position = { $position } daripada { $duration }
+timeline-position-only = Kedudukan { $position }
+
 detail-selected-line = Baris dipilih
 detail-text-label = Teks:
 detail-text-help = Teks sari kata bagi baris dipilih

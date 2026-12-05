@@ -77,6 +77,10 @@ frame-position = フレーム { $number }、{ $time }
 frame-playing = 再生中
 frame-paused = { $time } で一時停止
 
+timeline-label = 再生位置
+timeline-position = { $position }/{ $duration }
+timeline-position-only = 位置 { $position }
+
 detail-selected-line = 選択中の行
 detail-text-label = テキスト：
 detail-text-help = 選択した行の字幕テキスト

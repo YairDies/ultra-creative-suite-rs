@@ -78,6 +78,10 @@ frame-position = ramkasi { $number }, { $time }
 frame-playing = Video ijro etilmoqda
 frame-paused = Video { $time } da pauza qilingan
 
+timeline-label = Ijro holati
+timeline-position = { $position } ning { $duration }
+timeline-position-only = { $position } pozitsiyasi
+
 detail-selected-line = Tanlangan qator
 detail-text-label = Matn:
 detail-text-help = Tanlangan qatorning subtitr matni

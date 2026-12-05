@@ -453,3 +453,36 @@ sigue, sin anunciar nada en cada flecha, que sería ruido.
 Verificado con un vídeo de verdad generado con `ffmpeg`: `extract_frame` devuelve un PNG con su
 firma y **dos posiciones distintas dan imágenes distintas**, que es lo que hace que «fotograma
 siguiente» signifique algo. Las tres pruebas de `ultra-media` se saltan solas si no hay FFmpeg.
+
+## Fase 4C.2: el timeline y la sincronización con la lista
+
+Una barra de progreso enfocable, con su nombre accesible y su valor dentro: «Posición de
+reproducción: 00:00:05 de 00:03:20». Se mueve con `←`/`→` —que es lo que hace un `Scale` y un
+`Slider` de serie, sin trabajo por nuestra parte— y al moverla pasan tres cosas: la posición
+cambia, **la línea que cubre ese instante se elige sola en la lista**, y se enseña el fotograma de
+ese punto.
+
+**La escala va de 0 a 1000, no de 0 a la duración en milisegundos.** Una película de dos horas
+pasa de siete cifras en milisegundos, y los saltos que da el control al enfocarlo dejan de ser
+finos. Con mil pasos, cada uno es una milésima de la duración: a dos horas, dos segundos y medio.
+Es resolución de arrastre, no de fotograma: para el fotograma están los botones de 4C.1, que
+trabajan sobre la posición exacta.
+
+**La sincronización no repite el anuncio.** Con el timeline moviéndose, el cambio de línea se
+dispara en cada paso, y anunciar la misma línea en cada uno convertiría el lector en un
+metrónomo. `sincronizar_con` devuelve si cambió y solo entonces se anuncia: «línea 5 de 173» se
+oye cuando se llega a la 5, no mientras se está en ella.
+
+**La línea que se elige es la que contiene el instante.** Si el instante cae en un hueco —entre
+dos líneas, o antes de la primera— se elige la anterior, que es lo que el usuario está viendo en
+pantalla: la línea que acaba de pasar, no la que viene. Antes de la primera no se elige nada.
+
+**Mover el timeline para la reproducción**, igual que moverse de fotograma y por el mismo motivo:
+se pide un instante concreto, y seguir reproduciendo lo desharía en el mismo latido.
+
+**Sin duración conocida el control se deshabilita** y el texto dice solo la posición. «00:00:05 de
+--:--:--» no informa de nada y suena a error.
+
+En GTK es un `Scale` y en WinUI un `Slider`; los dos llevan el valor accesible como **texto** y no
+como número —`ValueText` en GTK— porque «5 de 200» no dice nada sin saber la unidad, y lo que hay
+que oír es «00:00:05 de 00:03:20».

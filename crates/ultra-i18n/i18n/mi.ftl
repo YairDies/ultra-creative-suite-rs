@@ -78,6 +78,10 @@ frame-position = Tāpare { $number }, { $time }
 frame-playing = Kei te purei te ataata
 frame-paused = Kua whakataa te ataata ki { $time }
 
+timeline-label = Te tuunga purei
+timeline-position = { $position } o { $duration }
+timeline-position-only = Tūnga { $position }
+
 detail-selected-line = Rārangi kua tīpakohia
 detail-text-label = Kuputuhi:
 detail-text-help = Kuputuhi hauraro o te rārangi kua tīpakohia

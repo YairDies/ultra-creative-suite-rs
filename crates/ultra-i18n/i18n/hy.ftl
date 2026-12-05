@@ -79,6 +79,10 @@ frame-position = Շրջանակ { $number }, { $time }
 frame-playing = Տեսանյութը խաղում է
 frame-paused = Տեսանյութը դադարեցված է { $time }-ում
 
+timeline-label = Նվագարկման դիրքը
+timeline-position = { $position } { $duration }-ից
+timeline-position-only = Պաշտոն { $position }
+
 detail-selected-line = Ընտրված տող
 detail-text-label = Տեքստ՝
 detail-text-help = Ընտրված տողի ենթագրի տեքստը

@@ -77,6 +77,10 @@ frame-position = Кадър { $number }, на { $time }
 frame-playing = Видеото се възпроизвежда
 frame-paused = Видеото е поставено на пауза в { $time }
 
+timeline-label = Позиция за възпроизвеждане
+timeline-position = { $position } на { $duration }
+timeline-position-only = Позиция { $position }
+
 detail-selected-line = Избран ред
 detail-text-label = Текст:
 detail-text-help = Текст на субтитрите от избрания ред

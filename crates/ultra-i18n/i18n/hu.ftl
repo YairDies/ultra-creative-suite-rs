@@ -79,6 +79,10 @@ frame-position = Kocka: { $number }, idő: { $time }
 frame-playing = A videó lejátszása folyamatban van
 frame-paused = A videó szünetel a { $time } időpontban
 
+timeline-label = Lejátszási pozíció
+timeline-position = { $position } vagy { $duration }
+timeline-position-only = { $position } pozíció
+
 detail-selected-line = Kijelölt sor
 detail-text-label = Szöveg:
 detail-text-help = A kijelölt sor feliratszövege

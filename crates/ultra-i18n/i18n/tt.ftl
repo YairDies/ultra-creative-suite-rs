@@ -78,6 +78,10 @@ frame-position = Рамка { $number }, { $time }
 frame-playing = Видео уйный
 frame-paused = Видео { $time } паузасында
 
+timeline-label = Уйнау позициясе
+timeline-position = { $duration }ның { $position }
+timeline-position-only = { $position } позициясе
+
 detail-selected-line = Сайланган юл
 detail-text-label = Текст:
 detail-text-help = Сайланган юлның субтитр тексты

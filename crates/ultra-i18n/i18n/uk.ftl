@@ -82,6 +82,10 @@ frame-position = Кадр { $number }, на { $time }
 frame-playing = відтворення
 frame-paused = пауза на { $time }
 
+timeline-label = Позиція відтворення
+timeline-position = { $position } з { $duration }
+timeline-position-only = Позиція { $position }
+
 detail-selected-line = Вибраний рядок
 detail-text-label = Текст:
 detail-text-help = Текст субтитрів вибраного рядка

@@ -83,6 +83,10 @@ frame-position = Fotograma { $number }, en { $time }
 frame-playing = reproduciendo
 frame-paused = pausado, en { $time }
 
+timeline-label = Posición de reproducción
+timeline-position = { $position } de { $duration }
+timeline-position-only = Posición { $position }
+
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Línea seleccionada
 detail-text-label = Texto:

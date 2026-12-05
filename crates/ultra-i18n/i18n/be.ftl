@@ -82,6 +82,10 @@ frame-position = Рама { $number }, { $time }
 frame-playing = Прайграваецца відэа
 frame-paused = Відэа прыпынена на { $time }
 
+timeline-label = Пазіцыя прайгравання
+timeline-position = { $position } з { $duration }
+timeline-position-only = Пазіцыя { $position }
+
 detail-selected-line = Выбраны радок
 detail-text-label = Тэкст:
 detail-text-help = Тэкст субтытраў выбранага радка

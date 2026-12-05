@@ -77,6 +77,10 @@ frame-position = Rammi { $number }, kl. { $time }
 frame-playing = Myndbandið er í spilun
 frame-paused = Hlé er gert á myndbandinu á { $time }
 
+timeline-label = Afspilunarstaða
+timeline-position = { $position } af { $duration }
+timeline-position-only = Staða { $position }
+
 detail-selected-line = Valin lína
 detail-text-label = Texti:
 detail-text-help = Skjátexti valinnar línu

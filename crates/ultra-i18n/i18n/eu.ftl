@@ -78,6 +78,10 @@ frame-position = Fotograma { $number }, { $time }
 frame-playing = Bideoa erreproduzitzen ari da
 frame-paused = Bideoa pausatuta dago { $time } helbidean
 
+timeline-label = Erreprodukzio-posizioa
+timeline-position = { $position } { $duration }
+timeline-position-only = { $position } postua
+
 detail-selected-line = Hautatutako lerroa
 detail-text-label = Testua:
 detail-text-help = Hautatutako lerroaren azpititulu-testua

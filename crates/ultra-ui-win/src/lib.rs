@@ -76,6 +76,11 @@ enum Message {
     ///
     /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
     LanguageChanged(Option<usize>),
+    /// Se ha movido el timeline.
+    ///
+    /// Lleva el valor de 0 a 1000, no un tiempo: es la escala del control, y traducirla a
+    /// tiempo necesita la duración, que la tiene el estado.
+    Timeline(f64),
     /// Ir al fotograma anterior o al siguiente.
     ///
     /// Lleva el sentido porque el mismo manejador sirve para los dos botones y para las dos
@@ -435,6 +440,39 @@ impl Component for CaptionsWindow {
                 self.sync_status();
             }
 
+            Message::Timeline(valor) => {
+                // Se traduce de la escala del control a un tiempo. Sin duración conocida no hay
+                // nada que traducir, y el control está deshabilitado en ese caso.
+                let objetivo = self
+                    .media
+                    .as_ref()
+                    .and_then(|media| media.source.info().duration)
+                    .map(|duracion| {
+                        Duration::from_secs_f64(duracion.as_secs_f64() * valor / 1000.0)
+                    });
+                let Some(objetivo) = objetivo else {
+                    return;
+                };
+
+                self.position = objetivo;
+                // Mover el timeline para el vídeo: se pide un instante concreto, y seguir
+                // reproduciendo lo desharía en el mismo latido.
+                if self.playing {
+                    if let Some(media) = &mut self.media
+                        && let Some(player) = &mut media.player
+                    {
+                        let _ = player.pause();
+                    }
+                    self.playing = false;
+                    self.ticker = None;
+                }
+
+                // La lista se sincroniza, y el anuncio sale solo si de verdad cambió de línea.
+                self.document.sincronizar_con(objetivo);
+                self.show_frame();
+                self.sync_status();
+            }
+
             Message::StepFrame(adelante) => {
                 self.position =
                     ultra_ui_model::Document::paso_de_fotograma(self.position, adelante);
@@ -644,6 +682,31 @@ impl Component for CaptionsWindow {
                 .into(),
         };
 
+        // El timeline: un `Slider` de 0 a 1000 y no de 0 a la duración en milisegundos. Una
+        // película de dos horas pasa de siete cifras en milisegundos, y con mil pasos cada uno es
+        // una milésima de la duración, que a dos horas es dos segundos y medio de resolución.
+        let duracion = self
+            .media
+            .as_ref()
+            .and_then(|media| media.source.info().duration);
+        let timeline_valor = duracion.map_or(0.0, |duracion| {
+            if duracion.is_zero() {
+                0.0
+            } else {
+                self.position.as_secs_f64() * 1000.0 / duracion.as_secs_f64()
+            }
+        });
+        let timeline_texto = self.document.timeline_text(self.position, duracion);
+        let timeline = Slider::new()
+            .minimum(0.0)
+            .maximum(1000.0)
+            .value(timeline_valor)
+            .is_enabled(duracion.is_some())
+            // El nombre accesible lleva el valor dentro —«Posición de reproducción: 00:00:05 de
+            // 00:03:20»—, que es lo que se oye al enfocarlo y lo que dice dónde está.
+            .automation_name(format!("{}: {timeline_texto}", texts.timeline_label))
+            .on_value_changed(context.callback(Message::Timeline));
+
         let frame_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
@@ -785,6 +848,7 @@ impl Component for CaptionsWindow {
         let arriba = StackPanel::new().spacing(12.0).children((
             TextBlock::new().text(texts.app_name.clone()),
             media_row,
+            timeline,
             frame_row,
             edit_row,
             settings,

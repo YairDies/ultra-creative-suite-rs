@@ -96,6 +96,10 @@ frame-position = Ffrâm { $number }, am { $time }
 frame-playing = Mae'r fideo yn chwarae
 frame-paused = Mae'r fideo yn cael ei seibio yn { $time }
 
+timeline-label = Safle chwarae
+timeline-position = { $position } o { $duration }
+timeline-position-only = Swydd { $position }
+
 detail-selected-line = Y llinell a ddewiswyd
 detail-text-label = Testun:
 detail-text-help = Testun is-deitl y llinell a ddewiswyd

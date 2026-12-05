@@ -77,6 +77,10 @@ frame-position = ফ্রেম { $number }, { $time }
 frame-playing = ভিডিও চলছে
 frame-paused = ভিডিওটি { $time } এ বিরাম দেওয়া হয়েছে৷
 
+timeline-label = প্লেব্যাক অবস্থান
+timeline-position = { $duration } এর { $position }
+timeline-position-only = অবস্থান { $position }
+
 detail-selected-line = নির্বাচিত লাইন
 detail-text-label = টেক্সট:
 detail-text-help = নির্বাচিত লাইনের সাবটাইটেল টেক্সট

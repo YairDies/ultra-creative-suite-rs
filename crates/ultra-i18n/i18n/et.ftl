@@ -79,6 +79,10 @@ frame-position = Kaader { $number }, kell { $time }
 frame-playing = Videot esitatakse
 frame-paused = Video on peatatud ajal { $time }
 
+timeline-label = Taasesituse asend
+timeline-position = { $position } või { $duration }
+timeline-position-only = Asend { $position }
+
 detail-selected-line = Valitud rida
 detail-text-label = Tekst:
 detail-text-help = Valitud rea subtiitri tekst

@@ -78,6 +78,10 @@ frame-position = फ्रेम { $number }, { $time }
 frame-playing = व्हिडिओ प्ले होत आहे
 frame-paused = व्हिडिओ { $time } वर थांबवला आहे
 
+timeline-label = प्लेबॅक स्थिती
+timeline-position = { $duration } चा { $position }
+timeline-position-only = स्थिती { $position }
+
 detail-selected-line = निवडलेली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलेल्या ओळीचा उपशीर्षक मजकूर

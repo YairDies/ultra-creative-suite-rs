@@ -77,6 +77,10 @@ frame-position = Kuadri { $number }, në { $time }
 frame-playing = Videoja po luhet
 frame-paused = Videoja është ndërprerë në { $time }
 
+timeline-label = Pozicioni i luajtjes
+timeline-position = { $position } e { $duration }
+timeline-position-only = Pozicioni { $position }
+
 detail-selected-line = Rreshti i zgjedhur
 detail-text-label = Teksti:
 detail-text-help = Teksti i titrave për rreshtin e zgjedhur

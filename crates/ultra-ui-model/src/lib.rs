@@ -173,6 +173,8 @@ pub struct Texts {
     /// El estado del control, que va en su nombre accesible: «Reproduciendo» o «Pausado».
     pub frame_playing: String,
     pub frame_paused: String,
+    /// El nombre accesible del timeline.
+    pub timeline_label: String,
     /// El botón de una fila que enseña sus palabras: «Mostrar palabras».
     pub show_words: String,
     /// El mismo botón cuando están a la vista: «Ocultar palabras».
@@ -412,6 +414,62 @@ impl Document {
             actual.saturating_add(Self::PASO_DE_FOTOGRAMA)
         } else {
             actual.saturating_sub(Self::PASO_DE_FOTOGRAMA)
+        }
+    }
+
+    /// El índice de la línea que cubre un instante, si hay alguna.
+    ///
+    /// Se prefiere la que **contiene** el instante. Si el instante cae en un hueco —entre dos
+    /// líneas, o antes de la primera— se devuelve la anterior, que es lo que el usuario está
+    /// viendo en pantalla: la línea que acaba de pasar.
+    #[must_use]
+    pub fn linea_en(&self, instante: Duration) -> Option<usize> {
+        let dentro = self
+            .captions
+            .iter()
+            .position(|linea| linea.start <= instante && instante <= linea.end);
+        dentro.or_else(|| {
+            self.captions
+                .iter()
+                .rposition(|linea| linea.start <= instante)
+        })
+    }
+
+    /// Elige la línea que corresponde a un instante y la anuncia, si ha cambiado.
+    ///
+    /// **No anuncia nada si la línea elegida es la misma que ya estaba**: con el timeline
+    /// moviéndose, la sincronización se dispara en cada paso y anunciar la misma línea en cada
+    /// uno convertiría el lector en un metrónomo. Devuelve si cambió, para que quien llama sepa
+    /// si tiene que refrescar la vista.
+    pub fn sincronizar_con(&mut self, instante: Duration) -> bool {
+        let Some(indice) = self.linea_en(instante) else {
+            return false;
+        };
+        if self.selected == Some(indice) {
+            return false;
+        }
+        self.select(Some(indice));
+        true
+    }
+
+    /// El texto del timeline: la posición y la duración.
+    ///
+    /// Es lo que se anuncia al moverlo. Con la duración desconocida se dice solo la posición:
+    /// «00:00:05 de --:--:--» no informa de nada y suena a error.
+    #[must_use]
+    pub fn timeline_text(&self, posicion: Duration, duracion: Option<Duration>) -> String {
+        match duracion {
+            Some(duracion) => self.translator.format(
+                "timeline-position",
+                &[
+                    ("position", Arg::Text(&ultra_core::format_hhmmss(posicion))),
+                    ("duration", Arg::Text(&ultra_core::format_hhmmss(duracion))),
+                ],
+            ),
+            None => self.translator.format(
+                "timeline-position-only",
+                &[("position", Arg::Text(&ultra_core::format_hhmmss(posicion)))],
+            ),
         }
     }
 
@@ -874,6 +932,7 @@ impl Document {
             frame_position: self.text("frame-position"),
             frame_playing: self.text("frame-playing"),
             frame_paused: self.text("frame-paused"),
+            timeline_label: self.text("timeline-label"),
             show_words: self.text("words-show"),
             hide_words: self.text("words-hide"),
             words_count: self.text("words-count"),

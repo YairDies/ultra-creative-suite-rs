@@ -78,6 +78,10 @@ frame-position = ફ્રેમ { $number }, { $time }
 frame-playing = વીડિયો ચાલી રહ્યો છે
 frame-paused = વીડિયો { $time } પર થોભાવવામાં આવ્યો છે
 
+timeline-label = પ્લેબેક સ્થિતિ
+timeline-position = { $duration } ના { $position }
+timeline-position-only = પોઝિશન { $position }
+
 detail-selected-line = પસંદ કરેલી લીટી
 detail-text-label = ટેક્સ્ટ:
 detail-text-help = પસંદ કરેલી લીટીનો સબટાઇટલ ટેક્સ્ટ

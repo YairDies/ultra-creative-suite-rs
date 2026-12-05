@@ -78,6 +78,10 @@ frame-position = Frame { $number }, { $time }
 frame-playing = Nagpe-play ang video
 frame-paused = Naka-pause ang video sa { $time }
 
+timeline-label = Posisyon ng playback
+timeline-position = { $position } ng { $duration }
+timeline-position-only = Posisyon { $position }
+
 detail-selected-line = Napiling linya
 detail-text-label = Teksto:
 detail-text-help = Teksto ng subtitle ng napiling linya

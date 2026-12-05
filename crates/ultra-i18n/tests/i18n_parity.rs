@@ -214,6 +214,10 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "frame-label-state",
     "frame-position",
     "frame-paused",
+    // El timeline: la posición con su duración, la posición sola cuando no hay duración, y el
+    // nombre accesible del control.
+    "timeline-position",
+    "timeline-position-only",
     // El recorte lleva el texto dentro: el aviso de que hay más va detrás del texto, no
     // suelto, para que una fila corta y una larga digan cosas distintas sin ambigüedad.
     "list-line-shortened",

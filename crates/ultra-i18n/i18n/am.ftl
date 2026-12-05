@@ -77,6 +77,10 @@ frame-position = ፍሬም { $number }, { $time }
 frame-playing = ቪዲዮው እየተጫወተ ነው።
 frame-paused = ቪዲዮው በ{ $time } ላይ ባለበት ቆሟል
 
+timeline-label = የመልሶ ማጫወት አቀማመጥ
+timeline-position = { $position } የ { $duration }
+timeline-position-only = ቦታ { $position }
+
 detail-selected-line = የተመረጠው መስመር
 detail-text-label = ጽሑፍ:
 detail-text-help = የተመረጠው መስመር የንዑስ ጽሑፍ ጽሑፍ

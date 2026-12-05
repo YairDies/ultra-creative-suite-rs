@@ -87,6 +87,10 @@ frame-position = Sličica { $number }, ob { $time }
 frame-playing = Video se predvaja
 frame-paused = Video je zaustavljen na { $time }
 
+timeline-label = Položaj predvajanja
+timeline-position = { $position } od { $duration }
+timeline-position-only = Položaj { $position }
+
 detail-selected-line = Izbrana vrstica
 detail-text-label = Besedilo:
 detail-text-help = Besedilo podnapisov izbrane vrstice

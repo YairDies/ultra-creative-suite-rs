@@ -78,6 +78,10 @@ frame-position = жақтауы { $number }, { $time }
 frame-playing = Бейне ойнатылып жатыр
 frame-paused = Бейне { $time } кезінде кідіртілген
 
+timeline-label = Ойнату орны
+timeline-position = { $position } { $duration }
+timeline-position-only = { $position } орны
+
 detail-selected-line = Таңдалған жол
 detail-text-label = Мәтін:
 detail-text-help = Таңдалған жолдың субтитр мәтіні

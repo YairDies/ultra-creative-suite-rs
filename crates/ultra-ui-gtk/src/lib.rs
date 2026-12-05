@@ -122,6 +122,8 @@ struct Widgets {
     frame: gtk::Picture,
     frame_previous: Button,
     frame_next: Button,
+    /// El timeline: una barra enfocable que se mueve con las flechas.
+    timeline: gtk::Scale,
     position: Label,
     status: Label,
 }
@@ -258,6 +260,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         frame: gtk::Picture::new(),
         frame_previous: Button::new(),
         frame_next: Button::new(),
+        timeline: gtk::Scale::builder().build(),
         position: Label::new(None),
         status: Label::new(None),
     };
@@ -317,6 +320,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     content.append(&edit_row);
     content.append(&detail_row);
     content.append(&settings_row);
+    content.append(&widgets.timeline);
     content.append(&frame_row);
     content.append(&frame_buttons);
     content.append(&scroller);
@@ -387,6 +391,56 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             // concreto, la imagen que se ve es la de ese punto y no la de donde se quedó.
             let posicion = { ui.borrow().playback.position };
             mostrar_fotograma(&ui, &widgets, posicion);
+        });
+    }
+
+    // ── El timeline ─────────────────────────────────────────────────────────
+    //
+    // Una `Scale` de 0 a 1000 y no de 0 a la duración en milisegundos: el rango de un `Scale`
+    // es `f64` y una película de dos horas en milisegundos pasa de siete cifras, con lo que los
+    // saltos que da al enfocar dejan de ser finos. Con mil pasos, cada uno es una milésima de
+    // la duración, que a dos horas es dos segundos y medio de resolución de arrastre.
+    {
+        let timeline = widgets.timeline.clone();
+        timeline.set_range(0.0, 1000.0);
+        timeline.set_draw_value(false);
+        timeline.set_hexpand(true);
+        timeline.set_sensitive(false);
+
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        timeline.connect_change_value(move |_, _, valor| {
+            let (duracion, posicion) = {
+                let ui = ui.borrow();
+                let duracion = ui
+                    .playback
+                    .media
+                    .as_ref()
+                    .and_then(|media| media.source.info().duration);
+                (duracion, valor)
+            };
+            let Some(duracion) = duracion else {
+                return glib::Propagation::Proceed;
+            };
+
+            let objetivo = Duration::from_secs_f64(duracion.as_secs_f64() * posicion / 1000.0);
+            {
+                let mut ui = ui.borrow_mut();
+                ui.playback.position = objetivo;
+            }
+            // Parar al arrastrar: mover el timeline es pedir un instante concreto, y seguir
+            // reproduciendo lo desharía en el mismo latido.
+            if ui.borrow().playback.playing {
+                detener_reproduccion(&ui);
+            }
+            // La lista se sincroniza, y solo se anuncia si de verdad cambió de línea.
+            {
+                let mut ui = ui.borrow_mut();
+                ui.document.sincronizar_con(objetivo);
+            }
+            mostrar_fotograma(&ui, &widgets, objetivo);
+            after_change(&ui, &widgets);
+            glib::Propagation::Proceed
         });
     }
 
@@ -1416,6 +1470,46 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
         widgets
             .frame
             .update_property(&[accessible::Property::Label(&etiqueta)]);
+    }
+
+    // El timeline sigue a la posición, y su valor accesible dice dónde está y cuánto dura. Se
+    // escribe solo si cambia: poner el mismo valor dispararía el manejador de cambio y volvería
+    // a mover la posición que se acaba de leer.
+    {
+        let (duracion, posicion_actual, valor_acc) = {
+            let ui = ui.borrow();
+            let duracion = ui
+                .playback
+                .media
+                .as_ref()
+                .and_then(|media| media.source.info().duration);
+            let actual = ui.playback.position;
+            let valor = duracion.map(|d| {
+                if d.is_zero() {
+                    0.0
+                } else {
+                    actual.as_secs_f64() * 1000.0 / d.as_secs_f64()
+                }
+            });
+            let acc = ui.document.timeline_text(actual, duracion);
+            (duracion, valor, acc)
+        };
+
+        widgets.timeline.set_sensitive(duracion.is_some());
+        if let Some(valor) = posicion_actual
+            && (widgets.timeline.value() - valor).abs() > 0.5
+        {
+            widgets.timeline.set_value(valor);
+        }
+        widgets.timeline.update_property(&[
+            accessible::Property::Label(&texts.timeline_label),
+            // `ValueText` y no `ValueNow`: lo que se anuncia tiene que ser «00:00:05 de
+            // 00:03:20» y no «5 de 200», que no dice nada sin saber la unidad.
+            accessible::Property::ValueText(&valor_acc),
+            accessible::Property::ValueMin(0.0),
+            accessible::Property::ValueMax(1000.0),
+            accessible::Property::ValueNow(widgets.timeline.value()),
+        ]);
     }
 
     widgets.position.set_text(&position);

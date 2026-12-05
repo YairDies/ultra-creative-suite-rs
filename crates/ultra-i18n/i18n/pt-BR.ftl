@@ -77,6 +77,10 @@ frame-position = Quadro { $number }, em { $time }
 frame-playing = reproduzindo
 frame-paused = pausado em { $time }
 
+timeline-label = Posição de reprodução
+timeline-position = { $position } de { $duration }
+timeline-position-only = Posição { $position }
+
 detail-selected-line = Linha selecionada
 detail-text-label = Texto:
 detail-text-help = Texto da legenda da linha selecionada

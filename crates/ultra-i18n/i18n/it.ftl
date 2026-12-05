@@ -79,6 +79,10 @@ frame-position = Fotogramma { $number }, a { $time }
 frame-playing = in riproduzione
 frame-paused = in pausa a { $time }
 
+timeline-label = Posizione di riproduzione
+timeline-position = { $position } di { $duration }
+timeline-position-only = Posizione { $position }
+
 detail-selected-line = Riga selezionata
 detail-text-label = Testo:
 detail-text-help = Testo dei sottotitoli della riga selezionata

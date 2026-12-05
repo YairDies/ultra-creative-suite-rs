@@ -77,6 +77,10 @@ frame-position = Καρέ { $number }, στο { $time }
 frame-playing = Το βίντεο παίζει
 frame-paused = Το βίντεο έχει τεθεί σε παύση στο { $time }
 
+timeline-label = Θέση αναπαραγωγής
+timeline-position = { $position } του { $duration }
+timeline-position-only = Θέση { $position }
+
 detail-selected-line = Επιλεγμένη γραμμή
 detail-text-label = Κείμενο:
 detail-text-help = Κείμενο υποτίτλων της επιλεγμένης γραμμής

@@ -77,6 +77,10 @@ frame-position = Raam { $number }, by { $time }
 frame-playing = Die video speel
 frame-paused = Die video word onderbreek by { $time }
 
+timeline-label = Afspeel posisie
+timeline-position = { $position } van { $duration }
+timeline-position-only = Posisie { $position }
+
 detail-selected-line = Gekose reël
 detail-text-label = Teks:
 detail-text-help = Onderskrifteks van die gekose reël

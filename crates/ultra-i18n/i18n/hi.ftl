@@ -77,6 +77,10 @@ frame-position = फ़्रेम { $number }, { $time } पर
 frame-playing = वीडियो चल रहा है
 frame-paused = वीडियो { $time } पर रुका हुआ है
 
+timeline-label = प्लेबैक स्थिति
+timeline-position = { $duration } का { $position }
+timeline-position-only = स्थिति { $position }
+
 detail-selected-line = चयनित पंक्ति
 detail-text-label = पाठ:
 detail-text-help = चयनित पंक्ति का उपशीर्षक पाठ

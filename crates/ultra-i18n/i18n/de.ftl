@@ -80,6 +80,10 @@ frame-position = Einzelbild { $number }, bei { $time }
 frame-playing = wird abgespielt
 frame-paused = angehalten bei { $time }
 
+timeline-label = Wiedergabeposition
+timeline-position = { $position } von { $duration }
+timeline-position-only = Position { $position }
+
 detail-selected-line = Ausgewählte Zeile
 detail-text-label = Text:
 detail-text-help = Untertiteltext der ausgewählten Zeile

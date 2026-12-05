@@ -82,6 +82,10 @@ frame-position = Kadar { $number }, u { $time }
 frame-playing = Video se reproducira
 frame-paused = Video je pauziran na { $time }
 
+timeline-label = Položaj reprodukcije
+timeline-position = { $position } od { $duration }
+timeline-position-only = Pozicija { $position }
+
 detail-selected-line = Odabrani red
 detail-text-label = Tekst:
 detail-text-help = Tekst titlova odabranog reda

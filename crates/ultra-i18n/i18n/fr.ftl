@@ -79,6 +79,10 @@ frame-position = Image { $number }, à { $time }
 frame-playing = en lecture
 frame-paused = en pause à { $time }
 
+timeline-label = Position de lecture
+timeline-position = { $position } ou { $duration }
+timeline-position-only = Poste { $position }
+
 detail-selected-line = Ligne sélectionnée
 detail-text-label = Texte :
 detail-text-help = Texte du sous-titre de la ligne sélectionnée

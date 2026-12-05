@@ -78,6 +78,10 @@ frame-position = ఫ్రేమ్ { $number }, { $time }
 frame-playing = వీడియో ప్లే అవుతోంది
 frame-paused = { $time } వద్ద వీడియో పాజ్ చేయబడింది
 
+timeline-label = ప్లేబ్యాక్ స్థానం
+timeline-position = { $duration } యొక్క { $position }
+timeline-position-only = స్థానం { $position }
+
 detail-selected-line = ఎంచుకున్న పంక్తి
 detail-text-label = వచనం:
 detail-text-help = ఎంచుకున్న పంక్తి యొక్క సబ్‌టైటిల్ వచనం

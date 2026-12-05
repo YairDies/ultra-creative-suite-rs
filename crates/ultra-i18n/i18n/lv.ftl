@@ -83,6 +83,10 @@ frame-position = Kadrs { $number }, { $time }
 frame-playing = Tiek atskaņots videoklips
 frame-paused = Videoklips ir apturēts pie { $time }
 
+timeline-label = Atskaņošanas pozīcija
+timeline-position = { $position } no { $duration }
+timeline-position-only = Pozīcija { $position }
+
 detail-selected-line = Atlasītā rinda
 detail-text-label = Teksts:
 detail-text-help = Atlasītās rindas subtitru teksts

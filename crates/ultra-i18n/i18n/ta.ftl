@@ -78,6 +78,10 @@ frame-position = சட்டகம் { $number }, { $time }
 frame-playing = வீடியோ இயங்குகிறது
 frame-paused = { $time } இல் வீடியோ இடைநிறுத்தப்பட்டது
 
+timeline-label = பின்னணி நிலை
+timeline-position = { $duration } இன் { $position }
+timeline-position-only = நிலை { $position }
+
 detail-selected-line = தேர்ந்தெடுத்த வரி
 detail-text-label = உரை:
 detail-text-help = தேர்ந்தெடுத்த வரியின் வசன உரை

@@ -83,6 +83,10 @@ frame-position = Cadrul { $number }, la { $time }
 frame-playing = Se redă videoclipul
 frame-paused = Videoclipul este întrerupt la { $time }
 
+timeline-label = Poziția de redare
+timeline-position = { $position } din { $duration }
+timeline-position-only = Poziția { $position }
+
 detail-selected-line = Rândul selectat
 detail-text-label = Text:
 detail-text-help = Textul subtitrării rândului selectat

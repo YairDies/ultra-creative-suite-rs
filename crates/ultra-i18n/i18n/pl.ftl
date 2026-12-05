@@ -82,6 +82,10 @@ frame-position = Klatka { $number }, na { $time }
 frame-playing = odtwarzanie
 frame-paused = wstrzymane na { $time }
 
+timeline-label = Pozycja odtwarzania
+timeline-position = { $position } lub { $duration }
+timeline-position-only = Pozycja { $position }
+
 detail-selected-line = Zaznaczony wiersz
 detail-text-label = Tekst:
 detail-text-help = Tekst napisów zaznaczonego wiersza

@@ -78,6 +78,10 @@ frame-position = เฟรมที่ { $number } เวลา { $time }
 frame-playing = กำลังเล่นวิดีโอ
 frame-paused = วิดีโอหยุดชั่วคราวที่ { $time }
 
+timeline-label = ตำแหน่งการเล่น
+timeline-position = { $position } ของ { $duration }
+timeline-position-only = ตำแหน่ง { $position }
+
 detail-selected-line = บรรทัดที่เลือก
 detail-text-label = ข้อความ:
 detail-text-help = ข้อความคำบรรยายของบรรทัดที่เลือก

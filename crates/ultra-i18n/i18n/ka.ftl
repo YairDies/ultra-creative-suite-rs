@@ -78,6 +78,10 @@ frame-position = ჩარჩო { $number }, { $time }
 frame-playing = ვიდეო უკრავს
 frame-paused = ვიდეო შეჩერებულია { $time }-ზე
 
+timeline-label = დაკვრის პოზიცია
+timeline-position = { $position } { $duration }-დან
+timeline-position-only = პოზიცია { $position }
+
 detail-selected-line = მონიშნული სტრიქონი
 detail-text-label = ტექსტი:
 detail-text-help = მონიშნული სტრიქონის სუბტიტრის ტექსტი

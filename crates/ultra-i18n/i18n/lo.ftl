@@ -78,6 +78,10 @@ frame-position = ກອບ { $number }, { $time }
 frame-playing = ວິດີໂອກຳລັງຫຼິ້ນຢູ່
 frame-paused = ວິດີໂອຖືກຢຸດຊົ່ວຄາວຢູ່ທີ່ { $time }
 
+timeline-label = ຕຳແໜ່ງການຫຼິ້ນ
+timeline-position = { $position } ຂອງ { $duration }
+timeline-position-only = ຕໍາແໜ່ງ { $position }
+
 detail-selected-line = ແຖວທີ່ເລືອກ
 detail-text-label = ຂໍ້ຄວາມ:
 detail-text-help = ຂໍ້ຄວາມຄໍາບັນຍາຍຂອງແຖວທີ່ເລືອກ

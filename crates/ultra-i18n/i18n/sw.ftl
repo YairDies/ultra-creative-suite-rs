@@ -77,6 +77,10 @@ frame-position = Fremu { $number }, saa { $time }
 frame-playing = Video inacheza
 frame-paused = Video imesitishwa kwa { $time }
 
+timeline-label = Nafasi ya kucheza
+timeline-position = { $position } ya { $duration }
+timeline-position-only = Nafasi { $position }
+
 detail-selected-line = Mstari uliochaguliwa
 detail-text-label = Maandishi:
 detail-text-help = Maandishi ya manukuu ya mstari uliochaguliwa
