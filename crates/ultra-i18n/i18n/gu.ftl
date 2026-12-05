@@ -82,6 +82,11 @@ timeline-label = પ્લેબેક સ્થિતિ
 timeline-position = { $duration } ના { $position }
 timeline-position-only = પોઝિશન { $position }
 
+frame-describe = ફ્રેમનું વર્ણન કરો
+frame-description = { $time } પર ફ્રેમ: { $description }
+frame-no-vision = કોઈ વિઝન પ્રોવાઈડર ગોઠવેલ નથી.
+status-describing = ફ્રેમનું વર્ણન...
+
 detail-selected-line = પસંદ કરેલી લીટી
 detail-text-label = ટેક્સ્ટ:
 detail-text-help = પસંદ કરેલી લીટીનો સબટાઇટલ ટેક્સ્ટ

@@ -81,6 +81,11 @@ timeline-label = Posição de reprodução
 timeline-position = { $position } de { $duration }
 timeline-position-only = Posição { $position }
 
+frame-describe = Descrever o quadro
+frame-description = Quadro em { $time }: { $description }
+frame-no-vision = Nenhum provedor de visão configurado.
+status-describing = Descrevendo o quadro...
+
 detail-selected-line = Linha selecionada
 detail-text-label = Texto:
 detail-text-help = Texto da legenda da linha selecionada

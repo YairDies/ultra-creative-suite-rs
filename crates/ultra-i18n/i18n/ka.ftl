@@ -82,6 +82,11 @@ timeline-label = დაკვრის პოზიცია
 timeline-position = { $position } { $duration }-დან
 timeline-position-only = პოზიცია { $position }
 
+frame-describe = აღწერეთ ჩარჩო
+frame-description = ჩარჩო { $time }-ზე: { $description }
+frame-no-vision = ხედვის პროვაიდერი არ არის კონფიგურირებული.
+status-describing = ჩარჩოს აღწერა...
+
 detail-selected-line = მონიშნული სტრიქონი
 detail-text-label = ტექსტი:
 detail-text-help = მონიშნული სტრიქონის სუბტიტრის ტექსტი

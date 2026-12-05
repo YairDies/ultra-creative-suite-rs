@@ -82,6 +82,11 @@ timeline-label = ตำแหน่งการเล่น
 timeline-position = { $position } ของ { $duration }
 timeline-position-only = ตำแหน่ง { $position }
 
+frame-describe = อธิบายเฟรม
+frame-description = เฟรมที่ { $time }: { $description }
+frame-no-vision = ยังไม่ได้ตั้งค่าผู้ให้บริการการมองเห็น
+status-describing = อธิบายกรอบ...
+
 detail-selected-line = บรรทัดที่เลือก
 detail-text-label = ข้อความ:
 detail-text-help = ข้อความคำบรรยายของบรรทัดที่เลือก

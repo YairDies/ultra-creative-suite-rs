@@ -82,6 +82,11 @@ timeline-label = പ്ലേബാക്ക് സ്ഥാനം
 timeline-position = { $duration }-ൻ്റെ { $position }
 timeline-position-only = സ്ഥാനം { $position }
 
+frame-describe = ഫ്രെയിം വിവരിക്കുക
+frame-description = { $time }-ലെ ഫ്രെയിം: { $description }
+frame-no-vision = ഒരു വിഷൻ പ്രൊവൈഡറും കോൺഫിഗർ ചെയ്തിട്ടില്ല.
+status-describing = ഫ്രെയിം വിവരിക്കുന്നു...
+
 detail-selected-line = തിരഞ്ഞെടുത്ത വരി
 detail-text-label = വാചകം:
 detail-text-help = തിരഞ്ഞെടുത്ത വരിയുടെ സബ്‌ടൈറ്റിൽ വാചകം

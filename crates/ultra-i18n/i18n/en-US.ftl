@@ -90,6 +90,11 @@ timeline-label = Playback position
 timeline-position = { $position } of { $duration }
 timeline-position-only = Position { $position }
 
+frame-describe = Describe the frame
+frame-description = Frame at { $time }: { $description }
+frame-no-vision = No vision provider is configured.
+status-describing = Describing the frame...
+
 # ── Panel de detalle ─────────────────────────────────────────────────────────
 detail-selected-line = Selected line
 detail-text-label = Text:

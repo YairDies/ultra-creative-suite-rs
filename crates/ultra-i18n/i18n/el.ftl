@@ -81,6 +81,11 @@ timeline-label = Θέση αναπαραγωγής
 timeline-position = { $position } του { $duration }
 timeline-position-only = Θέση { $position }
 
+frame-describe = Περιγραφή καρέ
+frame-description = Καρέ στο { $time }: { $description }
+frame-no-vision = Δεν έχει ρυθμιστεί πάροχος όρασης.
+status-describing = Περιγράφοντας το πλαίσιο...
+
 detail-selected-line = Επιλεγμένη γραμμή
 detail-text-label = Κείμενο:
 detail-text-help = Κείμενο υποτίτλων της επιλεγμένης γραμμής

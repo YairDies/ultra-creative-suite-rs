@@ -86,6 +86,11 @@ timeline-label = Пазіцыя прайгравання
 timeline-position = { $position } з { $duration }
 timeline-position-only = Пазіцыя { $position }
 
+frame-describe = Апішыце кадр
+frame-description = Кадр у { $time }: { $description }
+frame-no-vision = Пастаўшчык бачання не наладжаны.
+status-describing = Апісанне кадра...
+
 detail-selected-line = Выбраны радок
 detail-text-label = Тэкст:
 detail-text-help = Тэкст субтытраў выбранага радка

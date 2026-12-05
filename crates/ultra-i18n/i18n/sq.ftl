@@ -81,6 +81,11 @@ timeline-label = Pozicioni i luajtjes
 timeline-position = { $position } e { $duration }
 timeline-position-only = Pozicioni { $position }
 
+frame-describe = Përshkruaj kuadrin
+frame-description = Kuadri në { $time }: { $description }
+frame-no-vision = Nuk është konfiguruar asnjë ofrues vizioni.
+status-describing = Duke përshkruar kornizën...
+
 detail-selected-line = Rreshti i zgjedhur
 detail-text-label = Teksti:
 detail-text-help = Teksti i titrave për rreshtin e zgjedhur

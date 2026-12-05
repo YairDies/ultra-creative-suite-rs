@@ -82,6 +82,11 @@ timeline-label = 재생 위치
 timeline-position = { $duration }의 { $position }
 timeline-position-only = 위치 { $position }
 
+frame-describe = 프레임 설명
+frame-description = { $time }의 프레임: { $description }
+frame-no-vision = 비전 공급자가 구성되지 않았습니다.
+status-describing = 프레임 설명..
+
 detail-selected-line = 선택한 줄
 detail-text-label = 텍스트:
 detail-text-help = 선택한 줄의 자막 텍스트

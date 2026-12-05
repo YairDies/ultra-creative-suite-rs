@@ -486,3 +486,38 @@ se pide un instante concreto, y seguir reproduciendo lo desharía en el mismo la
 En GTK es un `Scale` y en WinUI un `Slider`; los dos llevan el valor accesible como **texto** y no
 como número —`ValueText` en GTK— porque «5 de 200» no dice nada sin saber la unidad, y lo que hay
 que oír es «00:00:05 de 00:03:20».
+
+## Fase 4D.1: describir el fotograma
+
+Un botón **«Describir el fotograma»** y `Ctrl+D`. Con el vídeo en la posición que se está
+mirando, extrae el fotograma, lo manda al servicio y anuncia la descripción en la región viva:
+«Fotograma en 00:00:05: un gato en la ventana». El tiempo va delante porque es lo que sitúa: la
+descripción sola no dice de qué momento se está hablando.
+
+**Va por el mismo canal que la transcripción.** `/v1/infer` con la capacidad
+`image-understanding`, sin camino nuevo: el servicio decide qué proveedor la atiende, y el
+adaptador pone el base64 y el `data:` que cada proveedor espera. Ya sabía hacerlo —`Parte::Imagen`
+y una prueba que lo comprueba—, así que lo que faltaba era la petición, no el transporte.
+
+**Si no hay proveedor de visión, se dice.** `hay_vision` pregunta al servicio antes de mandar
+nada, y con la respuesta en `Some(false)` se anuncia «No hay proveedor de visión configurado» y no
+se gasta la llamada. Es lo que se pidió: un aviso, no un fallo silencioso. Y el `None` —el
+servicio no está o no contesta— **no se trata como «no hay»**: se intenta igual, porque un
+servicio que no contesta a la consulta puede contestar a la petición, y callar por no haber podido
+preguntar sería peor que probar.
+
+**La pregunta al modelo va en inglés y no se traduce.** Es una instrucción para un modelo, no un
+texto de la interfaz: traducirla haría que la misma imagen se describiera distinto en cada
+idioma sin motivo. Lo que se traduce es lo que se **oye**.
+
+**Extraer y describir tardan, así que van en un hilo.** En GTK con el patrón de la transcripción;
+en WinUI con `spawn_background`. Antes de empezar se anuncia «Describiendo el fotograma…», porque
+sin eso la ventana parece no responder a la pulsación.
+
+**La imagen se codifica en base64 a mano**, veinte líneas en `ultra-ai-bus`. Traer una crate para
+eso habría que justificarla en el candado, y el candado afecta al paquete de Flatpak: no vale la
+pena por algo que cabe en una función y se prueba sola.
+
+Probado lo que puede fallar en silencio: que `choices[0].message.content` se lea, que un cuerpo
+que ya sea el texto también valga, y que una respuesta vacía **sea un error** en vez de una cadena
+vacía —que la interfaz anunciaría como «Fotograma en 00:00:05: » y nada más—.

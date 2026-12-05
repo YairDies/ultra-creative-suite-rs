@@ -82,6 +82,11 @@ timeline-label = ಪ್ಲೇಬ್ಯಾಕ್ ಸ್ಥಾನ
 timeline-position = { $duration } ನ { $position }
 timeline-position-only = ಸ್ಥಾನ { $position }
 
+frame-describe = ಚೌಕಟ್ಟನ್ನು ವಿವರಿಸಿ
+frame-description = { $time } ನಲ್ಲಿ ಫ್ರೇಮ್: { $description }
+frame-no-vision = ಯಾವುದೇ ದೃಷ್ಟಿ ಪೂರೈಕೆದಾರರನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿಲ್ಲ.
+status-describing = ಚೌಕಟ್ಟನ್ನು ವಿವರಿಸಲಾಗುತ್ತಿದೆ...
+
 detail-selected-line = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲು
 detail-text-label = ಪಠ್ಯ:
 detail-text-help = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲಿನ ಉಪಶೀರ್ಷಿಕೆ ಪಠ್ಯ

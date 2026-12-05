@@ -83,6 +83,11 @@ timeline-label = Lejátszási pozíció
 timeline-position = { $position } vagy { $duration }
 timeline-position-only = { $position } pozíció
 
+frame-describe = Kocka leírása
+frame-description = Kocka: { $time } – { $description }
+frame-no-vision = Nincs beállítva látásszolgáltató.
+status-describing = A keret leírása...
+
 detail-selected-line = Kijelölt sor
 detail-text-label = Szöveg:
 detail-text-help = A kijelölt sor feliratszövege

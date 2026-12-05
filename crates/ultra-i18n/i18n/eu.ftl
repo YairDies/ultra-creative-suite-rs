@@ -82,6 +82,11 @@ timeline-label = Erreprodukzio-posizioa
 timeline-position = { $position } { $duration }
 timeline-position-only = { $position } postua
 
+frame-describe = Deskribatu fotograma
+frame-description = Fotograma { $time }(e)an: { $description }
+frame-no-vision = Ez dago ikusmen hornitzailerik konfiguratuta.
+status-describing = Markoa deskribatzen...
+
 detail-selected-line = Hautatutako lerroa
 detail-text-label = Testua:
 detail-text-help = Hautatutako lerroaren azpititulu-testua

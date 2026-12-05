@@ -94,6 +94,11 @@ timeline-label = Seasamh athsheinm
 timeline-position = { $position } de { $duration }
 timeline-position-only = Seasamh { $position }
 
+frame-describe = Déan cur síos ar an bhfráma
+frame-description = Fráma ag { $time }: { $description }
+frame-no-vision = Níl aon soláthraí físe cumraithe.
+status-describing = Ag cur síos ar an bhfráma...
+
 detail-selected-line = Líne roghnaithe
 detail-text-label = Téacs:
 detail-text-help = Téacs fotheideal na líne roghnaithe

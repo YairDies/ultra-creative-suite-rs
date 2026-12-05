@@ -82,6 +82,11 @@ timeline-label = प्लेबॅक स्थिती
 timeline-position = { $duration } चा { $position }
 timeline-position-only = स्थिती { $position }
 
+frame-describe = फ्रेमचे वर्णन करा
+frame-description = { $time } येथे फ्रेम: { $description }
+frame-no-vision = कोणताही दृष्टी प्रदाता कॉन्फिगर केलेला नाही.
+status-describing = फ्रेमचे वर्णन करत आहे...
+
 detail-selected-line = निवडलेली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलेल्या ओळीचा उपशीर्षक मजकूर

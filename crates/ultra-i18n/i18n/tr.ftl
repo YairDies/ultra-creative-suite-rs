@@ -82,6 +82,11 @@ timeline-label = Oynatma konumu
 timeline-position = { $duration }'in { $position }'i
 timeline-position-only = Pozisyon { $position }
 
+frame-describe = Kareyi açıkla
+frame-description = { $time } anındaki kare: { $description }
+frame-no-vision = Görüntü sağlayıcısı yapılandırılmadı.
+status-describing = Çerçeveyi açıklıyorum...
+
 detail-selected-line = Seçili satır
 detail-text-label = Metin:
 detail-text-help = Seçili satırın altyazı metni

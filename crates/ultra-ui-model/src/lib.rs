@@ -175,6 +175,10 @@ pub struct Texts {
     pub frame_paused: String,
     /// El nombre accesible del timeline.
     pub timeline_label: String,
+    /// El botón que describe el fotograma que se está viendo.
+    pub describe_frame: String,
+    /// Lo que se anuncia al describirlo: el tiempo delante y la descripción detrás.
+    pub frame_description: String,
     /// El botón de una fila que enseña sus palabras: «Mostrar palabras».
     pub show_words: String,
     /// El mismo botón cuando están a la vista: «Ocultar palabras».
@@ -488,6 +492,22 @@ impl Document {
                 ("time", Arg::Text(&tiempo)),
             ],
         )
+    }
+
+    /// Anuncia la descripción de un fotograma, con el tiempo delante.
+    ///
+    /// El tiempo va delante porque es lo que sitúa: «Fotograma en 00:00:05: un gato en la
+    /// ventana» se entiende sin haber visto la imagen, y la descripción sola, no.
+    pub fn announce_frame_description(&mut self, posicion: Duration, descripcion: &str) {
+        let tiempo = ultra_core::format_hhmmss(posicion);
+        let mensaje = self.translator.format(
+            "frame-description",
+            &[
+                ("time", Arg::Text(&tiempo)),
+                ("description", Arg::Text(descripcion)),
+            ],
+        );
+        self.live.publish(mensaje, Priority::Assertive);
     }
 
     /// El nombre accesible del control de fotograma, con su estado dentro.
@@ -933,6 +953,8 @@ impl Document {
             frame_playing: self.text("frame-playing"),
             frame_paused: self.text("frame-paused"),
             timeline_label: self.text("timeline-label"),
+            describe_frame: self.text("frame-describe"),
+            frame_description: self.text("frame-description"),
             show_words: self.text("words-show"),
             hide_words: self.text("words-hide"),
             words_count: self.text("words-count"),

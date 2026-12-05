@@ -82,6 +82,11 @@ timeline-label = प्लेब्याक स्थिति
 timeline-position = { $duration } को { $position }
 timeline-position-only = स्थिति { $position }
 
+frame-describe = फ्रेमको वर्णन गर्नुहोस्
+frame-description = { $time } मा फ्रेम: { $description }
+frame-no-vision = कुनै दृष्टि प्रदायक कन्फिगर गरिएको छैन।
+status-describing = फ्रेमको वर्णन गर्दै...
+
 detail-selected-line = चयन गरिएको लाइन
 detail-text-label = पाठ:
 detail-text-help = चयन गरिएको लाइनको उपशीर्षक पाठ

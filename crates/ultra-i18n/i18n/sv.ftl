@@ -81,6 +81,11 @@ timeline-label = Uppspelningsposition
 timeline-position = { $position } av { $duration }
 timeline-position-only = Position { $position }
 
+frame-describe = Beskriv bildrutan
+frame-description = Bildruta vid { $time }: { $description }
+frame-no-vision = Ingen synleverantör är konfigurerad.
+status-describing = Beskriver ramen...
+
 detail-selected-line = Vald rad
 detail-text-label = Text:
 detail-text-help = Undertexttext för den valda raden

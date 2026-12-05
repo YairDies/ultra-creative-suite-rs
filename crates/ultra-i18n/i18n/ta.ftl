@@ -82,6 +82,11 @@ timeline-label = பின்னணி நிலை
 timeline-position = { $duration } இன் { $position }
 timeline-position-only = நிலை { $position }
 
+frame-describe = சட்டத்தை விவரிக்கவும்
+frame-description = { $time } இல் சட்டகம்: { $description }
+frame-no-vision = பார்வை வழங்குநர் எதுவும் உள்ளமைக்கப்படவில்லை.
+status-describing = சட்டத்தை விவரிக்கிறது...
+
 detail-selected-line = தேர்ந்தெடுத்த வரி
 detail-text-label = உரை:
 detail-text-help = தேர்ந்தெடுத்த வரியின் வசன உரை

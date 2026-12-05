@@ -90,6 +90,11 @@ timeline-label = Pozicija reprodukcije
 timeline-position = { $position } od { $duration }
 timeline-position-only = Pozicija { $position }
 
+frame-describe = Opiši kadar
+frame-description = Kadar na { $time }: { $description }
+frame-no-vision = Nijedan provajder vida nije podešen.
+status-describing = Opisujem kadar...
+
 # ── Panel sa detaljima ───────────────────────────────────────────────────────
 detail-selected-line = Izabrani red
 detail-text-label = Tekst:

@@ -92,6 +92,11 @@ timeline-label = Pożizzjoni tal-daqq
 timeline-position = { $position } ta' { $duration }
 timeline-position-only = Pożizzjoni { $position }
 
+frame-describe = Iddeskrivi l-frejm
+frame-description = Frejm fi { $time }: { $description }
+frame-no-vision = M'hemmx fornitur tal-vista.
+status-describing = Jiddeskrivi l-qafas...
+
 detail-selected-line = Il-linja magħżula
 detail-text-label = Test:
 detail-text-help = Test tas-sottotitlu tal-linja magħżula

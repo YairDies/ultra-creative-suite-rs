@@ -81,6 +81,11 @@ timeline-label = Afspeel posisie
 timeline-position = { $position } van { $duration }
 timeline-position-only = Posisie { $position }
 
+frame-describe = Beskryf die raam
+frame-description = Raam by { $time }: { $description }
+frame-no-vision = Geen visieverskaffer is opgestel nie.
+status-describing = Beskryf tans die raam...
+
 detail-selected-line = Gekose reël
 detail-text-label = Teks:
 detail-text-help = Onderskrifteks van die gekose reël

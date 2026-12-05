@@ -137,6 +137,149 @@ fn cuerpo_de_peticion(
     serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))
 }
 
+/// Si hay alguien que pueda atender la visión.
+///
+/// Se pregunta **antes** de mandar nada, para poder anunciar «no hay proveedor de visión
+/// configurado» sin gastar una llamada que se sabe que va a fallar con el mismo motivo.
+///
+/// Devuelve `None` cuando no se puede saber —el servicio no está, o no contesta—, que **no es lo
+/// mismo que «no hay»**: quien llama debe intentarlo igual, porque un servicio que no contesta a
+/// la consulta puede contestar a la petición, y callar por no haber podido preguntar sería peor
+/// que probar.
+#[must_use]
+pub fn hay_vision(app: &str) -> Option<bool> {
+    let pasos = pasos_de(app, &Capability::ImageUnderstanding).ok()?;
+    Some(!pasos.is_empty())
+}
+
+/// Pide al servicio que describa una imagen.
+///
+/// Va por **el mismo canal que la transcripción** —`/v1/infer` con la capacidad de visión—, que
+/// es lo que se pidió: no hay camino nuevo, y el servicio decide qué proveedor la atiende.
+///
+/// `imagen` son los bytes de un PNG o un JPEG, sin codificar: el base64 lo pone el adaptador, que
+/// es quien sabe cómo se manda a un proveedor.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras. El caso que importa es que **no haya proveedor de visión
+/// configurado**: eso llega como `NoRoute` del servicio, con su mensaje, y quien llama lo anuncia
+/// en vez de callarse.
+pub fn describir(app: &str, imagen: &[u8], pregunta: &str) -> Result<String, String> {
+    let cuerpo = cuerpo_de_descripcion(imagen, pregunta)?;
+    let peticion = InferenceRequest {
+        app: app.to_string(),
+        capability: Capability::ImageUnderstanding.slug(),
+        body: cuerpo,
+        explain: true,
+    };
+    let serializada =
+        serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))?;
+
+    let mut cliente = conectar(app)?;
+    let respuesta = cliente
+        .request(&Envelope::post(rutas::INFERIR, serializada))
+        .map_err(|error| format!("el servicio no contestó: {error}"))?;
+
+    if respuesta.method != "200" {
+        return Err(describir_error(&respuesta.body));
+    }
+
+    let sobre: InferenceResponse = serde_json::from_slice(&respuesta.body)
+        .map_err(|error| format!("respuesta ilegible: {error}"))?;
+    a_descripcion(&sobre.body)
+}
+
+/// El cuerpo que viaja al servicio para describir una imagen.
+///
+/// La imagen va como una parte de tipo `imagen` con su URL `data:`, que es lo que el adaptador
+/// convierte al formato de cada proveedor. Se codifica aquí y no en el adaptador porque es el
+/// cliente quien tiene los bytes.
+fn cuerpo_de_descripcion(imagen: &[u8], pregunta: &str) -> Result<Vec<u8>, String> {
+    let base64 = base64_estandar(imagen);
+    let peticion = serde_json::json!({
+        "operacion": "conversar",
+        "mensajes": [
+            {
+                "rol": "usuario",
+                "contenido": [
+                    { "tipo": "texto", "texto": pregunta },
+                    { "tipo": "imagen", "url": format!("data:image/png;base64,{base64}") }
+                ]
+            }
+        ],
+        "modelo": null,
+    });
+    serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))
+}
+
+/// Codifica en base64 estándar, con relleno.
+///
+/// Se escribe aquí y no se trae una crate: son veinte líneas y una dependencia nueva en el
+/// candado hay que justificarla, y más cuando el candado afecta al paquete de Flatpak.
+fn base64_estandar(datos: &[u8]) -> String {
+    const ALFABETO: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    let mut salida = String::with_capacity(datos.len().div_ceil(3) * 4);
+    for trozo in datos.chunks(3) {
+        let b = [
+            trozo[0],
+            *trozo.get(1).unwrap_or(&0),
+            *trozo.get(2).unwrap_or(&0),
+        ];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+
+        salida.push(ALFABETO[(n >> 18) as usize & 63] as char);
+        salida.push(ALFABETO[(n >> 12) as usize & 63] as char);
+        salida.push(if trozo.len() > 1 {
+            ALFABETO[(n >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        salida.push(if trozo.len() > 2 {
+            ALFABETO[n as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+    salida
+}
+
+/// Saca la descripción del cuerpo que devolvió el servicio.
+///
+/// El formato de una conversación es el de OpenAI: `choices[0].message.content`. Se acepta
+/// también un cuerpo que ya sea el texto, porque es lo que devuelve un proveedor que no envuelve
+/// la respuesta, y quedarse sin descripción por eso sería absurdo.
+///
+/// # Errors
+///
+/// Devuelve el motivo en palabras si el cuerpo no trae texto.
+pub fn a_descripcion(cuerpo: &[u8]) -> Result<String, String> {
+    let texto = String::from_utf8_lossy(cuerpo);
+    let Ok(json) = serde_json::from_str::<serde_json::Value>(&texto) else {
+        let limpio = texto.trim();
+        return if limpio.is_empty() {
+            Err("el servicio no describió nada".to_string())
+        } else {
+            Ok(limpio.to_string())
+        };
+    };
+
+    let descripcion = json
+        .get("choices")
+        .and_then(|c| c.get(0))
+        .and_then(|c| c.get("message"))
+        .and_then(|m| m.get("content"))
+        .and_then(|c| c.as_str())
+        .or_else(|| json.get("content").and_then(|c| c.as_str()))
+        .or_else(|| json.get("texto").and_then(|c| c.as_str()));
+
+    match descripcion.map(str::trim) {
+        Some(texto) if !texto.is_empty() => Ok(texto.to_string()),
+        _ => Err("el servicio no describió nada".to_string()),
+    }
+}
+
 /// Convierte el cuerpo devuelto en líneas, sea JSON de proveedor o `.srt` del motor local.
 ///
 /// # Errors

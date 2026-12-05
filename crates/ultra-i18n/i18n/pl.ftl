@@ -86,6 +86,11 @@ timeline-label = Pozycja odtwarzania
 timeline-position = { $position } lub { $duration }
 timeline-position-only = Pozycja { $position }
 
+frame-describe = Opisz klatkę
+frame-description = Klatka na { $time }: { $description }
+frame-no-vision = Nie skonfigurowano dostawcy widzenia.
+status-describing = Opisując ramę...
+
 detail-selected-line = Zaznaczony wiersz
 detail-text-label = Tekst:
 detail-text-help = Tekst napisów zaznaczonego wiersza

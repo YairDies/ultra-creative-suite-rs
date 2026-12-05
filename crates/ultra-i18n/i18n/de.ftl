@@ -84,6 +84,11 @@ timeline-label = Wiedergabeposition
 timeline-position = { $position } von { $duration }
 timeline-position-only = Position { $position }
 
+frame-describe = Einzelbild beschreiben
+frame-description = Einzelbild bei { $time }: { $description }
+frame-no-vision = Es ist kein Bildanbieter eingerichtet.
+status-describing = Beschreibung des Rahmens...
+
 detail-selected-line = Ausgewählte Zeile
 detail-text-label = Text:
 detail-text-help = Untertiteltext der ausgewählten Zeile

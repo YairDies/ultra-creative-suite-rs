@@ -87,6 +87,11 @@ timeline-label = Poziția de redare
 timeline-position = { $position } din { $duration }
 timeline-position-only = Poziția { $position }
 
+frame-describe = Descrie cadrul
+frame-description = Cadru la { $time }: { $description }
+frame-no-vision = Nu este configurat niciun furnizor de viziune.
+status-describing = Descriind cadrul...
+
 detail-selected-line = Rândul selectat
 detail-text-label = Text:
 detail-text-help = Textul subtitrării rândului selectat

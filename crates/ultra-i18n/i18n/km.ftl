@@ -82,6 +82,11 @@ timeline-label = ទីតាំងចាក់សារថ្មី។
 timeline-position = { $position } នៃ { $duration }
 timeline-position-only = ទីតាំង { $position }
 
+frame-describe = ពិពណ៌នាអំពីស៊ុម
+frame-description = ស៊ុមនៅ { $time }: { $description }
+frame-no-vision = គ្មានអ្នកផ្តល់ការមើលឃើញត្រូវបានកំណត់រចនាសម្ព័ន្ធទេ។
+status-describing = ការពិពណ៌នាអំពីស៊ុម...
+
 detail-selected-line = បន្ទាត់ដែលបានជ្រើស
 detail-text-label = អត្ថបទ:
 detail-text-help = អត្ថបទចំណងជើងរងរបស់បន្ទាត់ដែលបានជ្រើស

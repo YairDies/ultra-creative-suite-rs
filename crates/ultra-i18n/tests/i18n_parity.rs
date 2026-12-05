@@ -218,6 +218,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // nombre accesible del control.
     "timeline-position",
     "timeline-position-only",
+    // La descripción del fotograma lleva el tiempo y el texto dentro.
+    "frame-description",
     // El recorte lleva el texto dentro: el aviso de que hay más va detrás del texto, no
     // suelto, para que una fila corta y una larga digan cosas distintas sin ambigüedad.
     "list-line-shortened",

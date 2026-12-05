@@ -81,6 +81,11 @@ timeline-label = Toistopaikka
 timeline-position = { $position } tai { $duration }
 timeline-position-only = Asento { $position }
 
+frame-describe = Kuvaile kehys
+frame-description = Kehys kohdassa { $time }: { $description }
+frame-no-vision = Näköpalveluntarjoajaa ei ole määritetty.
+status-describing = Kehyksen kuvaus...
+
 detail-selected-line = Valittu rivi
 detail-text-label = Teksti:
 detail-text-help = Valitun rivin tekstitysteksti

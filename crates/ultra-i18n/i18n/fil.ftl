@@ -82,6 +82,11 @@ timeline-label = Posisyon ng playback
 timeline-position = { $position } ng { $duration }
 timeline-position-only = Posisyon { $position }
 
+frame-describe = Ilarawan ang frame
+frame-description = Frame sa { $time }: { $description }
+frame-no-vision = Walang vision provider ang naka-configure.
+status-describing = Inilalarawan ang frame...
+
 detail-selected-line = Napiling linya
 detail-text-label = Teksto:
 detail-text-help = Teksto ng subtitle ng napiling linya

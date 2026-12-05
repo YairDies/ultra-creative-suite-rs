@@ -83,6 +83,11 @@ timeline-label = Position de lecture
 timeline-position = { $position } ou { $duration }
 timeline-position-only = Poste { $position }
 
+frame-describe = Décrire l'image fixe
+frame-description = Image fixe à { $time } : { $description }
+frame-no-vision = Aucun fournisseur de vision n'est configuré.
+status-describing = Description du cadre...
+
 detail-selected-line = Ligne sélectionnée
 detail-text-label = Texte :
 detail-text-help = Texte du sous-titre de la ligne sélectionnée

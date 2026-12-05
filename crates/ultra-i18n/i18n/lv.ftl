@@ -87,6 +87,11 @@ timeline-label = Atskaņošanas pozīcija
 timeline-position = { $position } no { $duration }
 timeline-position-only = Pozīcija { $position }
 
+frame-describe = Aprakstīt kadru
+frame-description = Kadrs { $time }: { $description }
+frame-no-vision = Nav konfigurēts neviena redzes pakalpojumu sniedzēja.
+status-describing = Aprakstot rāmi...
+
 detail-selected-line = Atlasītā rinda
 detail-text-label = Teksts:
 detail-text-help = Atlasītās rindas subtitru teksts

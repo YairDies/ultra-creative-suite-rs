@@ -82,6 +82,11 @@ timeline-label = Уйнау позициясе
 timeline-position = { $duration }ның { $position }
 timeline-position-only = { $position } позициясе
 
+frame-describe = Рамны сурәтләгез
+frame-description = { $time } рамкасы: { $description }
+frame-no-vision = Күрү провайдеры конфигурацияләнмәгән.
+status-describing = Рамны сурәтләү ...
+
 detail-selected-line = Сайланган юл
 detail-text-label = Текст:
 detail-text-help = Сайланган юлның субтитр тексты

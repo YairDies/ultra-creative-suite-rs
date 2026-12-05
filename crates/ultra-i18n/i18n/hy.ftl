@@ -83,6 +83,11 @@ timeline-label = Նվագարկման դիրքը
 timeline-position = { $position } { $duration }-ից
 timeline-position-only = Պաշտոն { $position }
 
+frame-describe = Նկարագրեք շրջանակը
+frame-description = Շրջանակ { $time }-ում՝ { $description }
+frame-no-vision = Տեսողության մատակարար չկա կազմաձևված:
+status-describing = Նկարագրելով շրջանակը...
+
 detail-selected-line = Ընտրված տող
 detail-text-label = Տեքստ՝
 detail-text-help = Ընտրված տողի ենթագրի տեքստը

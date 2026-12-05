@@ -81,6 +81,11 @@ timeline-label = Playback Positioun
 timeline-position = { $position } vun { $duration }
 timeline-position-only = Positioun { $position }
 
+frame-describe = Frame beschreiwen
+frame-description = Frame um { $time }: { $description }
+frame-no-vision = Et ass kee Vision-Provider ageriicht.
+status-describing = De Frame beschreiwen ...
+
 detail-selected-line = Ausgewielt Zeil
 detail-text-label = Text:
 detail-text-help = Ënnertiteltext vun der ausgewielter Zeil

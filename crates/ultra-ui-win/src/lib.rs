@@ -76,6 +76,10 @@ enum Message {
     ///
     /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
     LanguageChanged(Option<usize>),
+    /// Describir el fotograma que se está viendo.
+    DescribeFrame,
+    /// La descripción ha llegado, bien o mal.
+    Described(Result<String, String>),
     /// Se ha movido el timeline.
     ///
     /// Lleva el valor de 0 a 1000, no un tiempo: es la escala del control, y traducirla a
@@ -158,6 +162,9 @@ struct CaptionsWindow {
     /// La visibilidad se controla con estado, como todo lo demás en esta interfaz: el
     /// diálogo vive en el árbol siempre y esto es lo que lo abre y lo cierra.
     about_open: bool,
+
+    /// La tarea de describir el fotograma, para poder dejarla en curso.
+    describing: Option<ComponentTask>,
 
     /// El fotograma que se está enseñando, ya en PNG.
     ///
@@ -309,6 +316,7 @@ impl Component for CaptionsWindow {
             task: None,
 
             about_open: false,
+            describing: None,
             frame_bytes: None,
             format_open: false,
             format_index: 0,
@@ -437,6 +445,57 @@ impl Component for CaptionsWindow {
 
             Message::Select(index) => {
                 self.document.select(index);
+                self.sync_status();
+            }
+
+            Message::DescribeFrame => {
+                let Some(media) = &self.media else {
+                    self.document.announce_urgent("error-no-media");
+                    self.sync_status();
+                    return;
+                };
+
+                // Si la capacidad no tiene a nadie que la atienda, se dice y no se intenta:
+                // gastar una llamada que se sabe que va a fallar con el mismo motivo es peor
+                // que decir de antemano que no hay proveedor de visión.
+                if ultra_ai_bus::inferencia::hay_vision("ultra-captions") == Some(false) {
+                    self.document.announce_urgent("frame-no-vision");
+                    self.sync_status();
+                    return;
+                }
+
+                let path = media.path.clone();
+                let posicion = self.position;
+                self.document.announce_status("status-describing");
+                self.sync_status();
+
+                // Las dos cosas tardan —extraer el fotograma y describirlo—, así que van en su
+                // hilo, como la transcripción: en el de la interfaz la ventana se congelaría.
+                self.describing = Some(context.spawn_background(move |_| {
+                    let resultado = match ultra_media::extract_frame(&path, posicion) {
+                        Ok(bytes) => ultra_ai_bus::inferencia::describir(
+                            "ultra-captions",
+                            &bytes,
+                            "Describe what is happening in this video frame in one or two \
+                             sentences, focusing on what a subtitle editor would need to know \
+                             to caption it.",
+                        ),
+                        Err(error) => Err(error.to_string()),
+                    };
+                    Message::Described(resultado)
+                }));
+            }
+
+            Message::Described(resultado) => {
+                self.describing = None;
+                match resultado {
+                    Ok(descripcion) => self
+                        .document
+                        .announce_frame_description(self.position, &descripcion),
+                    Err(detail) => self
+                        .document
+                        .announce_failure("status-transcription-failed", &detail),
+                }
                 self.sync_status();
             }
 
@@ -651,6 +710,9 @@ impl Component for CaptionsWindow {
                     // actúan donde se trabaja: dentro de la caja de texto las flechas siguen
                     // moviendo el cursor, que es lo que tienen que hacer ahí.
                     VirtualKey::LEFT => sender.send(Message::StepFrame(false)),
+                    VirtualKey::D if info.modifiers.contains(InputModifiers::CONTROL) => {
+                        sender.send(Message::DescribeFrame)
+                    }
                     VirtualKey::RIGHT => sender.send(Message::StepFrame(true)),
                     VirtualKey::N if info.modifiers.contains(InputModifiers::CONTROL) => {
                         sender.send(Message::NewLine)
@@ -720,6 +782,10 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.frame_next.clone())
                     .on_click(context.message(Message::StepFrame(true)))
                     .content(texts.frame_next.clone()),
+                Button::new()
+                    .automation_name(texts.describe_frame.clone())
+                    .on_click(context.message(Message::DescribeFrame))
+                    .content(texts.describe_frame.clone()),
             ));
 
         let media_row = StackPanel::new()

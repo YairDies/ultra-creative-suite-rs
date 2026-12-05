@@ -81,6 +81,11 @@ timeline-label = Afspilningsposition
 timeline-position = { $position } af { $duration }
 timeline-position-only = Position { $position }
 
+frame-describe = Beskriv enkeltbilledet
+frame-description = Enkeltbillede ved { $time }: { $description }
+frame-no-vision = Der er ingen synsudbyder konfigureret.
+status-describing = Beskriver rammen...
+
 detail-selected-line = Valgt linje
 detail-text-label = Tekst:
 detail-text-help = Underteksttekst for den valgte linje

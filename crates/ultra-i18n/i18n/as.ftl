@@ -82,6 +82,11 @@ timeline-label = প্লেবেক অৱস্থান
 timeline-position = { $duration } ৰ { $position }
 timeline-position-only = স্থান { $position }
 
+frame-describe = ফ্ৰেমৰ বৰ্ণনা কৰা
+frame-description = { $time } ত ফ্ৰেম: { $description }
+frame-no-vision = কোনো দৃষ্টি প্ৰদানকাৰী বিন্যাস কৰা হোৱা নাই।
+status-describing = ফ্রেম বর্ণনা...
+
 detail-selected-line = বাছনি কৰা শাৰী
 detail-text-label = পাঠ্য:
 detail-text-help = বাছনি কৰা শাৰীৰ উপশিৰোনাম পাঠ্য

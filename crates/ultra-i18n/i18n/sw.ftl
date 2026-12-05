@@ -81,6 +81,11 @@ timeline-label = Nafasi ya kucheza
 timeline-position = { $position } ya { $duration }
 timeline-position-only = Nafasi { $position }
 
+frame-describe = Eleza fremu
+frame-description = Fremu kwa { $time }: { $description }
+frame-no-vision = Hakuna mtoa huduma wa maono aliyesanidiwa.
+status-describing = Inaelezea fremu...
+
 detail-selected-line = Mstari uliochaguliwa
 detail-text-label = Maandishi:
 detail-text-help = Maandishi ya manukuu ya mstari uliochaguliwa

@@ -87,6 +87,11 @@ timeline-label = Atkūrimo padėtis
 timeline-position = { $position } iš { $duration }
 timeline-position-only = Padėtis { $position }
 
+frame-describe = Apibūdinti kadrą
+frame-description = Kadras { $time }: { $description }
+frame-no-vision = Nėra sukonfigūruotas joks regėjimo teikėjas.
+status-describing = Apibūdinant rėmelį...
+
 detail-selected-line = Pasirinkta eilutė
 detail-text-label = Tekstas:
 detail-text-help = Pasirinktos eilutės subtitrų tekstas

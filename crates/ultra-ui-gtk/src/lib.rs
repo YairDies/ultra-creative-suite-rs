@@ -122,6 +122,8 @@ struct Widgets {
     frame: gtk::Picture,
     frame_previous: Button,
     frame_next: Button,
+    /// El botón que describe el fotograma que se está viendo.
+    frame_describe: Button,
     /// El timeline: una barra enfocable que se mueve con las flechas.
     timeline: gtk::Scale,
     position: Label,
@@ -260,6 +262,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         frame: gtk::Picture::new(),
         frame_previous: Button::new(),
         frame_next: Button::new(),
+        frame_describe: Button::new(),
         timeline: gtk::Scale::builder().build(),
         position: Label::new(None),
         status: Label::new(None),
@@ -288,6 +291,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let frame_buttons = gtk::Box::new(Orientation::Horizontal, 8);
     frame_buttons.append(&widgets.frame_previous);
     frame_buttons.append(&widgets.frame_next);
+    frame_buttons.append(&widgets.frame_describe);
 
     let edit_row = gtk::Box::new(Orientation::Horizontal, 8);
     edit_row.append(&widgets.new_line);
@@ -460,6 +464,15 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
+    // ── Describir el fotograma ───────────────────────────────────────────────
+    {
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        widgets.frame_describe.clone().connect_clicked(move |_| {
+            describir_fotograma(&ui, &widgets);
+        });
+    }
+
     // Los atajos de las flechas cuelgan de la **ventana** y no del control de la imagen: una
     // `Picture` no recibe el teclado. Se comprueba antes si el foco está en una caja de texto,
     // porque ahí las flechas mueven el cursor y robárselas rompería la edición.
@@ -484,6 +497,20 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 .build();
             controller.add_shortcut(atajo);
         }
+        // `Ctrl+D` describe el fotograma. Va en el mismo controlador que las flechas.
+        let ui_d = Rc::clone(&ui);
+        let widgets_d = widgets.clone();
+        let atajo = Shortcut::builder()
+            .trigger(&KeyvalTrigger::new(
+                gdk::Key::d,
+                gdk::ModifierType::CONTROL_MASK,
+            ))
+            .action(&CallbackAction::new(move |_, _| {
+                describir_fotograma(&ui_d, &widgets_d);
+                glib::Propagation::Proceed
+            }))
+            .build();
+        controller.add_shortcut(atajo);
         window.add_controller(controller);
     }
 
@@ -1081,6 +1108,102 @@ fn file_name(path: &std::path::Path) -> String {
         || path.display().to_string(),
         |name| name.to_string_lossy().into_owned(),
     )
+}
+
+/// Describe el fotograma que se esta viendo, por el mismo canal que la transcripcion.
+///
+/// Antes de llamar se pregunta si **hay** quien atienda la capacidad: si no, se anuncia «no hay
+/// proveedor de vision configurado» y no se gasta una llamada que se sabe que va a fallar. Eso es
+/// lo que se pidio: un aviso, no un fallo silencioso.
+///
+/// La extraccion y la descripcion van en un hilo aparte, con el mismo patron que la transcripcion:
+/// las dos tardan, y hacerlas en el hilo de la interfaz dejaria la ventana parada.
+fn describir_fotograma(ui: &Shared, widgets: &Widgets) {
+    let (path, posicion) = {
+        let estado = ui.borrow();
+        match estado.playback.media.as_ref() {
+            Some(media) => (media.path.clone(), estado.playback.position),
+            None => {
+                drop(estado);
+                ui.borrow_mut().document.announce_urgent("error-no-media");
+                announce(ui, &widgets.status);
+                return;
+            }
+        }
+    };
+
+    // Si la capacidad no tiene a nadie que la atienda, se dice y no se intenta. La consulta es
+    // informativa: si el servicio no esta o no contesta, se sigue y se intenta igual, porque
+    // callar por no poder preguntar seria peor que probar.
+    if ultra_ai_bus::inferencia::hay_vision("ultra-captions") == Some(false) {
+        ui.borrow_mut().document.announce_urgent("frame-no-vision");
+        announce(ui, &widgets.status);
+        return;
+    }
+
+    // Se avisa de que se esta trabajando, y luego se hace: sin esto la ventana pareceria no
+    // responder a la pulsacion.
+    ui.borrow_mut()
+        .document
+        .announce_status("status-describing");
+    announce(ui, &widgets.status);
+
+    let pendiente: Arc<Mutex<Option<Result<String, String>>>> = Arc::new(Mutex::new(None));
+    let caja = Arc::clone(&pendiente);
+    std::thread::spawn(move || {
+        let resultado = match ultra_media::extract_frame(&path, posicion) {
+            Ok(bytes) => ultra_ai_bus::inferencia::describir(
+                "ultra-captions",
+                &bytes,
+                &pregunta_de_descripcion(),
+            ),
+            Err(error) => Err(error.to_string()),
+        };
+        if let Ok(mut caja) = caja.lock() {
+            *caja = Some(resultado);
+        }
+    });
+
+    let ui_for_wait = Rc::clone(ui);
+    let widgets_for_wait = widgets.clone();
+    glib::timeout_add_local(TICK, move || {
+        let resultado = match pendiente.lock() {
+            Ok(mut caja) => caja.take(),
+            Err(_) => None,
+        };
+        let Some(resultado) = resultado else {
+            return glib::ControlFlow::Continue;
+        };
+
+        {
+            let mut ui = ui_for_wait.borrow_mut();
+            match resultado {
+                Ok(descripcion) => {
+                    ui.document
+                        .announce_frame_description(posicion, &descripcion);
+                }
+                Err(detail) => {
+                    ui.document
+                        .announce_failure("status-transcription-failed", &detail);
+                }
+            }
+        }
+        after_change(&ui_for_wait, &widgets_for_wait);
+        glib::ControlFlow::Break
+    });
+}
+
+/// La pregunta que se le hace al modelo sobre el fotograma.
+///
+/// En ingles y no traducida: es una instruccion para un modelo, no un texto de la interfaz, y
+/// traducirla haria que la misma imagen se describiera distinto en cada idioma sin motivo. Lo que
+/// se traduce es lo que se **oye**, no lo que se pregunta.
+fn pregunta_de_descripcion() -> String {
+    concat!(
+        "Describe what is happening in this video frame in one or two sentences, ",
+        "focusing on what a subtitle editor would need to know to caption it."
+    )
+    .to_string()
 }
 
 /// Para la reproducción, si estaba andando.

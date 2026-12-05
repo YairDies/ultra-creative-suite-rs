@@ -92,6 +92,11 @@ timeline-label = Suidheachadh ath-chluich
 timeline-position = { $position } de { $duration }
 timeline-position-only = Suidheachadh { $position }
 
+frame-describe = Dèan tuairisgeul air an fhramaid
+frame-description = Framaid aig { $time }: { $description }
+frame-no-vision = Chan eil solaraiche lèirsinn air a rèiteachadh.
+status-describing = A 'toirt cunntas air am frèam ...
+
 detail-selected-line = An loidhne a thagh thu
 detail-text-label = Teacsa:
 detail-text-help = Teacsa fo-thiotal na loidhne a thagh thu

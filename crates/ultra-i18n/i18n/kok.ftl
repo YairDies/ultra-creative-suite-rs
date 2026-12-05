@@ -82,6 +82,11 @@ timeline-label = प्लेबॅक स्थिती
 timeline-position = { $position } च्या { $duration } च्या ZQXJ0QZX
 timeline-position-only = { $position } हें स्थान
 
+frame-describe = फ्रेमाचे वर्णन करात
+frame-description = { $time } हांगा फ्रेम: { $description }
+frame-no-vision = खंयचोच व्हिजन पुरवणदार संरचीत केल्लो ना.
+status-describing = फ्रेमाचे वर्णन करतना...
+
 detail-selected-line = निवडलली ओळ
 detail-text-label = मजकूर:
 detail-text-help = निवडलले ओळीचो उपशीर्षक मजकूर

@@ -81,6 +81,11 @@ timeline-label = የመልሶ ማጫወት አቀማመጥ
 timeline-position = { $position } የ { $duration }
 timeline-position-only = ቦታ { $position }
 
+frame-describe = ክፈፉን ይግለጹ
+frame-description = ፍሬም በ{ $time }፡ { $description }
+frame-no-vision = ምንም የእይታ አገልግሎት አቅራቢ አልተዋቀረም።
+status-describing = ፍሬሙን በመግለጽ ላይ...
+
 detail-selected-line = የተመረጠው መስመር
 detail-text-label = ጽሑፍ:
 detail-text-help = የተመረጠው መስመር የንዑስ ጽሑፍ ጽሑፍ

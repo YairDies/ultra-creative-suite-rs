@@ -83,6 +83,11 @@ timeline-label = Taasesituse asend
 timeline-position = { $position } või { $duration }
 timeline-position-only = Asend { $position }
 
+frame-describe = Kirjelda kaadrit
+frame-description = Kaader kell { $time }: { $description }
+frame-no-vision = Nägemisteenuse pakkujat pole seadistatud.
+status-describing = Raami kirjeldamine...
+
 detail-selected-line = Valitud rida
 detail-text-label = Tekst:
 detail-text-help = Valitud rea subtiitri tekst

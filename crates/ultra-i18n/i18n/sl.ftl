@@ -91,6 +91,11 @@ timeline-label = Položaj predvajanja
 timeline-position = { $position } od { $duration }
 timeline-position-only = Položaj { $position }
 
+frame-describe = Opiši sličico
+frame-description = Sličica ob { $time }: { $description }
+frame-no-vision = Noben ponudnik vida ni nastavljen.
+status-describing = Opis okvirja...
+
 detail-selected-line = Izbrana vrstica
 detail-text-label = Besedilo:
 detail-text-help = Besedilo podnapisov izbrane vrstice

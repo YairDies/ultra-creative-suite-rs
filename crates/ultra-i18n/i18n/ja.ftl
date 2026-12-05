@@ -81,6 +81,11 @@ timeline-label = 再生位置
 timeline-position = { $position }/{ $duration }
 timeline-position-only = 位置 { $position }
 
+frame-describe = フレームを説明する
+frame-description = { $time } のフレーム: { $description }
+frame-no-vision = 視覚プロバイダーが設定されていません。
+status-describing = フレームの説明をすると・・・
+
 detail-selected-line = 選択中の行
 detail-text-label = テキスト：
 detail-text-help = 選択した行の字幕テキスト

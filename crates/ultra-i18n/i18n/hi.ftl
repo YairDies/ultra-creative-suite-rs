@@ -81,6 +81,11 @@ timeline-label = प्लेबैक स्थिति
 timeline-position = { $duration } का { $position }
 timeline-position-only = स्थिति { $position }
 
+frame-describe = फ़्रेम का वर्णन करें
+frame-description = { $time } पर फ़्रेम: { $description }
+frame-no-vision = कोई दृष्टि प्रदाता कॉन्फ़िगर नहीं है।
+status-describing = फ़्रेम का वर्णन...
+
 detail-selected-line = चयनित पंक्ति
 detail-text-label = पाठ:
 detail-text-help = चयनित पंक्ति का उपशीर्षक पाठ

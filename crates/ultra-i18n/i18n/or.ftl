@@ -82,6 +82,11 @@ timeline-label = ପ୍ଲେକ୍ ସ୍ଥିତି |
 timeline-position = { $duration } ର { $position } |
 timeline-position-only = ଅବସ୍ଥାନ { $position } |
 
+frame-describe = ଫ୍ରେମ୍ ବର୍ଣ୍ଣନା କର |
+frame-description = { $time } ରେ ଫ୍ରେମ୍: { $description } |
+frame-no-vision = କ vision ଣସି ଦର୍ଶନ ପ୍ରଦାନକାରୀ ବିନ୍ୟାସିତ ନୁହଁନ୍ତି |
+status-describing = ଫ୍ରେମ୍ ବର୍ଣ୍ଣନା ...
+
 detail-selected-line = ଚୟନିତ ଧାଡ଼ି
 detail-text-label = ପାଠ:
 detail-text-help = ଚୟନିତ ଧାଡ଼ିର ସବଟାଇଟଲ ପାଠ

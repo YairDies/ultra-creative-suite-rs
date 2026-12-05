@@ -82,6 +82,11 @@ timeline-label = Te tuunga purei
 timeline-position = { $position } o { $duration }
 timeline-position-only = Tūnga { $position }
 
+frame-describe = Whakaahuahia te anga
+frame-description = Tāpare i { $time }: { $description }
+frame-no-vision = Kaore he kaiwhakarato tirohanga i whirihora.
+status-describing = Te whakaahua i te anga...
+
 detail-selected-line = Rārangi kua tīpakohia
 detail-text-label = Kuputuhi:
 detail-text-help = Kuputuhi hauraro o te rārangi kua tīpakohia

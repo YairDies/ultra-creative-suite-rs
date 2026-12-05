@@ -89,6 +89,11 @@ timeline-label = Положај репродукције
 timeline-position = { $position } of { $duration }
 timeline-position-only = Position { $position }
 
+frame-describe = Опиши кадар
+frame-description = Кадар на { $time }: { $description }
+frame-no-vision = Ниједан провајдер вида није подешен.
+status-describing = Описујући оквир...
+
 detail-selected-line = Изабрани ред
 detail-text-label = Текст:
 detail-text-help = Текст титла за изабрани ред

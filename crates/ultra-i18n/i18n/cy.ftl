@@ -100,6 +100,11 @@ timeline-label = Safle chwarae
 timeline-position = { $position } o { $duration }
 timeline-position-only = Swydd { $position }
 
+frame-describe = Disgrifio'r ffrâm
+frame-description = Ffrâm am { $time }: { $description }
+frame-no-vision = Nid oes darparwr gweledigaeth wedi'i ffurfweddu.
+status-describing = Disgrifio'r ffrâm...
+
 detail-selected-line = Y llinell a ddewiswyd
 detail-text-label = Testun:
 detail-text-help = Testun is-deitl y llinell a ddewiswyd

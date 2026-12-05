@@ -82,6 +82,11 @@ timeline-label = Ойнату орны
 timeline-position = { $position } { $duration }
 timeline-position-only = { $position } орны
 
+frame-describe = Фреймге сипаттама беріңіз
+frame-description = { $time } жақтау: { $description }
+frame-no-vision = Ешқандай көру провайдері конфигурацияланбаған.
+status-describing = Рамканы сипаттау...
+
 detail-selected-line = Таңдалған жол
 detail-text-label = Мәтін:
 detail-text-help = Таңдалған жолдың субтитр мәтіні

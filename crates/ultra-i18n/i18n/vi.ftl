@@ -82,6 +82,11 @@ timeline-label = Vị trí phát lại
 timeline-position = { $position } của { $duration }
 timeline-position-only = Vị trí { $position }
 
+frame-describe = Mô tả khung hình
+frame-description = Khung hình tại { $time }: { $description }
+frame-no-vision = Chưa cấu hình nhà cung cấp thị giác.
+status-describing = Mô tả khung...
+
 detail-selected-line = Dòng đã chọn
 detail-text-label = Văn bản:
 detail-text-help = Văn bản phụ đề của dòng đã chọn

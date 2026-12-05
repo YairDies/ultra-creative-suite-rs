@@ -81,6 +81,11 @@ timeline-label = Позиция за възпроизвеждане
 timeline-position = { $position } на { $duration }
 timeline-position-only = Позиция { $position }
 
+frame-describe = Опиши кадъра
+frame-description = Кадър на { $time }: { $description }
+frame-no-vision = Не е настроен доставчик на зрение.
+status-describing = Описание на рамката...
+
 detail-selected-line = Избран ред
 detail-text-label = Текст:
 detail-text-help = Текст на субтитрите от избрания ред

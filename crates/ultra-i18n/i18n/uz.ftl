@@ -82,6 +82,11 @@ timeline-label = Ijro holati
 timeline-position = { $position } ning { $duration }
 timeline-position-only = { $position } pozitsiyasi
 
+frame-describe = Ramkani tasvirlab bering
+frame-description = { $time } da ramka: { $description }
+frame-no-vision = Hech qanday ko'rish provayderi sozlanmagan.
+status-describing = Ramkani tasvirlash...
+
 detail-selected-line = Tanlangan qator
 detail-text-label = Matn:
 detail-text-help = Tanlangan qatorning subtitr matni

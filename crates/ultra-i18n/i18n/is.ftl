@@ -81,6 +81,11 @@ timeline-label = Afspilunarstaða
 timeline-position = { $position } af { $duration }
 timeline-position-only = Staða { $position }
 
+frame-describe = Lýsa ramma
+frame-description = Rammi kl. { $time }: { $description }
+frame-no-vision = Ekkert sjónveitu er stillt.
+status-describing = Lýsir rammanum...
+
 detail-selected-line = Valin lína
 detail-text-label = Texti:
 detail-text-help = Skjátexti valinnar línu

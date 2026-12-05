@@ -81,6 +81,11 @@ timeline-label = 播放位置
 timeline-position = { $duration }的{ $position }
 timeline-position-only = 位置 { $position }
 
+frame-describe = 描述帧
+frame-description = 第 { $time } 帧：{ $description }
+frame-no-vision = 未配置视觉提供程序。
+status-describing = 描述框架...
+
 detail-selected-line = 选中的行
 detail-text-label = 文本：
 detail-text-help = 选中行的字幕文本

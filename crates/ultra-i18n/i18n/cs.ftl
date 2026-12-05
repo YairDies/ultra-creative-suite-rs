@@ -86,6 +86,11 @@ timeline-label = Pozice přehrávání
 timeline-position = { $position } z { $duration }
 timeline-position-only = Pozice { $position }
 
+frame-describe = Popsat snímek
+frame-description = Snímek v { $time }: { $description }
+frame-no-vision = Není nastaven žádný poskytovatel vidění.
+status-describing = Popis rámu...
+
 detail-selected-line = Vybraný řádek
 detail-text-label = Text:
 detail-text-help = Text titulků vybraného řádku

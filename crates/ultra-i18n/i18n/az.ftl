@@ -83,6 +83,11 @@ timeline-label = Oynatma mövqeyi
 timeline-position = { $position } və { $duration }
 timeline-position-only = Vəzifə { $position }
 
+frame-describe = Çərçivəni təsvir edin
+frame-description = { $time }-də çərçivə: { $description }
+frame-no-vision = Heç bir görmə provayderi konfiqurasiya edilməyib.
+status-describing = Çərçivənin təsviri...
+
 detail-selected-line = Seçilmiş sətir
 detail-text-label = Mətn:
 detail-text-help = Seçilmiş sətrin altyazı mətni

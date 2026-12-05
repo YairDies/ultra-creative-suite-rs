@@ -82,6 +82,11 @@ timeline-label = Kedudukan main semula
 timeline-position = { $position } daripada { $duration }
 timeline-position-only = Kedudukan { $position }
 
+frame-describe = Terangkan bingkai
+frame-description = Bingkai pada { $time }: { $description }
+frame-no-vision = Tiada pembekal penglihatan dikonfigurasikan.
+status-describing = Menggambarkan bingkai...
+
 detail-selected-line = Baris dipilih
 detail-text-label = Teks:
 detail-text-help = Teks sari kata bagi baris dipilih

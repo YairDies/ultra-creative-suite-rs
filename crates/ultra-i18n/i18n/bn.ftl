@@ -81,6 +81,11 @@ timeline-label = প্লেব্যাক অবস্থান
 timeline-position = { $duration } এর { $position }
 timeline-position-only = অবস্থান { $position }
 
+frame-describe = ফ্রেম বর্ণনা কর
+frame-description = { $time } এ ফ্রেম: { $description }
+frame-no-vision = কোন দৃষ্টি প্রদানকারী কনফিগার করা হয় না.
+status-describing = ফ্রেম বর্ণনা করা হচ্ছে...
+
 detail-selected-line = নির্বাচিত লাইন
 detail-text-label = টেক্সট:
 detail-text-help = নির্বাচিত লাইনের সাবটাইটেল টেক্সট

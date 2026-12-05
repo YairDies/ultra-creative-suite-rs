@@ -82,6 +82,11 @@ timeline-label = ຕຳແໜ່ງການຫຼິ້ນ
 timeline-position = { $position } ຂອງ { $duration }
 timeline-position-only = ຕໍາແໜ່ງ { $position }
 
+frame-describe = ອະທິບາຍກອບ
+frame-description = ກອບທີ່ { $time }: { $description }
+frame-no-vision = ບໍ່ມີຜູ້ໃຫ້ບໍລິການວິໄສທັດຖືກຕັ້ງຄ່າ.
+status-describing = ກຳລັງອະທິບາຍກອບ...
+
 detail-selected-line = ແຖວທີ່ເລືອກ
 detail-text-label = ຂໍ້ຄວາມ:
 detail-text-help = ຂໍ້ຄວາມຄໍາບັນຍາຍຂອງແຖວທີ່ເລືອກ
