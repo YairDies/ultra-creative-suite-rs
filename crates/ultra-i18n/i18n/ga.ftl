@@ -90,6 +90,8 @@ playback-position = Suíomh athsheinm
 dialog-filter-media = Comhaid mheáin
 dialog-filter-subtitles = Comhaid fotheideal
 dialog-filter-all = Gach comhad
+dialog-format = Formáid
+dialog-save-as = Sábháil mar { $format }
 
 about = Maidir le
 about-window-title = Maidir le Ultra Captions

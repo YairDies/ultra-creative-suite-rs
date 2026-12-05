@@ -78,6 +78,8 @@ playback-position = ទីតាំងលេង
 dialog-filter-media = ឯកសារមេឌៀ
 dialog-filter-subtitles = ឯកសារចំណងជើងរង
 dialog-filter-all = ឯកសារទាំងអស់
+dialog-format = ទម្រង់
+dialog-save-as = រក្សាទុកជា { $format }
 
 about = អំពី
 about-window-title = អំពី Ultra Captions

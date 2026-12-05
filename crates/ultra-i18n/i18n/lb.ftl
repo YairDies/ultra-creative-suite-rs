@@ -77,6 +77,8 @@ playback-position = Ofspillpositioun
 dialog-filter-media = Mediendateien
 dialog-filter-subtitles = Ënnertitel Dateien
 dialog-filter-all = All Dateien
+dialog-format = Format
+dialog-save-as = Späicheren als { $format }
 
 about = Iwwer
 about-window-title = Iwwer Ultra Captions

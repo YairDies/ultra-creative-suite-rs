@@ -79,6 +79,8 @@ playback-position = Esituse koht
 dialog-filter-media = Meediafailid
 dialog-filter-subtitles = Subtiitrite failid
 dialog-filter-all = Kõik failid
+dialog-format = Vorming
+dialog-save-as = Salvesta kui { $format }
 
 about = Teave
 about-window-title = Teave: Ultra Captions

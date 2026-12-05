@@ -79,6 +79,8 @@ playback-position = Lejátszási pozíció
 dialog-filter-media = Médiafájlok
 dialog-filter-subtitles = Feliratfájlok
 dialog-filter-all = Minden fájl
+dialog-format = Formátum
+dialog-save-as = Mentés { $format } néven
 
 about = Névjegy
 about-window-title = Névjegy – Ultra Captions

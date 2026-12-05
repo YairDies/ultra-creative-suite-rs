@@ -78,6 +78,8 @@ playback-position = ਪਲੇਬੈਕ ਸਥਾਨ
 dialog-filter-media = ਮੀਡੀਆ ਫਾਈਲਾਂ
 dialog-filter-subtitles = ਉਪਸਿਰਲੇਖ ਫਾਈਲਾਂ
 dialog-filter-all = ਸਾਰੀਆਂ ਫਾਈਲਾਂ
+dialog-format = ਫਾਰਮੈਟ
+dialog-save-as = { $format } ਵਜੋਂ ਸੁਰੱਖਿਅਤ ਕਰੋ
 
 about = ਬਾਰੇ
 about-window-title = Ultra Captions ਬਾਰੇ

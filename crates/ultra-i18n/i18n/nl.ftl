@@ -77,6 +77,8 @@ playback-position = Afspeelpositie
 dialog-filter-media = Mediabestanden
 dialog-filter-subtitles = Ondertitelingsbestanden
 dialog-filter-all = Alle bestanden
+dialog-format = Formaat
+dialog-save-as = Opslaan als { $format }
 
 about = Over
 about-window-title = Over Ultra Captions

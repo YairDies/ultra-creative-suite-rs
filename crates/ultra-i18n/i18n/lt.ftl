@@ -83,6 +83,8 @@ playback-position = Atkūrimo pozicija
 dialog-filter-media = Medijos failai
 dialog-filter-subtitles = Subtitrų failai
 dialog-filter-all = Visi failai
+dialog-format = Formatas
+dialog-save-as = Išsaugoti kaip { $format }
 
 about = Apie programą
 about-window-title = Apie Ultra Captions

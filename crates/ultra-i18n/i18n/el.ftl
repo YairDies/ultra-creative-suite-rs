@@ -77,6 +77,8 @@ playback-position = Θέση αναπαραγωγής
 dialog-filter-media = Αρχεία πολυμέσων
 dialog-filter-subtitles = Αρχεία υπότιτλων
 dialog-filter-all = Όλα τα αρχεία
+dialog-format = Σχήμα και διάταξις βιβλίου
+dialog-save-as = Αποθήκευση ως { $format }
 
 about = Σχετικά
 about-window-title = Σχετικά με το Ultra Captions

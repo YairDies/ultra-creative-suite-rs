@@ -78,6 +78,8 @@ playback-position = დაკვრის პოზიცია
 dialog-filter-media = მედია ფაილები
 dialog-filter-subtitles = სუბტიტრების ფაილები
 dialog-filter-all = ყველა ფაილი
+dialog-format = ფორმატი
+dialog-save-as = შეინახეთ როგორც { $format }
 
 about = პროგრამის შესახებ
 about-window-title = Ultra Captions-ის შესახებ

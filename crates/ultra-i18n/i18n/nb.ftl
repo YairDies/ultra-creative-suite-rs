@@ -77,6 +77,8 @@ playback-position = Avspillingsposisjon
 dialog-filter-media = Mediafiler
 dialog-filter-subtitles = Undertekstfiler
 dialog-filter-all = Alle filer
+dialog-format = Format
+dialog-save-as = Lagre som { $format }
 
 about = Om
 about-window-title = Om Ultra Captions

@@ -78,6 +78,8 @@ playback-position = Oynatma konumu
 dialog-filter-media = Medya dosyaları
 dialog-filter-subtitles = Altyazı dosyaları
 dialog-filter-all = Tüm dosyalar
+dialog-format = Biçim
+dialog-save-as = { $format } olarak kaydet
 
 about = Hakkında
 about-window-title = Ultra Captions hakkında

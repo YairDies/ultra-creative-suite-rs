@@ -35,7 +35,7 @@ use std::time::Duration;
 use ultra_a11y::Priority;
 use ultra_ai::build;
 
-use ultra_core::CaptionEntry;
+use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
 use ultra_ui_model::{Document, Edge, support};
@@ -76,6 +76,12 @@ enum Message {
     ///
     /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
     LanguageChanged(Option<usize>),
+    /// Se ha elegido otro formato en el diálogo.
+    FormatChanged(Option<usize>),
+    /// Se ha cerrado el diálogo de formato, y con qué resultado.
+    ///
+    /// `Primary` es el botón de guardar; el resto es cerrar sin guardar.
+    FormatClosed(ContentDialogResult),
     /// Abrir el diálogo «Acerca de».
     OpenAbout,
     /// Se ha cerrado el diálogo «Acerca de», y con qué resultado.
@@ -140,6 +146,14 @@ struct CaptionsWindow {
     /// La visibilidad se controla con estado, como todo lo demás en esta interfaz: el
     /// diálogo vive en el árbol siempre y esto es lo que lo abre y lo cierra.
     about_open: bool,
+
+    /// Si el diálogo de formato está abierto.
+    ///
+    /// Igual que el «Acerca de»: el diálogo vive en el árbol y esto lo abre. El formato
+    /// elegido se guarda aparte, porque el botón de guardar tiene que decir cuál es.
+    format_open: bool,
+    /// El formato elegido en el diálogo, por su índice en el catálogo.
+    format_index: usize,
 }
 
 impl CaptionsWindow {
@@ -201,7 +215,7 @@ impl CaptionsWindow {
     /// Lee un `.srt` y deja que el modelo cuente lo que entró.
     fn import_from(&mut self, path: PathBuf) {
         let name = file_name(&path);
-        match ultra_core::import(&path) {
+        match ultra_core::importar(&path) {
             Ok(captions) => self.document.adopt_import(captions, &name),
             Err(error) => {
                 let detail = error.to_string();
@@ -272,6 +286,8 @@ impl Component for CaptionsWindow {
             task: None,
 
             about_open: false,
+            format_open: false,
+            format_index: 0,
         };
 
         if let Some(path) = input {
@@ -300,18 +316,24 @@ impl Component for CaptionsWindow {
                 }
             }
 
+            // El formato se pregunta primero y el fichero después: se decide cómo se guarda
+            // y luego dónde, y al revés el diálogo del sistema pediría un nombre para un
+            // formato que todavía no se ha elegido.
             Message::ExportSrt => {
-                let filter = self.document.text("dialog-filter-subtitles");
-                if let Some(path) = save_file(&filter, "srt", "captions.srt") {
-                    let name = file_name(&path);
-                    let count = self.document.captions().len();
-                    match self.document.export(&path) {
-                        Ok(()) => self.document.announce_export(count, &name),
-                        Err(error) => {
-                            let detail = error.to_string();
-                            self.document.announce_failure("error-settings", &detail);
-                        }
-                    }
+                self.format_open = true;
+                self.format_index = 0;
+            }
+
+            Message::FormatChanged(indice) => {
+                if let Some(indice) = indice {
+                    self.format_index = indice;
+                }
+            }
+
+            Message::FormatClosed(result) => {
+                self.format_open = false;
+                if result == ContentDialogResult::Primary {
+                    self.save_with_format();
                     self.sync_status();
                 }
             }
@@ -566,7 +588,7 @@ impl Component for CaptionsWindow {
                 Button::new()
                     .automation_name(texts.export_subtitles_help)
                     .on_click(context.message(Message::ExportSrt))
-                    .content(texts.export_subtitles),
+                    .content(texts.export_subtitles.clone()),
                 // El idioma: un desplegable con los que ya tienen traducción y el actual
                 // puesto. Su nombre accesible dice cuál está —«Idioma: Español»— y su
                 // **valor** es el nombre del idioma, que es lo que el lector dice al
@@ -718,17 +740,70 @@ impl Component for CaptionsWindow {
             .default_button(ContentDialogButton::Close)
             .on_closed(context.callback(Message::AboutClosed));
 
+        // El diálogo de formato: se declara y se abre con estado, como el «Acerca de». El
+        // desplegable lleva los nombres del catálogo y su nombre accesible dice qué es, no
+        // solo el valor. El botón de guardar dice el formato que se va a escribir.
+        let formato = Formato::TODOS
+            .get(self.format_index)
+            .copied()
+            .unwrap_or_else(Formato::por_defecto);
+        let selector_formato = ComboBox::new()
+            .automation_name(texts.format_label.clone())
+            .items_source(texts.formats.clone())
+            .selected_index(Some(self.format_index))
+            .on_selection_changed(context.callback(Message::FormatChanged));
+
+        let dialogo_formato = ContentDialog::new()
+            .title(texts.export_subtitles.clone())
+            .content(StackPanel::new().spacing(8.0).children((
+                TextBlock::new().text(texts.format_label.clone()),
+                selector_formato,
+            )))
+            .is_open(self.format_open)
+            .primary_button_text(self.document.save_as(formato))
+            .close_button_text(texts.close.clone())
+            .default_button(ContentDialogButton::Primary)
+            .on_closed(context.callback(Message::FormatClosed));
+
         let content = Grid::new()
             .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
             .row_spacing(12.0)
             .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)))
-            .content_dialog(about);
+            .content_dialog(about)
+            .content_dialog(dialogo_formato);
 
         context.window_frame(texts.app_name.clone(), content)
     }
 }
 
 impl CaptionsWindow {
+    /// Pide dónde guardar y escribe, en el formato elegido en el diálogo.
+    ///
+    /// El nombre sugerido lleva la extensión del formato: si se guarda en VTT y el nombre dice
+    /// `.srt`, el fichero se abre como SubRip y sale con la cabecera de WebVTT dentro.
+    fn save_with_format(&mut self) {
+        let formato = Formato::TODOS
+            .get(self.format_index)
+            .copied()
+            .unwrap_or_else(Formato::por_defecto);
+        let filter = self.document.text("dialog-filter-subtitles");
+        let extension = formato.extension();
+        let sugerido = format!("captions.{extension}");
+        let Some(path) = save_file(&filter, extension, &sugerido) else {
+            return;
+        };
+
+        let name = file_name(&path);
+        let count = self.document.captions().len();
+        match self.document.export(&path, formato) {
+            Ok(()) => self.document.announce_export(count, &name),
+            Err(error) => {
+                let detail = error.to_string();
+                self.document.announce_failure("error-settings", &detail);
+            }
+        }
+    }
+
     /// Pide al servicio central que abra su ventana de configuración.
     ///
     /// La aplicación ya no configura proveedores: eso es del servicio, y así hay una sola

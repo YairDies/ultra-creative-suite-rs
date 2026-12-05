@@ -87,6 +87,8 @@ playback-position = Posición de reproducción
 dialog-filter-media = Archivos de medios
 dialog-filter-subtitles = Archivos de subtítulos
 dialog-filter-all = Todos los archivos
+dialog-format = Formato
+dialog-save-as = Guardar como { $format }
 
 # ── Acerca de ────────────────────────────────────────────────────────────────
 about = Acerca de

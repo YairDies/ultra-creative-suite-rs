@@ -77,6 +77,8 @@ playback-position = የማጫወቻ ቦታ
 dialog-filter-media = የሚዲያ ፋይሎች
 dialog-filter-subtitles = የትርጉም ጽሑፎች ፋይሎች
 dialog-filter-all = ሁሉም ፋይሎች
+dialog-format = ቅርጸት
+dialog-save-as = እንደ { $format } አስቀምጥ
 
 about = ስለ ፕሮግራሙ
 about-window-title = ስለ Ultra Captions

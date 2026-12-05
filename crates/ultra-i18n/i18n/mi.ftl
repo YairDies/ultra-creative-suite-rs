@@ -78,6 +78,8 @@ playback-position = Tūnga purei
 dialog-filter-media = Ngā kōnae pāpāho
 dialog-filter-subtitles = Ngā kōnae taitararoto
 dialog-filter-all = Ngā kōnae katoa
+dialog-format = Whakahōputu
+dialog-save-as = Tiaki kia { $format }
 
 about = Mō te papatono
 about-window-title = Mō Ultra Captions

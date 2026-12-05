@@ -78,6 +78,8 @@ playback-position = Posisi pemutaran
 dialog-filter-media = Berkas media
 dialog-filter-subtitles = File subjudul
 dialog-filter-all = Semua berkas
+dialog-format = Format
+dialog-save-as = Simpan sebagai { $format }
 
 about = Tentang
 about-window-title = Tentang Ultra Captions

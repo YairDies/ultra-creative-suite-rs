@@ -82,6 +82,8 @@ playback-position = Позиція відтворення
 dialog-filter-media = Медіафайли
 dialog-filter-subtitles = Файли субтитрів
 dialog-filter-all = Усі файли
+dialog-format = Формат
+dialog-save-as = Зберегти як { $format }
 
 about = Про програму
 about-window-title = Про Ultra Captions

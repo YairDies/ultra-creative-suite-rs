@@ -27,7 +27,7 @@
 use std::path::Path;
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
-use ultra_core::CaptionEntry;
+use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::{Arg, Language, Translator};
 
 /// Qué extremo de una línea se está marcando.
@@ -126,6 +126,13 @@ pub struct Texts {
     pub import_subtitles_help: String,
     pub export_subtitles: String,
     pub export_subtitles_help: String,
+    /// El rótulo del botón de guardar del diálogo, que lleva el formato elegido dentro:
+    /// «Guardar como VTT». Es lo que se oye al llegar al botón, y por eso lo dice.
+    pub save_as: String,
+    /// El rótulo del selector de formato dentro del diálogo.
+    pub format_label: String,
+    /// Los nombres de los formatos, en el orden en que se ofrecen.
+    pub formats: Vec<String>,
     pub language: String,
     /// El idioma **actual**, escrito en su idioma: «Español», «Deutsch». Es lo que enseña
     /// el selector, y no el idioma al que cambiaría.
@@ -327,6 +334,15 @@ impl Document {
             .translator
             .format("status-loaded", &[("file", Arg::Text(file_name))]);
         self.live.publish(message, Priority::Polite);
+    }
+
+    /// Anuncia un texto que ya viene compuesto.
+    ///
+    /// Sirve para lo que no es un mensaje del catálogo sino el resultado de componerlo: el botón
+    /// de guardar dice «Guardar como VTT», y ese texto se anuncia al cambiar el formato para que
+    /// quien no ve el botón sepa qué va a pasar.
+    pub fn announce_text(&mut self, texto: &str) {
+        self.live.publish(texto.to_string(), Priority::Polite);
     }
 
     /// Anuncia un estado sin valores, de forma que se oiga.
@@ -546,14 +562,28 @@ impl Document {
         self.set_language(next);
     }
 
-    /// Escribe las líneas en un `.srt`.
+    /// Escribe las líneas en un fichero, en el formato indicado.
+    ///
+    /// El formato no se adivina por la extensión: lo elige quien llama, que es quien acaba de
+    /// enseñar la lista de formatos al usuario. Adivinarlo aquí haría que un fichero guardado
+    /// como `.srt` desde el diálogo de VTT saliera en SubRip sin decirlo.
     ///
     /// # Errors
     ///
     /// Devuelve el error del sistema de ficheros tal cual: la interfaz decide cómo
     /// contarlo.
-    pub fn export(&self, path: &Path) -> std::io::Result<()> {
-        ultra_core::export(path, &self.captions)
+    pub fn export(&self, path: &Path, formato: Formato) -> std::io::Result<()> {
+        ultra_core::exportar(path, formato, &self.captions)
+    }
+
+    /// El rótulo del botón de guardar para un formato concreto.
+    ///
+    /// El botón dice el formato que se va a escribir —«Guardar como VTT»— porque es lo que
+    /// se oye al llegar a él y lo que evita guardar en SubRip creyendo que se guarda en
+    /// WebVTT. El formato no se traduce: «VTT» se llama así en todas partes.
+    pub fn save_as(&self, formato: Formato) -> String {
+        self.translator
+            .format("dialog-save-as", &[("format", Arg::Text(formato.nombre()))])
     }
 
     /// Los textos de todos los controles en el idioma actual.
@@ -594,6 +624,17 @@ impl Document {
             import_subtitles_help: self.text("toolbar-import-subtitles-help"),
             export_subtitles: self.text("toolbar-export-subtitles"),
             export_subtitles_help: self.text("toolbar-export-subtitles-help"),
+            save_as: self.translator.format(
+                "dialog-save-as",
+                &[("format", Arg::Text(Formato::por_defecto().nombre()))],
+            ),
+            format_label: self.text("dialog-format"),
+            // El nombre del formato es su nombre propio —«SRT», «VTT», «ASS»— y no se
+            // traduce: es lo que pone en la web del formato y lo que el usuario busca.
+            formats: Formato::TODOS
+                .iter()
+                .map(|formato| formato.nombre().to_string())
+                .collect(),
             language: next.native_name().to_string(),
             language_current: actual.native_name().to_string(),
             language_announce,

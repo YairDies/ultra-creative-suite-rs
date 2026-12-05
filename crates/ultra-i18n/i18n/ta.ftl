@@ -78,6 +78,8 @@ playback-position = இயக்க நிலை
 dialog-filter-media = ஊடகக் கோப்புகள்
 dialog-filter-subtitles = வசன கோப்புகள்
 dialog-filter-all = அனைத்து கோப்புகள்
+dialog-format = வடிவம்
+dialog-save-as = { $format } ஆக சேமிக்கவும்
 
 about = பற்றி
 about-window-title = Ultra Captions பற்றி

@@ -78,6 +78,8 @@ playback-position = 재생 위치
 dialog-filter-media = 미디어 파일
 dialog-filter-subtitles = 자막 파일
 dialog-filter-all = 모든 파일
+dialog-format = 체재
+dialog-save-as = { $format }로 저장
 
 about = 정보
 about-window-title = Ultra Captions 정보

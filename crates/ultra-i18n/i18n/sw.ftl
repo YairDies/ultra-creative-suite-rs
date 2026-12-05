@@ -77,6 +77,8 @@ playback-position = Nafasi ya uchezaji
 dialog-filter-media = Faili za midia
 dialog-filter-subtitles = Faili za manukuu
 dialog-filter-all = Faili zote
+dialog-format = Umbizo
+dialog-save-as = Hifadhi kama { $format }
 
 about = Kuhusu
 about-window-title = Kuhusu Ultra Captions

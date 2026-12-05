@@ -77,6 +77,8 @@ playback-position = Afspeelposisie
 dialog-filter-media = Medialêers
 dialog-filter-subtitles = Onderskrif lêers
 dialog-filter-all = Alle lêers
+dialog-format = Formaat
+dialog-save-as = Stoor as { $format }
 
 about = Oor
 about-window-title = Oor Ultra Captions

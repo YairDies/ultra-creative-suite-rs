@@ -91,6 +91,8 @@ playback-position = Playback position
 dialog-filter-media = Media files
 dialog-filter-subtitles = Subtitle files
 dialog-filter-all = All files
+dialog-format = Format
+dialog-save-as = Save as { $format }
 
 # ── Acerca de ────────────────────────────────────────────────────────────────
 about = About

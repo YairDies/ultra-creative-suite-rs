@@ -77,6 +77,8 @@ playback-position = Spilunarstaða
 dialog-filter-media = Miðilsskrár
 dialog-filter-subtitles = Textaskrár
 dialog-filter-all = Allar skrár
+dialog-format = Snið
+dialog-save-as = Vista sem { $format }
 
 about = Um forritið
 about-window-title = Um Ultra Captions

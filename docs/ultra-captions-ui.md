@@ -165,3 +165,50 @@ ajustes, y es la misma solución.
 En **GTK**, el rótulo visible y el nombre accesible son dos propiedades distintas del mismo
 `ListBoxRow`, así que el reparto fue directo: el `Label` lleva `visible` y el `update_property`
 del `Label` accesible lleva `label`.
+
+### 4A.3: tres formatos, y el que no se hace
+
+El catálogo vive en `ultra-core` (`Formato::TODOS`), y el diálogo de guardar ofrece **lo que se
+sabe escribir** y el de abrir filtra por **lo que se sabe leer**, los dos sacados de la misma
+lista. Una lista en cada diálogo se separa en cuanto se añade un formato, y el desajuste se ve
+como un fichero que se puede guardar y no abrir.
+
+| Formato | Se lee | Se escribe | Palabras | Karaoke |
+|---|---|---|---|---|
+| SubRip (`.srt`) | sí | sí | no | no |
+| WebVTT (`.vtt`) | sí | sí | no | no |
+| SubStation Alpha (`.ass`) | sí | sí | no | **sí, con `{\k}`** |
+
+**El `.ass` sí se hace, y no es un extra.** Es el único de los tres que puede llevar el karaoke,
+y el programa ya sabe cuándo empieza y acaba cada palabra: tirar esa información al guardar
+sería desperdiciar lo que la fase 4B va a enseñar en pantalla. El `{\k}` lleva la duración de
+cada palabra en centésimas, y **solo se escribe si la línea trae palabras**: repartir el texto en
+trozos iguales daría un karaoke que va a destiempo, y eso es peor que no llevarlo.
+
+**El YTT no se hace en esta fase**, y el motivo está medido, no supuesto: YouTube no lee el
+karaoke de un `.ass` ni de un `.vtt`; para el karaoke de verdad hace falta el formato propio de
+YouTube —SRV3, «YouTube Timed Text»— y la vía práctica para llegar a él es
+[YTSubConverter](https://github.com/arcusmaximus/YTSubConverter), que convierte desde `.ass`.
+Por eso el `.ass` con karaoke no es un callejón sin salida: es el intermedio que hace falta.
+Escribir el YTT nosotros mismos sería reimplementar SRV3 y su subconjunto de TTML, y el
+resultado solo se podría comprobar subiéndolo a YouTube —fuera del alcance de una prueba de
+CI—. Queda anotado como pendiente con su razón, no como olvido.
+
+**Lo que se pierde al importar un `.ass`** son los estilos, los colores, las posiciones y las
+capas: el documento tiene un texto por línea y nada más. Lo que sí se trae es el texto y los
+tiempos, con las etiquetas `{\...}` ya quitadas, que es lo que el programa edita.
+
+**El diálogo de formato es propio y no del sistema**, porque el del sistema sabe pedir un
+fichero y no sabe leer un desplegable. En GTK está hecho con `Window` y `DropDown` y no con
+`Dialog` y `ComboBoxText`, que están deprecados desde GTK 4.10 y el proyecto compila con los
+avisos como errores. En WinUI es un `ContentDialog` con un `ComboBox`, declarado en el árbol y
+abierto con estado, como el «Acerca de».
+
+**El botón de guardar dice el formato** —«Guardar como VTT»— y cambia con el desplegable. Es lo
+que se oye al llegar al botón, y lo que evita guardar en SubRip creyendo que se guarda en
+WebVTT. El formato no se traduce: «VTT» se llama así en todas partes.
+
+**Comprobado con un fichero de verdad**, no solo con pruebas: el comando `srt roundtrip` acepta
+ahora un destino con otra extensión y convierte, así que el mismo `.srt` de dos líneas se escribe
+como `.vtt`, como `.ass` y vuelve a `.srt` **idéntico al de entrada** —que es la prueba de
+paridad con el original que ese comando existe para hacer—.

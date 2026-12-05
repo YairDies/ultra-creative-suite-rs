@@ -83,6 +83,8 @@ playback-position = Poziția de redare
 dialog-filter-media = Fișiere media
 dialog-filter-subtitles = Fișiere de subtitrare
 dialog-filter-all = Toate fișierele
+dialog-format = Format
+dialog-save-as = Salvați ca { $format }
 
 about = Despre
 about-window-title = Despre Ultra Captions

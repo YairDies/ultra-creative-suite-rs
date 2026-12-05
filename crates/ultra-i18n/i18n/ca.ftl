@@ -77,6 +77,8 @@ playback-position = Posició de reproducció
 dialog-filter-media = Fitxers multimèdia
 dialog-filter-subtitles = Fitxers de subtítols
 dialog-filter-all = Tots els fitxers
+dialog-format = Format
+dialog-save-as = Desa com a { $format }
 
 about = Quant a
 about-window-title = Quant a l'Ultra Captions

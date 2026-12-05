@@ -78,6 +78,8 @@ playback-position = Kedudukan main
 dialog-filter-media = Fail media
 dialog-filter-subtitles = Fail sari kata
 dialog-filter-all = Semua fail
+dialog-format = Format
+dialog-save-as = Simpan sebagai { $format }
 
 about = Perihal
 about-window-title = Perihal Ultra Captions

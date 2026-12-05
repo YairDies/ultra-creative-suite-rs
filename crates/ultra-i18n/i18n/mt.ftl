@@ -88,6 +88,8 @@ playback-position = Pożizzjoni tad-daqq
 dialog-filter-media = Fajls tal-midja
 dialog-filter-subtitles = Fajls tas-sottotitoli
 dialog-filter-all = Il-fajls kollha
+dialog-format = Format
+dialog-save-as = Ħlief bħala { $format }
 
 about = Dwar
 about-window-title = Dwar Ultra Captions

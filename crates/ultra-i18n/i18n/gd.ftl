@@ -88,6 +88,8 @@ playback-position = Àite cluiche
 dialog-filter-media = Faidhlichean meadhan
 dialog-filter-subtitles = Faidhlichean fo-thiotal
 dialog-filter-all = A h-uile faidhle
+dialog-format = Cruth
+dialog-save-as = Sàbhail mar { $format }
 
 about = Mu dheidhinn
 about-window-title = Mu dheidhinn Ultra Captions

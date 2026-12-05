@@ -78,6 +78,8 @@ playback-position = Ijro joyi
 dialog-filter-media = Media fayllari
 dialog-filter-subtitles = Subtitr fayllari
 dialog-filter-all = Barcha fayllar
+dialog-format = Format
+dialog-save-as = { $format } sifatida saqlang
 
 about = Dastur haqida
 about-window-title = Ultra Captions haqida

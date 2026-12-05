@@ -78,6 +78,8 @@ playback-position = പ്ലേബാക്ക് സ്ഥാനം
 dialog-filter-media = മീഡിയ ഫയലുകൾ
 dialog-filter-subtitles = സബ്ടൈറ്റിൽ ഫയലുകൾ
 dialog-filter-all = എല്ലാ ഫയലുകളും
+dialog-format = ഫോർമാറ്റ്
+dialog-save-as = { $format } ആയി സംരക്ഷിക്കുക
 
 about = കുറിച്ച്
 about-window-title = Ultra Captions-നെ കുറിച്ച്

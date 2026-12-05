@@ -77,6 +77,8 @@ playback-position = Toistokohta
 dialog-filter-media = Mediatiedostot
 dialog-filter-subtitles = Tekstitystiedostot
 dialog-filter-all = Kaikki tiedostot
+dialog-format = Muoto
+dialog-save-as = Tallenna nimellä { $format }
 
 about = Tietoja
 about-window-title = Tietoja: Ultra Captions

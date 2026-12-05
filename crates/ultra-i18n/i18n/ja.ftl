@@ -77,6 +77,8 @@ playback-position = 再生位置
 dialog-filter-media = メディアファイル
 dialog-filter-subtitles = 字幕ファイル
 dialog-filter-all = すべてのファイル
+dialog-format = 形式
+dialog-save-as = { $format } として保存
 
 about = このアプリについて
 about-window-title = Ultra Captions について

@@ -78,6 +78,8 @@ playback-position = प्लेबॅक जागो
 dialog-filter-media = मिडिया फायली
 dialog-filter-subtitles = उपशीर्षक फायली
 dialog-filter-all = सगळ्यो फायली
+dialog-format = स्वरूप
+dialog-save-as = { $format } म्हणून जतनाय घेयात
 
 about = विशीं
 about-window-title = Ultra Captions विशीं

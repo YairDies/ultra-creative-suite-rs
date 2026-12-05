@@ -12,9 +12,15 @@
 //! de subtítulo y el formato SubRip (`.srt`).
 
 mod agrupar;
+mod ass;
 mod caption;
-mod srt;
+// `srt` sigue siendo el módulo de siempre, y `subtitulos` lo usa para el formato por
+// defecto: no se duplica el analizador ni se mueve su prueba de paridad con el original.
+pub(crate) mod srt;
+mod subtitulos;
+mod vtt;
 
 pub use agrupar::en_lineas;
 pub use caption::{CaptionEntry, CaptionWord, format_hhmmss, format_mmss_ff};
 pub use srt::{export, format_timestamp, import, parse, write};
+pub use subtitulos::{Formato, exportar, importar};

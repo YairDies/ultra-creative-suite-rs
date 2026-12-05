@@ -90,6 +90,8 @@ playback-position = Pozicija reprodukcije
 dialog-filter-media = Medijski fajlovi
 dialog-filter-subtitles = Fajlovi sa titlovima
 dialog-filter-all = Svi fajlovi
+dialog-format = Format
+dialog-save-as = Sačuvaj kao { $format }
 
 # ── O programu ───────────────────────────────────────────────────────────────
 about = O programu

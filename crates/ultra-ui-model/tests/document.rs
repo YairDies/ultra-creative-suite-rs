@@ -220,6 +220,48 @@ fn importar_sustituye_las_lineas_y_las_cuenta() {
 }
 
 #[test]
+fn cada_formato_escribe_lo_suyo() {
+    // El formato lo elige quien llama y no se adivina por la extensión: un fichero guardado
+    // como `.srt` desde el diálogo de VTT tiene que salir en SubRip lo diga o no el nombre.
+    let mut document = documento();
+    document.add_line(Duration::from_secs(1));
+    document.mark(Edge::End, Duration::from_secs(2));
+    document.set_text("Hola");
+
+    let base = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    for (formato, marca) in [
+        (ultra_core::Formato::Srt, "00:00:01,000"),
+        (ultra_core::Formato::Vtt, "WEBVTT"),
+        (ultra_core::Formato::Ass, "[Script Info]"),
+    ] {
+        let path = base.join(format!("modelo-formato.{}", formato.extension()));
+        let _ = std::fs::remove_file(&path);
+        document.export(&path, formato).expect("debería escribirse");
+
+        let escrito = std::fs::read_to_string(&path).expect("debería leerse");
+        assert!(
+            escrito.contains(marca),
+            "{} no lleva {marca}: {escrito}",
+            formato.nombre()
+        );
+    }
+}
+
+#[test]
+fn el_boton_de_guardar_dice_el_formato() {
+    // Es lo que se oye al llegar al botón, y lo que evita guardar en SubRip creyendo que se
+    // guarda en WebVTT.
+    let document = documento();
+    for formato in ultra_core::Formato::TODOS {
+        let texto = document.save_as(formato);
+        assert!(
+            texto.contains(formato.nombre()),
+            "«{texto}» debería decir {}",
+            formato.nombre()
+        );
+    }
+}
+#[test]
 fn lo_que_se_exporta_es_lo_que_hay() {
     // Se comprueba el recorrido completo con un fichero de verdad, que es donde
     // aparecen los fallos de verdad.
@@ -230,7 +272,9 @@ fn lo_que_se_exporta_es_lo_que_hay() {
 
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("modelo-export");
     let _ = std::fs::remove_file(&dir);
-    document.export(&dir).expect("debería escribirse");
+    document
+        .export(&dir, ultra_core::Formato::Srt)
+        .expect("debería escribirse");
 
     let leidas = ultra_core::import(&dir).expect("debería leerse");
     assert_eq!(leidas.len(), 1);

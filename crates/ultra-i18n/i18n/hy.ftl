@@ -79,6 +79,8 @@ playback-position = Նվագարկման դիրք
 dialog-filter-media = Մեդիա ֆայլեր
 dialog-filter-subtitles = Ենթագրերի ֆայլեր
 dialog-filter-all = Բոլոր ֆայլերը
+dialog-format = Ձևաչափ
+dialog-save-as = Պահպանել որպես { $format }
 
 about = Ծրագրի մասին
 about-window-title = Ultra Captions-ի մասին

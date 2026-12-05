@@ -77,6 +77,8 @@ playback-position = প্লেব্যাকের অবস্থান
 dialog-filter-media = মিডিয়া ফাইল
 dialog-filter-subtitles = সাবটাইটেল ফাইল
 dialog-filter-all = সব ফাইল
+dialog-format = বিন্যাস
+dialog-save-as = { $format } হিসাবে সংরক্ষণ করুন
 
 about = সম্পর্কে
 about-window-title = Ultra Captions সম্পর্কে

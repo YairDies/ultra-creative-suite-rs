@@ -210,10 +210,14 @@ fn split_language(args: Vec<String>) -> Result<(Option<String>, Vec<String>), St
     Ok((code, rest))
 }
 
-/// Lee un `.srt` y lo vuelve a escribir, informando de lo que ha leído.
+/// Lee un fichero de subtítulos y lo vuelve a escribir, informando de lo que ha leído.
 ///
 /// El valor de esta orden es que la salida debe ser idéntica a la entrada: es
 /// la comprobación de paridad más rápida que hay sobre un fichero real.
+///
+/// Y por eso mismo sirve para convertir: el formato de salida lo decide la extensión del
+/// fichero de destino, así que `srt roundtrip entrada.srt salida.vtt` prueba los dos sentidos
+/// del catálogo con datos de verdad, sin abrir una ventana.
 fn run_srt(translator: &Translator, args: &[String]) -> ExitCode {
     let [action, input, output] = args else {
         eprintln!("{USAGE}");
@@ -227,7 +231,7 @@ fn run_srt(translator: &Translator, args: &[String]) -> ExitCode {
     let input = PathBuf::from(input);
     let output = PathBuf::from(output);
 
-    let captions = match core::import(&input) {
+    let captions = match core::importar(&input) {
         Ok(captions) => captions,
         Err(error) => {
             eprintln!("No se pudo leer {}: {error}", input.display());
@@ -235,7 +239,21 @@ fn run_srt(translator: &Translator, args: &[String]) -> ExitCode {
         }
     };
 
-    if let Err(error) = core::export(&output, &captions) {
+    // El formato de salida sale de la extensión del destino, y si no es de ninguno de los que
+    // se saben escribir se dice en vez de escribir SubRip con otro nombre.
+    let formato = output
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .and_then(core::Formato::desde_extension);
+    let Some(formato) = formato else {
+        eprintln!(
+            "No se sabe escribir {}: usa .srt, .vtt o .ass",
+            output.display()
+        );
+        return ExitCode::from(2);
+    };
+
+    if let Err(error) = core::exportar(&output, formato, &captions) {
         eprintln!("No se pudo escribir {}: {error}", output.display());
         return ExitCode::FAILURE;
     }

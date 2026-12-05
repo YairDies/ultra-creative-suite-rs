@@ -78,6 +78,8 @@ playback-position = ຕໍາແຫນ່ງຫຼິ້ນ
 dialog-filter-media = ໄຟລ໌ສື່
 dialog-filter-subtitles = ໄຟລ໌ຄໍາບັນຍາຍ
 dialog-filter-all = ໄຟລ໌ທັງຫມົດ
+dialog-format = ຮູບແບບ
+dialog-save-as = ບັນທຶກເປັນ { $format }
 
 about = ກ່ຽວກັບ
 about-window-title = ກ່ຽວກັບ Ultra Captions

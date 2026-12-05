@@ -78,6 +78,8 @@ playback-position = Ойнату позициясы
 dialog-filter-media = Медиа файлдар
 dialog-filter-subtitles = Субтитр файлдары
 dialog-filter-all = Барлық файлдар
+dialog-format = Формат
+dialog-save-as = { $format } ретінде сақтаңыз
 
 about = Бағдарлама туралы
 about-window-title = Ultra Captions туралы

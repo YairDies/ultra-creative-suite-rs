@@ -41,7 +41,7 @@ use std::time::Duration;
 use ultra_a11y::Priority;
 
 use ultra_ai::build;
-use ultra_core::CaptionEntry;
+use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
 use ultra_ui_model::{Document, Edge, Row, Texts, support};
@@ -52,12 +52,16 @@ const APP_ID: &str = "org.ultracreativesuite.UltraCaptions";
 /// Cada cuánto se refresca la posición mientras suena.
 const TICK: Duration = Duration::from_millis(200);
 
-/// Las extensiones que el diálogo de subtítulos ofrece hoy.
+/// Las extensiones que el diálogo de subtítulos ofrece.
 ///
-/// Vive aquí, y no en cada diálogo, para que importar y exportar ofrezcan **lo mismo**:
-/// una lista en el de importar y otra en el de exportar se separan en cuanto se añade un
-/// formato, y el desajuste se ve como un fichero que se puede guardar y no abrir.
-const EXTENSIONES_DE_SUBTITULOS: [&str; 1] = ["srt"];
+/// Sale del catálogo de formatos del núcleo, y no de una lista escrita aquí: así importar y
+/// exportar ofrecen **siempre lo mismo**, y añadir un formato es tocarlo en un solo sitio.
+fn extensiones_de_subtitulos() -> Vec<&'static str> {
+    ultra_core::Formato::TODOS
+        .iter()
+        .map(|formato| formato.extension())
+        .collect()
+}
 
 /// El medio que está abierto.
 struct LoadedMedia {
@@ -186,11 +190,15 @@ fn open_media_from(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
     after_change(ui, widgets);
 }
 
-/// Lee un `.srt` y sustituye las líneas por las suyas.
+/// Lee un fichero de subtítulos y sustituye las líneas por las suyas.
+///
+/// El formato lo adivina `ultra_core::importar` por la extensión, así que el mismo botón trae
+/// SubRip, WebVTT o SubStation Alpha sin preguntar nada: la extensión ya lo dice, y preguntar
+/// lo que se puede saber es un paso de más.
 fn import_from(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
     let name = file_name(&path);
 
-    match ultra_core::import(&path) {
+    match ultra_core::importar(&path) {
         Ok(captions) => {
             ui.borrow_mut().document.adopt_import(captions, &name);
         }
@@ -395,8 +403,9 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         let widgets = widgets.clone();
         widgets.import.clone().connect_clicked(move |_| {
             let filter = { ui.borrow().document.text("dialog-filter-subtitles") };
+            let extensiones = extensiones_de_subtitulos();
             let elegido = rfd::FileDialog::new()
-                .add_filter(&filter, &EXTENSIONES_DE_SUBTITULOS)
+                .add_filter(&filter, &extensiones)
                 .pick_file();
 
             let Some(path) = elegido else {
@@ -410,38 +419,18 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     {
         let ui = Rc::clone(&ui);
         let widgets = widgets.clone();
+        // La ventana se clona FUERA del cierre: dentro, un `.clone()` sobre una variable
+        // capturada por `move` se lleva la original, y `build_ui` la sigue usando despues.
+        let padre = window.clone();
         widgets.export.clone().connect_clicked(move |_| {
-            let filter = { ui.borrow().document.text("dialog-filter-subtitles") };
-            let destino = rfd::FileDialog::new()
-                .add_filter(&filter, &EXTENSIONES_DE_SUBTITULOS)
-                .set_file_name("captions.srt")
-                .save_file();
-
-            let Some(path) = destino else {
-                return;
-            };
-
-            let name = file_name(&path);
-            let written = {
-                let ui = ui.borrow();
-                ui.document.export(&path)
-            };
-
-            {
-                let mut ui = ui.borrow_mut();
-                match written {
-                    Ok(()) => {
-                        let count = ui.document.captions().len();
-                        ui.document.announce_export(count, &name);
-                    }
-                    Err(error) => {
-                        let detail = error.to_string();
-                        ui.document.announce_failure("error-settings", &detail);
-                    }
-                }
-            }
-
-            after_change(&ui, &widgets);
+            let ui_exterior = Rc::clone(&ui);
+            let widgets_exterior = widgets.clone();
+            let ventana = padre.clone();
+            let para_guardar = Rc::clone(&ui_exterior);
+            let dialogo_padre = padre.clone();
+            pedir_formato(&ui_exterior, &dialogo_padre, move |formato| {
+                guardar_como(&para_guardar, &widgets_exterior, &ventana, formato);
+            });
         });
     }
 
@@ -1082,6 +1071,145 @@ fn position_text(ui: &Shared) -> String {
     ui.document.position_text(ui.playback.position, duration)
 }
 
+/// Pregunta en qué formato se guarda y sigue con la respuesta.
+///
+/// El formato se pregunta **antes** del fichero: se decide primero cómo se guarda y después
+/// dónde, y al revés el diálogo del sistema pediría un nombre para un formato sin elegir.
+///
+/// Es una devolución de llamada y no una función que devuelve el formato, y no es un capricho:
+/// en GTK un diálogo modal no se puede esperar desde el manejador que lo abre —`Dialog::run`
+/// está deprecado desde 4.10 y un bucle anidado deja el árbol accesible a medias—, así que
+/// quien necesita la respuesta se la lleva puesta.
+///
+/// Se hace con `Window` y `DropDown` y **no** con `Dialog` y `ComboBoxText`, que también están
+/// deprecados desde 4.10 y el proyecto compila con los avisos como errores. Es el mismo patrón
+/// que la ventana «Acerca de» y que la ventana de ajustes del servicio.
+///
+/// El nombre accesible del desplegable dice qué es —«Formato»— y no solo el valor, y el botón de
+/// guardar lleva dentro el formato elegido: «Guardar como VTT». Es lo que se oye al llegar al
+/// botón, y lo que evita guardar en SubRip creyendo que se guarda en WebVTT.
+fn pedir_formato(ui: &Shared, parent: &ApplicationWindow, al_elegir: impl Fn(Formato) + 'static) {
+    let textos = { ui.borrow().document.texts() };
+
+    let ventana = gtk::Window::builder()
+        .title(&textos.export_subtitles)
+        .transient_for(parent)
+        .modal(true)
+        .default_width(360)
+        .build();
+    ventana.update_property(&[accessible::Property::Label(&textos.export_subtitles)]);
+
+    let contenido = gtk::Box::new(Orientation::Vertical, 12);
+    contenido.set_margin_top(24);
+    contenido.set_margin_bottom(24);
+    contenido.set_margin_start(24);
+    contenido.set_margin_end(24);
+
+    let rotulo = Label::new(Some(&textos.format_label));
+    rotulo.set_xalign(0.0);
+    contenido.append(&rotulo);
+
+    let nombres: Vec<&str> = textos.formats.iter().map(String::as_str).collect();
+    let desplegable = gtk::DropDown::from_strings(&nombres);
+    desplegable.set_selected(0);
+    // El rótulo visible hace de nombre accesible del desplegable, con `LabelledBy`: en GTK
+    // 4.22 un `Label` suelto antes del control no lo nombra, y el lector dice solo el valor.
+    desplegable.update_relation(&[accessible::Relation::LabelledBy(&[rotulo.upcast_ref()])]);
+    contenido.append(&desplegable);
+
+    let botones = gtk::Box::new(Orientation::Horizontal, 8);
+    botones.set_halign(gtk::Align::End);
+    let cancelar = Button::with_label(&textos.close);
+    let guardar = Button::with_label(&textos.save_as);
+    guardar.add_css_class("suggested-action");
+    botones.append(&cancelar);
+    botones.append(&guardar);
+    contenido.append(&botones);
+
+    ventana.set_child(Some(&contenido));
+
+    // El botón dice el formato que se va a escribir, y cambia con el desplegable.
+    {
+        let guardar = guardar.clone();
+        let ui = Rc::clone(ui);
+        desplegable.connect_selected_notify(move |desplegable| {
+            let formato = formato_elegido(desplegable.selected());
+            let texto = { ui.borrow().document.save_as(formato) };
+            guardar.set_label(&texto);
+            // Y se anuncia: quien no ve el botón no sabe que el texto de guardar cambió.
+            let mut ui = ui.borrow_mut();
+            ui.document.announce_text(&texto);
+        });
+    }
+
+    {
+        let ventana = ventana.clone();
+        cancelar.connect_clicked(move |_| ventana.close());
+    }
+    {
+        let ventana = ventana.clone();
+        let desplegable = desplegable.clone();
+        guardar.connect_clicked(move |_| {
+            let formato = formato_elegido(desplegable.selected());
+            ventana.close();
+            al_elegir(formato);
+        });
+    }
+
+    ventana.present();
+}
+
+/// Pide dónde guardar y escribe, en el formato ya elegido.
+///
+/// El nombre sugerido lleva la extensión del formato: si se guarda en VTT y el nombre dice
+/// `.srt`, el fichero se abre como SubRip y sale con la cabecera de WebVTT dentro.
+fn guardar_como(ui: &Shared, widgets: &Widgets, parent: &ApplicationWindow, formato: Formato) {
+    let filter = { ui.borrow().document.text("dialog-filter-subtitles") };
+    let extension = formato.extension();
+    let sugerido = format!("captions.{extension}");
+    let destino = rfd::FileDialog::new()
+        .add_filter(&filter, &[extension])
+        .set_file_name(&sugerido)
+        .save_file();
+
+    let Some(path) = destino else {
+        return;
+    };
+    let _ = parent;
+
+    let name = file_name(&path);
+    let written = {
+        let ui = ui.borrow();
+        ui.document.export(&path, formato)
+    };
+
+    {
+        let mut ui = ui.borrow_mut();
+        match written {
+            Ok(()) => {
+                let count = ui.document.captions().len();
+                ui.document.announce_export(count, &name);
+            }
+            Err(error) => {
+                let detail = error.to_string();
+                ui.document.announce_failure("error-settings", &detail);
+            }
+        }
+    }
+
+    after_change(ui, widgets);
+}
+
+/// El formato que corresponde a un índice del desplegable.
+///
+/// Un índice fuera de la lista no puede pasar —el desplegable se llena con esa misma lista—,
+/// así que cae al de por defecto en vez de entrar en pánico.
+fn formato_elegido(indice: u32) -> Formato {
+    Formato::TODOS
+        .get(indice as usize)
+        .copied()
+        .unwrap_or_else(Formato::por_defecto)
+}
 /// Refresca todo lo que depende del estado y anuncia lo que toque.
 fn after_change(ui: &Shared, widgets: &Widgets) {
     // Todo se lee en un préstamo que se cierra enseguida, y los controles se tocan

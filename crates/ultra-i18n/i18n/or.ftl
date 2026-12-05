@@ -78,6 +78,8 @@ playback-position = ପ୍ଲେବ୍ୟାକ ସ୍ଥାନ
 dialog-filter-media = ମିଡିଆ ଫାଇଲ
 dialog-filter-subtitles = ସବ୍ଟାଇଟ୍ ଫାଇଲ୍ |
 dialog-filter-all = ସମସ୍ତ ଫାଇଲ
+dialog-format = ଫର୍ମାଟ୍ |
+dialog-save-as = { $format } ଭାବରେ ସଞ୍ଚୟ କରନ୍ତୁ |
 
 about = ବିଷୟରେ
 about-window-title = Ultra Captions ବିଷୟରେ

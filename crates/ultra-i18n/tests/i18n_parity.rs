@@ -202,6 +202,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // La fila de la lista: el tiempo y el texto van dentro, y el nombre accesible añade la
     // posición. Son los mismos datos en dos formas, y las dos se piden con valores.
     "caption-row-visible",
+    // El botón de guardar del diálogo de formato lleva dentro el formato elegido.
+    "dialog-save-as",
     // El recorte lleva el texto dentro: el aviso de que hay más va detrás del texto, no
     // suelto, para que una fila corta y una larga digan cosas distintas sin ambigüedad.
     "list-line-shortened",

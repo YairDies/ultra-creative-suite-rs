@@ -96,6 +96,8 @@ playback-position = Safle chwarae
 dialog-filter-media = Ffeiliau cyfrwng
 dialog-filter-subtitles = Ffeiliau is-deitl
 dialog-filter-all = Pob ffeil
+dialog-format = Fformat
+dialog-save-as = Arbedwch fel { $format }
 
 about = Ynghylch
 about-window-title = Ynghylch Ultra Captions

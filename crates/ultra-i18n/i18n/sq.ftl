@@ -77,6 +77,8 @@ playback-position = Pozicioni i riprodhimit
 dialog-filter-media = Skedarë media
 dialog-filter-subtitles = Skedarët e titrave
 dialog-filter-all = Të gjithë skedarët
+dialog-format = Formati
+dialog-save-as = Ruaje si { $format }
 
 about = Rreth
 about-window-title = Rreth Ultra Captions

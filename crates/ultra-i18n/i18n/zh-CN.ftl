@@ -77,6 +77,8 @@ playback-position = 播放位置
 dialog-filter-media = 媒体文件
 dialog-filter-subtitles = 字幕文件
 dialog-filter-all = 所有文件
+dialog-format = 格式
+dialog-save-as = 另存为 { $format }
 
 about = 关于
 about-window-title = 关于 Ultra Captions

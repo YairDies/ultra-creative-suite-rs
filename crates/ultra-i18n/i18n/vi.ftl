@@ -78,6 +78,8 @@ playback-position = Vị trí phát
 dialog-filter-media = Tệp phương tiện
 dialog-filter-subtitles = Tệp phụ đề
 dialog-filter-all = Tất cả tệp
+dialog-format = Định dạng
+dialog-save-as = Lưu dưới dạng { $format }
 
 about = Giới thiệu
 about-window-title = Giới thiệu về Ultra Captions

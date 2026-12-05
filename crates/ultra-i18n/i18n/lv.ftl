@@ -83,6 +83,8 @@ playback-position = Atskaņošanas pozīcija
 dialog-filter-media = Mediju faili
 dialog-filter-subtitles = Subtitru faili
 dialog-filter-all = Visi faili
+dialog-format = Formāts
+dialog-save-as = Saglabāt kā { $format }
 
 about = Par programmu
 about-window-title = Par Ultra Captions

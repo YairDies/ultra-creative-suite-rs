@@ -78,6 +78,8 @@ playback-position = Erreprodukzio-posizioa
 dialog-filter-media = Multimedia fitxategiak
 dialog-filter-subtitles = Azpitituluen fitxategiak
 dialog-filter-all = Fitxategi guztiak
+dialog-format = Formatua
+dialog-save-as = Gorde { $format } gisa
 
 about = Honi buruz
 about-window-title = Ultra Captions-i buruz
