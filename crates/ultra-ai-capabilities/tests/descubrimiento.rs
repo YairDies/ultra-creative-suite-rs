@@ -267,3 +267,57 @@ fn los_nombres_escritos_a_mano_se_entienden() {
     );
     assert_eq!(capability_by_name("traducir-a-marte"), None);
 }
+
+/// La unica prueba que habla con un proveedor de verdad, y por eso esta ignorada por
+/// defecto: necesita credenciales y **gasta cuota**.
+///
+/// Se ejecuta a mano, asi:
+///
+/// ```text
+/// ULTRA_AI_BASE_URL=https://api.mistral.ai/v1 ULTRA_AI_API_KEY=... cargo test -p ultra-ai-capabilities -- --ignored
+/// ```
+///
+/// Se aceptan tambien los nombres MODELCAP_BASE_URL y MODELCAP_API_KEY, que son los que
+/// usaba el binario del que sale el crate, para no romper a quien ya los tuviera puestos.
+#[tokio::test]
+#[ignore = "habla con un proveedor real: necesita credenciales y gasta cuota"]
+async fn descubre_contra_un_proveedor_real() {
+    let base = std::env::var("ULTRA_AI_BASE_URL")
+        .or_else(|_| std::env::var("MODELCAP_BASE_URL"))
+        .ok();
+    let clave = std::env::var("ULTRA_AI_API_KEY")
+        .or_else(|_| std::env::var("MODELCAP_API_KEY"))
+        .ok();
+    let (Some(base), Some(clave)) = (base, clave) else {
+        // Sin credenciales no se falla: se sale en silencio, que es lo que hace que esta
+        // prueba pueda estar marcada como ignorada sin sorpresas.
+        return;
+    };
+
+    let mut opciones = DiscoveryOptions::for_provider(base, clave);
+    // Solo vision: es lo mas barato de sondear (un PNG de 1x1 con max_tokens a 1).
+    opciones.capabilities = vec![Capability::Vision];
+
+    let informe = discover(opciones)
+        .await
+        .expect("el descubrimiento no deberia fallar");
+    assert!(
+        !informe.models.is_empty(),
+        "el proveedor no devolvio ningun modelo: {}",
+        informe.warnings.join("; ")
+    );
+
+    // Al menos uno de los modelos tiene que tener la vision resuelta, aunque sea con un no:
+    // si todos quedaran desconocidos, el proveedor estaria rechazando todas las peticiones
+    // (credencial, saldo o cuota) y eso hay que verlo, no dejarlo pasar.
+    let resueltos = informe
+        .models
+        .iter()
+        .filter(|modelo| !modelo.value(Capability::Vision).is_unknown())
+        .count();
+    assert!(
+        resueltos > 0,
+        "ningun modelo tiene la vision resuelta; el proveedor rechazo todas las peticiones: {:?}",
+        informe.warnings
+    );
+}
