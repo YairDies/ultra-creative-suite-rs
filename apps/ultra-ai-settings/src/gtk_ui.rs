@@ -20,7 +20,8 @@ use std::time::Duration;
 
 use gtk::prelude::*;
 use gtk::{Orientation, accessible};
-use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
+use ultra_ai_capabilities::{DiscoveryOptions, DiscoveryReport, Tri, discover};
+use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, ProviderId, TimestampNeed};
 
 use crate::i18n::{
     self, etiquetas, no_disponible, textos_con, textos_con_porcentaje, textos_con_ruta,
@@ -59,6 +60,11 @@ struct Estado {
     /// son el formulario y los proveedores, y aquí FFmpeg y los modelos. Sin saber cuál se ve, el
     /// atajo llevaría el foco a una sección de la otra página.
     seccion_componentes: bool,
+    /// Los proveedores cuyo descubrimiento está **en curso**.
+    ///
+    /// Está para no lanzar dos a la vez sobre el mismo: dos pulsaciones seguidas de «Alta»
+    /// gastarían cuota dos veces y la segunda respuesta pisaría a la primera.
+    descubriendo: std::collections::HashSet<ultra_ai_config::ProviderId>,
 }
 
 /// Los widgets que se crean una sola vez.
@@ -166,6 +172,7 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         modelo_confirmando: std::rc::Rc::new(std::cell::RefCell::new(None)),
         refs_secciones_componentes: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
         seccion_componentes: false,
+        descubriendo: std::collections::HashSet::new(),
     }));
 
     aplicacion.connect_activate(move |aplicacion| {
@@ -1254,15 +1261,150 @@ fn aplicar_formulario(ui: &Rc<Ui>) {
         .guardar_proveedor(&id, proveedor);
 
     match resultado {
-        Ok(_) => {
+        Ok(id) => {
             anunciar(
                 ui,
                 &etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma())).proveedor_guardado,
             );
             repintar(ui);
+            // El alta **no** se bloquea esperando al descubrimiento: el proveedor ya está
+            // dado de alta y esto es un enriquecimiento posterior.
+            lanzar_descubrimiento(ui, &id, &url);
         }
         Err(error) => anunciar(ui, &error.to_string()),
     }
+}
+
+/// Lanza el descubrimiento de capacidades del proveedor recién dado de alta.
+///
+/// Va en un hilo aparte y la ventana se entera sondeando, que es el mismo reparto que usa la
+/// descarga de modelos: el hilo trabaja y el hilo principal mira. No se puede llamar a
+/// `idle_add_local_once` desde el hilo —su documentación dice que revienta si se hace—, así que
+/// el resultado viaja por un canal y lo recoge el sondeo, ya en el hilo de la interfaz.
+///
+/// La clave sale del **llavero**, y si no, de la variable de entorno del proveedor. En GTK no
+/// se mira lo que haya escrito en el campo de la clave porque ese campo se rehace en cada
+/// repintado: lo que el usuario escribe ahí se guarda con su botón, y hasta entonces no hay
+/// clave. Es una diferencia con la ventana de Windows, donde el campo sí persiste.
+fn lanzar_descubrimiento(ui: &Rc<Ui>, id: &ProviderId, base: &str) {
+    if !ui.estado.borrow_mut().descubriendo.insert(id.clone()) {
+        return;
+    }
+    let e = etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma()));
+    let Some(clave) = clave_para_descubrir(id) else {
+        ui.estado.borrow_mut().descubriendo.remove(id);
+        anunciar(ui, &e.descubrimiento_sin_clave);
+        return;
+    };
+
+    let base = base.trim().to_string();
+    let (emisor, receptor) = std::sync::mpsc::channel::<Result<DiscoveryReport, String>>();
+    std::thread::spawn(move || {
+        // El hilo devuelve **datos**: ni el traductor ni el estado cruzan de hilo.
+        let _ = emisor.send(descubrir_capacidades(&base, &clave));
+    });
+
+    anunciar(ui, &e.descubriendo);
+    let ui_sondeo = Rc::clone(ui);
+    let id_sondeo = id.clone();
+    gtk::glib::timeout_add_local(Duration::from_millis(250), move || {
+        match receptor.try_recv() {
+            Ok(resultado) => {
+                terminar_descubrimiento(&ui_sondeo, &id_sondeo, resultado);
+                gtk::glib::ControlFlow::Break
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+            // El hilo se murió sin mandar nada: no se puede esperar a algo que ya no va a
+            // llegar, así que se suelta el proveedor y se sigue.
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                ui_sondeo
+                    .estado
+                    .borrow_mut()
+                    .descubriendo
+                    .remove(&id_sondeo);
+                gtk::glib::ControlFlow::Break
+            }
+        }
+    });
+}
+
+/// De dónde sale la clave con la que descubrir, en GTK.
+fn clave_para_descubrir(id: &ProviderId) -> Option<String> {
+    if let Ok(Some(clave)) = crate::llavero::leer(id.as_str())
+        && !clave.esta_vacia()
+    {
+        return Some(clave.exponer().to_string());
+    }
+    let variable = crate::llavero::variable_de(id.as_str());
+    std::env::var(&variable)
+        .ok()
+        .filter(|valor| !valor.trim().is_empty())
+}
+
+/// Aplica el reporte, lo persiste y lo cuenta.
+fn terminar_descubrimiento(
+    ui: &Rc<Ui>,
+    id: &ProviderId,
+    resultado: Result<DiscoveryReport, String>,
+) {
+    ui.estado.borrow_mut().descubriendo.remove(id);
+    let e = etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma()));
+    match resultado {
+        Ok(reporte) => {
+            let aplicado = ui
+                .estado
+                .borrow_mut()
+                .ajustes
+                .aplicar_descubrimiento(id, &reporte);
+            if !aplicado {
+                anunciar(ui, &e.proveedor_quitado);
+                return;
+            }
+            let modelos = reporte.models.len();
+            let confirmados = reporte
+                .models
+                .iter()
+                .filter(|modelo| modelo.caps.values().any(|estado| estado.value == Tri::Yes))
+                .count();
+            let mut texto = textos_con(
+                &e.descubrimiento_terminado,
+                "{ $models }",
+                &modelos.to_string(),
+            );
+            texto = textos_con(&texto, "{ $confirmed }", &confirmados.to_string());
+            // El fichero lo escribe un solo sitio, el hilo de la interfaz, y el mensaje del
+            // recuento no se pisa: si el guardado falla, eso es lo urgente que hay que contar.
+            let mensaje = {
+                let estado = ui.estado.borrow();
+                match estado.ajustes.guardar(&estado.ruta) {
+                    Ok(()) => texto,
+                    Err(motivo) => motivo,
+                }
+            };
+            anunciar(ui, &mensaje);
+        }
+        // El proveedor sigue dado de alta, sin capacidades descubiertas.
+        Err(motivo) => {
+            let texto = textos_con(&e.descubrimiento_fallido, "{ $reason }", &motivo);
+            anunciar(ui, &texto);
+        }
+    }
+    repintar(ui);
+}
+
+/// Descubre las capacidades de un proveedor, con un runtime prestado.
+///
+/// El crate es `async` y no crea runtime: se crea uno de un solo hilo que se apaga al
+/// terminar. Corre en el hilo de fondo, así que no toca la interfaz.
+fn descubrir_capacidades(base: &str, clave: &str) -> Result<DiscoveryReport, String> {
+    let opciones = DiscoveryOptions::for_provider(base, clave);
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| format!("no se pudo preparar el descubrimiento: {error}"))?;
+    runtime
+        .block_on(discover(opciones))
+        .map_err(|error| error.to_string())
 }
 
 /// Carga un proveedor en el formulario para editarlo.
