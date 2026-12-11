@@ -9,6 +9,12 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+# La direccion es esta y no la contraria: el descubrimiento conoce la red, asi que es el
+# quien traduce sus hallazgos al vocabulario de la configuracion. ultra-ai-config no
+# depende de este crate, y por eso quien solo quiera leer la configuracion no arrastra
+# reqwest. No trae dependencias nuevas: es un crate de tipos y serde.
+ultra-ai-config = { workspace = true }
+
 # El mismo reqwest que el resto del proyecto, y el mismo TLS: native-tls y no
 # rustls, por lo que explica crates/ultra-ai/Cargo.toml -- usa el almacen de
 # certificados del sistema y en Windows no compila nada de C. Fijar aqui una

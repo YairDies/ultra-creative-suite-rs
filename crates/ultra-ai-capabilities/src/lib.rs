@@ -15,12 +15,14 @@
 //! runtime de Tokio y **no** imprime por la salida de error. Los motivos viajan como
 //! notas de la evidencia o como avisos del informe.
 
+pub mod bridge;
 pub mod catalog;
 pub mod discovery;
 pub mod error;
 pub mod probe;
 pub mod types;
 
+pub use bridge::{build_capabilities_for_model, from_discovery, model_capabilities_from_report};
 pub use catalog::{CatalogCaps, CatalogModel, parse_catalog};
 pub use discovery::{
     ALL_CAPABILITY_NAMES, DiscoveryOptions, DiscoveryReport, ModelCapabilities, capability_by_name,
