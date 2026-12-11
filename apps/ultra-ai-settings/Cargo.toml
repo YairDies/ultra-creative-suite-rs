@@ -15,6 +15,9 @@ path = "src/main.rs"
 [dependencies]
 thiserror = "2.0.17"
 ultra-ai-config = { workspace = true }
+# Para descubrir, al dar de alta un proveedor, que sabe hacer cada uno de sus modelos. El
+# crate no crea runtime: el hilo de la ventana le presta uno.
+ultra-ai-capabilities = { workspace = true }
 ultra-ai-secrets = { workspace = true }
 ultra-i18n = { workspace = true }
 toml = "0.9.8"

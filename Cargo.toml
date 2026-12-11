@@ -53,6 +53,9 @@ ultra-ui-gtk = { path = "crates/ultra-ui-gtk" }
 # --- Servicio central de IA -------------------------------------------------
 ultra-ai-proto = { path = "crates/ultra-ai-proto" }
 ultra-ai-config = { path = "crates/ultra-ai-config" }
+# Solo lo usa la ventana de ajustes, para descubrir que sabe hacer cada modelo al dar de
+# alta un proveedor. La direccion es capabilities -> config, nunca al reves.
+ultra-ai-capabilities = { path = "crates/ultra-ai-capabilities" }
 # `ultra-ai-ports` NO va aquí todavía: ninguna aplicación del workspace la usa aún,
 # y una dependencia de workspace que nadie usa es un aviso, que en este proyecto es un
 # error. La primera aplicación que necesite la interfaz de cliente la añade aquí y en

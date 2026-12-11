@@ -7,6 +7,7 @@
 //! La regla que atraviesa todo el módulo: **la configuración nunca lleva secretos**, solo
 //! referencias (variable de entorno o almacén del sistema). No es una convención de
 //! estilo: ese fichero se comparte, se versiona y acaba en una captura de pantalla.
+use ultra_ai_capabilities::{DiscoveryReport, model_capabilities_from_report};
 use ultra_ai_config::{
     ApiFlavour, AppId, Capability, ChainStep, CredentialRef, FailureSet, FallbackChain, Provider,
     ProviderId, ProviderLocation, SuiteConfig, WeightsState,
@@ -97,12 +98,49 @@ impl Ajustes {
         Ok(id)
     }
 
+    /// Aplica el resultado de un descubrimiento al proveedor indicado.
+    ///
+    /// Es **puro**: no habla con la red, no anuncia y no guarda. Solo deja la configuración
+    /// en memoria preparada para que la interfaz decida qué decir y cuándo persistir. Por eso
+    /// se puede probar sin ventana y sin servidor.
+    ///
+    /// Devuelve `false` sin tocar nada si el proveedor ya no está: el descubrimiento corre en
+    /// segundo plano y al usuario le da tiempo a borrarlo mientras tanto. No es un error, es
+    /// una carrera que se resuelve no escribiendo.
+    ///
+    /// Si el reporte no trae **ningún modelo con capacidad confirmada**, se borra la entrada
+    /// anterior en vez de dejar una vacía: un descubrimiento que no confirmó nada no puede
+    /// dejar datos viejos que parezcan de ahora.
+    #[must_use]
+    pub fn aplicar_descubrimiento(
+        &mut self,
+        proveedor: &ProviderId,
+        reporte: &DiscoveryReport,
+    ) -> bool {
+        if !self.config.providers.contains_key(proveedor) {
+            return false;
+        }
+        let mapa = model_capabilities_from_report(reporte);
+        if mapa.is_empty() {
+            self.config.model_capabilities.remove(proveedor);
+        } else {
+            self.config
+                .model_capabilities
+                .insert(proveedor.clone(), mapa);
+        }
+        true
+    }
+
     /// Quita un proveedor y lo saca de todas las cadenas.
     ///
     /// Se quita de las cadenas a la vez porque dejar un escalón apuntando a un proveedor
     /// que ya no existe es exactamente la incoherencia que la validación rechaza.
     pub fn quitar_proveedor(&mut self, id: &ProviderId) {
         self.config.providers.remove(id);
+        // Y lo que el descubrimiento dejara escrito de él: si el proveedor ya no está,
+        // sus capacidades por modelo son datos huérfanos que nadie va a poder limpiar
+        // desde la interfaz.
+        self.config.model_capabilities.remove(id);
         for cadena in &mut self.config.chains {
             cadena.steps.retain(|paso| &paso.provider != id);
         }
@@ -319,6 +357,9 @@ impl Ajustes {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+    use ultra_ai_capabilities::{
+        CapState, Capability as DiscoveryCapability, ModelCapabilities, Tri, Verdict,
+    };
     use ultra_ai_config::TimestampNeed;
 
     fn stt() -> Capability {
@@ -514,5 +555,171 @@ mod pruebas {
         let mut ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
         ajustes.elegir_idioma(Language::from_locale("de").expect("hay alemán"));
         assert_eq!(ajustes.idioma().tag(), "de");
+    }
+    // ── El descubrimiento ─────────────────────────────────────────────────────
+
+    fn estado(valor: Tri) -> CapState {
+        let mut estado = CapState::default();
+        match valor {
+            Tri::Yes => estado.apply_verdict(Verdict::Yes, "prueba"),
+            Tri::No => estado.apply_verdict(Verdict::No, "prueba"),
+            Tri::Unknown => {}
+        }
+        estado
+    }
+
+    /// Un modelo con las capacidades que se le digan, y desconocidas las demás.
+    fn modelo(nombre: &str, pares: &[(DiscoveryCapability, Tri)]) -> ModelCapabilities {
+        let mut caps = std::collections::BTreeMap::new();
+        for capacidad in ultra_ai_capabilities::ALL_CAPABILITIES {
+            caps.insert(*capacidad, CapState::default());
+        }
+        for (capacidad, valor) in pares {
+            caps.insert(*capacidad, estado(*valor));
+        }
+        ModelCapabilities {
+            id: nombre.to_string(),
+            name: None,
+            context_window: None,
+            extra: Vec::new(),
+            caps,
+        }
+    }
+
+    fn reporte(models: Vec<ModelCapabilities>) -> DiscoveryReport {
+        DiscoveryReport {
+            base_url: "https://ejemplo.invalido/v1".to_string(),
+            models,
+            warnings: Vec::new(),
+            trace: Vec::new(),
+            elapsed_ms: 0,
+        }
+    }
+
+    #[test]
+    fn el_descubrimiento_deja_las_capacidades_de_cada_modelo() {
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "llama-3.1",
+            &[
+                (DiscoveryCapability::Vision, Tri::Yes),
+                (DiscoveryCapability::SpeechToText, Tri::Yes),
+                (DiscoveryCapability::SpeechToTextWords, Tri::Yes),
+            ],
+        )]);
+
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        let por_modelo = ajustes
+            .config()
+            .model_capabilities
+            .get(&id("groq"))
+            .expect("hay entrada para el proveedor");
+        let del_modelo = por_modelo
+            .get("llama-3.1")
+            .expect("hay entrada para el modelo");
+        assert!(del_modelo.contains(&Capability::ImageUnderstanding));
+        assert!(del_modelo.contains(&Capability::SpeechToText {
+            timestamps: TimestampNeed::Word
+        }));
+    }
+
+    #[test]
+    fn un_descubrimiento_posterior_sin_nada_confirmado_borra_lo_anterior() {
+        let mut ajustes = con_dos_proveedores();
+        let con_vision = reporte(vec![modelo(
+            "llama-3.1",
+            &[(DiscoveryCapability::Vision, Tri::Yes)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &con_vision));
+        assert!(
+            ajustes
+                .config()
+                .model_capabilities
+                .contains_key(&id("groq"))
+        );
+
+        // Un segundo descubrimiento que no confirma nada no puede dejar los datos de antes:
+        // parecerian de ahora y son de hace media hora.
+        let sin_nada = reporte(Vec::new());
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &sin_nada));
+        assert!(
+            !ajustes
+                .config()
+                .model_capabilities
+                .contains_key(&id("groq"))
+        );
+    }
+
+    #[test]
+    fn un_proveedor_que_ya_no_esta_no_se_toca() {
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "llama-3.1",
+            &[(DiscoveryCapability::Vision, Tri::Yes)],
+        )]);
+
+        // Es la carrera real: el usuario borra el proveedor mientras se descubre.
+        assert!(!ajustes.aplicar_descubrimiento(&id("fantasma"), &informe));
+        assert!(ajustes.config().model_capabilities.is_empty());
+    }
+
+    #[test]
+    fn un_descubrimiento_que_no_confirma_nada_no_cambia_el_fichero() {
+        let mut ajustes = con_dos_proveedores();
+        let antes = toml::to_string_pretty(ajustes.config()).expect("se serializa");
+
+        // Todo desconocido, que es lo que devuelve un proveedor al que no se pudo preguntar.
+        let informe = reporte(vec![modelo(
+            "llama-3.1",
+            &[(DiscoveryCapability::Vision, Tri::Unknown)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+        assert!(ajustes.config().model_capabilities.is_empty());
+
+        let despues = toml::to_string_pretty(ajustes.config()).expect("se serializa");
+        assert_eq!(
+            antes, despues,
+            "sin nada confirmado el fichero tiene que quedar igual"
+        );
+        assert!(!despues.contains("model_capabilities"));
+    }
+
+    #[test]
+    fn quitar_un_proveedor_se_lleva_sus_capacidades_descubiertas() {
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "llama-3.1",
+            &[(DiscoveryCapability::Vision, Tri::Yes)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        ajustes.quitar_proveedor(&id("groq"));
+        assert!(
+            !ajustes
+                .config()
+                .model_capabilities
+                .contains_key(&id("groq"))
+        );
+    }
+
+    #[test]
+    fn lo_descubierto_es_lo_que_la_validacion_por_modelo_mira() {
+        // Cierra el circulo con la Fase 2 sin abrir una ventana: el dato que deja el
+        // descubrimiento es el que la validacion usa para exigir por modelo.
+        let mut ajustes = con_dos_proveedores();
+        ajustes.agregar_escalon(stt(), &id("groq")).expect("alta");
+
+        let informe = reporte(vec![modelo(
+            "whisper-grande",
+            &[
+                (DiscoveryCapability::SpeechToText, Tri::Yes),
+                (DiscoveryCapability::SpeechToTextWords, Tri::Yes),
+            ],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        assert!(ajustes.config().validate_with_models().is_ok());
+        assert!(ajustes.config().validate().is_ok());
     }
 }
