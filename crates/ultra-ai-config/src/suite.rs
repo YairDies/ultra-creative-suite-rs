@@ -75,13 +75,21 @@ pub enum ConfigError {
         capability: String,
     },
 
-    /// Un escalón repite proveedor dentro de la misma cadena.
-    #[error("la cadena de «{capability}» repite el proveedor «{provider}»")]
+    /// Un escalón repite **el mismo intento** dentro de la misma cadena.
+    ///
+    /// Se compara la pareja (proveedor, modelo) y no solo el proveedor: dos modelos distintos
+    /// del mismo proveedor son dos intentos distintos, y de hecho es lo que quiere quien pone
+    /// su modelo principal y su modelo de reserva en el mismo servicio. Antes se comparaba solo
+    /// el proveedor, y eso venía de cuando un escalón era un proveedor y nada más.
+    #[error("la cadena de «{capability}» repite «{provider}»{modelo}")]
     RepeatedStep {
         /// Capacidad de la cadena.
         capability: String,
         /// Proveedor repetido.
         provider: String,
+        /// El modelo repetido, ya formateado para el mensaje. Vacío si el escalón va sin
+        /// modelo, que es el caso de «el modelo por defecto del proveedor».
+        modelo: String,
     },
 }
 
@@ -197,7 +205,9 @@ impl SuiteConfig {
             }
             vistas.push(capacidad.clone());
 
-            let mut usados: Vec<String> = Vec::new();
+            // Los intentos ya vistos, por pareja (proveedor, modelo): lo que no aporta un
+            // intento nuevo es repetir **el mismo**, no usar otro modelo del mismo servicio.
+            let mut usados: Vec<(String, Option<String>)> = Vec::new();
             for escalon in &cadena.steps {
                 let nombre = escalon.provider.to_string();
 
@@ -231,13 +241,19 @@ impl SuiteConfig {
                     }
                 }
 
-                if usados.contains(&nombre) {
+                let intento = (nombre.clone(), escalon.model.clone());
+                if usados.contains(&intento) {
+                    let con_modelo = match &escalon.model {
+                        Some(modelo) => format!(" con el modelo «{modelo}»"),
+                        None => String::new(),
+                    };
                     informe.errors.push(ConfigError::RepeatedStep {
                         capability: capacidad.clone(),
                         provider: nombre.clone(),
+                        modelo: con_modelo,
                     });
                 }
-                usados.push(nombre);
+                usados.push(intento);
             }
         }
 
@@ -422,10 +438,44 @@ mod pruebas {
     }
 
     #[test]
-    fn repetir_un_proveedor_en_la_misma_cadena_no_valida() {
+    fn repetir_el_mismo_intento_en_la_misma_cadena_no_valida() {
+        // Dos escalones idénticos: mismo proveedor y mismo modelo (ninguno). Repetirlos no
+        // añade un intento nuevo, añade una espera nueva.
         let cfg = config(&["uno"], vec![cadena(&["uno", "uno"])]);
         let error = cfg.validate().expect_err("debería fallar");
         assert!(matches!(error, ConfigError::RepeatedStep { .. }));
+    }
+
+    #[test]
+    fn dos_modelos_del_mismo_proveedor_si_valen() {
+        // Es lo que quiere quien pone su modelo principal y su reserva en el mismo servicio,
+        // y hasta ahora se rechazaba por comparar solo el proveedor.
+        let cfg = config(
+            &["uno"],
+            cadena_de(
+                Capability::TextGeneration,
+                vec![
+                    escalon_con_modelo("uno", "grande"),
+                    escalon_con_modelo("uno", "pequeno"),
+                ],
+            ),
+        );
+        assert!(cfg.validate().is_ok());
+
+        // Pero el mismo modelo dos veces sí es repetirse.
+        let repetido = config(
+            &["uno"],
+            cadena_de(
+                Capability::TextGeneration,
+                vec![
+                    escalon_con_modelo("uno", "grande"),
+                    escalon_con_modelo("uno", "grande"),
+                ],
+            ),
+        );
+        let error = repetido.validate().expect_err("debería fallar");
+        assert!(matches!(error, ConfigError::RepeatedStep { .. }));
+        assert!(error.to_string().contains("grande"), "{error}");
     }
 
     #[test]
