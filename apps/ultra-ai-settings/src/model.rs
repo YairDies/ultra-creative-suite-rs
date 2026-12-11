@@ -10,7 +10,7 @@
 use ultra_ai_capabilities::{DiscoveryReport, model_capabilities_from_report};
 use ultra_ai_config::{
     ApiFlavour, AppId, Capability, ChainStep, CredentialRef, FailureSet, FallbackChain, Provider,
-    ProviderId, ProviderLocation, SuiteConfig, WeightsState,
+    ProviderId, ProviderLocation, SuiteConfig, TimestampNeed, WeightsState, satisface,
 };
 use ultra_i18n::Language;
 /// Lo que puede salir mal al editar.
@@ -34,6 +34,108 @@ pub enum ErrorDeEdicion {
     #[error("la configuración quedaría mal: {0}")]
     Incoherente(String),
 }
+/// Qué habilidad está elegida en la sección de la cadena por habilidad.
+///
+/// Es estado de **vista**, no de configuración: no viaja a `SuiteConfig` porque no hay nada
+/// que persistir. Al volver a abrir se elige la primera habilidad que tenga algo, y eso se
+/// decide en [`Ajustes::nuevo`], que es quien ve la configuración.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EstadoCadenas {
+    /// La habilidad activa.
+    pub habilidad: Capability,
+}
+
+impl Default for EstadoCadenas {
+    fn default() -> Self {
+        Self {
+            habilidad: habilidad_por_defecto(),
+        }
+    }
+}
+
+/// La habilidad que se elige cuando no hay nada configurado.
+#[must_use]
+fn habilidad_por_defecto() -> Capability {
+    Capability::SpeechToText {
+        timestamps: TimestampNeed::None,
+    }
+}
+
+/// Las habilidades que la ventana puede ofrecer, en orden de presentación.
+///
+/// Se enumeran a mano porque `Capability` lleva datos: un `SpeechToText` con marcas por
+/// palabra y otro sin ellas son capacidades distintas, y no se pueden generar desde un
+/// enumerado. El orden es el de menos a más exigente dentro de cada familia, que es el que
+/// hace legible el desplegable.
+#[must_use]
+pub fn habilidades_candidatas() -> Vec<Capability> {
+    vec![
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::Word,
+        },
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::Segment,
+        },
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::None,
+        },
+        Capability::TextGeneration,
+        Capability::TextToSpeech {
+            voice_cloning: false,
+        },
+        Capability::TextToSpeech {
+            voice_cloning: true,
+        },
+        Capability::ImageUnderstanding,
+        Capability::VideoUnderstanding { max_minutes: None },
+        Capability::Embeddings,
+    ]
+}
+
+/// Si algún modelo descubierto puede atender esta habilidad.
+///
+/// Se pregunta **sin** descontar los que ya están en la cadena: si el único modelo que la
+/// atiende ya está puesto, la habilidad tiene que seguir apareciendo en el desplegable. Es
+/// la diferencia entre «no hay nada que ofrecer» y «ya está todo puesto».
+#[must_use]
+fn hay_modelos_para(config: &SuiteConfig, habilidad: &Capability) -> bool {
+    config.model_capabilities.values().any(|por_modelo| {
+        por_modelo
+            .values()
+            .any(|caps| caps.iter().any(|c| satisface(c, habilidad)))
+    })
+}
+
+/// Las habilidades que tienen algo que enseñar: modelos, cadena, o las dos cosas.
+///
+/// Lo que no tenga ni una cosa ni la otra no se ofrece: un desplegable lleno de opciones
+/// vacías obliga a recorrerlas todas para descubrir que ninguna sirve.
+#[must_use]
+pub fn habilidades_disponibles(config: &SuiteConfig) -> Vec<Capability> {
+    let mut lista = habilidades_candidatas();
+    // Una cadena para una habilidad que no está en la lista —por ejemplo, un
+    // `video-understanding` con tope de minutos— también se ofrece: existe y hay que poder
+    // editarla.
+    for cadena in &config.chains {
+        if !lista.contains(&cadena.capability) {
+            lista.push(cadena.capability.clone());
+        }
+    }
+    lista.retain(|habilidad| {
+        config.chain_for(habilidad).is_some() || hay_modelos_para(config, habilidad)
+    });
+    lista
+}
+
+/// La habilidad que se enseña al abrir: la primera que tenga algo.
+#[must_use]
+pub fn primera_habilidad(config: &SuiteConfig) -> Capability {
+    habilidades_disponibles(config)
+        .into_iter()
+        .next()
+        .unwrap_or_else(habilidad_por_defecto)
+}
+
 /// El estado de la ventana de configuración.
 ///
 /// `PartialEq` no es un capricho: el componente de la ventana de Windows compara la
@@ -43,13 +145,25 @@ pub enum ErrorDeEdicion {
 pub struct Ajustes {
     config: SuiteConfig,
     idioma: Language,
+    /// La sección de la cadena por habilidad: qué habilidad se está mirando.
+    cadenas: EstadoCadenas,
 }
 
 impl Ajustes {
     /// Abre la configuración que ya existe.
     #[must_use]
     pub fn nuevo(config: SuiteConfig, idioma: Language) -> Self {
-        Self { config, idioma }
+        // La habilidad de arranque se elige **mirando la configuración**, y no con un valor
+        // fijo: abrir la sección en una habilidad que no tiene nada obliga a cambiar de
+        // desplegable antes de poder hacer nada.
+        let cadenas = EstadoCadenas {
+            habilidad: primera_habilidad(&config),
+        };
+        Self {
+            config,
+            idioma,
+            cadenas,
+        }
     }
 
     /// Abre una configuración vacía.
@@ -59,9 +173,14 @@ impl Ajustes {
     /// porque no hay configuración no deja salir del problema.
     #[must_use]
     pub fn en_blanco(idioma: Language) -> Self {
+        let config = SuiteConfig::default();
+        let cadenas = EstadoCadenas {
+            habilidad: primera_habilidad(&config),
+        };
         Self {
-            config: SuiteConfig::default(),
+            config,
             idioma,
+            cadenas,
         }
     }
 
@@ -128,7 +247,21 @@ impl Ajustes {
                 .model_capabilities
                 .insert(proveedor.clone(), mapa);
         }
+        // Lo que acaba de llegar cambia qué habilidades se pueden ofrecer: si la que estaba
+        // elegida ya no es una de ellas, se pasa a la primera que sí. Sin esto, la ventana
+        // podría estar enseñando una habilidad que ya no está en su propio desplegable.
+        self.ajustar_habilidad_activa();
         true
+    }
+
+    /// Deja la habilidad activa en una que exista, si la que había dejó de tener sentido.
+    fn ajustar_habilidad_activa(&mut self) {
+        if !self
+            .habilidades_disponibles()
+            .contains(&self.cadenas.habilidad)
+        {
+            self.cadenas.habilidad = primera_habilidad(&self.config);
+        }
     }
 
     /// Quita un proveedor y lo saca de todas las cadenas.
@@ -241,6 +374,203 @@ impl Ajustes {
             cadena.steps.remove(posicion);
         }
         self.config.chains.retain(|cadena| !cadena.steps.is_empty());
+    }
+
+    /// La sección de la cadena por habilidad: qué habilidad se está mirando.
+    #[must_use]
+    pub fn cadenas(&self) -> &EstadoCadenas {
+        &self.cadenas
+    }
+
+    /// Las habilidades que el desplegable ofrece, en orden.
+    #[must_use]
+    pub fn habilidades_disponibles(&self) -> Vec<Capability> {
+        habilidades_disponibles(&self.config)
+    }
+
+    /// Elige la habilidad activa. No toca la configuración.
+    pub fn cambiar_habilidad(&mut self, habilidad: Capability) {
+        self.cadenas.habilidad = habilidad;
+    }
+
+    /// Los modelos que se pueden añadir a la cadena de una habilidad.
+    ///
+    /// Sale de lo que **consta del descubrimiento**, no de lo que el proveedor declara: para
+    /// elegir un modelo hay que saber de cuál se sabe algo. Se descartan los que ya están en
+    /// la cadena, que es lo que evita ofrecer un duplicado que la validación rechazaría.
+    ///
+    /// El orden es el de los proveedores y, dentro de cada uno, el de sus modelos: dos
+    /// `BTreeMap` dan un orden estable sin tener que ordenar nada.
+    #[must_use]
+    pub fn modelos_para_habilidad(&self, habilidad: &Capability) -> Vec<(ProviderId, String)> {
+        let ya_puestos: Vec<(String, String)> = self
+            .config
+            .chain_for(habilidad)
+            .map(|cadena| {
+                cadena
+                    .steps
+                    .iter()
+                    .map(|paso| {
+                        (
+                            paso.provider.to_string(),
+                            paso.model.clone().unwrap_or_default(),
+                        )
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let mut salida = Vec::new();
+        for (proveedor, por_modelo) in &self.config.model_capabilities {
+            for (modelo, caps) in por_modelo {
+                if !caps.iter().any(|c| satisface(c, habilidad)) {
+                    continue;
+                }
+                if ya_puestos
+                    .iter()
+                    .any(|(p, m)| p == proveedor.as_str() && m == modelo)
+                {
+                    continue;
+                }
+                salida.push((proveedor.clone(), modelo.clone()));
+            }
+        }
+        salida
+    }
+
+    /// Añade un modelo concreto al final de la cadena de una habilidad.
+    ///
+    /// Si la habilidad no tenía cadena, se crea: es lo que el usuario espera al elegir un
+    /// modelo para algo que no atendía nadie.
+    ///
+    /// **No se guarda nada que no se sostenga**: el cambio se valida con las capacidades por
+    /// modelo antes de aceptarlo, y si la validación se queja se deshace y se devuelve el
+    /// motivo. Así la interfaz no puede dejar una cadena incoherente por el camino.
+    ///
+    /// # Errors
+    ///
+    /// [`ErrorDeEdicion::Incoherente`] con el motivo de la validación.
+    pub fn anadir_modelo_a_cadena(
+        &mut self,
+        habilidad: &Capability,
+        proveedor: &ProviderId,
+        modelo: &str,
+    ) -> Result<(), ErrorDeEdicion> {
+        let paso = ChainStep {
+            provider: proveedor.clone(),
+            model: Some(modelo.to_string()),
+            on: FailureSet::default(),
+        };
+
+        let antes = self.config.chains.clone();
+        if let Some(cadena) = self
+            .config
+            .chains
+            .iter_mut()
+            .find(|cadena| &cadena.capability == habilidad)
+        {
+            cadena.steps.push(paso);
+        } else {
+            self.config.chains.push(FallbackChain {
+                capability: habilidad.clone(),
+                steps: vec![paso],
+            });
+        }
+        self.exigir_validez(antes)
+    }
+
+    /// Mueve un modelo dentro de la cadena: es como se ordena la preferencia.
+    ///
+    /// Va por índices y no por nombre porque el mismo modelo de dos proveedores distintos son
+    /// dos escalones, y el nombre no los distinguiría.
+    ///
+    /// # Errors
+    ///
+    /// [`ErrorDeEdicion::Incoherente`] si la habilidad no tiene cadena, o
+    /// [`ErrorDeEdicion::EscalonFuera`] si la posición no existe.
+    pub fn mover_modelo_en_cadena(
+        &mut self,
+        habilidad: &Capability,
+        desde: usize,
+        hacia: usize,
+    ) -> Result<(), ErrorDeEdicion> {
+        let antes = self.config.chains.clone();
+        let Some(cadena) = self
+            .config
+            .chains
+            .iter_mut()
+            .find(|cadena| &cadena.capability == habilidad)
+        else {
+            return Err(ErrorDeEdicion::Incoherente(format!(
+                "no hay ninguna cadena para «{}»",
+                habilidad.slug()
+            )));
+        };
+        if desde >= cadena.steps.len() || hacia >= cadena.steps.len() {
+            return Err(ErrorDeEdicion::EscalonFuera {
+                capacidad: habilidad.slug(),
+                posicion: desde.max(hacia),
+            });
+        }
+        let paso = cadena.steps.remove(desde);
+        cadena.steps.insert(hacia, paso);
+        self.exigir_validez(antes)
+    }
+
+    /// Quita un modelo de la cadena de una habilidad.
+    ///
+    /// **La cadena no se borra aunque se quede sin escalones**, y es distinto de lo que hace
+    /// `quitar_escalon`: si desapareciera, la habilidad se caería del desplegable y el usuario
+    /// no podría volver a añadirle nada sin irse a otra. Una cadena vacía dice «esta habilidad
+    /// existe y ahora mismo no la atiende nadie», que es la verdad.
+    ///
+    /// # Errors
+    ///
+    /// [`ErrorDeEdicion::Incoherente`] si la habilidad no tiene cadena, o
+    /// [`ErrorDeEdicion::EscalonFuera`] si la posición no existe.
+    pub fn quitar_modelo_de_cadena(
+        &mut self,
+        habilidad: &Capability,
+        indice: usize,
+    ) -> Result<(), ErrorDeEdicion> {
+        let antes = self.config.chains.clone();
+        let Some(cadena) = self
+            .config
+            .chains
+            .iter_mut()
+            .find(|cadena| &cadena.capability == habilidad)
+        else {
+            return Err(ErrorDeEdicion::Incoherente(format!(
+                "no hay ninguna cadena para «{}»",
+                habilidad.slug()
+            )));
+        };
+        if indice >= cadena.steps.len() {
+            return Err(ErrorDeEdicion::EscalonFuera {
+                capacidad: habilidad.slug(),
+                posicion: indice,
+            });
+        }
+        cadena.steps.remove(indice);
+        self.exigir_validez(antes)
+    }
+
+    /// Deja el cambio si la configuración sigue sosteniéndose, y lo deshace si no.
+    ///
+    /// Solo se mira los **errores**: un aviso no impide guardar, y rechazar un cambio por algo
+    /// que la validación considera inocuo dejaría al usuario sin poder hacer algo legítimo.
+    fn exigir_validez(&mut self, antes: Vec<FallbackChain>) -> Result<(), ErrorDeEdicion> {
+        let motivo = self
+            .config
+            .validate_with_models()
+            .errors
+            .first()
+            .map(std::string::ToString::to_string);
+        if let Some(motivo) = motivo {
+            self.config.chains = antes;
+            return Err(ErrorDeEdicion::Incoherente(motivo));
+        }
+        Ok(())
     }
 
     /// Da de alta una aplicación en el catálogo.
@@ -721,5 +1051,348 @@ mod pruebas {
 
         assert!(ajustes.config().validate_with_models().is_ok());
         assert!(ajustes.config().validate().is_ok());
+    }
+    // ── La cadena por habilidad ───────────────────────────────────────────────
+
+    /// Unos ajustes con dos proveedores y lo que el descubrimiento habría dejado en uno.
+    ///
+    /// `groq` trae dos modelos: uno que transcribe **con marcas por palabra** y otro que solo
+    /// transcribe. Es la diferencia que hace falta para probar la satisfacción, y `local` se
+    /// queda sin descubrimiento a propósito, para comprobar que un proveedor del que no se sabe
+    /// nada no aporta modelos.
+    fn con_descubrimiento() -> Ajustes {
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![
+            modelo(
+                "con-palabras",
+                &[
+                    (DiscoveryCapability::SpeechToText, Tri::Yes),
+                    (DiscoveryCapability::SpeechToTextWords, Tri::Yes),
+                ],
+            ),
+            modelo(
+                "sin-palabras",
+                &[
+                    (DiscoveryCapability::SpeechToText, Tri::Yes),
+                    (DiscoveryCapability::SpeechToTextWords, Tri::No),
+                ],
+            ),
+        ]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+        ajustes
+    }
+
+    fn palabra() -> Capability {
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::Word,
+        }
+    }
+
+    fn linea() -> Capability {
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::Segment,
+        }
+    }
+
+    fn sin_matiz() -> Capability {
+        Capability::SpeechToText {
+            timestamps: TimestampNeed::None,
+        }
+    }
+
+    #[test]
+    fn sin_nada_configurado_no_se_ofrece_ninguna_habilidad() {
+        // Un desplegable lleno de opciones que no llevan a nada obliga a recorrerlas todas
+        // para descubrir que ninguna sirve.
+        let ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        assert!(ajustes.habilidades_disponibles().is_empty());
+        // Y aun así hay una habilidad activa: la sección tiene que poder pintarse vacía.
+        assert_eq!(ajustes.cadenas().habilidad, sin_matiz());
+    }
+
+    #[test]
+    fn se_ofrecen_las_habilidades_que_tienen_modelos() {
+        let ajustes = con_descubrimiento();
+        assert_eq!(
+            ajustes.habilidades_disponibles(),
+            vec![palabra(), linea(), sin_matiz()],
+            "las tres formas de transcribir, y solo esas"
+        );
+    }
+
+    #[test]
+    fn se_ofrece_una_habilidad_aunque_solo_tenga_cadena() {
+        // Es el caso de la cadena que se queda vacía al quitar su último modelo: la habilidad
+        // tiene que seguir en el desplegable para poder volver a llenarla.
+        let mut ajustes = con_descubrimiento();
+        ajustes
+            .anadir_modelo_a_cadena(&palabra(), &id("groq"), "con-palabras")
+            .expect("se anade");
+        ajustes
+            .quitar_modelo_de_cadena(&palabra(), 0)
+            .expect("se quita");
+
+        assert!(ajustes.habilidades_disponibles().contains(&palabra()));
+    }
+
+    #[test]
+    fn quien_da_marcas_por_palabra_sirve_para_pedir_lineas_o_nada() {
+        // La satisfacción es la de `disponibilidad`: quien puede más puede menos.
+        let ajustes = con_descubrimiento();
+        let con_palabras = || {
+            ajustes
+                .modelos_para_habilidad(&palabra())
+                .iter()
+                .any(|(_, modelo)| modelo == "con-palabras")
+        };
+        assert!(con_palabras(), "aparece para pedir marcas por palabra");
+        assert!(
+            ajustes
+                .modelos_para_habilidad(&linea())
+                .iter()
+                .any(|(_, modelo)| modelo == "con-palabras"),
+            "y tambien para pedir lineas"
+        );
+    }
+
+    #[test]
+    fn quien_solo_transcribe_sin_marcas_no_sirve_para_pedir_palabras() {
+        let ajustes = con_descubrimiento();
+        assert!(
+            !ajustes
+                .modelos_para_habilidad(&palabra())
+                .iter()
+                .any(|(_, modelo)| modelo == "sin-palabras"),
+            "no puede estar entre los que dan marcas por palabra"
+        );
+        assert!(
+            ajustes
+                .modelos_para_habilidad(&sin_matiz())
+                .iter()
+                .any(|(_, modelo)| modelo == "sin-palabras"),
+            "pero si entre los que solo transcriben"
+        );
+    }
+
+    #[test]
+    fn un_proveedor_sin_descubrimiento_no_aporta_modelos() {
+        // De `local` no se sabe nada, asi que no se puede ofrecer ninguno de sus modelos.
+        let ajustes = con_descubrimiento();
+        assert!(
+            ajustes
+                .modelos_para_habilidad(&palabra())
+                .iter()
+                .all(|(proveedor, _)| proveedor == &id("groq")),
+            "solo los del proveedor del que consta algo"
+        );
+    }
+
+    #[test]
+    fn un_modelo_ya_puesto_no_se_vuelve_a_ofrecer() {
+        let mut ajustes = con_descubrimiento();
+        ajustes
+            .anadir_modelo_a_cadena(&palabra(), &id("groq"), "con-palabras")
+            .expect("se anade");
+        assert!(
+            !ajustes
+                .modelos_para_habilidad(&palabra())
+                .iter()
+                .any(|(_, modelo)| modelo == "con-palabras"),
+            "ofrecer un duplicado seria ofrecer algo que la validacion rechaza"
+        );
+    }
+
+    #[test]
+    fn anadir_un_modelo_crea_la_cadena_y_la_deja_valida() {
+        let mut ajustes = con_descubrimiento();
+        assert!(ajustes.config().chain_for(&palabra()).is_none());
+
+        ajustes
+            .anadir_modelo_a_cadena(&palabra(), &id("groq"), "con-palabras")
+            .expect("se anade");
+
+        let cadena = ajustes.config().chain_for(&palabra()).expect("hay cadena");
+        assert_eq!(cadena.steps.len(), 1);
+        assert_eq!(cadena.steps[0].model.as_deref(), Some("con-palabras"));
+        assert!(ajustes.config().validate_with_models().is_ok());
+    }
+
+    #[test]
+    fn un_modelo_que_no_satisface_la_habilidad_no_se_anade() {
+        // La validacion por modelo es la que impide que la interfaz deje una cadena
+        // incoherente: se comprueba **antes** de aceptar el cambio.
+        let mut ajustes = con_descubrimiento();
+        let error = ajustes
+            .anadir_modelo_a_cadena(&Capability::TextGeneration, &id("groq"), "con-palabras")
+            .expect_err("no deberia aceptarse");
+        assert!(error.to_string().contains("con-palabras"), "{error}");
+        assert!(
+            ajustes.config().chains.is_empty(),
+            "el cambio tiene que haberse deshecho entero"
+        );
+    }
+
+    #[test]
+    fn mover_cambia_el_orden() {
+        let mut ajustes = con_descubrimiento();
+        ajustes
+            .anadir_modelo_a_cadena(&sin_matiz(), &id("groq"), "con-palabras")
+            .expect("se anade");
+        ajustes
+            .anadir_modelo_a_cadena(&sin_matiz(), &id("groq"), "sin-palabras")
+            .expect("se anade");
+
+        ajustes
+            .mover_modelo_en_cadena(&sin_matiz(), 1, 0)
+            .expect("se mueve");
+
+        let cadena = ajustes
+            .config()
+            .chain_for(&sin_matiz())
+            .expect("hay cadena");
+        assert_eq!(cadena.steps[0].model.as_deref(), Some("sin-palabras"));
+        assert!(ajustes.config().validate_with_models().is_ok());
+    }
+
+    #[test]
+    fn mover_a_una_posicion_que_no_existe_no_rompe_nada() {
+        let mut ajustes = con_descubrimiento();
+        ajustes
+            .anadir_modelo_a_cadena(&sin_matiz(), &id("groq"), "con-palabras")
+            .expect("se anade");
+
+        assert!(matches!(
+            ajustes.mover_modelo_en_cadena(&sin_matiz(), 0, 9),
+            Err(ErrorDeEdicion::EscalonFuera { .. })
+        ));
+        assert_eq!(
+            ajustes
+                .config()
+                .chain_for(&sin_matiz())
+                .expect("hay cadena")
+                .steps
+                .len(),
+            1,
+            "y el escalon sigue donde estaba"
+        );
+    }
+
+    #[test]
+    fn quitar_el_ultimo_deja_la_cadena_vacia_pero_existente() {
+        // Es la diferencia con `quitar_escalon`: si la cadena desapareciera, la habilidad se
+        // caeria del desplegable y no habria forma de volver a llenarla.
+        let mut ajustes = con_descubrimiento();
+        ajustes
+            .anadir_modelo_a_cadena(&palabra(), &id("groq"), "con-palabras")
+            .expect("se anade");
+        ajustes
+            .quitar_modelo_de_cadena(&palabra(), 0)
+            .expect("se quita");
+
+        let cadena = ajustes
+            .config()
+            .chain_for(&palabra())
+            .expect("sigue habiendo cadena");
+        assert!(cadena.steps.is_empty());
+        assert!(ajustes.config().validate_with_models().is_ok());
+    }
+
+    #[test]
+    fn quitar_de_una_habilidad_sin_cadena_lo_dice() {
+        let mut ajustes = con_descubrimiento();
+        assert!(ajustes.quitar_modelo_de_cadena(&palabra(), 0).is_err());
+    }
+
+    #[test]
+    fn cambiar_habilidad_no_toca_la_configuracion() {
+        // Es estado de vista: si tocara la configuracion, mirar otra habilidad guardaria algo.
+        let mut ajustes = con_descubrimiento();
+        let antes = ajustes.config().clone();
+        ajustes.cambiar_habilidad(palabra());
+        assert_eq!(ajustes.cadenas().habilidad, palabra());
+        assert_eq!(ajustes.config(), &antes);
+    }
+
+    #[test]
+    fn el_descubrimiento_deja_elegida_una_habilidad_que_existe() {
+        // Nace en blanco, asi que arranca en la habilidad por defecto; cuando el
+        // descubrimiento trae modelos, la activa tiene que pasar a ser una de las que se
+        // ofrecen. Si no, la ventana ensenaria una habilidad que no esta en su desplegable.
+        let mut ajustes = con_dos_proveedores();
+        assert_eq!(
+            ajustes.cadenas().habilidad,
+            sin_matiz(),
+            "arranca en la de por defecto"
+        );
+
+        let informe = reporte(vec![modelo(
+            "solo-mira",
+            &[(DiscoveryCapability::Vision, Tri::Yes)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        // Ese modelo no transcribe: la unica habilidad que se puede ofrecer es comprender
+        // imagenes, asi que la activa tiene que pasar a ser esa.
+        assert_eq!(
+            ajustes.habilidades_disponibles(),
+            vec![Capability::ImageUnderstanding]
+        );
+        assert_eq!(ajustes.cadenas().habilidad, Capability::ImageUnderstanding);
+    }
+
+    #[test]
+    fn de_extremo_a_extremo_con_dos_proveedores() {
+        // El recorrido de la fase 4 sin abrir una ventana: descubrir, elegir habilidad,
+        // anadir los dos modelos, comprobar que se sostiene y quitar el primero.
+        let mut ajustes = con_dos_proveedores();
+        assert!(ajustes.aplicar_descubrimiento(
+            &id("groq"),
+            &reporte(vec![modelo(
+                "con-palabras",
+                &[
+                    (DiscoveryCapability::SpeechToText, Tri::Yes),
+                    (DiscoveryCapability::SpeechToTextWords, Tri::Yes),
+                ],
+            )]),
+        ));
+        assert!(ajustes.aplicar_descubrimiento(
+            &id("local"),
+            &reporte(vec![modelo(
+                "sin-palabras",
+                &[
+                    (DiscoveryCapability::SpeechToText, Tri::Yes),
+                    (DiscoveryCapability::SpeechToTextWords, Tri::No),
+                ],
+            )]),
+        ));
+
+        // La habilidad es «transcribir sin exigir tiempos», y no `Segment`: el modelo al que
+        // el descubrimiento no le confirmó marcas **no satisface** una petición de marcas por
+        // línea, que es justo lo que `satisface` distingue desde antes de esta fase. Con
+        // `Segment` solo lo ofrecería uno, y eso es correcto, no un fallo.
+        let habilidad = sin_matiz();
+        assert_eq!(ajustes.modelos_para_habilidad(&habilidad).len(), 2);
+        ajustes
+            .anadir_modelo_a_cadena(&habilidad, &id("groq"), "con-palabras")
+            .expect("se anade el primero");
+        ajustes
+            .anadir_modelo_a_cadena(&habilidad, &id("local"), "sin-palabras")
+            .expect("se anade el segundo");
+        assert!(ajustes.config().validate_with_models().is_ok());
+        assert!(ajustes.validar().is_ok());
+
+        ajustes
+            .quitar_modelo_de_cadena(&habilidad, 0)
+            .expect("se quita el primero");
+        assert_eq!(
+            ajustes
+                .config()
+                .chain_for(&habilidad)
+                .expect("hay cadena")
+                .steps
+                .len(),
+            1
+        );
+        assert!(ajustes.validar().is_ok());
     }
 }
