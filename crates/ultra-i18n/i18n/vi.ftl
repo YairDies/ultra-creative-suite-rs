@@ -254,3 +254,7 @@ settings-models = Mô hình GGML
 settings-model-download = Tải về
 settings-model-cached = Trong bộ nhớ đệm
 settings-model-downloading = Đang tải...
+settings-discovery-started = Khám phá khả năng của mô hình...
+settings-discovery-done = Các mẫu { $models }, { $confirmed } với khả năng đã được xác nhận.
+settings-discovery-failed = Đã lưu nhà cung cấp nhưng không thể phát hiện ra khả năng của nó: { $reason }
+settings-discovery-no-key = Đã lưu nhà cung cấp. Không có chìa khóa để khám phá khả năng của nó.

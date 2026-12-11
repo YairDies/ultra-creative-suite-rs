@@ -253,3 +253,7 @@ settings-models = Модели GGML
 settings-model-download = Изтегли
 settings-model-cached = В кеша
 settings-model-downloading = Изтегляне...
+settings-discovery-started = Откриване на възможностите на модела...
+settings-discovery-done = { $models } модели, { $confirmed } с потвърдена способност.
+settings-discovery-failed = Доставчикът е запазен, но неговите възможности не могат да бъдат открити: { $reason }
+settings-discovery-no-key = Доставчикът е запазен. Няма ключ, с който да откриете възможностите му.

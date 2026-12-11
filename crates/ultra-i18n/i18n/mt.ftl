@@ -266,3 +266,7 @@ settings-models = Mudelli GGML
 settings-model-download = Niżżel
 settings-model-cached = Fil-cache
 settings-model-downloading = Qed jinġibed...
+settings-discovery-started = Niskopru l-kapaċitajiet tal-mudell...
+settings-discovery-done = Mudelli { $models }, { $confirmed } b'kapaċità konfermata.
+settings-discovery-failed = Fornitur salvat, iżda l-kapaċitajiet tiegħu ma setgħux jiġu skoperti: { $reason }
+settings-discovery-no-key = Fornitur salvat. M'hemm l-ebda ċavetta biex tiskopri l-kapaċitajiet tagħha.

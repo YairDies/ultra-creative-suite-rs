@@ -254,3 +254,7 @@ settings-models = GGML మోడళ్లు
 settings-model-download = డౌన్‌లోడ్
 settings-model-cached = కాష్‌లో ఉంది
 settings-model-downloading = డౌన్‌లోడ్ అవుతోంది...
+settings-discovery-started = మోడల్ సామర్థ్యాలను కనుగొనడం...
+settings-discovery-done = { $models } మోడల్‌లు, { $confirmed } ధృవీకరించబడిన సామర్థ్యంతో.
+settings-discovery-failed = ప్రొవైడర్ సేవ్ చేయబడింది, కానీ దాని సామర్థ్యాలు కనుగొనబడలేదు: { $reason }
+settings-discovery-no-key = ప్రొవైడర్ సేవ్ చేయబడింది. దాని సామర్థ్యాలను కనుగొనడానికి కీ లేదు.

@@ -254,3 +254,7 @@ settings-models = GGML modeloak
 settings-model-download = Deskargatu
 settings-model-cached = Cachean
 settings-model-downloading = Deskargatzen...
+settings-discovery-started = Ereduen gaitasunak deskubritzen...
+settings-discovery-done = { $models } modeloak, { $confirmed } gaitasuna baieztatuta.
+settings-discovery-failed = Hornitzailea gorde da, baina ezin izan dira aurkitu bere gaitasunak: { $reason }
+settings-discovery-no-key = Hornitzailea gorde da. Ez dago bere gaitasunak ezagutzeko gakorik.

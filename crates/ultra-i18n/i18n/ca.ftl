@@ -253,3 +253,7 @@ settings-models = Models GGML
 settings-model-download = Baixa
 settings-model-cached = A la memòria cau
 settings-model-downloading = S'està baixant...
+settings-discovery-started = Descobrint les capacitats del model...
+settings-discovery-done = Models { $models }, { $confirmed } amb una capacitat confirmada.
+settings-discovery-failed = S'ha desat el proveïdor, però no s'han pogut descobrir les seves capacitats: { $reason }
+settings-discovery-no-key = S'ha desat el proveïdor. No hi ha cap clau per descobrir les seves capacitats.

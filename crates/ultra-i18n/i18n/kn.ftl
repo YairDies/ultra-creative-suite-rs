@@ -254,3 +254,7 @@ settings-models = GGML ಮಾದರಿಗಳು
 settings-model-download = ಡೌನ್‌ಲೋಡ್
 settings-model-cached = ಕ್ಯಾಶ್‌ನಲ್ಲಿ
 settings-model-downloading = ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ...
+settings-discovery-started = ಮಾದರಿ ಸಾಮರ್ಥ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಲಾಗುತ್ತಿದೆ...
+settings-discovery-done = { $models } ಮಾದರಿಗಳು, { $confirmed } ದೃಢಪಡಿಸಿದ ಸಾಮರ್ಥ್ಯದೊಂದಿಗೆ.
+settings-discovery-failed = ಪೂರೈಕೆದಾರರನ್ನು ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಅದರ ಸಾಮರ್ಥ್ಯಗಳನ್ನು ಕಂಡುಹಿಡಿಯಲಾಗಲಿಲ್ಲ: { $reason }
+settings-discovery-no-key = ಪೂರೈಕೆದಾರರನ್ನು ಉಳಿಸಲಾಗಿದೆ. ಅದರ ಸಾಮರ್ಥ್ಯಗಳನ್ನು ಕಂಡುಹಿಡಿಯಲು ಯಾವುದೇ ಕೀಲಿಯಿಲ್ಲ.

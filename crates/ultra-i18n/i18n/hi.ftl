@@ -253,3 +253,7 @@ settings-models = GGML मॉडल
 settings-model-download = डाउनलोड करें
 settings-model-cached = कैश में
 settings-model-downloading = डाउनलोड हो रहा है...
+settings-discovery-started = मॉडल क्षमताओं की खोज...
+settings-discovery-done = { $models } मॉडल, { $confirmed } एक पुष्ट क्षमता के साथ।
+settings-discovery-failed = प्रदाता ने सहेजा, लेकिन इसकी क्षमताओं की खोज नहीं की जा सकी: { $reason }
+settings-discovery-no-key = प्रदाता सहेजा गया. इसकी क्षमताओं को खोजने की कोई कुंजी नहीं है।

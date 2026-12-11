@@ -254,3 +254,7 @@ settings-models = GGML მოდელები
 settings-model-download = ჩამოტვირთვა
 settings-model-cached = ქეშშია
 settings-model-downloading = მიმდინარეობს ჩამოტვირთვა...
+settings-discovery-started = მოდელის შესაძლებლობების აღმოჩენა...
+settings-discovery-done = { $models } მოდელები, { $confirmed } დადასტურებული შესაძლებლობებით.
+settings-discovery-failed = პროვაიდერი შენახულია, მაგრამ მისი შესაძლებლობები ვერ იქნა აღმოჩენილი: { $reason }
+settings-discovery-no-key = პროვაიდერი შენახულია. არ არსებობს გასაღები მისი შესაძლებლობების აღმოსაჩენად.

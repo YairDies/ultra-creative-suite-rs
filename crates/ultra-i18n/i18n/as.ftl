@@ -254,3 +254,7 @@ settings-models = GGML মডেল
 settings-model-download = ডাউনলোড কৰক
 settings-model-cached = কেশত আছে
 settings-model-downloading = ডাউনলোড কৰি আছে...
+settings-discovery-started = মডেল ক্ষমতা আৱিষ্কাৰ...
+settings-discovery-done = { $models } মডেলসমূহ, এটা নিশ্চিত ক্ষমতাৰ সৈতে { $confirmed }।
+settings-discovery-failed = প্ৰদানকাৰী সংৰক্ষণ কৰা হৈছে, কিন্তু ইয়াৰ ক্ষমতাসমূহ আৱিষ্কাৰ কৰিব পৰা নগ'ল: { $reason }
+settings-discovery-no-key = প্ৰদানকাৰী সংৰক্ষণ কৰা হৈছে। ইয়াৰ সামৰ্থ্য আৱিষ্কাৰ কৰিবলৈ কোনো চাবি নাই।

@@ -253,3 +253,7 @@ settings-models = GGML-mallit
 settings-model-download = Lataa
 settings-model-cached = Välimuistissa
 settings-model-downloading = Ladataan...
+settings-discovery-started = Mallin ominaisuuksia tutkitaan...
+settings-discovery-done = { $models } mallit, { $confirmed } vahvistetuilla ominaisuuksilla.
+settings-discovery-failed = Palveluntarjoaja tallennettu, mutta sen ominaisuuksia ei voitu löytää: { $reason }
+settings-discovery-no-key = Palveluntarjoaja tallennettu. Ei ole avainta, jolla sen kykyjä voitaisiin selvittää.

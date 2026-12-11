@@ -253,3 +253,7 @@ settings-models = የGGML ሞዴሎች
 settings-model-download = አውርድ
 settings-model-cached = በመሸጎጫ ውስጥ
 settings-model-downloading = በማውረድ ላይ...
+settings-discovery-started = የሞዴል ችሎታዎችን በማግኘት ላይ...
+settings-discovery-done = { $models } ሞዴሎች፣ { $confirmed } ከተረጋገጠ አቅም ጋር።
+settings-discovery-failed = አቅራቢ ተቀምጧል፣ ነገር ግን አቅሞቹ ሊገኙ አልቻሉም፡ { $reason }
+settings-discovery-no-key = አቅራቢ ተቀምጧል። አቅሙን ለማወቅ ምንም ቁልፍ የለም።

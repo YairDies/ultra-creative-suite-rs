@@ -265,3 +265,7 @@ settings-models = Modeli GGML
 settings-model-download = Prenesi
 settings-model-cached = V predpomnilniku
 settings-model-downloading = Prenašanje...
+settings-discovery-started = Odkrivanje zmogljivosti modela ...
+settings-discovery-done = Modeli { $models }, { $confirmed } s potrjeno zmogljivostjo.
+settings-discovery-failed = Ponudnik je shranjen, vendar njegovih zmogljivosti ni bilo mogoče odkriti: { $reason }
+settings-discovery-no-key = Ponudnik shranjen. Ni ključa, s katerim bi odkrili njegove zmožnosti.

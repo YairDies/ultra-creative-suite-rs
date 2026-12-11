@@ -254,3 +254,7 @@ settings-models = Model GGML
 settings-model-download = Unduh
 settings-model-cached = Di cache
 settings-model-downloading = Mengunduh...
+settings-discovery-started = Menemukan kemampuan model...
+settings-discovery-done = Model { $models }, { $confirmed } dengan kemampuan yang dikonfirmasi.
+settings-discovery-failed = Penyedia disimpan, tetapi kemampuannya tidak dapat ditemukan: { $reason }
+settings-discovery-no-key = Penyedia disimpan. Tidak ada kunci untuk mengetahui kemampuannya.

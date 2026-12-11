@@ -253,3 +253,7 @@ settings-models = GGML モデル
 settings-model-download = ダウンロード
 settings-model-cached = キャッシュ済み
 settings-model-downloading = ダウンロード中...
+settings-discovery-started = モデルの機能を検出中...
+settings-discovery-done = { $models }モデル、{ $confirmed }で動作確認済み。
+settings-discovery-failed = プロバイダーは保存されましたが、その機能を検出できませんでした: { $reason }
+settings-discovery-no-key = プロバイダーが保存されました。その機能を発見するための鍵はありません。

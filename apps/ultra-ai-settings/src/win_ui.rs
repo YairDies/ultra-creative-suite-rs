@@ -23,13 +23,15 @@
 //! mensaje** que el de la ventana de subtítulos —«Idioma: X»—, no con el título de la
 //! ventana, que no diría qué es ese control.
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, TimestampNeed};
+use ultra_ai_capabilities::{DiscoveryOptions, DiscoveryReport, Tri, discover};
+use ultra_ai_config::{ApiFlavour, Capability, CredentialRef, ProviderId, TimestampNeed};
 use ultra_i18n::Arg;
 use windows_reactor::*;
 
@@ -157,6 +159,17 @@ enum Message {
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
     ComprobarFfmpeg,
+    /// El descubrimiento de un proveedor terminó, con el reporte o con el motivo del fallo.
+    ///
+    /// El identificador viaja como cadena y no como `ProviderId` porque cruza de hilo: el
+    /// proveedor puede haberse borrado mientras tanto, y reconstruirlo aquí es justo lo que
+    /// permite detectarlo sin arrastrar estado entre hilos.
+    DescubrimientoTerminado {
+        /// El proveedor del que se descubrió, tal como se dio de alta.
+        proveedor: String,
+        /// El reporte, o el motivo por el que no se pudo.
+        resultado: Result<DiscoveryReport, String>,
+    },
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
     /// Se pidió eliminar un proveedor: hay que confirmarlo antes.
@@ -285,6 +298,12 @@ struct AjustesWindow {
     /// Sirve para deshabilitar el botón mientras dura: dos peticiones seguidas por impaciencia
     /// solo gastan cuota y ensucian la región viva.
     probando: bool,
+    /// Los proveedores cuyo descubrimiento está **en curso**.
+    ///
+    /// Está para no lanzar dos a la vez sobre el mismo: dos pulsaciones seguidas de «Alta»
+    /// gastarían cuota dos veces y la segunda respuesta pisaría a la primera. Se quita cuando
+    /// el descubrimiento termina.
+    descubriendo: HashSet<ProviderId>,
     /// El resultado de la última prueba de conexión, para enseñarlo **junto al botón**.
     ///
     /// No basta con la línea de estado de la ventana: el usuario pulsa aquí y tiene que oír la
@@ -402,6 +421,7 @@ impl Component for AjustesWindow {
             mensaje: String::new(),
             confirmando_borrado: None,
             probando: false,
+            descubriendo: HashSet::new(),
             resultado_prueba: String::new(),
             prueba_fallida: false,
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
@@ -491,7 +511,7 @@ impl Component for AjustesWindow {
                     }
                 }
             }
-            Message::Alta => self.dar_de_alta(),
+            Message::Alta => self.dar_de_alta(context),
             Message::Guardar => self.guardar(),
             Message::ElegirIdioma(indice) => {
                 if let Some(indice) = indice {
@@ -540,6 +560,53 @@ impl Component for AjustesWindow {
                     // El latido se arma ya: tardará un cuarto de segundo, y lo que hace es
                     // leer el porcentaje y volver a armarse mientras la descarga siga.
                     self.latir(context);
+                }
+            }
+            Message::DescubrimientoTerminado {
+                proveedor,
+                resultado,
+            } => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let Some(id) = ProviderId::new(proveedor) else {
+                    return;
+                };
+                self.descubriendo.remove(&id);
+                match resultado {
+                    Ok(reporte) => {
+                        // El proveedor pudo borrarse mientras se descubría: entonces no se
+                        // escribe nada y se dice, sin tratarlo como un fallo.
+                        if !self.ajustes.aplicar_descubrimiento(&id, &reporte) {
+                            self.mensaje = e.proveedor_quitado.clone();
+                            return;
+                        }
+                        let modelos = reporte.models.len();
+                        let confirmados = reporte
+                            .models
+                            .iter()
+                            .filter(|modelo| {
+                                modelo.caps.values().any(|estado| estado.value == Tri::Yes)
+                            })
+                            .count();
+                        let mut texto = textos_con(
+                            &e.descubrimiento_terminado,
+                            "{ $models }",
+                            &modelos.to_string(),
+                        );
+                        texto = textos_con(&texto, "{ $confirmed }", &confirmados.to_string());
+                        // Se guarda **aquí**, en el hilo de la interfaz, y no en el de fondo:
+                        // el fichero lo escribe un solo sitio. Y se llama al guardado del
+                        // modelo en vez de a `self.guardar()` porque aquel pisaría el mensaje
+                        // con «configuración guardada» y el usuario perdería el recuento.
+                        self.mensaje = match self.ajustes.guardar(&self.ruta) {
+                            Ok(()) => texto,
+                            Err(motivo) => motivo,
+                        };
+                    }
+                    Err(motivo) => {
+                        // El proveedor sigue dado de alta, sin capacidades descubiertas.
+                        self.mensaje =
+                            textos_con(&e.descubrimiento_fallido, "{ $reason }", &motivo);
+                    }
                 }
             }
             Message::AvisoFfmpeg(aviso) => {
@@ -1785,7 +1852,12 @@ impl AjustesWindow {
     }
 
     /// Da de alta lo que hay en el formulario.
-    fn dar_de_alta(&mut self) {
+    ///
+    /// El alta **nunca se bloquea** esperando al descubrimiento: el proveedor queda guardado
+    /// con lo que el usuario escribió y el descubrimiento es un enriquecimiento posterior.
+    /// Si falla —401, red, tiempo agotado—, el proveedor sigue dado de alta y lo que se cuenta
+    /// es el motivo.
+    fn dar_de_alta(&mut self, context: &ComponentContext<Self>) {
         let referencia = match self.formulario.tipo {
             0 => CredentialRef::EnvVar {
                 name: self.formulario.credencial.clone(),
@@ -1837,9 +1909,62 @@ impl AjustesWindow {
             .ajustes
             .guardar_proveedor(&self.formulario.id, proveedor)
         {
-            Ok(_) => self.mensaje = e.proveedor_guardado.clone(),
+            Ok(id) => {
+                self.mensaje = e.proveedor_guardado.clone();
+                self.lanzar_descubrimiento(&id, context);
+            }
             Err(error) => self.mensaje = error.to_string(),
         }
+    }
+
+    /// Lanza el descubrimiento de capacidades del proveedor recién dado de alta.
+    ///
+    /// Va en segundo plano y **no bloquea el alta**: guardar el proveedor ya ocurrió. Si no hay
+    /// ninguna clave con la que preguntar, no se lanza nada y se dice, en vez de gastar una
+    /// petición que se sabe que va a fallar.
+    fn lanzar_descubrimiento(&mut self, id: &ProviderId, context: &ComponentContext<Self>) {
+        let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+        // Uno por proveedor a la vez: dos altas seguidas sobre el mismo gastarían cuota dos
+        // veces, y la segunda respuesta pisaría a la primera.
+        if !self.descubriendo.insert(id.clone()) {
+            return;
+        }
+        let Some(clave) = self.clave_para_descubrir(id) else {
+            self.descubriendo.remove(id);
+            self.mensaje = e.descubrimiento_sin_clave.clone();
+            return;
+        };
+        // Al hilo solo cruzan cadenas: ni `self` ni los ajustes, que no son `Send` y no tienen
+        // por qué serlo.
+        let base = self.formulario.url.trim().to_string();
+        let proveedor = id.to_string();
+        self.mensaje = e.descubriendo.clone();
+        context.spawn_background(move |_| Message::DescubrimientoTerminado {
+            proveedor,
+            resultado: descubrir_capacidades(&base, &clave),
+        });
+    }
+
+    /// De dónde sale la clave con la que descubrir.
+    ///
+    /// El orden es el mismo que usa la ventana para decidir con qué probar la conexión: primero
+    /// lo que el usuario acaba de escribir, después lo que ya está guardado. La tercera puerta es
+    /// la variable de entorno que el proyecto deriva del identificador, porque un proveedor
+    /// configurado con ella tiene credencial aunque no haya nada en el llavero.
+    fn clave_para_descubrir(&self, id: &ProviderId) -> Option<String> {
+        let escrita = self.formulario.clave.trim();
+        if !escrita.is_empty() {
+            return Some(escrita.to_string());
+        }
+        if let Ok(Some(clave)) = crate::llavero::leer(id.as_str())
+            && !clave.esta_vacia()
+        {
+            return Some(clave.exponer().to_string());
+        }
+        let variable = crate::llavero::variable_de(id.as_str());
+        std::env::var(&variable)
+            .ok()
+            .filter(|valor| !valor.trim().is_empty())
     }
 
     /// Guarda la configuración y lo cuenta.
@@ -1853,6 +1978,26 @@ impl AjustesWindow {
             Err(motivo) => self.mensaje = motivo,
         }
     }
+}
+
+/// Descubre las capacidades de un proveedor, con un runtime prestado.
+///
+/// El crate de descubrimiento es `async` y **no** crea runtime: lo pone quien llama. Aquí se
+/// crea uno de un solo hilo que se apaga al terminar. Que sea local y no global es deliberado:
+/// la ventana no necesita un runtime para nada más, y uno global viviría más que el trabajo
+/// que lo justifica.
+///
+/// Corre en el hilo de fondo que le presta la ventana, así que no toca la interfaz: lo único
+/// que devuelve son datos.
+fn descubrir_capacidades(base: &str, clave: &str) -> Result<DiscoveryReport, String> {
+    let opciones = DiscoveryOptions::for_provider(base, clave);
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| format!("no se pudo preparar el descubrimiento: {error}"))?;
+    runtime
+        .block_on(discover(opciones))
+        .map_err(|error| error.to_string())
 }
 
 /// Abre la ventana.

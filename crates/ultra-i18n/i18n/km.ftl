@@ -254,3 +254,7 @@ settings-models = គំរូ GGML
 settings-model-download = ទាញយក
 settings-model-cached = ក្នុងឃ្លាំងសម្ងាត់
 settings-model-downloading = កំពុងទាញយក...
+settings-discovery-started = ស្វែងយល់ពីសមត្ថភាពគំរូ...
+settings-discovery-done = ម៉ូដែល { $models }, { $confirmed } ជាមួយនឹងសមត្ថភាពដែលបានបញ្ជាក់។
+settings-discovery-failed = អ្នកផ្តល់សេវាត្រូវបានរក្សាទុក ប៉ុន្តែសមត្ថភាពរបស់វាមិនអាចត្រូវបានរកឃើញ៖ { $reason }
+settings-discovery-no-key = អ្នកផ្តល់សេវាត្រូវបានរក្សាទុក។ មិនមានគន្លឹះដើម្បីស្វែងរកសមត្ថភាពរបស់វាជាមួយ។

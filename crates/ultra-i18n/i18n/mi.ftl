@@ -254,3 +254,7 @@ settings-models = Ngā tauira GGML
 settings-model-download = Tikiake
 settings-model-cached = Kei te keteroki
 settings-model-downloading = E tikiake ana...
+settings-discovery-started = Te kite i nga kaha tauira...
+settings-discovery-done = { $models } tauira, { $confirmed } me te kaha whakapumau.
+settings-discovery-failed = I tiakina te kaiwhakarato, engari kaore i kitea ona kaha: { $reason }
+settings-discovery-no-key = Kua tiakina te kaiwhakarato. Karekau he matua hei kimi i ona kaha.

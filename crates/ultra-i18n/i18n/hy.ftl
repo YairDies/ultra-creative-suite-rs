@@ -255,3 +255,7 @@ settings-models = GGML մոդելներ
 settings-model-download = Ներբեռնել
 settings-model-cached = Պահոցում
 settings-model-downloading = Ներբեռնվում է...
+settings-discovery-started = Մոդելի հնարավորությունների բացահայտում...
+settings-discovery-done = { $models } մոդելներ, { $confirmed } հաստատված կարողությամբ:
+settings-discovery-failed = Մատակարարը պահվեց, բայց նրա հնարավորությունները չհաջողվեց հայտնաբերել. { $reason }
+settings-discovery-no-key = Մատակարարը պահպանված է: Չկա բանալի՝ բացահայտելու նրա հնարավորությունները:

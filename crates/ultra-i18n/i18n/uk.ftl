@@ -259,3 +259,7 @@ settings-models = Моделі GGML
 settings-model-download = Завантажити
 settings-model-cached = У кеші
 settings-model-downloading = Завантаження...
+settings-discovery-started = Виявлення можливостей моделі...
+settings-discovery-done = Моделі { $models }, { $confirmed } із підтвердженою можливістю.
+settings-discovery-failed = Провайдера збережено, але його можливості виявити не вдалося: { $reason }
+settings-discovery-no-key = Провайдер збережено. Немає ключа, щоб відкрити його можливості.

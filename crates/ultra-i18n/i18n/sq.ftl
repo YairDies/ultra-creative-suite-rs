@@ -253,3 +253,7 @@ settings-models = Modelet GGML
 settings-model-download = Shkarko
 settings-model-cached = Në memorje
 settings-model-downloading = Po shkarkohet...
+settings-discovery-started = Zbulimi i aftësive të modelit...
+settings-discovery-done = Modelet { $models }, { $confirmed } me një aftësi të konfirmuar.
+settings-discovery-failed = Ofruesi u ruajt, por aftësitë e tij nuk mund të zbuloheshin: { $reason }
+settings-discovery-no-key = Ofruesi u ruajt. Nuk ka asnjë çelës për të zbuluar aftësitë e tij.

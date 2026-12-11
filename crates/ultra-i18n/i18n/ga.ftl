@@ -269,3 +269,7 @@ settings-models = Samhlacha GGML
 settings-model-download = Íoslódáil
 settings-model-cached = Sa taisce
 settings-model-downloading = Á íoslódáil...
+settings-discovery-started = Cumais mhúnla á bhfionnadh...
+settings-discovery-done = Samhlacha { $models }, { $confirmed } le cumas deimhnithe.
+settings-discovery-failed = Shábháil an soláthraí, ach níorbh fhéidir a chumais a fháil amach: { $reason }
+settings-discovery-no-key = Soláthraí sábháilte. Níl aon eochair chun a chumais a fháil amach le.

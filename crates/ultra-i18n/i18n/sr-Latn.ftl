@@ -252,6 +252,11 @@ settings-status = Stanje podešavanja
 settings-saved = Podešavanja su sačuvana.
 settings-provider-saved = Pružalac je sačuvan.
 settings-provider-removed = Pružalac je uklonjen.
+# Otkrivanje ide uz prijavu: pružalac se prvo sačuva, a ovo je izveštaj posle.
+settings-discovery-started = Otkrivam mogućnosti modela...
+settings-discovery-done = { $models } modela, { $confirmed } sa potvrđenom mogućnošću.
+settings-discovery-failed = Pružalac je sačuvan, ali njegove mogućnosti nisu mogle da se otkriju: { $reason }
+settings-discovery-no-key = Pružalac je sačuvan. Nema ključa sa kojim bi se otkrile njegove mogućnosti.
 settings-done = Gotovo.
 # ── Componentes locales ────────────────────
 settings-local-components = Lokalne komponente

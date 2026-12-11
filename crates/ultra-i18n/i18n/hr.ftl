@@ -259,3 +259,7 @@ settings-models = GGML modeli
 settings-model-download = Preuzmi
 settings-model-cached = U predmemoriji
 settings-model-downloading = Preuzimanje...
+settings-discovery-started = Otkrivanje mogućnosti modela...
+settings-discovery-done = { $models } modeli, { $confirmed } s potvrđenom sposobnošću.
+settings-discovery-failed = Davatelj je spremljen, ali se njegove mogućnosti ne mogu otkriti: { $reason }
+settings-discovery-no-key = Davatelj spremljen. Ne postoji ključ pomoću kojeg bi se otkrile njegove mogućnosti.

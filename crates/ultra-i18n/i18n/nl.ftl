@@ -253,3 +253,7 @@ settings-models = GGML-modellen
 settings-model-download = Downloaden
 settings-model-cached = In de cache
 settings-model-downloading = Downloaden...
+settings-discovery-started = Modelmogelijkheden ontdekken...
+settings-discovery-done = { $models }-modellen, { $confirmed } met een bevestigde capaciteit.
+settings-discovery-failed = Provider opgeslagen, maar de mogelijkheden ervan konden niet worden ontdekt: { $reason }
+settings-discovery-no-key = Aanbieder opgeslagen. Er is geen sleutel om de mogelijkheden ervan te ontdekken.

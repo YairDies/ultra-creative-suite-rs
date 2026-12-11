@@ -262,3 +262,7 @@ settings-models = GGML модели
 settings-model-download = Преузми
 settings-model-cached = У кешу
 settings-model-downloading = Преузимање...
+settings-discovery-started = Откривање могућности модела...
+settings-discovery-done = { $models } модели, { $confirmed } са потврђеном способношћу.
+settings-discovery-failed = Провајдер је сачуван, али његове могућности нису могле бити откривене: { $reason }
+settings-discovery-no-key = Провајдер је сачуван. Не постоји кључ којим би се откриле његове могућности.

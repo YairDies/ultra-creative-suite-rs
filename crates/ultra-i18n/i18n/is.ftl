@@ -253,3 +253,7 @@ settings-models = GGML-líkön
 settings-model-download = Sækja
 settings-model-cached = Í skyndiminni
 settings-model-downloading = Sæki...
+settings-discovery-started = Uppgötvaðu módelgetu...
+settings-discovery-done = { $models } módel, { $confirmed } með staðfesta getu.
+settings-discovery-failed = Þjónustuveitan vistað, en ekki var hægt að finna möguleika hans: { $reason }
+settings-discovery-no-key = Þjónustuveitan vistað. Það er enginn lykill til að uppgötva getu þess með.

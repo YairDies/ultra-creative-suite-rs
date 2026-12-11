@@ -254,3 +254,7 @@ settings-models = GGML модельләре
 settings-model-download = Йөкләү
 settings-model-cached = Кэштә
 settings-model-downloading = Йөкләнә...
+settings-discovery-started = Модель мөмкинлекләрен ачу ...
+settings-discovery-done = { $models } модельләре, { $confirmed } расланган мөмкинлек белән.
+settings-discovery-failed = Провайдер сакланган, ләкин аның мөмкинлекләрен табып булмады: { $reason }
+settings-discovery-no-key = Провайдер сакланган. Аның мөмкинлекләрен ачу өчен ачкыч юк.

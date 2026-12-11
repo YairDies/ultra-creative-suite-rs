@@ -255,3 +255,7 @@ settings-models = GGML modelləri
 settings-model-download = Endir
 settings-model-cached = Keşdə
 settings-model-downloading = Endirilir...
+settings-discovery-started = Model imkanları kəşf edilir...
+settings-discovery-done = { $models } modelləri, təsdiq edilmiş qabiliyyəti olan { $confirmed }.
+settings-discovery-failed = Provayder saxlanıldı, lakin onun imkanlarını aşkar etmək mümkün olmadı: { $reason }
+settings-discovery-no-key = Provayder yadda saxlandı. Onun imkanlarını kəşf etmək üçün heç bir açar yoxdur.

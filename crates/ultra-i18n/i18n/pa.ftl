@@ -254,3 +254,7 @@ settings-models = GGML ਮਾਡਲ
 settings-model-download = ਡਾਊਨਲੋਡ ਕਰੋ
 settings-model-cached = ਕੈਸ਼ ਵਿੱਚ
 settings-model-downloading = ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...
+settings-discovery-started = ਮਾਡਲ ਸਮਰੱਥਾਵਾਂ ਦੀ ਖੋਜ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...
+settings-discovery-done = { $models } ਮਾਡਲ, { $confirmed } ਇੱਕ ਪੁਸ਼ਟੀ ਕੀਤੀ ਸਮਰੱਥਾ ਦੇ ਨਾਲ।
+settings-discovery-failed = ਪ੍ਰਦਾਤਾ ਨੂੰ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ, ਪਰ ਇਸ ਦੀਆਂ ਸਮਰੱਥਾਵਾਂ ਨੂੰ ਖੋਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: { $reason }
+settings-discovery-no-key = ਪ੍ਰਦਾਨਕ ਨੂੰ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ। ਨਾਲ ਇਸ ਦੀਆਂ ਸਮਰੱਥਾਵਾਂ ਨੂੰ ਖੋਜਣ ਲਈ ਕੋਈ ਕੁੰਜੀ ਨਹੀਂ ਹੈ.

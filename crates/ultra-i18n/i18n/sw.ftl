@@ -253,3 +253,7 @@ settings-models = Modeli za GGML
 settings-model-download = Pakua
 settings-model-cached = Ipo kwenye kashe
 settings-model-downloading = Inapakua...
+settings-discovery-started = Inagundua uwezo wa kielelezo...
+settings-discovery-done = Aina za { $models }, { $confirmed } zenye uwezo uliothibitishwa.
+settings-discovery-failed = Mtoa huduma amehifadhiwa, lakini uwezo wake haukuweza kugunduliwa: { $reason }
+settings-discovery-no-key = Mtoa huduma amehifadhiwa. Hakuna ufunguo wa kugundua uwezo wake na.

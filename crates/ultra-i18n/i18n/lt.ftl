@@ -263,3 +263,7 @@ settings-model-download = Atsisiųsti
 # es el caso que pide la frase.
 settings-model-cached = Podėlyje
 settings-model-downloading = Atsiunčiama...
+settings-discovery-started = Atraskite modelio galimybes...
+settings-discovery-done = { $models } modeliai, { $confirmed } su patvirtintomis galimybėmis.
+settings-discovery-failed = Teikėjas išsaugotas, bet nepavyko aptikti jo galimybių: { $reason }
+settings-discovery-no-key = Teikėjas išsaugotas. Nėra rakto, kuriuo būtų galima atrasti jo galimybes.

@@ -254,3 +254,7 @@ settings-models = ຕົວແບບ GGML
 settings-model-download = ດາວໂຫຼດ
 settings-model-cached = ຢູ່ໃນແຄັຊ
 settings-model-downloading = ກຳລັງດາວໂຫຼດ...
+settings-discovery-started = ກຳລັງຄົ້ນພົບຄວາມສາມາດຂອງຕົວແບບ...
+settings-discovery-done = ແບບ { $models }, { $confirmed } ທີ່ມີຄວາມສາມາດໃນການຢືນຢັນ.
+settings-discovery-failed = ຜູ້ໃຫ້ບໍລິການຖືກບັນທຶກໄວ້, ແຕ່ຄວາມສາມາດຂອງມັນບໍ່ສາມາດຄົ້ນພົບໄດ້: { $reason }
+settings-discovery-no-key = ບັນທຶກຜູ້ໃຫ້ບໍລິການແລ້ວ. ບໍ່ມີກຸນແຈເພື່ອຄົ້ນພົບຄວາມສາມາດຂອງມັນກັບ.

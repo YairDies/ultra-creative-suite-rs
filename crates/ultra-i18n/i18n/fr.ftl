@@ -255,3 +255,7 @@ settings-models = Modèles GGML
 settings-model-download = Télécharger
 settings-model-cached = En cache
 settings-model-downloading = Téléchargement…
+settings-discovery-started = Découverte des capacités du modèle...
+settings-discovery-done = Modèles { $models }, { $confirmed } avec une capacité confirmée.
+settings-discovery-failed = Fournisseur enregistré, mais ses fonctionnalités n'ont pas pu être découvertes : { $reason }
+settings-discovery-no-key = Fournisseur enregistré. Il n’y a pas de clé pour découvrir ses capacités.

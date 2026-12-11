@@ -253,3 +253,7 @@ settings-models = GGML-modeller
 settings-model-download = Hämta
 settings-model-cached = I cachen
 settings-model-downloading = Hämtar...
+settings-discovery-started = Upptäcker modellfunktioner...
+settings-discovery-done = { $models }-modeller, { $confirmed } med en bekräftad kapacitet.
+settings-discovery-failed = Leverantören har sparats, men dess funktioner kunde inte upptäckas: { $reason }
+settings-discovery-no-key = Leverantören har sparats. Det finns ingen nyckel att upptäcka dess kapacitet med.

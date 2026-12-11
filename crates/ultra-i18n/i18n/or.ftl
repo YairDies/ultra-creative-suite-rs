@@ -254,3 +254,7 @@ settings-models = GGML ମଡେଲ
 settings-model-download = ଡାଉନଲୋଡ଼ କରନ୍ତୁ
 settings-model-cached = କ୍ୟାସରେ ଅଛି
 settings-model-downloading = ଡାଉନଲୋଡ଼ ହେଉଛି...
+settings-discovery-started = ମଡେଲ କ୍ଷମତା ଆବିଷ୍କାର ...
+settings-discovery-done = ଏକ ନିଶ୍ଚିତ କ୍ଷମତା ସହିତ { $models } ମଡେଲ, { $confirmed } |
+settings-discovery-failed = ପ୍ରଦାନକାରୀ ସଞ୍ଚୟ ହୋଇଥିଲେ ମଧ୍ୟ ଏହାର ସାମର୍ଥ୍ୟ ଆବିଷ୍କୃତ ହୋଇପାରିଲା ନାହିଁ: { $reason } |
+settings-discovery-no-key = ପ୍ରଦାନକାରୀ ସଞ୍ଚୟ ହୋଇଛି | ଏହାର ସାମର୍ଥ୍ୟ ଆବିଷ୍କାର କରିବାର କ key ଣସି ଚାବି ନାହିଁ |

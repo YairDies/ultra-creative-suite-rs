@@ -276,3 +276,7 @@ settings-models = Modelau GGML
 settings-model-download = Llwytho i lawr
 settings-model-cached = Yn y storfa
 settings-model-downloading = Yn llwytho i lawr...
+settings-discovery-started = Darganfod galluoedd model...
+settings-discovery-done = Modelau { $models }, { $confirmed } gyda gallu wedi'i gadarnhau.
+settings-discovery-failed = Darparwr wedi'i arbed, ond ni ellid darganfod ei alluoedd: { $reason }
+settings-discovery-no-key = Darparwr wedi'i gadw. Nid oes unrhyw allwedd i ddarganfod ei alluoedd gyda.

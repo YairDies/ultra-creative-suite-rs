@@ -79,7 +79,7 @@ frame-playing = व्हिडियो वाजत आसा
 frame-paused = व्हिडियो { $time } हांगा थांबला
 
 timeline-label = प्लेबॅक स्थिती
-timeline-position = { $position } च्या { $duration } च्या ZQXJ0QZX
+timeline-position = { $duration } च्या { $position }
 timeline-position-only = { $position } हें स्थान
 
 frame-describe = फ्रेमाचे वर्णन करात
@@ -254,3 +254,7 @@ settings-models = GGML मॉडेलां
 settings-model-download = डाउनलोड करात
 settings-model-cached = कॅशांत आसा
 settings-model-downloading = डाउनलोड जाता...
+settings-discovery-started = मॉडेल क्षमता सोदून काडप...
+settings-discovery-done = { $models } मॉडेल, पुष्टी केल्ली क्षमता आशिल्ली { $confirmed }.
+settings-discovery-failed = पुरवणदारान जतनाय घेतली, पूण ताची क्षमता सोदून काडूंक मेळ्ळी ना: { $reason }
+settings-discovery-no-key = पुरवणदारान जतनाय घेतला. ताचीं क्षमता सोदून काडपाक कळ ना.

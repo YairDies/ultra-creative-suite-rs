@@ -256,3 +256,7 @@ settings-models = GGML-Modelle
 settings-model-download = Herunterladen
 settings-model-cached = Im Cache
 settings-model-downloading = Wird geladen...
+settings-discovery-started = Modellfähigkeiten entdecken...
+settings-discovery-done = { $models }-Modelle, { $confirmed } mit bestätigter Fähigkeit.
+settings-discovery-failed = Anbieter gespeichert, aber seine Funktionen konnten nicht entdeckt werden: { $reason }
+settings-discovery-no-key = Anbieter gespeichert. Es gibt keinen Schlüssel, mit dem man seine Fähigkeiten entdecken kann.

@@ -254,3 +254,7 @@ settings-models = GGML modelleri
 settings-model-download = İndir
 settings-model-cached = Önbellekte
 settings-model-downloading = İndiriliyor...
+settings-discovery-started = Model yeteneklerini keşfetme...
+settings-discovery-done = { $models } modelleri, onaylanmış yeteneklere sahip { $confirmed }.
+settings-discovery-failed = Sağlayıcı kaydedildi ancak yetenekleri keşfedilemedi: { $reason }
+settings-discovery-no-key = Sağlayıcı kaydedildi. Yeteneklerini keşfedebileceğiniz bir anahtar yok.

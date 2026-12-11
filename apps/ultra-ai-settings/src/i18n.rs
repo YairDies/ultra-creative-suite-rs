@@ -106,6 +106,14 @@ pub struct Etiquetas {
     pub proveedor_guardado: String,
     /// Proveedor quitado.
     pub proveedor_quitado: String,
+    /// Se está descubriendo qué sabe hacer cada modelo del proveedor recién dado de alta.
+    pub descubriendo: String,
+    /// El descubrimiento terminó, con cuántos modelos hay y cuántos confirmaron algo.
+    pub descubrimiento_terminado: String,
+    /// El descubrimiento no se pudo completar, con el motivo.
+    pub descubrimiento_fallido: String,
+    /// El proveedor se guardó, pero no hay ninguna clave con la que descubrir nada.
+    pub descubrimiento_sin_clave: String,
     /// Acción hecha.
     pub hecho: String,
     /// Falta la credencial.
@@ -235,6 +243,10 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         guardada: textos.text("settings-saved"),
         proveedor_guardado: textos.text("settings-provider-saved"),
         proveedor_quitado: textos.text("settings-provider-removed"),
+        descubriendo: textos.text("settings-discovery-started"),
+        descubrimiento_terminado: textos.text("settings-discovery-done"),
+        descubrimiento_fallido: textos.text("settings-discovery-failed"),
+        descubrimiento_sin_clave: textos.text("settings-discovery-no-key"),
         hecho: textos.text("settings-done"),
         falta_credencial: textos.text("settings-credential-missing"),
         locales: textos.text("settings-local-components"),

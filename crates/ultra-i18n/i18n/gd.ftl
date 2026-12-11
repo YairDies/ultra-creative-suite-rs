@@ -266,3 +266,7 @@ settings-models = Modailean GGML
 settings-model-download = Luchdaich a-nuas
 settings-model-cached = San tasgadan
 settings-model-downloading = A' luchdachadh a-nuas...
+settings-discovery-started = A’ faighinn a-mach comasan modail...
+settings-discovery-done = Modalan { $models }, { $confirmed } le comas dearbhte.
+settings-discovery-failed = Shàbhail an solaraiche, ach cha deach na comasan aige a lorg: { $reason }
+settings-discovery-no-key = Solaraiche air a shàbhaladh. Chan eil iuchair ann gus na comasan aige a lorg le.

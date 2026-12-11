@@ -254,3 +254,7 @@ settings-models = GGML 모델
 settings-model-download = 내려받기
 settings-model-cached = 캐시에 있음
 settings-model-downloading = 내려받는 중...
+settings-discovery-started = 모델 기능을 검색하는 중...
+settings-discovery-done = { $models } 모델, { $confirmed } 기능이 확인되었습니다.
+settings-discovery-failed = 공급자가 저장되었지만 해당 기능을 찾을 수 없습니다: { $reason }
+settings-discovery-no-key = 제공업체가 저장되었습니다. 그 기능을 발견할 수 있는 열쇠는 없습니다.

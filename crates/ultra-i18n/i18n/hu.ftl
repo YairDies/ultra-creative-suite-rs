@@ -255,3 +255,7 @@ settings-models = GGML modellek
 settings-model-download = Letöltés
 settings-model-cached = Gyorsítótárban
 settings-model-downloading = Letöltés...
+settings-discovery-started = A modell képességeinek felfedezése...
+settings-discovery-done = { $models } modellek, { $confirmed } megerősített képességgel.
+settings-discovery-failed = A szolgáltató mentve, de képességei nem fedezhetők fel: { $reason }
+settings-discovery-no-key = A szolgáltató elmentve. Nincs kulcs a képességeinek felfedezéséhez.

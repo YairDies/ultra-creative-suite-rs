@@ -254,3 +254,7 @@ settings-models = GGML மாதிரிகள்
 settings-model-download = பதிவிறக்கு
 settings-model-cached = தற்காலிகச் சேமிப்பில்
 settings-model-downloading = பதிவிறக்குகிறது...
+settings-discovery-started = மாதிரி திறன்களைக் கண்டறிதல்...
+settings-discovery-done = { $models } மாதிரிகள், { $confirmed } உறுதிப்படுத்தப்பட்ட திறனுடன்.
+settings-discovery-failed = வழங்குநர் சேமிக்கப்பட்டார், ஆனால் அதன் திறன்களைக் கண்டறிய முடியவில்லை: { $reason }
+settings-discovery-no-key = வழங்குநர் சேமிக்கப்பட்டார். அதன் திறன்களை கண்டறிய எந்த திறவுகோலும் இல்லை.

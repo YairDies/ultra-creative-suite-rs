@@ -255,3 +255,7 @@ settings-models = GGML-mudelid
 settings-model-download = Laadi alla
 settings-model-cached = Vahemälus
 settings-model-downloading = Allalaadimine...
+settings-discovery-started = Mudeli võimaluste avastamine...
+settings-discovery-done = { $models } mudelid, { $confirmed } kinnitatud võimekusega.
+settings-discovery-failed = Pakkuja salvestati, kuid selle võimalusi ei õnnestunud tuvastada: { $reason }
+settings-discovery-no-key = Pakkuja salvestatud. Puudub võti, mille abil selle võimeid avastada.

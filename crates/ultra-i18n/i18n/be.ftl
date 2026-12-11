@@ -259,3 +259,7 @@ settings-models = Мадэлі GGML
 settings-model-download = Спампаваць
 settings-model-cached = У кэшы
 settings-model-downloading = Спампоўванне...
+settings-discovery-started = Выяўленне магчымасцей мадэлі...
+settings-discovery-done = Мадэлі { $models }, { $confirmed } з пацверджанай магчымасцю.
+settings-discovery-failed = Правайдэр захаваны, але не ўдалося выявіць яго магчымасці: { $reason }
+settings-discovery-no-key = Правайдэр захаваны. Няма ключа, каб выявіць яго магчымасці.

@@ -253,3 +253,7 @@ settings-models = GGML-modeller
 settings-model-download = Last ned
 settings-model-cached = I hurtiglageret
 settings-model-downloading = Laster ned...
+settings-discovery-started = Oppdager modellfunksjoner...
+settings-discovery-done = { $models }-modeller, { $confirmed } med bekreftet kapasitet.
+settings-discovery-failed = Leverandøren er lagret, men dens evner kunne ikke oppdages: { $reason }
+settings-discovery-no-key = Leverandøren er lagret. Det er ingen nøkkel å oppdage dens evner med.

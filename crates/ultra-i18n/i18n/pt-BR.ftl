@@ -253,3 +253,7 @@ settings-models = Modelos GGML
 settings-model-download = Baixar
 settings-model-cached = No cache
 settings-model-downloading = Baixando...
+settings-discovery-started = Descobrindo capacidades do modelo...
+settings-discovery-done = Modelos { $models }, { $confirmed } com capacidade confirmada.
+settings-discovery-failed = Provedor salvo, mas não foi possível descobrir seus recursos: { $reason }
+settings-discovery-no-key = Provedor salvo. Não há chave para descobrir suas capacidades.

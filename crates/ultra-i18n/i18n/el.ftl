@@ -253,3 +253,7 @@ settings-models = Μοντέλα GGML
 settings-model-download = Λήψη
 settings-model-cached = Στη μνήμη cache
 settings-model-downloading = Γίνεται λήψη...
+settings-discovery-started = Ανακαλύπτοντας τις δυνατότητες του μοντέλου...
+settings-discovery-done = Μοντέλα { $models }, { $confirmed } με επιβεβαιωμένη ικανότητα.
+settings-discovery-failed = Ο πάροχος αποθηκεύτηκε, αλλά δεν ήταν δυνατή η ανακάλυψη των δυνατοτήτων του: { $reason }
+settings-discovery-no-key = Ο πάροχος αποθηκεύτηκε. Δεν υπάρχει κλειδί για να ανακαλύψετε τις δυνατότητές του.

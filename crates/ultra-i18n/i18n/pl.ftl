@@ -259,3 +259,7 @@ settings-models = Modele GGML
 settings-model-download = Pobierz
 settings-model-cached = W pamięci podręcznej
 settings-model-downloading = Pobieranie...
+settings-discovery-started = Odkrywanie możliwości modelu...
+settings-discovery-done = Modele { $models }, { $confirmed } z potwierdzonymi możliwościami.
+settings-discovery-failed = Dostawca został zapisany, ale nie udało się odkryć jego możliwości: { $reason }
+settings-discovery-no-key = Dostawca zapisany. Nie ma klucza, którym można by odkryć jego możliwości.

@@ -254,3 +254,7 @@ settings-models = โมเดล GGML
 settings-model-download = ดาวน์โหลด
 settings-model-cached = อยู่ในแคช
 settings-model-downloading = กำลังดาวน์โหลด...
+settings-discovery-started = การค้นพบความสามารถของโมเดล...
+settings-discovery-done = รุ่น { $models }, { $confirmed } พร้อมความสามารถที่ยืนยันแล้ว
+settings-discovery-failed = บันทึกผู้ให้บริการแล้ว แต่ไม่พบความสามารถของผู้ให้บริการ: { $reason }
+settings-discovery-no-key = บันทึกผู้ให้บริการแล้ว ไม่มีกุญแจสำคัญในการค้นพบความสามารถด้วย

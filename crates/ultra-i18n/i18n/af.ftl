@@ -253,3 +253,7 @@ settings-models = GGML-modelle
 settings-model-download = Laai af
 settings-model-cached = In kas
 settings-model-downloading = Laai af...
+settings-discovery-started = Ontdek tans modelvermoëns...
+settings-discovery-done = { $models }-modelle, { $confirmed } met 'n bevestigde vermoë.
+settings-discovery-failed = Verskaffer gestoor, maar sy vermoëns kon nie ontdek word nie: { $reason }
+settings-discovery-no-key = Verskaffer gestoor. Daar is geen sleutel om sy vermoëns mee te ontdek nie.

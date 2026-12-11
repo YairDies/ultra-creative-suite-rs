@@ -253,3 +253,7 @@ settings-models = GGML-modeller
 settings-model-download = Hent
 settings-model-cached = I cachen
 settings-model-downloading = Henter...
+settings-discovery-started = Opdager modelegenskaber...
+settings-discovery-done = { $models }-modeller, { $confirmed } med en bekræftet kapacitet.
+settings-discovery-failed = Udbyderen er gemt, men dens muligheder kunne ikke opdages: { $reason }
+settings-discovery-no-key = Udbyderen er gemt. Der er ingen nøgle at opdage dens muligheder med.

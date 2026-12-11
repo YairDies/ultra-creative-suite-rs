@@ -260,3 +260,7 @@ settings-models = Modele GGML
 settings-model-download = Descarcă
 settings-model-cached = În memoria cache
 settings-model-downloading = Se descarcă...
+settings-discovery-started = Descoperirea capabilităților modelului...
+settings-discovery-done = Modele { $models }, { $confirmed } cu o capacitate confirmată.
+settings-discovery-failed = Furnizorul a fost salvat, dar capabilitățile sale nu au putut fi descoperite: { $reason }
+settings-discovery-no-key = Furnizorul a fost salvat. Nu există nicio cheie pentru a-i descoperi capacitățile.

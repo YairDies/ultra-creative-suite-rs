@@ -270,6 +270,10 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // El resultado de probar la conexión: el número de modelos o el motivo del fallo.
     "settings-connection-ok",
     "settings-connection-error",
+    // El recuento del descubrimiento: cuántos modelos y cuántos confirmaron algo.
+    "settings-discovery-done",
+    // Y el motivo, cuando no se pudo completar.
+    "settings-discovery-failed",
 ];
 
 #[test]

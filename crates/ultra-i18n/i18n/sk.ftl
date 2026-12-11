@@ -259,3 +259,7 @@ settings-models = Modely GGML
 settings-model-download = Prevziať
 settings-model-cached = V medzipamäti
 settings-model-downloading = Sťahuje sa...
+settings-discovery-started = Objavovanie schopností modelu...
+settings-discovery-done = Modely { $models }, { $confirmed } s potvrdenou schopnosťou.
+settings-discovery-failed = Poskytovateľ bol uložený, ale jeho možnosti nebolo možné zistiť: { $reason }
+settings-discovery-no-key = Poskytovateľ bol uložený. Neexistuje žiadny kľúč na objavovanie jeho schopností.

@@ -254,3 +254,7 @@ settings-models = Mga modelong GGML
 settings-model-download = I-download
 settings-model-cached = Nasa cache
 settings-model-downloading = Dina-download...
+settings-discovery-started = Pagtuklas ng mga kakayahan ng modelo...
+settings-discovery-done = Mga modelong { $models }, { $confirmed } na may kumpirmadong kakayahan.
+settings-discovery-failed = Nai-save ang provider, ngunit hindi matuklasan ang mga kakayahan nito: { $reason }
+settings-discovery-no-key = Na-save ang provider. Walang susi upang matuklasan ang mga kakayahan nito.

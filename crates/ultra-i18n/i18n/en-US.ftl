@@ -255,6 +255,12 @@ settings-status = Configuration status
 settings-saved = Configuration saved.
 settings-provider-saved = Provider saved.
 settings-provider-removed = Provider removed.
+# El descubrimiento va pegado al alta: el proveedor se guarda primero y esto cuenta
+# despues como va. El motivo de un fallo viaja en { $reason }, ya en palabras.
+settings-discovery-started = Discovering model capabilities...
+settings-discovery-done = { $models } models, { $confirmed } with a confirmed capability.
+settings-discovery-failed = Provider saved, but its capabilities could not be discovered: { $reason }
+settings-discovery-no-key = Provider saved. There is no key to discover its capabilities with.
 settings-done = Done.
 # ── Componentes locales ────────────────────
 settings-local-components = Local components

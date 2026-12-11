@@ -262,3 +262,7 @@ settings-model-download = Lejupielādēt
 # «Opkoda kešatmiņa»— y con opentran. No es un calco inventado: es la forma que usa el software.
 settings-model-cached = Kešatmiņā
 settings-model-downloading = Lejupielādē...
+settings-discovery-started = Notiek modeļa iespēju atklāšana...
+settings-discovery-done = { $models } modeļi, { $confirmed } ar apstiprinātu iespēju.
+settings-discovery-failed = Pakalpojumu sniedzējs ir saglabāts, taču tā iespējas nevarēja atklāt: { $reason }
+settings-discovery-no-key = Pakalpojumu sniedzējs ir saglabāts. Nav atslēgas, ar ko atklāt tās iespējas.

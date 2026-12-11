@@ -253,3 +253,7 @@ settings-models = GGML 模型
 settings-model-download = 下载
 settings-model-cached = 已在缓存中
 settings-model-downloading = 正在下载...
+settings-discovery-started = 发现模型功能...
+settings-discovery-done = { $models }型号、{ $confirmed }具有已确认的能力。
+settings-discovery-failed = 提供程序已保存，但无法发现其功能：{ $reason }
+settings-discovery-no-key = 提供商已保存。没有钥匙可以发现它的功能。

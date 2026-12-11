@@ -254,3 +254,7 @@ settings-models = GGML मॉडेल्स
 settings-model-download = डाउनलोड करा
 settings-model-cached = कॅशमध्ये
 settings-model-downloading = डाउनलोड होत आहे...
+settings-discovery-started = मॉडेल क्षमता शोधत आहे...
+settings-discovery-done = { $models } मॉडेल, { $confirmed } पुष्टी क्षमतेसह.
+settings-discovery-failed = प्रदाता जतन केला, परंतु त्याची क्षमता शोधली जाऊ शकली नाही: { $reason }
+settings-discovery-no-key = प्रदाता जतन केला. त्याच्या क्षमता शोधण्यासाठी कोणतीही किल्ली नाही.

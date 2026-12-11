@@ -253,3 +253,7 @@ settings-models = GGML-Modeller
 settings-model-download = Eroflueden
 settings-model-cached = Am Cache
 settings-model-downloading = Gëtt erofgelueden...
+settings-discovery-started = Entdeckt Modellfäegkeeten ...
+settings-discovery-done = { $models } Modeller, { $confirmed } mat enger bestätegt Fäegkeet.
+settings-discovery-failed = Provider gespäichert, awer seng Fäegkeeten konnten net entdeckt ginn: { $reason }
+settings-discovery-no-key = Provider gespäichert. Et gëtt kee Schlëssel fir seng Fäegkeeten ze entdecken.
