@@ -103,6 +103,26 @@ fn texto_que_se_oye(texto: impl Into<String>) -> TextBox {
         .padding(Thickness::from(0.0))
         .text_wrapping(TextWrapping::Wrap)
 }
+/// El rótulo de una sección: **`TextBlock`, no `TextBox`**.
+///
+/// Antes se hacía con `texto_que_se_oye`, que devuelve un `TextBox` de solo lectura. El
+/// comentario que había reconocía el compromiso —«un `TextBlock` se ve pero no se alcanza»—,
+/// pero el remedio traía dos defectos que solo se notan al usarlo con lector:
+///
+/// * un `TextBox`, aunque sea de solo lectura, **sigue siendo enfocable y sigue en el orden de
+///   tabulación**, así que `Tab` y `Shift+Tab` volvían a pasar por el título y el lector lo
+///   repetía;
+/// * el foco de `Ctrl+1/2/3` caía en él, de modo que el lector leía el título **como si fuera
+///   un campo** («sección 2 de 3, edición de texto»), que no es lo que es.
+///
+/// Un `TextBlock` se ve igual, **no recibe foco** y no entra en el orden de tabulación. Su
+/// nombre accesible sale del texto visible, así que el modo exploración del lector lo encuentra.
+/// El anuncio al entrar en la sección ya no depende del foco: lo hace la región viva, en
+/// `AjustesWindow::anunciar_seccion`.
+fn etiqueta_de_seccion(texto: impl Into<String>) -> TextBlock {
+    let texto = texto.into();
+    TextBlock::new().text(texto.clone()).automation_name(texto)
+}
 /// Lo que la ventana se dice a sí misma.
 #[derive(Debug, Clone)]
 enum Message {
@@ -304,13 +324,29 @@ struct AjustesWindow {
     progreso: Arc<AtomicU32>,
     /// El total de la descarga en curso, si el servidor lo dijo.
     total_descarga: Option<u64>,
-    /// Referencias a los tres rótulos de sección, para poder **llevar el foco** a uno cuando el
-    /// usuario salta con Ctrl+1/2/3. Sin esto se anunciaría la sección y el foco se quedaría
-    /// donde estaba, que es peor que no hacer nada: el lector diría «sección 2» y el cursor
-    /// seguiría en la 1.
-    refs_secciones: [ElementRef<TextBox>; 3],
-    /// Las dos secciones de la página de componentes, para Ctrl+1 y Ctrl+2.
-    refs_secciones_componentes: [ElementRef<TextBox>; 2],
+    /// Referencias al **primer control enfocable** de cada sección, para llevar el foco ahí
+    /// cuando el usuario salta con Ctrl+1/2/3.
+    ///
+    /// Antes apuntaban a los rótulos de sección, que eran `TextBox` de solo lectura: el foco
+    /// caía en un texto que no es un control y el rótulo se quedaba en el orden de tabulación.
+    /// Ahora el rótulo es un `TextBlock` y el foco va al primer control de verdad.
+    ///
+    /// Son `ElementRef` sin tipo (`AnyElement`) porque el primer control de cada sección no es
+    /// siempre del mismo tipo: un `TextBox` en el alta, un `Button` en proveedores y cadenas
+    /// —`ListBox` no admite `element_ref` en esta revisión de Reactor—, otro `Button` en
+    /// FFmpeg y un `ComboBox` en modelos.
+    refs_primer_control: [ElementRef; 3],
+    /// Lo mismo para las dos secciones de la página de componentes (Ctrl+1 y Ctrl+2).
+    refs_primer_control_componentes: [ElementRef; 2],
+    /// Qué sección numerada se anunció por última vez, para no repetir su nombre.
+    ///
+    /// La región viva solo habla cuando **cambia** su texto, y el texto es el mismo al volver a
+    /// pulsar el mismo atajo o al tabular dentro de la sección. Comparar aquí es lo que hace
+    /// que el nombre se diga una vez y no en cada salto.
+    ///
+    /// Se reinicia al cambiar de página: los números de sección de una página no son los de la
+    /// otra, y sin reiniciar el primer Ctrl+1 de la página nueva se callaría.
+    seccion_anunciada: Option<usize>,
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -382,48 +418,30 @@ impl Component for AjustesWindow {
             aviso_modelo: Aviso::Terminado,
             progreso: Arc::new(AtomicU32::new(0)),
             total_descarga: None,
-            refs_secciones: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
-            refs_secciones_componentes: [ElementRef::new(), ElementRef::new()],
+            refs_primer_control: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
+            refs_primer_control_componentes: [ElementRef::new(), ElementRef::new()],
+            seccion_anunciada: None,
         }
     }
 
     fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
         match message {
             Message::IrASeccion(numero) => {
-                // Se lleva el foco **al rótulo de la sección**, y solo si se pudo mover se
-                // anuncia: decir «sección 2» con el foco todavía en la 1 sería mentir, y el
-                // usuario siguiente que pulse Tab seguiría donde estaba.
-                if let Some(referencia) = self.refs_secciones.get(numero)
-                    && referencia.request_focus()
-                {
-                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                    let titulo = [&e.seccion_alta, &e.seccion_proveedores, &e.seccion_cadenas]
-                        .get(numero)
-                        .map_or("", |cadena| cadena.as_str());
-                    self.mensaje = textos_con(
-                        &i18n::textos(self.ajustes.idioma()).text("settings-section-announce"),
-                        "{ $section }",
-                        titulo,
-                    );
+                // El foco va al **primer control enfocable** de la sección, nunca al rótulo: el
+                // rótulo es un `TextBlock` y no recibe foco, y si lo recibiera volvería al
+                // orden de tabulación, que es justo el defecto que se quitó.
+                if let Some(referencia) = self.refs_primer_control.get(numero) {
+                    let _ = referencia.request_focus();
                 }
+                // El nombre se dice por la región viva y **solo al cambiar de sección**: así se
+                // oye al entrar, y no se repite al tabular ni al volver a pulsar el mismo atajo.
+                self.anunciar_seccion(numero, false);
             }
             Message::IrASeccionComponentes(numero) => {
-                // Mismo contrato que en el servicio: se lleva el foco al rótulo y solo entonces
-                // se anuncia. Al revés sería mentir, porque el lector diría «sección 2» con el
-                // foco todavía en la 1.
-                if let Some(referencia) = self.refs_secciones_componentes.get(numero)
-                    && referencia.request_focus()
-                {
-                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                    let titulo = [&e.seccion_ffmpeg, &e.seccion_modelos]
-                        .get(numero)
-                        .map_or("", |cadena| cadena.as_str());
-                    self.mensaje = textos_con(
-                        &i18n::textos(self.ajustes.idioma()).text("settings-section-announce"),
-                        "{ $section }",
-                        titulo,
-                    );
+                if let Some(referencia) = self.refs_primer_control_componentes.get(numero) {
+                    let _ = referencia.request_focus();
                 }
+                self.anunciar_seccion(numero, true);
             }
             Message::EditId(texto) => {
                 self.campo_editado(|formulario| formulario.id = texto.to_string())
@@ -590,6 +608,10 @@ impl Component for AjustesWindow {
                     e.proveedores.clone()
                 };
                 self.seccion = seccion;
+                // Los números de sección de una página no son los de la otra: al cambiar de
+                // página hay que empezar de cero, o el primer Ctrl+1 de la página nueva se
+                // callaría por creerse ya anunciado.
+                self.seccion_anunciada = None;
             }
             Message::EditClave(texto) => self.formulario.clave = texto,
             Message::GuardarClave => {
@@ -772,11 +794,7 @@ impl Component for AjustesWindow {
         );
 
         // ── Sección 1: el formulario de alta ────────────────────────────────
-        piezas.push(
-            texto_que_se_oye(e.seccion_alta.clone())
-                .element_ref(&self.refs_secciones[0])
-                .into(),
-        );
+        piezas.push(etiqueta_de_seccion(e.seccion_alta.clone()).into());
         let mut capacidades = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0);
@@ -802,6 +820,8 @@ impl Component for AjustesWindow {
                     TextBox::new()
                         .header(e.identificador.clone())
                         .automation_name(format!("{}: {}", e.proveedor, e.identificador))
+                        // Primer control de la sección: aquí cae el foco de Ctrl+1.
+                        .element_ref(&self.refs_primer_control[0])
                         .text(self.formulario.id.clone())
                         .on_text_changed(
                             context.callback(|texto: Rc<str>| Message::EditId(texto.to_string())),
@@ -967,11 +987,7 @@ impl Component for AjustesWindow {
         //
         // El rótulo es el numerado, no el suelto: el número es lo que permite decir «sección 2
         // de 3» al ciclar, y sin él el lector anuncia tres títulos sin jerarquía.
-        piezas.push(
-            texto_que_se_oye(e.seccion_proveedores.clone())
-                .element_ref(&self.refs_secciones[1])
-                .into(),
-        );
+        piezas.push(etiqueta_de_seccion(e.seccion_proveedores.clone()).into());
         let total_proveedores = vista.proveedores.len();
         // Las filas van en un \`ListView\`, no en un \`StackPanel\` de \`Border\`. El motivo está medido:
         // dentro de un \`StackPanel\`, WinUI consume las flechas para su navegación direccional
@@ -1046,17 +1062,22 @@ impl Component for AjustesWindow {
                     ))
                     .into()
             } else {
+                let mut editar = Button::new()
+                    .automation_name(format!("editar el proveedor {} ({posicion})", fila.nombre))
+                    .content(e.editar.clone())
+                    .on_click(context.message(Message::Editar(fila.id.clone())));
+                // El foco de Ctrl+2 va aquí, y no a la lista: en esta revisión de Reactor
+                // `ListBox` **no admite** `element_ref` (lo admiten TextBox, Button, ComboBox,
+                // Border, CheckBox, Slider y unos pocos más), así que el primer control de la
+                // sección al que se puede llevar el foco es el primer botón de la primera fila.
+                if indice == 0 {
+                    editar = editar.element_ref(&self.refs_primer_control[1]);
+                }
                 StackPanel::new()
                     .orientation(Orientation::Horizontal)
                     .spacing(8.0)
                     .children((
-                        Button::new()
-                            .automation_name(format!(
-                                "editar el proveedor {} ({posicion})",
-                                fila.nombre
-                            ))
-                            .content(e.editar.clone())
-                            .on_click(context.message(Message::Editar(fila.id.clone()))),
+                        editar,
                         Button::new()
                             .automation_name(format!(
                                 "quitar el proveedor {} ({posicion})",
@@ -1107,13 +1128,14 @@ impl Component for AjustesWindow {
         //
         // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
         // que falta, en vez de solo lo que hay.
-        piezas.push(
-            texto_que_se_oye(e.seccion_cadenas.clone())
-                .element_ref(&self.refs_secciones[2])
-                .into(),
-        );
+        piezas.push(etiqueta_de_seccion(e.seccion_cadenas.clone()).into());
         // Las filas de todas las cadenas comparten el vector de referencias, así que el índice
         // tiene que ser corrido y no reiniciarse en cada sección.
+        //
+        // El foco de Ctrl+3 va al **primer control enfocable** de la sección, y aquí eso es el
+        // primer botón de la primera fila (la lista no admite `element_ref`). La bandera evita
+        // que cada vuelta del bucle reasigne la referencia al botón de otra fila.
+        let mut ref_cadenas_puesta = false;
         for seccion in &vista.cadenas {
             piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
             if !seccion.enrutable {
@@ -1127,17 +1149,23 @@ impl Component for AjustesWindow {
                 let capacidad = seccion.capacidad.clone();
                 let texto_escalon: View =
                     texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into();
+                let mut subir = Button::new()
+                    .automation_name(format!("subir {proveedor} en {capacidad}"))
+                    .content(e.subir.clone())
+                    .on_click(context.message(Message::Escalon(Accion::SubirEscalon {
+                        capacidad: capacidad.clone(),
+                        posicion,
+                    })));
+                // Primer botón de la primera fila con escalones: ahí cae el foco de Ctrl+3.
+                if posicion == 0 && !ref_cadenas_puesta {
+                    ref_cadenas_puesta = true;
+                    subir = subir.element_ref(&self.refs_primer_control[2]);
+                }
                 let botones_escalon: View = StackPanel::new()
                     .orientation(Orientation::Horizontal)
                     .spacing(8.0)
                     .children((
-                        Button::new()
-                            .automation_name(format!("subir {proveedor} en {capacidad}"))
-                            .content(e.subir.clone())
-                            .on_click(context.message(Message::Escalon(Accion::SubirEscalon {
-                                capacidad: capacidad.clone(),
-                                posicion,
-                            }))),
+                        subir,
                         Button::new()
                             .automation_name(format!("bajar {proveedor} en {capacidad}"))
                             .content(e.bajar.clone())
@@ -1198,18 +1226,22 @@ impl Component for AjustesWindow {
                 .collect();
             if let Some(primero) = ids.first().cloned() {
                 let capacidad = seccion.capacidad.clone();
-                piezas.push(
-                    Button::new()
-                        .automation_name(format!(
-                            "añadir el proveedor {primero} a la cadena de {capacidad}"
-                        ))
-                        .content(e.anadir_a_cadena.clone())
-                        .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
-                            capacidad: capacidad.clone(),
-                            proveedor: primero,
-                        })))
-                        .into(),
-                );
+                let mut anadir = Button::new()
+                    .automation_name(format!(
+                        "añadir el proveedor {primero} a la cadena de {capacidad}"
+                    ))
+                    .content(e.anadir_a_cadena.clone())
+                    .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
+                        capacidad: capacidad.clone(),
+                        proveedor: primero,
+                    })));
+                // Respaldo: si ninguna cadena tiene escalones, este botón es lo primero enfocable
+                // de la sección.
+                if !ref_cadenas_puesta {
+                    ref_cadenas_puesta = true;
+                    anadir = anadir.element_ref(&self.refs_primer_control[2]);
+                }
+                piezas.push(anadir.into());
             }
         }
 
@@ -1229,11 +1261,7 @@ impl Component for AjustesWindow {
         //
         // Va primero porque es requisito para lo demás: sin FFmpeg no se procesa audio ni vídeo.
         // El rótulo lleva el número porque es lo que el lector anuncia al saltar con Ctrl+1.
-        piezas.push(
-            texto_que_se_oye(e.seccion_ffmpeg.clone())
-                .element_ref(&self.refs_secciones_componentes[0])
-                .into(),
-        );
+        piezas.push(etiqueta_de_seccion(e.seccion_ffmpeg.clone()).into());
         piezas.push(texto_que_se_oye(e.ffmpeg_necesario.clone()).into());
         piezas.push(
             TextBlock::new()
@@ -1253,6 +1281,8 @@ impl Component for AjustesWindow {
                     Button::new()
                         .automation_name(e.ffmpeg_boton.clone())
                         .content(e.ffmpeg_boton.clone())
+                        // Primer control de la sección: aquí cae el foco de Ctrl+1.
+                        .element_ref(&self.refs_primer_control_componentes[0])
                         .on_click(context.message(Message::ComprobarFfmpeg)),
                     ProgressBar::new()
                         .minimum(0.0)
@@ -1294,11 +1324,7 @@ impl Component for AjustesWindow {
         // distinguían solo por una palabra. Con el desplegable se elige uno y se ve **solo su**
         // estado y **solo su** botón.
         // ── Sección 2: los modelos ──────────────────────────────────────────
-        piezas.push(
-            texto_que_se_oye(e.seccion_modelos.clone())
-                .element_ref(&self.refs_secciones_componentes[1])
-                .into(),
-        );
+        piezas.push(etiqueta_de_seccion(e.seccion_modelos.clone()).into());
         let opciones: Vec<String> = ultra_tools::modelos::catalogo()
             .iter()
             .map(|modelo| format!("{} ({} MB)", modelo.nombre, modelo.megabytes()))
@@ -1308,6 +1334,8 @@ impl Component for AjustesWindow {
                 .automation_name(e.modelo_selector.clone())
                 .items_source(opciones)
                 .selected_index(Some(self.modelo_elegido))
+                // Primer control de la sección: aquí cae el foco de Ctrl+2.
+                .element_ref(&self.refs_primer_control_componentes[1])
                 .on_selection_changed(context.callback(Message::ElegirModelo))
                 .into(),
         );
@@ -1573,6 +1601,45 @@ impl Component for AjustesWindow {
 }
 
 impl AjustesWindow {
+    /// Anuncia el nombre de una sección **por la región viva**, y solo cuando se cambia de una.
+    ///
+    /// El anuncio ya no depende de que el foco llegue a ninguna parte: antes se conseguía
+    /// llevando el foco al rótulo, y eso obligaba a que el rótulo fuera un control enfocable
+    /// —un `TextBox` de solo lectura—, que además se quedaba en el orden de tabulación.
+    /// Ahora el foco va al primer control de la sección y el nombre se dice por `self.mensaje`,
+    /// que es la línea de estado declarada como región viva: el lector la anuncia cuando cambia
+    /// su texto.
+    ///
+    /// Por eso se compara con la última anunciada (`seccion_anunciada`): si no, pulsar dos veces
+    /// el mismo atajo —o volver a él después de tabular— repetiría el nombre de la sección, y el
+    /// nombre ya se oyó al entrar.
+    ///
+    /// `componentes` elige la tabla de títulos, porque los números de Ctrl+1/2/3 de una página
+    /// no tienen nada que ver con los de la otra.
+    fn anunciar_seccion(&mut self, numero: usize, componentes: bool) {
+        if self.seccion_anunciada == Some(numero) {
+            return;
+        }
+        self.seccion_anunciada = Some(numero);
+        let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+        // Siempre tres huecos: la página de componentes solo usa dos y el tercero queda vacío.
+        let titulos: [&str; 3] = if componentes {
+            [e.seccion_ffmpeg.as_str(), e.seccion_modelos.as_str(), ""]
+        } else {
+            [
+                e.seccion_alta.as_str(),
+                e.seccion_proveedores.as_str(),
+                e.seccion_cadenas.as_str(),
+            ]
+        };
+        let titulo = titulos.get(numero).copied().unwrap_or("");
+        self.mensaje = textos_con(
+            &i18n::textos(self.ajustes.idioma()).text("settings-section-announce"),
+            "{ $section }",
+            titulo,
+        );
+    }
+
     /// Arma el siguiente latido.
     ///
     /// Cuatro veces por segundo: lo bastante para que el porcentaje se mueva a la vista y en el
