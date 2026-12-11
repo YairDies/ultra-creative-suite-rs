@@ -197,6 +197,80 @@ impl Prober {
         }
     }
 
+    /// Sonda de marcas por palabra: la misma peticion que la base, pero pidiendo
+    /// `verbose_json` y `timestamp_granularities[]=word`.
+    ///
+    /// **Un 2xx no basta.** Algunos proveedores ignoran el parametro en silencio y
+    /// devuelven el texto sin tiempos; darlo por bueno llenaria la cadena `+word` con
+    /// quien no puede cumplirla, que es justo el error que este crate existe para evitar.
+    /// Por eso se mira el cuerpo: sin campo de palabras, el veredicto es «no se pudo
+    /// determinar», no un si.
+    pub async fn probe_stt_words(&self, model: &str) -> (Verdict, String) {
+        let target = self.url("audio/transcriptions");
+        let wav = tiny_wav();
+        let part = reqwest::multipart::Part::bytes(wav)
+            .file_name("a.wav")
+            .mime_str("audio/wav")
+            .expect("mime");
+        let form = reqwest::multipart::Form::new()
+            .text("model", model.to_string())
+            .text("response_format", "verbose_json")
+            .text("timestamp_granularities[]", "word")
+            .part("file", part);
+        match self
+            .http
+            .post(&target)
+            .bearer_auth(&self.key)
+            .multipart(form)
+            .send()
+            .await
+        {
+            Ok(r) => {
+                let status = r.status().as_u16();
+                let body = r.text().await.unwrap_or_default().replace('\n', " ");
+                if status == 404 && body.to_ascii_lowercase().contains("unknown endpoint") {
+                    return (
+                        Verdict::No,
+                        "el proveedor no sirve /audio/transcriptions".into(),
+                    );
+                }
+                if (200..300).contains(&status) {
+                    // Se aceptan los dos nombres que usan los proveedores para la lista.
+                    if let Ok(valor) = serde_json::from_str::<Value>(&body) {
+                        let hay = valor.get("words").and_then(Value::as_array).is_some()
+                            || valor
+                                .get("word_segments")
+                                .and_then(Value::as_array)
+                                .is_some();
+                        if hay {
+                            return (
+                                Verdict::Yes,
+                                format!("HTTP {status}: el cuerpo trae el campo de palabras"),
+                            );
+                        }
+                    }
+                    return (
+                        Verdict::Unknown,
+                        format!("HTTP {status}: respondio sin el campo de palabras"),
+                    );
+                }
+                let lower = body.to_ascii_lowercase();
+                if status == 400
+                    && (lower.contains("timestamp")
+                        || lower.contains("granularit")
+                        || lower.contains("verbose_json"))
+                {
+                    return (
+                        Verdict::No,
+                        "HTTP 400: rechaza las marcas de tiempo por palabra".into(),
+                    );
+                }
+                classify(status, &body)
+            }
+            Err(e) => (Verdict::Unknown, format!("error de red: {e}")),
+        }
+    }
+
     /// Sonda de embeddings.
     pub async fn probe_embeddings(&self, model: &str) -> (Verdict, String) {
         let body = json!({ "model": model, "input": "hola" });
@@ -257,6 +331,7 @@ pub async fn probe_capability(
         Capability::Reasoning => prober.probe_reasoning(model).await,
         Capability::TextToSpeech => prober.probe_tts(model).await,
         Capability::SpeechToText => prober.probe_stt(model).await,
+        Capability::SpeechToTextWords => prober.probe_stt_words(model).await,
         Capability::Embeddings => prober.probe_embeddings(model).await,
         Capability::ImageGeneration => prober.probe_images(model).await,
     }

@@ -47,6 +47,13 @@ pub enum Capability {
     Vision,
     TextToSpeech,
     SpeechToText,
+    /// Transcripcion con marcas de tiempo **por palabra** (`+word`).
+    ///
+    /// Va despues de `SpeechToText` a proposito, y el orden no es decorativo: sin
+    /// transcripcion base no puede haber marcas por palabra, y tanto la planificacion de
+    /// sondeos como la propia sonda se apoyan en esa dependencia. Ver `needs_probe` y
+    /// `probe_model` en `discovery.rs`.
+    SpeechToTextWords,
     Embeddings,
     ImageGeneration,
     ToolCalling,
@@ -59,6 +66,7 @@ impl Capability {
             Capability::Vision => "vision",
             Capability::TextToSpeech => "tts",
             Capability::SpeechToText => "stt",
+            Capability::SpeechToTextWords => "stt_words",
             Capability::Embeddings => "embeddings",
             Capability::ImageGeneration => "image_gen",
             Capability::ToolCalling => "tools",
@@ -70,6 +78,7 @@ impl Capability {
             Capability::Vision => "VIS",
             Capability::TextToSpeech => "TTS",
             Capability::SpeechToText => "STT",
+            Capability::SpeechToTextWords => "WORDS",
             Capability::Embeddings => "EMB",
             Capability::ImageGeneration => "IMG",
             Capability::ToolCalling => "TOOLS",
@@ -82,7 +91,9 @@ impl Capability {
 pub const ALL_CAPABILITIES: &[Capability] = &[
     Capability::Vision,
     Capability::TextToSpeech,
+    // La base va **antes** que las marcas por palabra: hay codigo que se apoya en este orden.
     Capability::SpeechToText,
+    Capability::SpeechToTextWords,
     Capability::Embeddings,
     Capability::ImageGeneration,
     Capability::ToolCalling,

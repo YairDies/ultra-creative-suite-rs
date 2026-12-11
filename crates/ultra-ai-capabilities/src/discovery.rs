@@ -22,6 +22,7 @@ pub const ALL_CAPABILITY_NAMES: &[&str] = &[
     "vision",
     "tts",
     "stt",
+    "stt_words",
     "embeddings",
     "image_gen",
     "tools",
@@ -39,6 +40,7 @@ pub fn capability_by_name(name: &str) -> Option<Capability> {
         "vision" | "imagen" | "image" => Some(Capability::Vision),
         "tts" | "audio_speech" | "voice" => Some(Capability::TextToSpeech),
         "stt" | "audio_transcription" | "transcribe" => Some(Capability::SpeechToText),
+        "stt_words" | "words" | "timestamps_words" => Some(Capability::SpeechToTextWords),
         "embeddings" | "embedding" | "emb" => Some(Capability::Embeddings),
         "image_gen" | "images" | "text_to_image" => Some(Capability::ImageGeneration),
         "tools" | "tool_calling" | "functions" => Some(Capability::ToolCalling),
@@ -255,6 +257,15 @@ fn needs_probe(report: &ModelCapabilities, capability: Capability, probe_all: bo
         | Capability::SpeechToText
         | Capability::Embeddings
         | Capability::ImageGeneration => report.looks_like_family(capability),
+        // Las marcas por palabra heredan la verosimilitud de la transcripcion base, y
+        // ademas se callan si la base ya se nego: sin transcripcion no hay marcas.
+        Capability::SpeechToTextWords => {
+            report.looks_like_family(Capability::SpeechToText)
+                && report
+                    .caps
+                    .get(&Capability::SpeechToText)
+                    .is_none_or(|state| state.value != Tri::No)
+        }
         // Vision, herramientas y razonamiento son baratos y del chat: siempre.
         _ => true,
     }
@@ -277,6 +288,41 @@ async fn probe_model(
             .is_some_and(|state| state.value.is_unknown());
         if !pending {
             continue;
+        }
+        // Dependencia entre capacidades: sin transcripcion base no puede haber marcas por
+        // palabra, asi que no se gasta una peticion en comprobarlo. Se apoya en que la base
+        // va antes en `ALL_CAPABILITIES`, que es el orden en que llega `wanted`.
+        if capability == Capability::SpeechToTextWords {
+            let base = report
+                .caps
+                .get(&Capability::SpeechToText)
+                .map(|state| state.value);
+            match base {
+                Some(Tri::Yes) => {}
+                // La base se nego: no hay transcripcion, asi que tampoco marcas. Este si es
+                // un no de verdad.
+                Some(Tri::No) => {
+                    if let Some(state) = report.caps.get_mut(&capability) {
+                        state.apply_verdict(
+                            Verdict::No,
+                            "sin transcripcion base no hay marcas por palabra",
+                        );
+                    }
+                    continue;
+                }
+                // La base quedo **sin determinar**. Aqui no se puede decir que no: no se sabe.
+                // Marcarlo como no seria justo el error que este crate existe para impedir
+                // —colapsar desconocido en no—, asi que se deja en desconocido con el motivo.
+                _ => {
+                    if let Some(state) = report.caps.get_mut(&capability) {
+                        state.apply_verdict(
+                            Verdict::Unknown,
+                            "la transcripcion base quedo sin determinar, asi que las marcas por palabra tampoco se pudieron comprobar",
+                        );
+                    }
+                    continue;
+                }
+            }
         }
         let (verdict, note) = probe_capability(&prober, &report.id, capability).await;
         if let Some(state) = report.caps.get_mut(&capability) {

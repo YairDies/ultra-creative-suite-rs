@@ -1,9 +1,9 @@
 # ultra-ai-capabilities
 
 Descubre **qué sabe hacer cada modelo** de un proveedor compatible con OpenAI: visión,
-texto a voz, transcripción, embeddings, generación de imágenes, herramientas y
-razonamiento. Lee el catálogo y, cuando algo queda a medias, **prueba el modelo de
-verdad**.
+texto a voz, transcripción, **transcripción con marcas de tiempo por palabra**,
+embeddings, generación de imágenes, herramientas y razonamiento. Lee el catálogo y, cuando
+algo queda a medias, **prueba el modelo de verdad**.
 
 La regla que gobierna todo: **«desconocido» nunca se convierte en «no»**. Un 401, un 402,
 un 403, un 429 o un 5xx significan *no se pudo determinar*, jamás *no lo soporta*. El caso
@@ -58,29 +58,39 @@ Para cancelar desde fuera, con la característica `cancel`:
 let informe = discover_with_cancel(opciones, testigo).await;
 ```
 
-## Lo que este crate no detecta todavía
+## Las marcas de tiempo por palabra (`+word`)
 
-Dos sub-habilidades quedan **fuera de alcance**, y conviene que no se pierda el motivo:
+Es la sub-habilidad que más caro sale confundir, así que tiene sonda propia y regla propia.
 
-### 1. Transcripción con marcas de palabra (`+word`)
+`probe_stt_words` repite la petición de transcripción con `response_format="verbose_json"`
+y `timestamp_granularities[]="word"`. **No basta con que responda 2xx**: se mira el cuerpo, y
+tiene que traer el campo de palabras (`words` o `word_segments`). Un proveedor puede aceptar
+el parámetro y **ignorarlo en silencio**, y dar ese 200 por bueno llenaría la cadena `+word`
+con quien no puede cumplirla. De ahí las tres respuestas posibles:
 
-La sonda de STT comprueba que `POST /audio/transcriptions` responde 2xx con un WAV de
-silencio. **No** envía `timestamp_granularities=["word"]`, así que un proveedor que
-transcribe pero no da tiempos por palabra sale como «sí, transcribe». Para cerrar el hueco
-hace falta una sonda extra que repita la petición con `timestamp_granularities=["word"]` y
-`response_format="verbose_json"`, o un indicador manual en la configuración. Es barato y
-está pendiente.
+| Respuesta | Veredicto | Por qué |
+|---|---|---|
+| 2xx **con** campo de palabras | **sí** | hizo lo que se le pidió |
+| 2xx **sin** campo de palabras | **?** | respondió, pero no consta que diera tiempos |
+| 400 que nombra `timestamp`, `granularit` o `verbose_json` | **no** | el único negativo fiable |
 
-Esto importa porque `ultra-ai-config::Capability::SpeechToText` distingue
-`TimestampNeed::Word` de `Segment` y de `None`, y hoy el descubrimiento no puede
-alimentar esa distinción.
+Y una dependencia entre capacidades: sin transcripción base **no** puede haber marcas por
+palabra. Si la base se niega, las marcas son un **no**, porque hay motivo. Si la base queda
+**sin determinar** —un 401, un 429—, las marcas quedan **desconocidas**, no negadas: no se sabe,
+y decir «no» sería justo colapsar lo desconocido en un no.
 
-### 2. Clonación de voz en TTS
+Esto es lo que permite alimentar `ultra-ai-config::Capability::SpeechToText`, que distingue
+`TimestampNeed::Word` de `Segment` y de `None`.
+
+## Lo que este crate no detecta
+
+### Clonación de voz en TTS
 
 La sonda de TTS comprueba que `/audio/speech` acepta el modelo con una voz `alloy`. La
 clonación es una propiedad del **proveedor** (endpoints del tipo `/audio/voices` o
 `/audio/voice-cloning`), no del modelo, así que no se mete en `Capability` como si lo fuera.
-Se resolverá en la capa de proveedor, junto a la política de enrutado.
+En el puente hacia la configuración se traduce a `voice_cloning: false`; subirlo a mano es
+cosa de la interfaz, no del descubrimiento.
 
 ## Sobre el vocabulario
 
