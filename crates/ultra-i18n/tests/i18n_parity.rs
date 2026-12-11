@@ -274,6 +274,17 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-discovery-done",
     // Y el motivo, cuando no se pudo completar.
     "settings-discovery-failed",
+    // La cadena por habilidad: la habilidad, el modelo, el proveedor y la prioridad, segun
+    // el mensaje. Los que no llevan nada dentro no estan aqui.
+    "settings-chain-add",
+    "settings-chain-empty",
+    "settings-chain-row",
+    "settings-chain-up",
+    "settings-chain-down",
+    "settings-chain-remove",
+    "settings-chain-capability-changed",
+    "settings-chain-model-added",
+    "settings-chain-model-removed",
 ];
 
 #[test]

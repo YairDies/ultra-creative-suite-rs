@@ -257,6 +257,22 @@ settings-discovery-started = Otkrivam mogućnosti modela...
 settings-discovery-done = { $models } modela, { $confirmed } sa potvrđenom mogućnošću.
 settings-discovery-failed = Pružalac je sačuvan, ali njegove mogućnosti nisu mogle da se otkriju: { $reason }
 settings-discovery-no-key = Pružalac je sačuvan. Nema ključa sa kojim bi se otkrile njegove mogućnosti.
+# ── Lanac po veštini ────────────────────
+# Ime veštine je njeno ugovoreno ime —speech-to-text+word— i ne prevodi se: to je ista reč
+# koju koristi datoteka sa podešavanjima.
+settings-chain-title = Lanac modela po veštini
+settings-chain-capability = Veština
+settings-chain-capability-name = Veština lanca
+settings-chain-add = Dodaj model u lanac za { $capability }
+settings-chain-add-empty = Nema otkrivenih modela za ovu veštinu. Podesi pružaoca u Ctrl+1.
+settings-chain-empty = Još nema nijednog modela u lancu za { $capability }.
+settings-chain-row = { $model } — { $provider }
+settings-chain-up = Pomeri { $model } od { $provider } nagore, prioritet { $position }
+settings-chain-down = Pomeri { $model } od { $provider } nadole, prioritet { $position }
+settings-chain-remove = Ukloni { $model } od { $provider } iz lanca
+settings-chain-capability-changed = Veština: { $capability }
+settings-chain-model-added = { $model } je dodat u lanac za { $capability }
+settings-chain-model-removed = { $model } je uklonjen iz lanca
 settings-done = Gotovo.
 # ── Componentes locales ────────────────────
 settings-local-components = Lokalne komponente

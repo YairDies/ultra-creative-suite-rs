@@ -253,6 +253,23 @@ settings-discovery-started = Descubriendo las capacidades de los modelos...
 settings-discovery-done = { $models } modelos, { $confirmed } con alguna capacidad confirmada.
 settings-discovery-failed = El proveedor se guardo, pero no se pudieron descubrir sus capacidades: { $reason }
 settings-discovery-no-key = El proveedor se guardo. No hay ninguna clave con la que descubrir sus capacidades.
+# ── La cadena por habilidad ────────────────────
+# El nombre de una habilidad es su nombre de contrato —speech-to-text+word— y no se traduce:
+# es la misma palabra que usa el fichero de configuracion, e inventar un segundo nombre para
+# el lector haria que la ventana y el fichero no dijeran lo mismo.
+settings-chain-title = Cadena de modelos por habilidad
+settings-chain-capability = Habilidad
+settings-chain-capability-name = Habilidad de la cadena
+settings-chain-add = Anadir un modelo a la cadena de { $capability }
+settings-chain-add-empty = No hay modelos descubiertos para esta habilidad. Configura un proveedor en Ctrl+1.
+settings-chain-empty = Todavia no hay ningun modelo en la cadena de { $capability }.
+settings-chain-row = { $model } — { $provider }
+settings-chain-up = Subir { $model } de { $provider }, prioridad { $position }
+settings-chain-down = Bajar { $model } de { $provider }, prioridad { $position }
+settings-chain-remove = Quitar { $model } de { $provider } de la cadena
+settings-chain-capability-changed = Habilidad: { $capability }
+settings-chain-model-added = { $model } anadido a la cadena de { $capability }
+settings-chain-model-removed = { $model } quitado de la cadena
 settings-done = Hecho.
 # ── Componentes locales ────────────────────
 settings-local-components = Componentes locales

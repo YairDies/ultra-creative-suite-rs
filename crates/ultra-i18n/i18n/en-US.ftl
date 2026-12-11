@@ -261,6 +261,23 @@ settings-discovery-started = Discovering model capabilities...
 settings-discovery-done = { $models } models, { $confirmed } with a confirmed capability.
 settings-discovery-failed = Provider saved, but its capabilities could not be discovered: { $reason }
 settings-discovery-no-key = Provider saved. There is no key to discover its capabilities with.
+# ── The chain by skill ────────────────────
+# The name of a skill is its contract name —speech-to-text+word— and is not translated: it
+# is the same word the configuration file uses, and inventing a second name for the reader
+# would make the window and the file disagree.
+settings-chain-title = Model chain by skill
+settings-chain-capability = Skill
+settings-chain-capability-name = Chain skill
+settings-chain-add = Add a model to the { $capability } chain
+settings-chain-add-empty = No models discovered for this skill. Configure a provider in Ctrl+1.
+settings-chain-empty = No model in the { $capability } chain yet.
+settings-chain-row = { $model } — { $provider }
+settings-chain-up = Move { $model } of { $provider } up, priority { $position }
+settings-chain-down = Move { $model } of { $provider } down, priority { $position }
+settings-chain-remove = Remove { $model } of { $provider } from the chain
+settings-chain-capability-changed = Skill: { $capability }
+settings-chain-model-added = { $model } added to the { $capability } chain
+settings-chain-model-removed = { $model } removed from the chain
 settings-done = Done.
 # ── Componentes locales ────────────────────
 settings-local-components = Local components
