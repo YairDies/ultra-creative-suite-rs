@@ -12,6 +12,9 @@ members = [
     # necesitan la interfaz de cliente, de `ultra-ai-ports`. Ninguna ve slotbus,
     # ldtray ni ningún proveedor.
     "crates/ultra-ai-bus",
+    # Descubre qué modelo sabe hacer qué, para que la cadena de respaldo elija con
+    # datos en vez de por el nombre. Todavía no lo usa ninguna aplicación.
+    "crates/ultra-ai-capabilities",
     "crates/ultra-ai-config",
     "crates/ultra-ai-ports",
     "crates/ultra-ai-proto",

@@ -1,0 +1,50 @@
+[package]
+name = "ultra-ai-capabilities"
+description = "Descubre qué sabe hacer cada modelo de un proveedor compatible con OpenAI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+# El mismo reqwest que el resto del proyecto, y el mismo TLS: native-tls y no
+# rustls, por lo que explica crates/ultra-ai/Cargo.toml -- usa el almacen de
+# certificados del sistema y en Windows no compila nada de C. Fijar aqui una
+# version distinta metería dos copias de reqwest en el mismo arbol.
+reqwest = { version = "0.13.5", default-features = false, features = [
+    "json",
+    "multipart",
+    "native-tls",
+] }
+
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.17"
+
+# Solo el runtime que hace falta para reunir los sondeos en vuelo. Este crate no
+# crea el runtime: lo decide quien llama, que en esta suite es un hilo propio.
+tokio = { version = "1", features = ["rt", "macros", "time"] }
+futures = "0.3"
+
+[features]
+default = []
+# Cancelacion cooperativa: discover_with_cancel deja de sondear cuando quien llama
+# se lo pide, por ejemplo porque se cerro la ventana que lo pidio.
+cancel = ["dep:tokio-util"]
+
+[dependencies.tokio-util]
+version = "0.7"
+features = ["rt"]
+optional = true
+
+[dev-dependencies]
+# El servidor simulado de las pruebas se escribe con estas mismas piezas (net para
+# escuchar, io-util para leer). No se usa wiremock: el proyecto ya resuelve esto
+# con un servidor propio, en crates/ultra-ai-bus/tests/ida_y_vuelta.rs, y asi no
+# entran decenas de paquetes en el arbol por una prueba.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util"] }
+
+[lints]
+workspace = true
