@@ -270,3 +270,4 @@ settings-chain-remove = Премахнете { $model } на { $provider } от 
 settings-chain-capability-changed = Умение: { $capability }
 settings-chain-model-added = { $model } е добавен към веригата { $capability }
 settings-chain-model-removed = { $model } отстранен от веригата
+settings-chain-default-model = м

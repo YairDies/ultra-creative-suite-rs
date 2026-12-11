@@ -272,3 +272,4 @@ settings-chain-remove = Távolítsa el a { $provider } { $model } elemét a lán
 settings-chain-capability-changed = Képesség: { $capability }
 settings-chain-model-added = { $model } hozzáadva a { $capability } lánchoz
 settings-chain-model-removed = { $model } eltávolítva a láncból
+settings-chain-default-model = a

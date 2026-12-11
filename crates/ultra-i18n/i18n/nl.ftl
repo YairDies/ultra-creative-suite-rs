@@ -270,3 +270,4 @@ settings-chain-remove = Verwijder { $model } of { $provider } uit de ketting
 settings-chain-capability-changed = Vaardigheid: { $capability }
 settings-chain-model-added = { $model } toegevoegd aan de { $capability }-keten
 settings-chain-model-removed = { $model } uit de ketting verwijderd
+settings-chain-default-model = s

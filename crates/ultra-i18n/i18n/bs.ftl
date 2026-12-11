@@ -276,3 +276,4 @@ settings-chain-remove = Uklonite { $model } od { $provider } iz lanca
 settings-chain-capability-changed = Vještina: { $capability }
 settings-chain-model-added = { $model } je dodat u lanac { $capability }
 settings-chain-model-removed = { $model } uklonjen iz lanca
+settings-chain-default-model = p

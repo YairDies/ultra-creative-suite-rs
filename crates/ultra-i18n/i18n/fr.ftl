@@ -272,3 +272,4 @@ settings-chain-remove = Supprimer { $model } de { $provider } de la chaîne
 settings-chain-capability-changed = Compétence : { $capability }
 settings-chain-model-added = { $model } ajouté à la chaîne { $capability }
 settings-chain-model-removed = { $model } retiré de la chaîne
+settings-chain-default-model = m

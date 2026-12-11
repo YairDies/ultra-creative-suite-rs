@@ -271,3 +271,4 @@ settings-chain-remove = ເອົາ { $model } ຂອງ { $provider } ອອ�
 settings-chain-capability-changed = ທັກສະ: { $capability }
 settings-chain-model-added = { $model } ເພີ່ມໃສ່ຕ່ອງໂສ້ { $capability }
 settings-chain-model-removed = { $model } ເອົາອອກຈາກລະບົບຕ່ອງໂສ້
+settings-chain-default-model = ຮ

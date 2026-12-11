@@ -267,6 +267,9 @@ settings-chain-row = { $model } — { $provider }
 settings-chain-up = Subir { $model } de { $provider }, prioridad { $position }
 settings-chain-down = Bajar { $model } de { $provider }, prioridad { $position }
 settings-chain-remove = Quitar { $model } de { $provider } de la cadena
+# Un paso de la cadena puede no nombrar modelo: entonces se usa el del proveedor, y si
+# tampoco lo hay, esto es lo que se lee en su lugar.
+settings-chain-default-model = modelo por defecto
 settings-chain-capability-changed = Habilidad: { $capability }
 settings-chain-model-added = { $model } anadido a la cadena de { $capability }
 settings-chain-model-removed = { $model } quitado de la cadena

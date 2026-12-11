@@ -271,3 +271,4 @@ settings-chain-remove = শৃংখলৰ পৰা { $provider } ৰ { $model 
 settings-chain-capability-changed = দক্ষতা: { $capability }
 settings-chain-model-added = { $model } { $capability } শৃংখলত যোগ কৰা হৈছে
 settings-chain-model-removed = { $model } শৃংখলৰ পৰা আঁতৰাই দিয়া হৈছে
+settings-chain-default-model = অ

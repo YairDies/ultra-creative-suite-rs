@@ -271,3 +271,4 @@ settings-chain-remove = ដក { $model } នៃ { $provider } ចេញពី�
 settings-chain-capability-changed = ជំនាញ៖ { $capability }
 settings-chain-model-added = { $model } បានបន្ថែមទៅខ្សែសង្វាក់ { $capability }
 settings-chain-model-removed = { $model } បានដកចេញពីខ្សែសង្វាក់
+settings-chain-default-model = គ

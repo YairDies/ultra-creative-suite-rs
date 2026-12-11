@@ -270,3 +270,4 @@ settings-chain-remove = श्रृंखला से { $provider } में 
 settings-chain-capability-changed = कौशल: { $capability }
 settings-chain-model-added = { $model } को { $capability } श्रृंखला में जोड़ा गया
 settings-chain-model-removed = { $model } को श्रृंखला से हटा दिया गया
+settings-chain-default-model = ड

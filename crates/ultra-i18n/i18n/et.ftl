@@ -272,3 +272,4 @@ settings-chain-remove = Eemaldage { $model } ja { $provider } ketist
 settings-chain-capability-changed = Oskus: { $capability }
 settings-chain-model-added = { $model } lisati { $capability } ketti
 settings-chain-model-removed = { $model } keti küljest eemaldatud
+settings-chain-default-model = v

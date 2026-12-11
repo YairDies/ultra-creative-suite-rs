@@ -270,3 +270,4 @@ settings-chain-remove = { $model } የ { $provider } ሰንሰለትን ያስ�
 settings-chain-capability-changed = ችሎታ፡ { $capability }
 settings-chain-model-added = { $model } ወደ { $capability } ሰንሰለት ታክሏል።
 settings-chain-model-removed = { $model } ከሰንሰለቱ ተወግዷል
+settings-chain-default-model = ነ

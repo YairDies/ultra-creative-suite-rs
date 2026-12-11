@@ -279,3 +279,4 @@ settings-chain-remove = Noņemiet no ķēdes { $model } no { $provider }
 settings-chain-capability-changed = Prasme: { $capability }
 settings-chain-model-added = { $model } pievienots { $capability } ķēdei
 settings-chain-model-removed = { $model } noņemts no ķēdes
+settings-chain-default-model = n

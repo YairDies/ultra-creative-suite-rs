@@ -271,3 +271,4 @@ settings-chain-remove = ამოიღეთ { $model } of { $provider } ჯა
 settings-chain-capability-changed = უნარი: { $capability }
 settings-chain-model-added = { $model } დაემატა { $capability } ჯაჭვს
 settings-chain-model-removed = { $model } ამოღებულია ჯაჭვიდან
+settings-chain-default-model = ნ

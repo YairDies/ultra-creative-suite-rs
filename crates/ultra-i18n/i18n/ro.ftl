@@ -277,3 +277,4 @@ settings-chain-remove = Scoateți { $model } de { $provider } din lanț
 settings-chain-capability-changed = Abilitate: { $capability }
 settings-chain-model-added = { $model } adăugat la lanțul { $capability }
 settings-chain-model-removed = { $model } scos din lanț
+settings-chain-default-model = m

@@ -271,3 +271,4 @@ settings-chain-remove = સાંકળમાંથી { $provider } ના { $m
 settings-chain-capability-changed = કૌશલ્ય: { $capability }
 settings-chain-model-added = { $model } { $capability } સાંકળમાં ઉમેર્યું
 settings-chain-model-removed = { $model } સાંકળમાંથી દૂર કર્યું
+settings-chain-default-model = મ

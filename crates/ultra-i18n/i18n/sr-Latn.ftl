@@ -270,6 +270,8 @@ settings-chain-row = { $model } — { $provider }
 settings-chain-up = Pomeri { $model } od { $provider } nagore, prioritet { $position }
 settings-chain-down = Pomeri { $model } od { $provider } nadole, prioritet { $position }
 settings-chain-remove = Ukloni { $model } od { $provider } iz lanca
+# Korak lanca može da ne imenuje model: tada se koristi onaj od pružaoca.
+settings-chain-default-model = podrazumevani model
 settings-chain-capability-changed = Veština: { $capability }
 settings-chain-model-added = { $model } je dodat u lanac za { $capability }
 settings-chain-model-removed = { $model } je uklonjen iz lanca

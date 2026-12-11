@@ -293,3 +293,4 @@ settings-chain-remove = Tynnwch { $model } o { $provider } o'r gadwyn
 settings-chain-capability-changed = Sgil: { $capability }
 settings-chain-model-added = Ychwanegodd { $model } at y gadwyn { $capability }
 settings-chain-model-removed = { $model } tynnu oddi ar y gadwyn
+settings-chain-default-model = m

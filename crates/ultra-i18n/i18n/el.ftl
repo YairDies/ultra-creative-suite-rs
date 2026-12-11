@@ -270,3 +270,4 @@ settings-chain-remove = Αφαιρέστε το { $model } του { $provider } 
 settings-chain-capability-changed = Ικανότητα: { $capability }
 settings-chain-model-added = Το { $model } προστέθηκε στην αλυσίδα { $capability }
 settings-chain-model-removed = Το { $model } αφαιρέθηκε από την αλυσίδα
+settings-chain-default-model = π

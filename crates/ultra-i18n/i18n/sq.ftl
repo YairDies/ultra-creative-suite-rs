@@ -270,3 +270,4 @@ settings-chain-remove = Hiqni { $model } të { $provider } nga zinxhiri
 settings-chain-capability-changed = Aftësia: { $capability }
 settings-chain-model-added = { $model } shtuar në zinxhirin { $capability }
 settings-chain-model-removed = { $model } hiqet nga zinxhiri
+settings-chain-default-model = m

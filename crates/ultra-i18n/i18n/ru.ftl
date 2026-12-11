@@ -276,3 +276,4 @@ settings-chain-remove = Удалите { $model } из { $provider } из цеп
 settings-chain-capability-changed = Навык: { $capability }
 settings-chain-model-added = { $model } добавлен в цепочку { $capability }
 settings-chain-model-removed = { $model } удален из цепочки
+settings-chain-default-model = м

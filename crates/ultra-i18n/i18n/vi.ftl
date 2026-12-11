@@ -271,3 +271,4 @@ settings-chain-remove = Xóa { $model } của { $provider } khỏi chuỗi
 settings-chain-capability-changed = Kỹ năng: { $capability }
 settings-chain-model-added = { $model } được thêm vào chuỗi { $capability }
 settings-chain-model-removed = { $model } bị xóa khỏi chuỗi
+settings-chain-default-model = m

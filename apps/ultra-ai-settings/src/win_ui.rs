@@ -1312,6 +1312,9 @@ impl Component for AjustesWindow {
             let mut quitar = textos_con(&e.cadena_quitar, "{ $model }", &fila.modelo);
             quitar = textos_con(&quitar, "{ $provider }", &fila.proveedor_nombre);
 
+            // `posicion` empieza en 1 y la pone `vista.rs`, así que esta resta no puede
+            // bajar de cero. Se deja dicho porque el cero es justo donde el índice de
+            // arriba sí desborda.
             let indice = fila.posicion - 1;
             piezas.push(
                 Border::new()
@@ -1330,7 +1333,13 @@ impl Component for AjustesWindow {
                                         .on_click(context.message(Message::Escalon(
                                             Accion::MoverModeloEnCadena {
                                                 desde: indice,
-                                                hacia: indice - 1,
+                                                // `saturating_sub` y no `- 1`: en la
+                                                // primera fila el índice es 0, y restar
+                                                // desborda **antes** de que el botón
+                                                // deshabilitado sirva de nada. Reventaba la
+                                                // ventana entera al pintarla, con la primera
+                                                // fila que tuviera la cadena.
+                                                hacia: indice.saturating_sub(1),
                                             },
                                         ))),
                                     Button::new()

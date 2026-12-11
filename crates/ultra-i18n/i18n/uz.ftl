@@ -271,3 +271,4 @@ settings-chain-remove = { $provider } ning { $model } ni zanjirdan olib tashlang
 settings-chain-capability-changed = Malaka: { $capability }
 settings-chain-model-added = { $model } { $capability } zanjiriga qo‘shildi
 settings-chain-model-removed = { $model } zanjirdan olib tashlandi
+settings-chain-default-model = s

@@ -271,3 +271,4 @@ settings-chain-remove = Kendu { $provider }-ren { $model } katetik
 settings-chain-capability-changed = Trebetasuna: { $capability }
 settings-chain-model-added = { $model } { $capability } katean gehitu da
 settings-chain-model-removed = { $model } katetik kenduta
+settings-chain-default-model = e

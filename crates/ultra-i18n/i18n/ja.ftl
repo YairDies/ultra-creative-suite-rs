@@ -270,3 +270,4 @@ settings-chain-remove = { $provider } の { $model } をチェーンから削除
 settings-chain-capability-changed = スキル：{ $capability }
 settings-chain-model-added = { $model } が { $capability } チェーンに追加されました
 settings-chain-model-removed = { $model } がチェーンから削除されました
+settings-chain-default-model = デ

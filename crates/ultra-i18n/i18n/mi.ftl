@@ -271,3 +271,4 @@ settings-chain-remove = Tangohia te { $model } o { $provider } mai i te mekameka
 settings-chain-capability-changed = Pukenga: { $capability }
 settings-chain-model-added = { $model } kua taapiri atu ki te mekameka { $capability }
 settings-chain-model-removed = { $model } i tangohia mai i te mekameka
+settings-chain-default-model = t

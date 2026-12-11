@@ -271,3 +271,4 @@ settings-chain-remove = గొలుసు నుండి { $provider } యొ�
 settings-chain-capability-changed = నైపుణ్యం: { $capability }
 settings-chain-model-added = { $model } { $capability } గొలుసుకు జోడించబడింది
 settings-chain-model-removed = { $model } గొలుసు నుండి తీసివేయబడింది
+settings-chain-default-model = డ

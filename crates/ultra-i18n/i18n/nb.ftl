@@ -270,3 +270,4 @@ settings-chain-remove = Fjern { $model } av { $provider } fra kjeden
 settings-chain-capability-changed = Ferdigheter: { $capability }
 settings-chain-model-added = { $model } lagt til { $capability }-kjeden
 settings-chain-model-removed = { $model } fjernet fra kjeden
+settings-chain-default-model = s

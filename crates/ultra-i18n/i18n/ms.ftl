@@ -271,3 +271,4 @@ settings-chain-remove = Keluarkan { $model } daripada { $provider } daripada ran
 settings-chain-capability-changed = Kemahiran: { $capability }
 settings-chain-model-added = { $model } ditambahkan pada rantai { $capability }
 settings-chain-model-removed = { $model } dikeluarkan daripada rantai
+settings-chain-default-model = m

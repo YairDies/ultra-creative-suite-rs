@@ -271,3 +271,4 @@ settings-chain-remove = { $provider } ਦੇ { $model } ਨੂੰ ਚੇਨ ਤ�
 settings-chain-capability-changed = ਹੁਨਰ: { $capability }
 settings-chain-model-added = { $model } ਨੂੰ { $capability } ਚੇਨ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ
 settings-chain-model-removed = { $model } ਚੇਨ ਤੋਂ ਹਟਾਇਆ ਗਿਆ
+settings-chain-default-model = ਡ

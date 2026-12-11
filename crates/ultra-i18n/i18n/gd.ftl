@@ -283,3 +283,4 @@ settings-chain-remove = Thoir air falbh { $model } de { $provider } bhon t-seine
 settings-chain-capability-changed = Sgil: { $capability }
 settings-chain-model-added = { $model } air a chur ris an t-sreath { $capability }
 settings-chain-model-removed = { $model } air a thoirt air falbh bhon t-sreath
+settings-chain-default-model = m

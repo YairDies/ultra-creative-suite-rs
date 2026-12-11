@@ -270,3 +270,4 @@ settings-chain-remove = Ewechzehuelen { $model } vun { $provider } aus der Kette
 settings-chain-capability-changed = Fäegkeet: { $capability }
 settings-chain-model-added = { $model } der { $capability } Kette dobäi
 settings-chain-model-removed = { $model } aus der Kette geläscht
+settings-chain-default-model = S

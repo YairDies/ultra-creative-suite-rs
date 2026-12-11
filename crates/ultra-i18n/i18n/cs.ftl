@@ -276,3 +276,4 @@ settings-chain-remove = Odstraňte { $model } z { $provider } z řetězu
 settings-chain-capability-changed = Dovednost: { $capability }
 settings-chain-model-added = { $model } přidán do řetězce { $capability }
 settings-chain-model-removed = { $model } odstraněn z řetězu
+settings-chain-default-model = v

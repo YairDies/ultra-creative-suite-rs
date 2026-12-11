@@ -276,3 +276,4 @@ settings-chain-remove = Выдаліце ​​​​{ $model } з { $provider }
 settings-chain-capability-changed = Навык: { $capability }
 settings-chain-model-added = { $model } дададзены ў ланцуг { $capability }
 settings-chain-model-removed = { $model } выдалены з ланцужка
+settings-chain-default-model = м

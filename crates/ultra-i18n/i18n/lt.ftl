@@ -280,3 +280,4 @@ settings-chain-remove = Nuimkite { $model } iš { $provider } nuo grandinės
 settings-chain-capability-changed = Įgūdžiai: { $capability }
 settings-chain-model-added = { $model } pridėtas prie { $capability } grandinės
 settings-chain-model-removed = { $model } nuimtas nuo grandinės
+settings-chain-default-model = n

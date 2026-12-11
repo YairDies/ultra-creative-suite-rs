@@ -273,3 +273,4 @@ settings-chain-remove = Entfernen Sie { $model } von { $provider } aus der Kette
 settings-chain-capability-changed = Fähigkeit: { $capability }
 settings-chain-model-added = { $model } zur { $capability }-Kette hinzugefügt
 settings-chain-model-removed = { $model } aus der Kette entfernt
+settings-chain-default-model = S

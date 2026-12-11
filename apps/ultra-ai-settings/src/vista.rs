@@ -196,6 +196,22 @@ fn cadena(ajustes: &Ajustes) -> SeccionCadena {
         .unwrap_or(0);
 
     let nombres = nombres_de_proveedor(ajustes.config());
+    // Un escalón puede no nombrar modelo: entonces se usa el del proveedor, que es el que
+    // se va a llamar de verdad. Si tampoco lo hay, se dice «modelo por defecto»: un hueco
+    // en el nombre accesible se oiría como «Subir de Groq» y no diría qué se mueve.
+    let sin_modelo = i18n::etiquetas(&i18n::textos(ajustes.idioma())).cadena_modelo_por_defecto;
+    let modelo_de = |paso_modelo: &Option<String>, proveedor: &str| -> String {
+        if let Some(modelo) = paso_modelo {
+            return modelo.clone();
+        }
+        ajustes
+            .config()
+            .providers
+            .iter()
+            .find(|(id, _)| id.as_str() == proveedor)
+            .and_then(|(_, datos)| datos.default_model.clone())
+            .unwrap_or_else(|| sin_modelo.clone())
+    };
     let filas = ajustes
         .config()
         .chain_for(&activa)
@@ -211,8 +227,8 @@ fn cadena(ajustes: &Ajustes) -> SeccionCadena {
                             .get(&proveedor)
                             .cloned()
                             .unwrap_or_else(|| proveedor.clone()),
-                        proveedor,
-                        modelo: paso.model.clone().unwrap_or_default(),
+                        proveedor: proveedor.clone(),
+                        modelo: modelo_de(&paso.model, &proveedor),
                         posicion: indice + 1,
                     }
                 })

@@ -270,3 +270,4 @@ settings-chain-remove = Elimina { $model } de { $provider } da cadea
 settings-chain-capability-changed = Habilidade: { $capability }
 settings-chain-model-added = { $model } engadiuse á cadea { $capability }
 settings-chain-model-removed = { $model } eliminado da cadea
+settings-chain-default-model = m

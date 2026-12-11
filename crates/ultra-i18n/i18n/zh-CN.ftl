@@ -270,3 +270,4 @@ settings-chain-remove = 从链中删除 { $provider } 的 { $model }
 settings-chain-capability-changed = 技能：{ $capability }
 settings-chain-model-added = { $model } 添加到 { $capability } 链中
 settings-chain-model-removed = { $model } 从链条中移除
+settings-chain-default-model = 默

@@ -271,3 +271,4 @@ settings-chain-remove = ചെയിനിൽ നിന്ന് { $provider }-�
 settings-chain-capability-changed = വൈദഗ്ദ്ധ്യം: { $capability }
 settings-chain-model-added = { $model } { $capability } ചെയിനിലേക്ക് ചേർത്തു
 settings-chain-model-removed = { $model } ചെയിനിൽ നിന്ന് നീക്കം ചെയ്തു
+settings-chain-default-model = സ

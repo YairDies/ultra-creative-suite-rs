@@ -270,3 +270,4 @@ settings-chain-remove = Ta bort { $model } från { $provider } från kedjan
 settings-chain-capability-changed = Färdighet: { $capability }
 settings-chain-model-added = { $model } läggs till i { $capability }-kedjan
 settings-chain-model-removed = { $model } borttagen från kedjan
+settings-chain-default-model = s

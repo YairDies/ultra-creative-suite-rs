@@ -272,3 +272,4 @@ settings-chain-remove = { $provider }-in { $model }-ni zəncirdən çıxarın
 settings-chain-capability-changed = Bacarıq: { $capability }
 settings-chain-model-added = { $model } { $capability } zəncirinə əlavə edildi
 settings-chain-model-removed = { $model } zəncirdən çıxarıldı
+settings-chain-default-model = s

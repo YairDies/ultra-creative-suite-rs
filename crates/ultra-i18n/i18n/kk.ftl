@@ -271,3 +271,4 @@ settings-chain-remove = { $provider } { $model } тізбектен алып т�
 settings-chain-capability-changed = Дағды: { $capability }
 settings-chain-model-added = { $model } { $capability } тізбегіне қосылды
 settings-chain-model-removed = { $model } тізбектен жойылды
+settings-chain-default-model = ә

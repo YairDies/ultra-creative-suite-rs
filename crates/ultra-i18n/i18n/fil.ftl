@@ -271,3 +271,4 @@ settings-chain-remove = Alisin ang { $model } ng { $provider } mula sa chain
 settings-chain-capability-changed = Kasanayan: { $capability }
 settings-chain-model-added = Idinagdag ang { $model } sa { $capability } chain
 settings-chain-model-removed = Inalis ang { $model } sa chain
+settings-chain-default-model = d

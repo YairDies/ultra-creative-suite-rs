@@ -271,3 +271,4 @@ settings-chain-remove = ถอด { $model } ของ { $provider } ออก�
 settings-chain-capability-changed = ทักษะ: { $capability }
 settings-chain-model-added = เพิ่ม { $model } เข้ากับเชน { $capability }
 settings-chain-model-removed = { $model } ถูกถอดออกจากโซ่
+settings-chain-default-model = โ

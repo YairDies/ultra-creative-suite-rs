@@ -271,3 +271,4 @@ settings-chain-remove = साखळींतल्यान { $provider } च�
 settings-chain-capability-changed = कुशळटाय: { $capability }
 settings-chain-model-added = { $model } हें { $capability } साखळींत जोडलां
 settings-chain-model-removed = { $model } साखळींतल्यान काडून उडयलो
+settings-chain-default-model = म

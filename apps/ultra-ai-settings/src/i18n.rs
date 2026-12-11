@@ -134,6 +134,8 @@ pub struct Etiquetas {
     pub cadena_bajar: String,
     /// Quitar un modelo de la cadena.
     pub cadena_quitar: String,
+    /// Lo que se lee donde iría el modelo cuando el escalón no nombra ninguno.
+    pub cadena_modelo_por_defecto: String,
     /// El anuncio al cambiar de habilidad.
     pub cadena_habilidad_cambiada: String,
     /// El anuncio al añadir un modelo.
@@ -283,6 +285,7 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         cadena_subir: textos.text("settings-chain-up"),
         cadena_bajar: textos.text("settings-chain-down"),
         cadena_quitar: textos.text("settings-chain-remove"),
+        cadena_modelo_por_defecto: textos.text("settings-chain-default-model"),
         cadena_habilidad_cambiada: textos.text("settings-chain-capability-changed"),
         cadena_modelo_anadido: textos.text("settings-chain-model-added"),
         cadena_modelo_quitado: textos.text("settings-chain-model-removed"),

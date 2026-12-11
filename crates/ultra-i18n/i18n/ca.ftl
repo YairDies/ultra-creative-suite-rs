@@ -270,3 +270,4 @@ settings-chain-remove = Traieu { $model } de { $provider } de la cadena
 settings-chain-capability-changed = Habilitat: { $capability }
 settings-chain-model-added = { $model } afegit a la cadena { $capability }
 settings-chain-model-removed = { $model } eliminat de la cadena
+settings-chain-default-model = m

@@ -271,3 +271,4 @@ settings-chain-remove = சங்கிலியிலிருந்து { $p
 settings-chain-capability-changed = திறன்: { $capability }
 settings-chain-model-added = { $model } { $capability } சங்கிலியில் சேர்க்கப்பட்டது
 settings-chain-model-removed = { $model } சங்கிலியிலிருந்து அகற்றப்பட்டது
+settings-chain-default-model = இ

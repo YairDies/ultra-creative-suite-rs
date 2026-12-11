@@ -276,3 +276,4 @@ settings-chain-remove = Uklonite { $model } od { $provider } iz lanca
 settings-chain-capability-changed = Vještina: { $capability }
 settings-chain-model-added = { $model } dodan lancu { $capability }
 settings-chain-model-removed = { $model } skinut s lanca
+settings-chain-default-model = z

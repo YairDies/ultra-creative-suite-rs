@@ -286,3 +286,4 @@ settings-chain-remove = Bain { $model } de { $provider } den slabhra
 settings-chain-capability-changed = Scil: { $capability }
 settings-chain-model-added = { $model } curtha leis an slabhra { $capability }
 settings-chain-model-removed = { $model } bhaint as an slabhra
+settings-chain-default-model = s

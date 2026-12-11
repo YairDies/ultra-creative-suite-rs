@@ -271,3 +271,4 @@ settings-chain-remove = Отстранете го { $model } од { $provider } 
 settings-chain-capability-changed = Вештина: { $capability }
 settings-chain-model-added = { $model } додаден во ланецот { $capability }
 settings-chain-model-removed = { $model } отстранет од ланецот
+settings-chain-default-model = с

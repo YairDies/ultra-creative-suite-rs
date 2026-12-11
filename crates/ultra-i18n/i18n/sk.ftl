@@ -276,3 +276,4 @@ settings-chain-remove = Odstráňte { $model } z { $provider } z reťaze
 settings-chain-capability-changed = Zručnosť: { $capability }
 settings-chain-model-added = { $model } pridaný do reťazca { $capability }
 settings-chain-model-removed = { $model } odstránené z reťaze
+settings-chain-default-model = p

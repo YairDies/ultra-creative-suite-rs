@@ -271,3 +271,4 @@ settings-chain-remove = { $provider } ର { $model } କୁ ଶୃଙ୍ଖଳ�
 settings-chain-capability-changed = ଦକ୍ଷତା: { $capability } |
 settings-chain-model-added = { $model } { $capability } ଶୃଙ୍ଖଳରେ ଯୋଗ କରାଯାଇଛି |
 settings-chain-model-removed = { $model } ଶୃଙ୍ଖଳରୁ ଅପସାରିତ |
+settings-chain-default-model = ଡ

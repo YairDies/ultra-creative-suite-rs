@@ -271,3 +271,4 @@ settings-chain-remove = 체인에서 { $provider }의 { $model }를 제거합니
 settings-chain-capability-changed = 스킬: { $capability }
 settings-chain-model-added = { $capability } 체인에 { $model }가 추가되었습니다.
 settings-chain-model-removed = { $model }가 체인에서 제거됨
+settings-chain-default-model = 기
