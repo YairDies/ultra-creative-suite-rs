@@ -44,7 +44,9 @@ struct Estado {
     ///
     /// Se guardan aquí porque `repintar` los reconstruye en cada cambio: una referencia al título
     /// viejo apuntaría a un control que ya no está en la ventana.
-    refs_secciones: std::rc::Rc<std::cell::RefCell<Vec<gtk::Entry>>>,
+    /// `Widget` y no `Entry` desde la fase 4: la sección 3 ya no es un título, es el
+    /// desplegable de habilidad, que es donde tiene que caer el foco de Ctrl+3.
+    refs_secciones: std::rc::Rc<std::cell::RefCell<Vec<gtk::Widget>>>,
     /// El modelo elegido en el desplegable de Whisper, por índice en el catálogo.
     modelo_elegido: std::rc::Rc<std::cell::Cell<usize>>,
     /// El modelo cuya eliminación se está confirmando, si hay alguna.
@@ -65,6 +67,8 @@ struct Estado {
     /// Está para no lanzar dos a la vez sobre el mismo: dos pulsaciones seguidas de «Alta»
     /// gastarían cuota dos veces y la segunda respuesta pisaría a la primera.
     descubriendo: std::collections::HashSet<ultra_ai_config::ProviderId>,
+    /// Si está abierto el panel de modelos que se pueden añadir a la cadena.
+    eligiendo_modelo: bool,
 }
 
 /// Los widgets que se crean una sola vez.
@@ -173,6 +177,7 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         refs_secciones_componentes: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
         seccion_componentes: false,
         descubriendo: std::collections::HashSet::new(),
+        eligiendo_modelo: false,
     }));
 
     aplicacion.connect_activate(move |aplicacion| {
@@ -423,13 +428,16 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
                     let textos = i18n::textos(ui_tecla.estado.borrow().ajustes.idioma());
                     let e = etiquetas(&textos);
                     if en_componentes {
+                        // Se sube a `Widget` para que las dos ramas tengan el mismo tipo:
+                        // la de servicio ya no guarda títulos, sino el desplegable de habilidad.
                         let t = ui_tecla
                             .estado
                             .borrow()
                             .refs_secciones_componentes
                             .borrow()
                             .get(numero)
-                            .cloned();
+                            .cloned()
+                            .map(gtk::prelude::Cast::upcast);
                         // El rótulo sale de la MISMA página que el título: es lo que hacía que se
                         // anunciara la sección de la otra.
                         let r = if numero == 0 {
@@ -653,7 +661,7 @@ fn repintar(ui: &Rc<Ui>) {
         .borrow()
         .refs_secciones
         .borrow_mut()
-        .push(titulo_alta.clone());
+        .push(titulo_alta.clone().upcast());
     ui.cuerpo.append(&ui.formulario);
 
     // ── Sección 2: los proveedores configurados ─────────────────────────────
@@ -664,7 +672,7 @@ fn repintar(ui: &Rc<Ui>) {
         .borrow()
         .refs_secciones
         .borrow_mut()
-        .push(titulo_proveedores.clone());
+        .push(titulo_proveedores.clone().upcast());
 
     if vista.proveedores.is_empty() {
         let vacio = texto_que_se_oye("todavía no hay ninguno");
@@ -814,146 +822,181 @@ fn repintar(ui: &Rc<Ui>) {
             });
         }
     }
-    // Solo se añade si hay filas: una lista vacía sería un control de más en el recorrido.
-    if total_proveedores > 0 {
-        ui.cuerpo.append(&lista_proveedores);
+    // ── Sección 3: la cadena de modelos por habilidad ───────────────────────
+    //
+    // Una lista de **modelos**, no de proveedores, agrupada por habilidad. El título es un
+    // `Label` y no un `Entry`: no es un campo, no se enfoca y no entra en el tabulador.
+    let titulo_cadena = gtk::Label::new(Some(&e.cadena_titulo));
+    titulo_cadena.set_xalign(0.0);
+    titulo_cadena.add_css_class("heading");
+    ui.cuerpo.append(&titulo_cadena);
+
+    let habilidades = vista.cadena.habilidades.clone();
+    let referencias: Vec<&str> = habilidades.iter().map(String::as_str).collect();
+    let elegir_habilidad = gtk::DropDown::from_strings(&referencias);
+    elegir_habilidad.update_property(&[accessible::Property::Label(&e.cadena_habilidad_nombre)]);
+    if !habilidades.is_empty() {
+        elegir_habilidad.set_selected(vista.cadena.elegida as u32);
+        // Ctrl+3 lleva el foco **aquí**, que es el primer control de la sección.
+        ui.estado
+            .borrow()
+            .refs_secciones
+            .borrow_mut()
+            .push(elegir_habilidad.clone().upcast());
+    }
+    {
+        let ui_habilidad = Rc::clone(ui);
+        let lista = habilidades.clone();
+        elegir_habilidad.connect_selected_notify(move |desplegable| {
+            let Some(habilidad) = lista.get(desplegable.selected() as usize).cloned() else {
+                return;
+            };
+            // Cambiar de habilidad cierra la lista de disponibles: la de la habilidad nueva es
+            // otra, y dejar abierta la anterior sería enseñar lo que ya no aplica.
+            ui_habilidad.estado.borrow_mut().eligiendo_modelo = false;
+            let ui_boton = Rc::clone(&ui_habilidad);
+            aplicar_diciendo(
+                &ui_boton,
+                &Accion::CambiarHabilidad(habilidad.clone()),
+                textos_con(
+                    &etiquetas(&i18n::textos(ui_boton.estado.borrow().ajustes.idioma()))
+                        .cadena_habilidad_cambiada,
+                    "{ $capability }",
+                    &habilidad.clone(),
+                ),
+            );
+        });
+    }
+    let rotulo_habilidad = gtk::Label::new(Some(&e.cadena_habilidad));
+    rotulo_habilidad.set_xalign(0.0);
+    rotulo_habilidad.set_mnemonic_widget(Some(&elegir_habilidad));
+    ui.cuerpo.append(&rotulo_habilidad);
+    ui.cuerpo.append(&elegir_habilidad);
+
+    // El botón de añadir, que abre y cierra el panel de modelos disponibles.
+    let hay_disponibles = !vista.cadena.disponibles.is_empty();
+    let anadir = gtk::Button::with_label(&e.anadir_a_cadena);
+    let nombre_anadir = textos_con(&e.cadena_anadir, "{ $capability }", &vista.cadena.habilidad);
+    nombrar_boton(&anadir, &nombre_anadir);
+    anadir.set_sensitive(hay_disponibles);
+    if !hay_disponibles {
+        // El motivo de que esté apagado: un botón deshabilitado sin explicación deja al
+        // usuario sin salida.
+        anadir.update_property(&[accessible::Property::Description(&e.cadena_anadir_vacio)]);
+    }
+    {
+        let ui_anadir = Rc::clone(ui);
+        anadir.connect_clicked(move |_| {
+            let abierto = ui_anadir.estado.borrow().eligiendo_modelo;
+            ui_anadir.estado.borrow_mut().eligiendo_modelo = !abierto;
+            repintar(&ui_anadir);
+        });
+    }
+    ui.cuerpo.append(&anadir);
+
+    // El panel de disponibles, solo mientras está abierto.
+    if ui.estado.borrow().eligiendo_modelo && hay_disponibles {
+        let caja = gtk::Box::new(Orientation::Vertical, 4);
+        for ofrecido in &vista.cadena.disponibles {
+            let mut etiqueta = textos_con(&e.cadena_fila, "{ $model }", &ofrecido.modelo);
+            etiqueta = textos_con(&etiqueta, "{ $provider }", &ofrecido.proveedor_nombre);
+            let boton = gtk::Button::with_label(&etiqueta);
+            nombrar_boton(&boton, &etiqueta);
+            let ui_opcion = Rc::clone(ui);
+            let accion = Accion::AnadirModeloACadena {
+                proveedor: ofrecido.proveedor.clone(),
+                modelo: ofrecido.modelo.clone(),
+            };
+            let aviso = textos_con(
+                &textos_con(&e.cadena_modelo_anadido, "{ $model }", &ofrecido.modelo),
+                "{ $capability }",
+                &vista.cadena.habilidad,
+            );
+            boton.connect_clicked(move |_| {
+                ui_opcion.estado.borrow_mut().eligiendo_modelo = false;
+                aplicar_diciendo(&ui_opcion, &accion, aviso.clone());
+            });
+            caja.append(&boton);
+        }
+        ui.cuerpo.append(&caja);
     }
 
-    // ── Sección 3: las cadenas por capacidad ────────────────────────────────
-    //
-    // Se enseñan también las que no tienen cadena: es como el usuario ve lo que le falta.
-    let titulo_cadenas = texto_que_se_oye(&e.seccion_cadenas);
-    titulo_cadenas.add_css_class("heading");
-    ui.cuerpo.append(&titulo_cadenas);
-    ui.estado
-        .borrow()
-        .refs_secciones
-        .borrow_mut()
-        .push(titulo_cadenas.clone());
-    for seccion in &vista.cadenas {
-        let caja = gtk::Box::new(Orientation::Vertical, 4);
-        let titulo = texto_que_se_oye(&seccion.capacidad);
-        titulo.add_css_class("heading");
-        caja.append(&titulo);
-
-        if !seccion.enrutable {
-            let vacio = texto_que_se_oye(&e.sin_cadena);
-            vacio.update_property(&[accessible::Property::Label(&format!(
-                "{} sin cadena: nadie la atiende todavía",
-                seccion.capacidad
-            ))]);
-            caja.append(&vacio);
-        }
-
-        // Los escalones, en su propia lista navegable.
-        let lista_escalones = lista_navegable();
-        let cuantos = seccion.escalones.len();
-        for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
+    // Las filas de la cadena, en orden de prioridad.
+    let total_modelos = vista.cadena.filas.len();
+    if total_modelos > 0 {
+        let lista_modelos = lista_navegable();
+        for fila_actual in &vista.cadena.filas {
             let fila = gtk::Box::new(Orientation::Horizontal, 8);
-            let nombre = texto_que_se_oye(&format!("{}. {proveedor}", posicion + 1));
+            let mut texto = textos_con(&e.cadena_fila, "{ $model }", &fila_actual.modelo);
+            texto = textos_con(&texto, "{ $provider }", &fila_actual.proveedor_nombre);
+            let nombre = texto_que_se_oye(&format!("{}. {texto}", fila_actual.posicion));
             nombre.set_hexpand(true);
-            nombre.update_property(&[accessible::Property::Label(&format!(
-                "{} en la posición {}",
-                proveedor,
-                posicion + 1
-            ))]);
             fila.append(&nombre);
 
-            for (rotulo, accion) in [
+            let indice = fila_actual.posicion - 1;
+            let mut subir = textos_con(&e.cadena_subir, "{ $model }", &fila_actual.modelo);
+            subir = textos_con(&subir, "{ $provider }", &fila_actual.proveedor_nombre);
+            subir = textos_con(&subir, "{ $position }", &fila_actual.posicion.to_string());
+            let mut bajar = textos_con(&e.cadena_bajar, "{ $model }", &fila_actual.modelo);
+            bajar = textos_con(&bajar, "{ $provider }", &fila_actual.proveedor_nombre);
+            bajar = textos_con(&bajar, "{ $position }", &fila_actual.posicion.to_string());
+            let mut quitar = textos_con(&e.cadena_quitar, "{ $model }", &fila_actual.modelo);
+            quitar = textos_con(&quitar, "{ $provider }", &fila_actual.proveedor_nombre);
+
+            for (rotulo, accion, nombre, activo) in [
                 (
                     &e.subir,
-                    Accion::SubirEscalon {
-                        capacidad: seccion.capacidad.clone(),
-                        posicion,
+                    Accion::MoverModeloEnCadena {
+                        desde: indice,
+                        hacia: indice.saturating_sub(1),
                     },
+                    subir,
+                    fila_actual.posicion > 1,
                 ),
                 (
                     &e.bajar,
-                    Accion::BajarEscalon {
-                        capacidad: seccion.capacidad.clone(),
-                        posicion,
+                    Accion::MoverModeloEnCadena {
+                        desde: indice,
+                        hacia: indice + 1,
                     },
+                    bajar,
+                    fila_actual.posicion < total_modelos,
                 ),
                 (
                     &e.quitar,
-                    Accion::QuitarEscalon {
-                        capacidad: seccion.capacidad.clone(),
-                        posicion,
-                    },
+                    Accion::QuitarModeloDeCadena { indice },
+                    quitar,
+                    true,
                 ),
             ] {
                 let boton = gtk::Button::with_label(rotulo);
-                // El nombre accesible dice **de qué** escalón se trata: «Subir» a secas,
-                // repetido en cada fila, no distingue nada al recorrer con el lector.
-                nombrar_boton(
-                    &boton,
-                    &format!("{rotulo} {proveedor} en {}", seccion.capacidad),
-                );
+                // El nombre accesible dice **de qué** modelo se trata y en qué prioridad:
+                // «Subir» a secas, repetido en cada fila, no distingue nada al leer.
+                nombrar_boton(&boton, &nombre);
+                boton.set_sensitive(activo);
                 let ui_boton = Rc::clone(ui);
-                boton.connect_clicked(move |_| ejecutar(&ui_boton, &accion));
+                boton.connect_clicked(move |_| {
+                    aplicar_diciendo(&ui_boton, &accion, nombre.clone());
+                });
                 fila.append(&boton);
             }
 
-            // El nombre de la fila lleva la capacidad además de la posición: sin ella se oiría
-            // «Groq (1 de 2)» sin decir de qué cadena, y hay siete cadenas.
             let nombre_fila = format!(
-                "{proveedor} en la cadena de {capacidad} ({posicion} de {cuantos})",
-                capacidad = seccion.capacidad,
-                posicion = posicion + 1
+                "{} en la cadena de {} ({} de {})",
+                fila_actual.modelo, vista.cadena.habilidad, fila_actual.posicion, total_modelos
             );
-            lista_escalones.append(&fila_navegable(fila.upcast_ref(), &nombre_fila));
+            lista_modelos.append(&fila_navegable(fila.upcast_ref(), &nombre_fila));
         }
-        if cuantos > 0 {
-            caja.append(&lista_escalones);
-        }
-
-        // Añadir un escalón: un desplegable con los proveedores y un botón.
-        let ids: Vec<String> = ui
-            .estado
-            .borrow()
-            .ajustes
-            .config()
-            .providers
-            .keys()
-            .map(ToString::to_string)
-            .collect();
-        if !ids.is_empty() {
-            let referencias: Vec<&str> = ids.iter().map(String::as_str).collect();
-            let elegir = gtk::DropDown::from_strings(&referencias);
-            elegir.update_property(&[accessible::Property::Label(&format!(
-                "proveedor para añadir a {}",
-                seccion.capacidad
-            ))]);
-            let anadir = gtk::Button::with_label(&e.anadir_a_cadena);
-            nombrar_boton(
-                &anadir,
-                &format!("{}: {}", e.anadir_a_cadena, seccion.capacidad),
-            );
-            let ui_anadir = Rc::clone(ui);
-            let capacidad = seccion.capacidad.clone();
-            // El desplegable se clona para el manejador: el original se añade a la fila
-            // más abajo, y un widget de GTK no puede estar en dos sitios a la vez.
-            let elegir_para_el_boton = elegir.clone();
-            anadir.connect_clicked(move |_| {
-                let Some(proveedor) = ids.get(elegir_para_el_boton.selected() as usize).cloned()
-                else {
-                    return;
-                };
-                ejecutar(
-                    &ui_anadir,
-                    &Accion::AgregarEscalon {
-                        capacidad: capacidad.clone(),
-                        proveedor,
-                    },
-                );
-            });
-            let fila = gtk::Box::new(Orientation::Horizontal, 8);
-            fila.append(&elegir);
-            fila.append(&anadir);
-            caja.append(&fila);
-        }
-
-        ui.cuerpo.append(&caja);
+        ui.cuerpo.append(&lista_modelos);
+    } else {
+        let vacio = gtk::Label::new(Some(&textos_con(
+            &e.cadena_vacia,
+            "{ $capability }",
+            &vista.cadena.habilidad,
+        )));
+        vacio.set_xalign(0.0);
+        vacio.set_wrap(true);
+        ui.cuerpo.append(&vacio);
     }
 
     // ── La página de componentes ────────────────────────────────────────────
@@ -1472,6 +1515,19 @@ fn ejecutar(ui: &Rc<Ui>, accion: &Accion) {
         }
     }
 
+    repintar(ui);
+}
+
+/// Aplica una acción, dice lo que pasó y repinta.
+///
+/// Es `ejecutar` con mensaje propio, para las acciones que tienen algo que contar: un
+/// «hecho» genérico no dice qué modelo se movió ni de qué cadena.
+fn aplicar_diciendo(ui: &Rc<Ui>, accion: &Accion, al_ir_bien: String) {
+    let resultado = vista::aplicar(&mut ui.estado.borrow_mut().ajustes, accion);
+    match resultado {
+        Ok(()) => anunciar(ui, &al_ir_bien),
+        Err(motivo) => anunciar(ui, &motivo),
+    }
     repintar(ui);
 }
 

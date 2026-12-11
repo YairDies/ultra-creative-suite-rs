@@ -114,6 +114,32 @@ pub struct Etiquetas {
     pub descubrimiento_fallido: String,
     /// El proveedor se guardó, pero no hay ninguna clave con la que descubrir nada.
     pub descubrimiento_sin_clave: String,
+    /// Título de la sección de la cadena por habilidad.
+    pub cadena_titulo: String,
+    /// Rótulo del desplegable de habilidad.
+    pub cadena_habilidad: String,
+    /// El nombre accesible del desplegable, que dice qué es y de qué.
+    pub cadena_habilidad_nombre: String,
+    /// El botón de añadir un modelo, con la habilidad dentro.
+    pub cadena_anadir: String,
+    /// Lo que se dice cuando no hay ningún modelo descubierto que ofrecer.
+    pub cadena_anadir_vacio: String,
+    /// Lo que se dice cuando la cadena de la habilidad está vacía.
+    pub cadena_vacia: String,
+    /// Una fila: el modelo y su proveedor.
+    pub cadena_fila: String,
+    /// Subir un modelo, con su proveedor y su prioridad.
+    pub cadena_subir: String,
+    /// Bajar un modelo, con su proveedor y su prioridad.
+    pub cadena_bajar: String,
+    /// Quitar un modelo de la cadena.
+    pub cadena_quitar: String,
+    /// El anuncio al cambiar de habilidad.
+    pub cadena_habilidad_cambiada: String,
+    /// El anuncio al añadir un modelo.
+    pub cadena_modelo_anadido: String,
+    /// El anuncio al quitar un modelo.
+    pub cadena_modelo_quitado: String,
     /// Acción hecha.
     pub hecho: String,
     /// Falta la credencial.
@@ -247,6 +273,19 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         descubrimiento_terminado: textos.text("settings-discovery-done"),
         descubrimiento_fallido: textos.text("settings-discovery-failed"),
         descubrimiento_sin_clave: textos.text("settings-discovery-no-key"),
+        cadena_titulo: textos.text("settings-chain-title"),
+        cadena_habilidad: textos.text("settings-chain-capability"),
+        cadena_habilidad_nombre: textos.text("settings-chain-capability-name"),
+        cadena_anadir: textos.text("settings-chain-add"),
+        cadena_anadir_vacio: textos.text("settings-chain-add-empty"),
+        cadena_vacia: textos.text("settings-chain-empty"),
+        cadena_fila: textos.text("settings-chain-row"),
+        cadena_subir: textos.text("settings-chain-up"),
+        cadena_bajar: textos.text("settings-chain-down"),
+        cadena_quitar: textos.text("settings-chain-remove"),
+        cadena_habilidad_cambiada: textos.text("settings-chain-capability-changed"),
+        cadena_modelo_anadido: textos.text("settings-chain-model-added"),
+        cadena_modelo_quitado: textos.text("settings-chain-model-removed"),
         hecho: textos.text("settings-done"),
         falta_credencial: textos.text("settings-credential-missing"),
         locales: textos.text("settings-local-components"),

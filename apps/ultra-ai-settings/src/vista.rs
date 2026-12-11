@@ -9,7 +9,7 @@
 //! interfaces que obedecen.
 use crate::i18n;
 use crate::model::{Ajustes, ErrorDeEdicion};
-use ultra_ai_config::{Capability, CredentialRef, ProviderLocation, SuiteConfig, TimestampNeed};
+use ultra_ai_config::{Capability, CredentialRef, ProviderLocation, SuiteConfig};
 use ultra_ai_secrets::resolve;
 /// Lo que el usuario puede pedir desde la ventana.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,33 +20,29 @@ pub enum Accion {
     Guardar,
     /// Quitar un proveedor del catálogo.
     QuitarProveedor(String),
-    /// Poner un proveedor al final de la cadena de una capacidad.
-    AgregarEscalon {
-        /// Capacidad, por su nombre estable.
-        capacidad: String,
-        /// Proveedor que se añade.
+    /// Cambiar la habilidad que se mira en la sección de la cadena, por su nombre estable.
+    CambiarHabilidad(String),
+    /// Añadir un modelo a la cadena de la habilidad activa.
+    ///
+    /// La habilidad no viaja: es la que está elegida en el estado, y mandarla otra vez sería
+    /// una segunda fuente de verdad que podría no coincidir con el desplegable.
+    AnadirModeloACadena {
+        /// Proveedor del modelo.
         proveedor: String,
+        /// El modelo, tal como lo llama el proveedor.
+        modelo: String,
     },
-    /// Subir un escalón dentro de su cadena.
-    SubirEscalon {
-        /// Capacidad, por su nombre estable.
-        capacidad: String,
-        /// Posición actual.
-        posicion: usize,
+    /// Mover un modelo de la cadena activa a otra posición, por índices.
+    MoverModeloEnCadena {
+        /// Posición actual, empezando en 0.
+        desde: usize,
+        /// Posición de destino, empezando en 0.
+        hacia: usize,
     },
-    /// Bajar un escalón dentro de su cadena.
-    BajarEscalon {
-        /// Capacidad, por su nombre estable.
-        capacidad: String,
-        /// Posición actual.
-        posicion: usize,
-    },
-    /// Quitar un escalón de su cadena.
-    QuitarEscalon {
-        /// Capacidad, por su nombre estable.
-        capacidad: String,
-        /// Posición actual.
-        posicion: usize,
+    /// Quitar de la cadena activa el modelo que está en esa posición.
+    QuitarModeloDeCadena {
+        /// Posición, empezando en 0.
+        indice: usize,
     },
 }
 /// Un proveedor tal como se enseña en la lista.
@@ -63,15 +59,43 @@ pub struct FilaProveedor {
     /// Qué le pasa, si le pasa algo. Es lo que hace falta para arreglarlo.
     pub detalle: Option<String>,
 }
-/// La cadena de una capacidad, con sus escalones en orden.
+/// Un modelo que se puede añadir a la cadena de la habilidad activa.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModeloOfrecido {
+    /// Proveedor del que es. Es lo que se manda en la acción.
+    pub proveedor: String,
+    /// Nombre del proveedor, para leer.
+    pub proveedor_nombre: String,
+    /// El modelo, tal como lo llama el proveedor.
+    pub modelo: String,
+}
+
+/// Una fila de la cadena: un modelo puesto, con su prioridad.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilaModelo {
+    /// Proveedor del que es.
+    pub proveedor: String,
+    /// Nombre del proveedor, para leer.
+    pub proveedor_nombre: String,
+    /// El modelo.
+    pub modelo: String,
+    /// Prioridad, empezando en 1, que es lo que el usuario cuenta.
+    pub posicion: usize,
+}
+
+/// La sección de la cadena por habilidad: qué habilidad se mira y qué tiene dentro.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SeccionCadena {
-    /// Capacidad, por su nombre estable.
-    pub capacidad: String,
-    /// Los escalones, del preferido al último recurso.
-    pub escalones: Vec<String>,
-    /// Si tiene al menos un escalón.
-    pub enrutable: bool,
+    /// La habilidad activa, por su nombre estable.
+    pub habilidad: String,
+    /// Las habilidades ofrecidas, por su nombre estable.
+    pub habilidades: Vec<String>,
+    /// Posición de la activa dentro de `habilidades`.
+    pub elegida: usize,
+    /// Los modelos que se pueden añadir, sin los que ya están.
+    pub disponibles: Vec<ModeloOfrecido>,
+    /// Las filas de la cadena, en orden de prioridad.
+    pub filas: Vec<FilaModelo>,
 }
 /// Todo lo que la ventana tiene que enseñar.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,8 +108,8 @@ pub struct Vista {
     pub idioma: usize,
     /// Los proveedores.
     pub proveedores: Vec<FilaProveedor>,
-    /// Las cadenas de respaldo.
-    pub cadenas: Vec<SeccionCadena>,
+    /// La cadena por habilidad.
+    pub cadena: SeccionCadena,
     /// La línea de estado: el problema si lo hay.
     pub estado: String,
     /// Si el botón de guardar está disponible.
@@ -110,7 +134,7 @@ pub fn componer(ajustes: &Ajustes) -> Vista {
         idiomas: lista_idiomas,
         idioma: posicion,
         proveedores: proveedores(ajustes.config()),
-        cadenas: cadenas(ajustes.config()),
+        cadena: cadena(ajustes),
         estado: estado(ajustes),
         puede_guardar: ajustes.validar().is_ok(),
     }
@@ -157,50 +181,79 @@ fn donde(location: &ProviderLocation) -> String {
     }
 }
 
-/// Las cadenas de las capacidades que la suite usa, aunque no tengan cadena todavía.
+/// La sección de la cadena por habilidad, tal como se pinta.
 ///
-/// Se enseñan también las vacías a propósito: es la forma de que el usuario vea **lo que
-/// falta** en vez de solo lo que hay.
-fn cadenas(config: &SuiteConfig) -> Vec<SeccionCadena> {
-    let mut capacidades: Vec<Capability> = config
-        .chains
+/// Las habilidades que se ofrecen salen de `model.rs`, que es quien sabe qué tiene modelos
+/// descubiertos y qué tiene cadena. Aquí solo se compone lo que hay que enseñar.
+fn cadena(ajustes: &Ajustes) -> SeccionCadena {
+    let habilidades = ajustes.habilidades_disponibles();
+    let activa = ajustes.cadenas().habilidad.clone();
+    // La activa puede no estar en la lista solo si la lista está vacía, y entonces la
+    // posición es la primera por convenio: la ventana enseña que no hay nada que elegir.
+    let elegida = habilidades
         .iter()
-        .map(|cadena| cadena.capability.clone())
-        .collect();
+        .position(|habilidad| habilidad == &activa)
+        .unwrap_or(0);
 
-    for habitual in [
-        Capability::SpeechToText {
-            timestamps: TimestampNeed::Word,
-        },
-        Capability::TextGeneration,
-        Capability::TextToSpeech {
-            voice_cloning: false,
-        },
-    ] {
-        if !capacidades.contains(&habitual) {
-            capacidades.push(habitual);
-        }
-    }
-
-    capacidades
-        .into_iter()
-        .map(|capacidad| {
-            let escalones = config
-                .chain_for(&capacidad)
-                .map(|cadena| {
-                    cadena
-                        .steps
-                        .iter()
-                        .map(|paso| paso.provider.to_string())
-                        .collect::<Vec<_>>()
+    let nombres = nombres_de_proveedor(ajustes.config());
+    let filas = ajustes
+        .config()
+        .chain_for(&activa)
+        .map(|cadena| {
+            cadena
+                .steps
+                .iter()
+                .enumerate()
+                .map(|(indice, paso)| {
+                    let proveedor = paso.provider.to_string();
+                    FilaModelo {
+                        proveedor_nombre: nombres
+                            .get(&proveedor)
+                            .cloned()
+                            .unwrap_or_else(|| proveedor.clone()),
+                        proveedor,
+                        modelo: paso.model.clone().unwrap_or_default(),
+                        posicion: indice + 1,
+                    }
                 })
-                .unwrap_or_default();
-            SeccionCadena {
-                capacidad: capacidad.slug(),
-                enrutable: !escalones.is_empty(),
-                escalones,
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let disponibles = ajustes
+        .modelos_para_habilidad(&activa)
+        .into_iter()
+        .map(|(proveedor, modelo)| {
+            let id = proveedor.to_string();
+            ModeloOfrecido {
+                proveedor_nombre: nombres.get(&id).cloned().unwrap_or_else(|| id.clone()),
+                proveedor: id,
+                modelo,
             }
         })
+        .collect();
+
+    SeccionCadena {
+        habilidad: activa.slug(),
+        habilidades: habilidades
+            .iter()
+            .map(ultra_ai_config::Capability::slug)
+            .collect(),
+        elegida,
+        disponibles,
+        filas,
+    }
+}
+
+/// El nombre de cada proveedor, por identificador.
+///
+/// Se recoge una vez para que las filas y la lista de modelos de una misma sección no puedan
+/// discrepar sobre cómo se llama un proveedor.
+fn nombres_de_proveedor(config: &SuiteConfig) -> std::collections::BTreeMap<String, String> {
+    config
+        .providers
+        .iter()
+        .map(|(id, proveedor)| (id.to_string(), proveedor.display_name.clone()))
         .collect()
 }
 
@@ -242,65 +295,41 @@ pub fn aplicar(ajustes: &mut Ajustes, accion: &Accion) -> Result<(), String> {
             ajustes.quitar_proveedor(&id);
             Ok(())
         }
-        Accion::AgregarEscalon {
-            capacidad,
-            proveedor,
-        } => {
-            let Some(capacidad) = Capability::from_slug(capacidad) else {
-                return Err(format!("no conozco la capacidad {capacidad}"));
+        Accion::CambiarHabilidad(nombre) => {
+            let Some(habilidad) = Capability::from_slug(nombre) else {
+                return Err(format!("no conozco la habilidad {nombre}"));
             };
+            ajustes.cambiar_habilidad(habilidad);
+            Ok(())
+        }
+        Accion::AnadirModeloACadena { proveedor, modelo } => {
             let Some(proveedor) = ultra_ai_config::ProviderId::new(proveedor.clone()) else {
                 return Err(format!("el identificador {proveedor} no vale"));
             };
+            let habilidad = ajustes.cadenas().habilidad.clone();
             ajustes
-                .agregar_escalon(capacidad, &proveedor)
+                .anadir_modelo_a_cadena(&habilidad, &proveedor, modelo)
                 .map_err(|error| error.to_string())
         }
-        Accion::SubirEscalon {
-            capacidad,
-            posicion,
-        } => mover(ajustes, capacidad, *posicion, true),
-        Accion::BajarEscalon {
-            capacidad,
-            posicion,
-        } => mover(ajustes, capacidad, *posicion, false),
-        Accion::QuitarEscalon {
-            capacidad,
-            posicion,
-        } => {
-            let Some(capacidad) = Capability::from_slug(capacidad) else {
-                return Err("no conozco esa capacidad".to_string());
-            };
-            ajustes.quitar_escalon(&capacidad, *posicion);
-            Ok(())
+        Accion::MoverModeloEnCadena { desde, hacia } => {
+            let habilidad = ajustes.cadenas().habilidad.clone();
+            // En los extremos no hay nada que hacer, y no es un error: es que el botón no
+            // aplica. Mover más allá del final tampoco es un fallo del usuario.
+            if desde == hacia {
+                return Ok(());
+            }
+            match ajustes.mover_modelo_en_cadena(&habilidad, *desde, *hacia) {
+                Ok(()) => Ok(()),
+                Err(ErrorDeEdicion::EscalonFuera { .. }) => Ok(()),
+                Err(otro) => Err(otro.to_string()),
+            }
         }
-    }
-}
-
-/// Mueve un escalón una posición arriba o abajo.
-fn mover(
-    ajustes: &mut Ajustes,
-    capacidad: &str,
-    posicion: usize,
-    arriba: bool,
-) -> Result<(), String> {
-    let Some(capacidad) = Capability::from_slug(capacidad) else {
-        return Err("no conozco esa capacidad".to_string());
-    };
-    // En los extremos no hay nada que hacer, y no es un error: es que el botón no aplica.
-    let destino = if arriba {
-        posicion.checked_sub(1)
-    } else {
-        Some(posicion + 1)
-    };
-    let Some(destino) = destino else {
-        return Ok(());
-    };
-    match ajustes.mover_escalon(&capacidad, posicion, destino) {
-        Ok(()) => Ok(()),
-        // Mover más allá del final tampoco es un fallo del usuario: la lista es la que es.
-        Err(ErrorDeEdicion::EscalonFuera { .. }) => Ok(()),
-        Err(otro) => Err(otro.to_string()),
+        Accion::QuitarModeloDeCadena { indice } => {
+            let habilidad = ajustes.cadenas().habilidad.clone();
+            ajustes
+                .quitar_modelo_de_cadena(&habilidad, *indice)
+                .map_err(|error| error.to_string())
+        }
     }
 }
 
@@ -311,6 +340,11 @@ mod pruebas {
 
     use super::*;
     use crate::model::Ajustes;
+    use ultra_ai_capabilities::{
+        CapState, Capability as DiscoveryCapability, DiscoveryReport, ModelCapabilities, Tri,
+        Verdict,
+    };
+    use ultra_ai_config::{ProviderId, TimestampNeed};
 
     fn ajustes_con_dos() -> Ajustes {
         let mut ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
@@ -344,24 +378,88 @@ mod pruebas {
         ajustes
     }
 
+    /// Un modelo con las capacidades que se le digan, desconocidas las demás.
+    fn con_capacidad(nombre: &str, pares: &[(DiscoveryCapability, Tri)]) -> ModelCapabilities {
+        let mut caps = std::collections::BTreeMap::new();
+        for capacidad in ultra_ai_capabilities::ALL_CAPABILITIES {
+            caps.insert(*capacidad, CapState::default());
+        }
+        for (capacidad, valor) in pares {
+            let mut estado = CapState::default();
+            match valor {
+                Tri::Yes => estado.apply_verdict(Verdict::Yes, "prueba"),
+                Tri::No => estado.apply_verdict(Verdict::No, "prueba"),
+                Tri::Unknown => {}
+            }
+            caps.insert(*capacidad, estado);
+        }
+        ModelCapabilities {
+            id: nombre.to_string(),
+            name: None,
+            context_window: None,
+            extra: Vec::new(),
+            caps,
+        }
+    }
+
+    /// Los dos proveedores, con dos modelos descubiertos en `groq`.
+    fn con_modelos() -> Ajustes {
+        let mut ajustes = ajustes_con_dos();
+        let transcripcion = [
+            (DiscoveryCapability::SpeechToText, Tri::Yes),
+            (DiscoveryCapability::SpeechToTextWords, Tri::Yes),
+        ];
+        let informe = DiscoveryReport {
+            base_url: "https://ejemplo.invalido/v1".to_string(),
+            models: vec![
+                con_capacidad("grande", &transcripcion),
+                con_capacidad("pequeno", &transcripcion),
+            ],
+            warnings: Vec::new(),
+            trace: Vec::new(),
+            elapsed_ms: 0,
+        };
+        let groq = ProviderId::new("groq").expect("identificador válido");
+        assert!(ajustes.aplicar_descubrimiento(&groq, &informe));
+        ajustes
+    }
+
     #[test]
-    fn la_vista_ensena_lo_que_falta_aunque_no_haya_cadena() {
-        // Si solo se enseñara lo que hay, la interfaz no diría qué le falta al usuario.
+    fn sin_nada_descubierto_la_vista_no_ofrece_ninguna_habilidad() {
+        // Un desplegable con opciones que no llevan a nada obliga a recorrerlas todas para
+        // descubrir que ninguna sirve. Y la ventana tiene que poder pintarse igual.
         let vista = componer(&ajustes_con_dos());
-        assert!(
-            vista
-                .cadenas
-                .iter()
-                .any(|s| s.capacidad == "speech-to-text+word")
-        );
-        assert!(
-            vista
-                .cadenas
-                .iter()
-                .any(|s| s.capacidad == "text-generation")
-        );
+        assert!(vista.cadena.habilidades.is_empty());
+        assert!(vista.cadena.filas.is_empty());
+        assert!(vista.cadena.disponibles.is_empty());
         assert!(!vista.titulo.is_empty());
         assert!(!vista.idiomas.is_empty());
+    }
+
+    #[test]
+    fn con_modelos_descubiertos_la_vista_ofrece_sus_habilidades() {
+        let vista = componer(&con_modelos());
+        // Un modelo que da marcas por palabra **satisface las tres** formas de transcribir:
+        // quien puede más puede menos. Por eso se ofrecen las tres, y no solo la primera.
+        assert_eq!(
+            vista.cadena.habilidades,
+            vec![
+                "speech-to-text+word",
+                "speech-to-text+segment",
+                "speech-to-text"
+            ]
+        );
+        // La activa es la de por defecto —transcribir sin exigir tiempos—, que sigue siendo
+        // una de las disponibles: el descubrimiento no la cambia si no hace falta.
+        assert_eq!(vista.cadena.habilidad, "speech-to-text");
+        assert_eq!(vista.cadena.elegida, 2);
+        assert!(
+            vista.cadena.filas.is_empty(),
+            "todavía no hay ninguno puesto"
+        );
+        assert_eq!(vista.cadena.disponibles.len(), 2);
+        // El nombre del proveedor, para leer, no su identificador.
+        assert_eq!(vista.cadena.disponibles[0].proveedor_nombre, "Groq");
     }
 
     #[test]
@@ -417,75 +515,140 @@ mod pruebas {
         assert!(error.contains("no está en la lista"), "salio: {error}");
     }
 
+    /// Añade los dos modelos descubiertos a la cadena de la habilidad activa.
+    fn con_dos_en_la_cadena() -> Ajustes {
+        let mut ajustes = con_modelos();
+        for modelo in ["grande", "pequeno"] {
+            aplicar(
+                &mut ajustes,
+                &Accion::AnadirModeloACadena {
+                    proveedor: "groq".to_string(),
+                    modelo: modelo.to_string(),
+                },
+            )
+            .expect("se añade");
+        }
+        ajustes
+    }
+
+    /// Los modelos de la cadena, en orden.
+    fn orden(ajustes: &Ajustes) -> Vec<String> {
+        componer(ajustes)
+            .cadena
+            .filas
+            .into_iter()
+            .map(|fila| fila.modelo)
+            .collect()
+    }
+
     #[test]
-    fn subir_y_bajar_el_escalon_cambia_el_orden_de_la_vista() {
-        let mut ajustes = ajustes_con_dos();
+    fn anadir_un_modelo_lo_deja_en_la_cadena_y_fuera_de_los_ofrecidos() {
+        let mut ajustes = con_modelos();
         aplicar(
             &mut ajustes,
-            &Accion::AgregarEscalon {
-                capacidad: "speech-to-text+word".to_string(),
+            &Accion::AnadirModeloACadena {
                 proveedor: "groq".to_string(),
+                modelo: "grande".to_string(),
             },
         )
         .expect("se añade");
+
+        let vista = componer(&ajustes);
+        assert_eq!(vista.cadena.filas.len(), 1);
+        assert_eq!(vista.cadena.filas[0].modelo, "grande");
+        assert_eq!(
+            vista.cadena.filas[0].posicion, 1,
+            "la prioridad empieza en 1"
+        );
+        assert_eq!(vista.cadena.filas[0].proveedor_nombre, "Groq");
+        // Y deja de ofrecerse: ya está puesto.
+        assert_eq!(vista.cadena.disponibles.len(), 1);
+    }
+
+    #[test]
+    fn subir_y_bajar_cambia_el_orden_de_la_vista() {
+        let mut ajustes = con_dos_en_la_cadena();
+        assert_eq!(orden(&ajustes), vec!["grande", "pequeno"]);
+
         aplicar(
             &mut ajustes,
-            &Accion::AgregarEscalon {
-                capacidad: "speech-to-text+word".to_string(),
-                proveedor: "local".to_string(),
-            },
-        )
-        .expect("se añade");
-        let orden = |a: &Ajustes| {
-            componer(a)
-                .cadenas
-                .into_iter()
-                .find(|s| s.capacidad == "speech-to-text+word")
-                .expect("hay cadena")
-                .escalones
-        };
-        assert_eq!(orden(&ajustes), vec!["groq", "local"]);
-        aplicar(
-            &mut ajustes,
-            &Accion::SubirEscalon {
-                capacidad: "speech-to-text+word".to_string(),
-                posicion: 1,
-            },
+            &Accion::MoverModeloEnCadena { desde: 1, hacia: 0 },
         )
         .expect("se mueve");
-        assert_eq!(orden(&ajustes), vec!["local", "groq"]);
+        assert_eq!(orden(&ajustes), vec!["pequeno", "grande"]);
+
         aplicar(
             &mut ajustes,
-            &Accion::BajarEscalon {
-                capacidad: "speech-to-text+word".to_string(),
-                posicion: 0,
-            },
+            &Accion::MoverModeloEnCadena { desde: 0, hacia: 1 },
         )
         .expect("se mueve");
-        assert_eq!(orden(&ajustes), vec!["groq", "local"]);
+        assert_eq!(orden(&ajustes), vec!["grande", "pequeno"]);
+    }
+
+    #[test]
+    fn quitar_un_modelo_lo_saca_de_la_cadena_y_lo_vuelve_a_ofrecer() {
+        let mut ajustes = con_dos_en_la_cadena();
+        aplicar(&mut ajustes, &Accion::QuitarModeloDeCadena { indice: 0 }).expect("se quita");
+
+        let vista = componer(&ajustes);
+        assert_eq!(vista.cadena.filas.len(), 1);
+        assert_eq!(vista.cadena.filas[0].modelo, "pequeno");
+        assert_eq!(
+            vista.cadena.filas[0].posicion, 1,
+            "la prioridad se recuenta despues de quitar"
+        );
+        assert_eq!(
+            vista.cadena.disponibles.len(),
+            1,
+            "el que se quito vuelve a ofrecerse"
+        );
     }
 
     #[test]
     fn mover_en_los_extremos_no_hace_nada_y_no_es_error() {
-        // El botón de subir en el primero no debe dar un error: no hay nada que hacer.
-        let mut ajustes = ajustes_con_dos();
-        aplicar(
-            &mut ajustes,
-            &Accion::AgregarEscalon {
-                capacidad: "speech-to-text+word".to_string(),
-                proveedor: "groq".to_string(),
-            },
-        )
-        .expect("se añade");
+        // El botón de subir en el primero está apagado, pero si llegara la acción no puede
+        // dar un error: no hay nada que hacer, que es distinto de estar mal.
+        let mut ajustes = con_dos_en_la_cadena();
+        assert_eq!(orden(&ajustes), vec!["grande", "pequeno"]);
         assert!(
             aplicar(
                 &mut ajustes,
-                &Accion::SubirEscalon {
-                    capacidad: "speech-to-text+word".to_string(),
-                    posicion: 0,
-                }
+                &Accion::MoverModeloEnCadena { desde: 0, hacia: 0 },
             )
             .is_ok()
+        );
+        assert_eq!(orden(&ajustes), vec!["grande", "pequeno"]);
+    }
+
+    #[test]
+    fn cambiar_de_habilidad_cambia_lo_que_la_vista_ensena() {
+        let mut ajustes = con_dos_en_la_cadena();
+
+        // Se cambia a otra habilidad que existe pero no tiene nada puesto: la lista de filas
+        // se vacía, que es justo lo que el usuario tiene que ver al cambiar.
+        aplicar(
+            &mut ajustes,
+            &Accion::CambiarHabilidad("speech-to-text+word".to_string()),
+        )
+        .expect("se cambia");
+        let vista = componer(&ajustes);
+        assert_eq!(vista.cadena.habilidad, "speech-to-text+word");
+        assert!(vista.cadena.filas.is_empty());
+        assert_eq!(
+            vista.cadena.elegida, 0,
+            "la primera de las tres de transcripcion"
+        );
+    }
+
+    #[test]
+    fn una_habilidad_que_no_existe_se_rechaza_con_motivo() {
+        let mut ajustes = con_modelos();
+        assert!(
+            aplicar(
+                &mut ajustes,
+                &Accion::CambiarHabilidad("traducir-a-marte".to_string())
+            )
+            .is_err()
         );
     }
 

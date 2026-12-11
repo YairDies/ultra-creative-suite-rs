@@ -170,6 +170,10 @@ enum Message {
         /// El reporte, o el motivo por el que no se pudo.
         resultado: Result<DiscoveryReport, String>,
     },
+    /// Se eligió otra habilidad en el desplegable de la cadena, por su posición.
+    ElegirHabilidad(Option<usize>),
+    /// Se pulsó «añadir modelo»: abre la lista si estaba cerrada, y la cierra si no.
+    AlternarEligiendoModelo,
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
     /// Se pidió eliminar un proveedor: hay que confirmarlo antes.
@@ -304,6 +308,11 @@ struct AjustesWindow {
     /// gastarían cuota dos veces y la segunda respuesta pisaría a la primera. Se quita cuando
     /// el descubrimiento termina.
     descubriendo: HashSet<ProviderId>,
+    /// Si está abierto el panel de modelos que se pueden añadir a la cadena.
+    ///
+    /// Es estado de la ventana y no de la configuración: abrir una lista no cambia nada de lo
+    /// que se guarda, y al cerrar la ventana da igual cómo quedara.
+    eligiendo_modelo: bool,
     /// El resultado de la última prueba de conexión, para enseñarlo **junto al botón**.
     ///
     /// No basta con la línea de estado de la ventana: el usuario pulsa aquí y tiene que oír la
@@ -422,6 +431,7 @@ impl Component for AjustesWindow {
             confirmando_borrado: None,
             probando: false,
             descubriendo: HashSet::new(),
+            eligiendo_modelo: false,
             resultado_prueba: String::new(),
             prueba_fallida: false,
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
@@ -519,6 +529,31 @@ impl Component for AjustesWindow {
                 }
             }
             Message::Escalon(accion) => self.aplicar_accion(&accion),
+            Message::ElegirHabilidad(posicion) => {
+                let habilidades = self.ajustes.habilidades_disponibles();
+                let Some(habilidad) = posicion.and_then(|indice| habilidades.get(indice)) else {
+                    return;
+                };
+                // Se anuncia **solo si cambia de verdad**. Es lo que hace que el nombre de la
+                // habilidad se diga una vez al elegirla y no se repita al tabular por dentro.
+                if self.ajustes.cadenas().habilidad == *habilidad {
+                    return;
+                }
+                let habilidad = habilidad.clone();
+                self.ajustes.cambiar_habilidad(habilidad.clone());
+                // La lista de modelos que se ofrecen es la de la habilidad nueva: dejarla
+                // abierta con la anterior sería enseñar lo que ya no aplica.
+                self.eligiendo_modelo = false;
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.mensaje = textos_con(
+                    &e.cadena_habilidad_cambiada,
+                    "{ $capability }",
+                    &habilidad.slug(),
+                );
+            }
+            Message::AlternarEligiendoModelo => {
+                self.eligiendo_modelo = !self.eligiendo_modelo;
+            }
             Message::ComprobarFfmpeg => {
                 // Si ya está, no hay nada que descargar y se dice sin más: el botón sirve para
                 // las dos cosas y no tiene por qué bajar nada para contestar eso.
@@ -1191,125 +1226,145 @@ impl Component for AjustesWindow {
             );
         }
 
-        // ── Sección 3: las cadenas por capacidad ────────────────────────────
+        // ── Sección 3: la cadena de modelos por habilidad ───────────────────
         //
-        // Una sección por capacidad, incluidas las que no tienen cadena: es como se ve lo
-        // que falta, en vez de solo lo que hay.
-        piezas.push(etiqueta_de_seccion(e.seccion_cadenas.clone()).into());
-        // Las filas de todas las cadenas comparten el vector de referencias, así que el índice
-        // tiene que ser corrido y no reiniciarse en cada sección.
-        //
-        // El foco de Ctrl+3 va al **primer control enfocable** de la sección, y aquí eso es el
-        // primer botón de la primera fila (la lista no admite `element_ref`). La bandera evita
-        // que cada vuelta del bucle reasigne la referencia al botón de otra fila.
-        let mut ref_cadenas_puesta = false;
-        for seccion in &vista.cadenas {
-            piezas.push(texto_que_se_oye(seccion.capacidad.clone()).into());
-            if !seccion.enrutable {
-                piezas.push(texto_que_se_oye(e.sin_cadena.clone()).into());
-            }
-            // Los escalones de esta capacidad, también en \`ListView\`: las mismas razones.
-            let mut filas_escalones: Vec<View> = Vec::new();
-            // Los nombres de **esta** cadena, con la capacidad dentro: así el anuncio dice de qué
-            // cadena es la fila, y el total es el de esta lista y no el de todas.
-            for (posicion, proveedor) in seccion.escalones.iter().enumerate() {
-                let capacidad = seccion.capacidad.clone();
-                let texto_escalon: View =
-                    texto_que_se_oye(format!("{}. {proveedor}", posicion + 1)).into();
-                let mut subir = Button::new()
-                    .automation_name(format!("subir {proveedor} en {capacidad}"))
-                    .content(e.subir.clone())
-                    .on_click(context.message(Message::Escalon(Accion::SubirEscalon {
-                        capacidad: capacidad.clone(),
-                        posicion,
-                    })));
-                // Primer botón de la primera fila con escalones: ahí cae el foco de Ctrl+3.
-                if posicion == 0 && !ref_cadenas_puesta {
-                    ref_cadenas_puesta = true;
-                    subir = subir.element_ref(&self.refs_primer_control[2]);
-                }
-                let botones_escalon: View = StackPanel::new()
-                    .orientation(Orientation::Horizontal)
-                    .spacing(8.0)
-                    .children((
-                        subir,
-                        Button::new()
-                            .automation_name(format!("bajar {proveedor} en {capacidad}"))
-                            .content(e.bajar.clone())
-                            .on_click(context.message(Message::Escalon(Accion::BajarEscalon {
-                                capacidad: capacidad.clone(),
-                                posicion,
-                            }))),
-                        Button::new()
-                            .automation_name(format!("quitar {proveedor} de {capacidad}"))
-                            .content("Quitar")
-                            .on_click(context.message(Message::Escalon(Accion::QuitarEscalon {
-                                capacidad: capacidad.clone(),
-                                posicion,
-                            }))),
-                    ))
-                    .into();
+        // Una lista de **modelos**, no de proveedores, agrupada por habilidad: lo que el
+        // usuario elige es qué modelo atiende cada cosa y en qué orden. Los modelos que se
+        // ofrecen salen del descubrimiento, así que solo se puede elegir de lo que consta.
+        piezas.push(etiqueta_de_seccion(e.cadena_titulo.clone()).into());
 
-                // El nombre lleva la capacidad **y la posición**, con la misma forma de rótulo
-                // que las filas de proveedores: sin la capacidad no se sabría de qué cadena es
-                // la fila, y sin la posición el lector no dice cuántas hay ni en cuál se está.
-                // Va en el **ítem**, que es de donde WinUI lo toma para el elemento de lista:
-                // con `DataItem` no llega —no tiene `automation_name`—, y como `ListView::items`
-                // obliga a `DataItem`, la lista es un `ListBox`, que acepta `Vec<View>`.
-                // El total es el de **esta** cadena, no el de todas.
-                let mut anuncio = textos_con(
-                    &plantilla_fila,
-                    "{ $position }",
-                    &(posicion + 1).to_string(),
-                );
-                anuncio = textos_con(&anuncio, "{ $total }", &seccion.escalones.len().to_string());
-                anuncio = textos_con(&anuncio, "{ $name }", proveedor);
-                // Y la capacidad, que el rótulo de proveedores no lleva: aquí hay varias cadenas
-                // con el mismo proveedor y sin ella no se sabría de cuál es la fila.
-                let nombre_del_escalon = format!("{anuncio} — {capacidad}");
-                filas_escalones.push(
-                    Border::new()
-                        .automation_name(nombre_del_escalon.clone())
-                        .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
-                        .content(
-                            StackPanel::new()
-                                .spacing(4.0)
-                                .children([texto_escalon, botones_escalon]),
+        // El desplegable de habilidad, y **el primer control enfocable de la sección**: aquí
+        // es donde cae el foco de Ctrl+3, no en el título.
+        let habilidades: Vec<String> = vista.cadena.habilidades.clone();
+        let hay_habilidades = !habilidades.is_empty();
+        piezas.push(
+            ComboBox::new()
+                .header(e.cadena_habilidad.clone())
+                .automation_name(e.cadena_habilidad_nombre.clone())
+                .items_source(habilidades)
+                .selected_index(if hay_habilidades {
+                    Some(vista.cadena.elegida)
+                } else {
+                    None
+                })
+                .on_selection_changed(context.callback(Message::ElegirHabilidad))
+                .element_ref(&self.refs_primer_control[2])
+                .into(),
+        );
+
+        // El botón de añadir, que abre y cierra el panel de modelos disponibles.
+        let hay_disponibles = !vista.cadena.disponibles.is_empty();
+        let mut anadir = Button::new()
+            .automation_name(textos_con(
+                &e.cadena_anadir,
+                "{ $capability }",
+                &vista.cadena.habilidad,
+            ))
+            .content(e.anadir_a_cadena.clone())
+            .is_enabled(hay_disponibles)
+            .on_click(context.message(Message::AlternarEligiendoModelo));
+        if !hay_disponibles {
+            // El motivo de que esté apagado, que es lo que hace falta para arreglarlo: un
+            // botón deshabilitado sin explicación deja al usuario sin salida.
+            anadir = anadir.automation_help_text(e.cadena_anadir_vacio.clone());
+        }
+        piezas.push(anadir.into());
+
+        // El panel de disponibles, en el árbol **solo mientras está abierto**: un panel que
+        // existiera siempre y estuviera oculto sería un control más que el lector tendría que
+        // recorrer sin motivo.
+        if self.eligiendo_modelo && hay_disponibles {
+            let mut opciones: Vec<View> = Vec::new();
+            for ofrecido in &vista.cadena.disponibles {
+                let mut etiqueta = textos_con(&e.cadena_fila, "{ $model }", &ofrecido.modelo);
+                etiqueta = textos_con(&etiqueta, "{ $provider }", &ofrecido.proveedor_nombre);
+                opciones.push(
+                    Button::new()
+                        .automation_name(etiqueta.clone())
+                        .content(etiqueta)
+                        .on_click(
+                            context.message(Message::Escalon(Accion::AnadirModeloACadena {
+                                proveedor: ofrecido.proveedor.clone(),
+                                modelo: ofrecido.modelo.clone(),
+                            })),
                         )
                         .into(),
                 );
             }
-            if !filas_escalones.is_empty() {
-                piezas.push(ListBox::new().items(filas_escalones).into());
-            }
+            piezas.push(StackPanel::new().spacing(4.0).children(opciones).into());
+        }
 
-            // Añadir un escalón.
-            let ids: Vec<String> = self
-                .ajustes
-                .config()
-                .providers
-                .keys()
-                .map(ToString::to_string)
-                .collect();
-            if let Some(primero) = ids.first().cloned() {
-                let capacidad = seccion.capacidad.clone();
-                let mut anadir = Button::new()
-                    .automation_name(format!(
-                        "añadir el proveedor {primero} a la cadena de {capacidad}"
+        // Las filas de la cadena, en orden de prioridad.
+        let total = vista.cadena.filas.len();
+        for fila in &vista.cadena.filas {
+            let mut texto = textos_con(&e.cadena_fila, "{ $model }", &fila.modelo);
+            texto = textos_con(&texto, "{ $provider }", &fila.proveedor_nombre);
+            // La prioridad se ve en el texto y se dice en cada botón: sin ella, «subir» no
+            // dice desde dónde ni hacia dónde.
+            let visible: View = texto_que_se_oye(format!("{}. {texto}", fila.posicion)).into();
+
+            let mut subir = textos_con(&e.cadena_subir, "{ $model }", &fila.modelo);
+            subir = textos_con(&subir, "{ $provider }", &fila.proveedor_nombre);
+            subir = textos_con(&subir, "{ $position }", &fila.posicion.to_string());
+            let mut bajar = textos_con(&e.cadena_bajar, "{ $model }", &fila.modelo);
+            bajar = textos_con(&bajar, "{ $provider }", &fila.proveedor_nombre);
+            bajar = textos_con(&bajar, "{ $position }", &fila.posicion.to_string());
+            let mut quitar = textos_con(&e.cadena_quitar, "{ $model }", &fila.modelo);
+            quitar = textos_con(&quitar, "{ $provider }", &fila.proveedor_nombre);
+
+            let indice = fila.posicion - 1;
+            piezas.push(
+                Border::new()
+                    .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
+                    .content(
+                        StackPanel::new().spacing(4.0).children((
+                            visible,
+                            StackPanel::new()
+                                .orientation(Orientation::Horizontal)
+                                .spacing(8.0)
+                                .children((
+                                    Button::new()
+                                        .automation_name(subir)
+                                        .content(e.subir.clone())
+                                        .is_enabled(fila.posicion > 1)
+                                        .on_click(context.message(Message::Escalon(
+                                            Accion::MoverModeloEnCadena {
+                                                desde: indice,
+                                                hacia: indice - 1,
+                                            },
+                                        ))),
+                                    Button::new()
+                                        .automation_name(bajar)
+                                        .content(e.bajar.clone())
+                                        .is_enabled(fila.posicion < total)
+                                        .on_click(context.message(Message::Escalon(
+                                            Accion::MoverModeloEnCadena {
+                                                desde: indice,
+                                                hacia: indice + 1,
+                                            },
+                                        ))),
+                                    Button::new()
+                                        .automation_name(quitar)
+                                        .content(e.quitar.clone())
+                                        .on_click(context.message(Message::Escalon(
+                                            Accion::QuitarModeloDeCadena { indice },
+                                        ))),
+                                )),
+                        )),
+                    )
+                    .into(),
+            );
+        }
+        if total == 0 {
+            piezas.push(
+                TextBlock::new()
+                    .text(textos_con(
+                        &e.cadena_vacia,
+                        "{ $capability }",
+                        &vista.cadena.habilidad,
                     ))
-                    .content(e.anadir_a_cadena.clone())
-                    .on_click(context.message(Message::Escalon(Accion::AgregarEscalon {
-                        capacidad: capacidad.clone(),
-                        proveedor: primero,
-                    })));
-                // Respaldo: si ninguna cadena tiene escalones, este botón es lo primero enfocable
-                // de la sección.
-                if !ref_cadenas_puesta {
-                    ref_cadenas_puesta = true;
-                    anadir = anadir.element_ref(&self.refs_primer_control[2]);
-                }
-                piezas.push(anadir.into());
-            }
+                    .into(),
+            );
         }
 
         // Aquí se acaba lo que configura el **servicio** y empieza otra cosa: instalar las
@@ -1774,10 +1829,42 @@ impl AjustesWindow {
     }
 
     /// Aplica una acción del núcleo y deja el resultado en la región viva.
+    ///
+    /// Lo que se dice depende de la acción: añadir y quitar un modelo tienen su propio
+    /// mensaje, porque un «hecho» genérico no dice **qué** se hizo ni con qué modelo.
     fn aplicar_accion(&mut self, accion: &Accion) {
         let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+        // El nombre del modelo que se va a quitar hay que leerlo **antes** de quitarlo:
+        // después ya no está en la cadena que se pueda consultar.
+        let quitado = match accion {
+            Accion::QuitarModeloDeCadena { indice } => self
+                .ajustes
+                .config()
+                .chain_for(&self.ajustes.cadenas().habilidad)
+                .and_then(|cadena| cadena.steps.get(*indice))
+                .and_then(|paso| paso.model.clone())
+                .unwrap_or_default(),
+            _ => String::new(),
+        };
         match vista::aplicar(&mut self.ajustes, accion) {
-            Ok(()) => self.mensaje = e.hecho.clone(),
+            Ok(()) => {
+                self.mensaje = match accion {
+                    Accion::AnadirModeloACadena { modelo, .. } => {
+                        // Se cierra la lista al añadir: lo que ofrecía acaba de cambiar.
+                        self.eligiendo_modelo = false;
+                        let texto = textos_con(&e.cadena_modelo_anadido, "{ $model }", modelo);
+                        textos_con(
+                            &texto,
+                            "{ $capability }",
+                            &self.ajustes.cadenas().habilidad.slug(),
+                        )
+                    }
+                    Accion::QuitarModeloDeCadena { .. } => {
+                        textos_con(&e.cadena_modelo_quitado, "{ $model }", &quitado)
+                    }
+                    _ => e.hecho.clone(),
+                };
+            }
             Err(motivo) => self.mensaje = motivo,
         }
     }
