@@ -98,7 +98,17 @@ Este crate tiene su propio `Capability`, que es un **eje de detección** sin par
 `ultra_ai_config::Capability` es otra cosa: un **requisito con parámetros** (transcribir
 *con* marcas de palabra, TTS *con* clonación) cuyo nombre viaja por el canal entre procesos y
 por tanto es contrato. No son el mismo tipo y no se fusionan a la ligera: el mapeo entre los
-dos llega cuando haya quien lo use.
+dos vive en `bridge.rs`, y su resultado se guarda en
+`ultra_ai_config::SuiteConfig::model_capabilities`.
+
+### Lo que falta, y es de la fase siguiente
+
+**Nadie llama todavía a `discover()` desde la aplicación.** El crate está terminado y probado,
+pero sin ese gancho el descubrimiento solo se puede lanzar a mano. El sitio es
+`GuardarProveedor` en `ultra-ai-settings`: al guardar un proveedor con su clave, tendría que
+lanzar el descubrimiento en un hilo propio (el crate **no** crea runtime), quedarse con
+`model_capabilities_from_report` y escribirlo en `SuiteConfig::model_capabilities` antes de
+guardar. A partir de ahí la validación empieza a ser por modelo sin que nadie configure nada.
 
 ## De dónde sale
 

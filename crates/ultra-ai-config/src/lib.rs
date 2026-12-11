@@ -29,5 +29,5 @@ pub use provider::{
     ApiFlavour, CredentialRef, LocalRuntime, Provider, ProviderId, ProviderLocation, WeightsState,
     default_timeout_seconds,
 };
-pub use suite::{ConfigError, SuiteConfig};
+pub use suite::{ConfigError, ModelCapabilityMap, SuiteConfig, ValidationReport};
 pub use ubicacion::{carpeta, ruta_efectiva, ruta_por_defecto};

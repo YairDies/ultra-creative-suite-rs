@@ -438,6 +438,7 @@ mod pruebas {
 
         SuiteConfig {
             providers,
+            model_capabilities: BTreeMap::new(),
             chains: vec![
                 FallbackChain::new(
                     capacidad,
