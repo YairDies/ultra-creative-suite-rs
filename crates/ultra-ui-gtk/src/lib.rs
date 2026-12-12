@@ -1939,8 +1939,8 @@ fn preguntar_idioma_del_audio(
     // lector lo diga. El **rol** que anuncia AT-SPI será el de una ventana y no el de un
     // diálogo, y es a sabiendas: el rol de diálogo solo lo da `gtk::Dialog`, que está
     // desaconsejado desde GTK 4.10 y aquí los avisos son errores. Lo que importa para quien
-    // lo usa —que el foco no se escape, que se anuncie el título y que Escape lo cierre—
-    // lo da la modalidad.
+    // lo usa —que el foco no se escape y que se anuncie el título— lo da la modalidad; lo
+    // de cerrar con Escape **no**, y se pone a mano más abajo.
     dialogo.update_property(&[
         accessible::Property::Label(&e.transcribe_dialog_title),
         accessible::Property::Modal(true),
@@ -1985,6 +1985,17 @@ fn preguntar_idioma_del_audio(
     dialogo.connect_map(move |_| {
         enfoque.grab_focus();
     });
+
+    // Escape cierra, igual que en «Acerca de». Una `gtk::Window` no trae el atajo: cerrar con
+    // Escape lo hace `gtk::Dialog`, que está desaconsejado desde GTK 4.10 y aquí los avisos son
+    // errores. Medido en la VM el 12 de diciembre de 2026: sin esto, con el diálogo abierto y el
+    // foco dentro, Escape no hacía nada.
+    let atajos = ShortcutController::new();
+    atajos.add_shortcut(shortcut(gdk::Key::Escape, gdk::ModifierType::empty(), {
+        let dialogo = dialogo.clone();
+        move || dialogo.close()
+    }));
+    dialogo.add_controller(atajos);
 
     {
         let dialogo = dialogo.clone();
