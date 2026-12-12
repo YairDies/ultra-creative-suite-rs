@@ -258,7 +258,7 @@ fn elevar_si_hace_falta(args: &[String]) -> Option<ExitCode> {
         }
 
         let exe = std::env::current_exe().ok()?.display().to_string();
-        match relanzar_elevado(&exe) {
+        match relanzar_elevado(&exe, &parametros_para_relanzar(args)) {
             // El proceso elevado ya está en marcha: este se retira sin ruido.
             Ok(()) => Some(ExitCode::SUCCESS),
             Err(motivo) => {
@@ -305,6 +305,67 @@ unsafe fn esta_elevado() -> bool {
     }
 }
 
+/// Los argumentos con los que hay que relanzar, ya en una sola línea de órdenes.
+///
+/// Llevan **todo lo que traía este proceso** más el marcador de que ya se intentó. No solo el
+/// marcador: al principio se relanzaba con `--elevado` y nada más, y eso hacía desaparecer
+/// `--config`. El proceso elevado se quedaba con la configuración de por defecto y el usuario
+/// veía un servicio con otras cadenas distintas de las que había pedido, sin ningún aviso. Con
+/// `--una-vez` pasaba lo mismo, y el servicio se quedaba corriendo para siempre.
+#[cfg(windows)]
+#[must_use]
+fn parametros_para_relanzar(args: &[String]) -> String {
+    let mut piezas: Vec<String> = args.iter().map(|arg| citar_argumento(arg)).collect();
+    // El marcador va al final: es lo que impide el bucle de relanzamientos.
+    piezas.push("--elevado".to_string());
+    piezas.join(" ")
+}
+
+/// Cita un argumento para que `CommandLineToArgvW` lo devuelva igual.
+///
+/// No basta con rodear de comillas: una ruta como `C:\carpeta\` acabaría con la comilla de
+/// cierre escapada por la barra final, y el argumento se comería el siguiente. La regla de
+/// Windows es que las barras **antes de una comilla** se doblan, y las de antes del cierre
+/// también.
+#[cfg(windows)]
+fn citar_argumento(arg: &str) -> String {
+    // Lo que no tiene espacios ni comillas va tal cual: entrecomillarlo de más también
+    // cambia lo que recibe el programa en algunos casos.
+    if !arg.is_empty() && !arg.contains([' ', '\t', '"']) {
+        return arg.to_string();
+    }
+
+    let mut salida = String::with_capacity(arg.len() + 2);
+    salida.push('"');
+    let mut barras = 0usize;
+    for caracter in arg.chars() {
+        match caracter {
+            '\\' => barras += 1,
+            '"' => {
+                // 2n barras más una comilla literal: n barras y la comilla de escape.
+                for _ in 0..barras * 2 + 1 {
+                    salida.push('\\');
+                }
+                salida.push('"');
+                barras = 0;
+            }
+            otro => {
+                for _ in 0..barras {
+                    salida.push('\\');
+                }
+                barras = 0;
+                salida.push(otro);
+            }
+        }
+    }
+    // Las barras del final se doblan, o la comilla que cierra se escaparía.
+    for _ in 0..barras * 2 {
+        salida.push('\\');
+    }
+    salida.push('"');
+    salida
+}
+
 /// Relanza este ejecutable pidiendo elevación.
 ///
 /// `runas` es el verbo que muestra el aviso de UAC. `SEE_MASK_NOCLOSEPROCESS` hace que se
@@ -312,7 +373,7 @@ unsafe fn esta_elevado() -> bool {
 /// termine, y soltar el asa evita dejar una referencia viva mientras corre.
 #[cfg(windows)]
 #[allow(unsafe_code)]
-unsafe fn relanzar_elevado(exe: &str) -> Result<(), String> {
+unsafe fn relanzar_elevado(exe: &str, argumentos: &str) -> Result<(), String> {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::UI::Shell::{
         SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
@@ -322,8 +383,10 @@ unsafe fn relanzar_elevado(exe: &str) -> Result<(), String> {
     // Las cadenas de la API son UTF-16 terminadas en cero.
     let verbo: Vec<u16> = "runas\0".encode_utf16().collect();
     let fichero: Vec<u16> = exe.encode_utf16().chain(std::iter::once(0)).collect();
-    // El marcador viaja como argumento: el hijo sabrá que ya se intentó.
-    let parametros: Vec<u16> = "--elevado\0".encode_utf16().collect();
+    let parametros: Vec<u16> = argumentos
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
 
     let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
     info.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
@@ -405,4 +468,80 @@ fn abrir_ajustes() -> Result<String, String> {
         .spawn()
         .map(|_| programa.display().to_string())
         .map_err(|error| format!("{}: {error}", programa.display()))
+}
+
+#[cfg(all(test, windows))]
+mod pruebas {
+    use super::*;
+
+    fn args(piezas: &[&str]) -> Vec<String> {
+        piezas.iter().map(|pieza| (*pieza).to_string()).collect()
+    }
+
+    #[test]
+    fn sin_argumentos_solo_viaja_el_marcador() {
+        assert_eq!(parametros_para_relanzar(&[]), "--elevado");
+    }
+
+    #[test]
+    fn la_configuracion_pedida_sobrevive_al_relanzamiento() {
+        // El fallo que esto evita, medido: al relanzar se mandaba solo `--elevado`, así que el
+        // proceso elevado se quedaba con la configuración de por defecto. El usuario veía un
+        // servicio con cadenas distintas de las que había pedido y ningún aviso lo decía.
+        let pedidos = args(&["--config", "C:\\otra\\ultra-ai.toml"]);
+        assert_eq!(
+            parametros_para_relanzar(&pedidos),
+            "--config C:\\otra\\ultra-ai.toml --elevado"
+        );
+    }
+
+    #[test]
+    fn una_ruta_con_espacios_va_entre_comillas() {
+        let pedidos = args(&["--config", "C:\\Archivos de programa\\a.toml"]);
+        assert_eq!(
+            parametros_para_relanzar(&pedidos),
+            "--config \"C:\\Archivos de programa\\a.toml\" --elevado"
+        );
+    }
+
+    #[test]
+    fn una_ruta_con_espacios_y_barra_final_no_se_come_la_comilla() {
+        // Es el caso que rompe la citación ingenua, y hacen falta las dos cosas a la vez: la
+        // ruta entrecomillada por los espacios, y la barra final pegada a la comilla de cierre.
+        // Sin doblar esa barra, se escapa la comilla, el argumento se traga el siguiente y el
+        // servicio arranca con otra orden.
+        assert_eq!(
+            citar_argumento(r"C:\Archivos de programa\carpeta\"),
+            r#""C:\Archivos de programa\carpeta\\""#
+        );
+    }
+
+    #[test]
+    fn una_ruta_sin_espacios_no_se_entrecomilla_aunque_acabe_en_barra() {
+        // Sin espacios ni comillas no hace falta citar, y la barra final es literal.
+        assert_eq!(citar_argumento(r"C:\carpeta\"), r"C:\carpeta\");
+    }
+
+    #[test]
+    fn una_comilla_dentro_del_argumento_se_escapa() {
+        assert_eq!(citar_argumento("di \"hola\""), "\"di \\\"hola\\\"\"");
+    }
+
+    #[test]
+    fn lo_que_no_necesita_comillas_va_tal_cual() {
+        // Entrecomillar de más también cambia lo que recibe el programa en algunos casos.
+        assert_eq!(citar_argumento("--consola"), "--consola");
+        assert_eq!(citar_argumento("C:\\simple.toml"), "C:\\simple.toml");
+    }
+
+    #[test]
+    fn una_bandera_de_una_sola_vez_sobrevive() {
+        // Con `--una-vez` el servicio atiende y se va. Si se perdiera al elevar, se quedaría
+        // corriendo para siempre, que es justo lo que esa bandera evita.
+        let pedidos = args(&["--una-vez", "--consola"]);
+        assert_eq!(
+            parametros_para_relanzar(&pedidos),
+            "--una-vez --consola --elevado"
+        );
+    }
 }
