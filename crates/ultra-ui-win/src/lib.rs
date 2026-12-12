@@ -124,6 +124,13 @@ enum Message {
     /// Lleva `String` y no `Rc<str>` porque los mensajes tienen que poder viajar
     /// entre hilos: el temporizador de la posición los envía, y eso exige `Send`.
     EditText(String),
+    /// El usuario ha dado la edición por terminada: Enter o salir del campo.
+    ///
+    /// Va aparte de `EditText` porque no son lo mismo: escribir actualiza el modelo —y tiene
+    /// que hacerlo en cada tecla, o se perdería lo escrito si la ventana se cierra a media
+    /// edición—, mientras que confirmar es lo que **se dice** al lector, que no puede oír la
+    /// fila en cada pulsación.
+    ConfirmText,
     /// Refresco de la posición mientras suena.
     Tick,
 }
@@ -197,6 +204,12 @@ struct CaptionsWindow {
     transcribe_open: bool,
     /// El idioma del audio elegido, por su índice en la lista de idiomas.
     audio_language: usize,
+
+    /// Si se ha escrito en la caja de texto desde la última confirmación.
+    ///
+    /// Hace falta porque el modelo no publica nada al escribir: sin esta cuenta no se sabría si
+    /// al salir del campo hay algo nuevo que anunciar o si se sale sin haber tocado nada.
+    text_dirty: bool,
 }
 
 impl CaptionsWindow {
@@ -375,6 +388,7 @@ impl Component for CaptionsWindow {
             // Se pone al abrir el diálogo, con el idioma que tenga la interfaz: es la mejor
             // suposición y la que menos veces hay que cambiar.
             audio_language: 0,
+            text_dirty: false,
         };
 
         if let Some(path) = input {
@@ -510,6 +524,9 @@ impl Component for CaptionsWindow {
 
             Message::Select(index) => {
                 self.document.select(index);
+                // Lo que hubiera a medio editar era de **otra** línea: la marca se borra para
+                // que salir del campo no anuncie la que ya no está elegida.
+                self.text_dirty = false;
                 self.sync_status();
             }
 
@@ -653,7 +670,22 @@ impl Component for CaptionsWindow {
             }
 
             Message::EditText(text) => {
-                self.document.set_text(&text);
+                // El modelo se actualiza en cada tecla, para que nada se pierda si la ventana
+                // se cierra a media edición. Lo que no se hace aquí es anunciar: eso es al
+                // confirmar, y esta marca es lo que le dice a la confirmación que hay algo que
+                // contar.
+                if self.document.set_text(&text) {
+                    self.text_dirty = true;
+                }
+            }
+
+            Message::ConfirmText => {
+                // Sin edición no hay nada que decir: la línea ya se anunció al elegirla.
+                if self.text_dirty {
+                    self.text_dirty = false;
+                    self.document.announce_selected_row();
+                    self.sync_status();
+                }
             }
 
             Message::OpenSettings => self.open_settings(),
@@ -948,21 +980,44 @@ impl Component for CaptionsWindow {
         // La caja de detalle permite corregir la línea sin soltar el teclado. Los
         // atajos cuelgan de la lista y no de la ventana, así que escribir aquí no
         // dispara ninguno: no hace falta seguir el foco para silenciarlos.
+        //
+        // El nombre lleva dentro el número de la línea elegida, y se compone en el modelo:
+        // es lo único que dice cuál se está editando sin volver a la lista a mirarlo.
         let line_text = self.document.text_of_selected();
+        let nombre_del_campo = self.document.detail_field_label();
 
-        let detail = StackPanel::new()
-            .orientation(Orientation::Horizontal)
-            .spacing(8.0)
-            .children((
-                TextBlock::new().text(texts.detail_label.clone()),
+        // Y va dentro de un `Border` por el mismo motivo que la lista: en esta revisión de
+        // Reactor la tecla y el foco los expone `Border`, no el `TextBox`. Enter confirma, y
+        // salir del campo también: son las dos formas de dar la edición por terminada.
+        let enviar = context.sender();
+
+        let confirmar = Border::new()
+            .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                if info.key == VirtualKey::ENTER {
+                    // El `true` que devuelve `send` es «encolado», y el `true` de abajo es
+                    // «atendida»: la tecla se para aquí aunque el mensaje no llegue, porque
+                    // dejarla pasar no haría nada bueno. Por eso se descarta el primero.
+                    let _ = enviar.send(Message::ConfirmText);
+                    true
+                } else {
+                    false
+                }
+            }))
+            .on_lost_focus(context.callback(|_: FocusEventInfo| Message::ConfirmText))
+            .content(
                 TextBox::new()
-                    .automation_name(texts.detail_help.clone())
+                    .automation_name(nombre_del_campo)
                     .text(line_text)
                     .on_text_changed(
                         context
                             .callback(|text: std::rc::Rc<str>| Message::EditText(text.to_string())),
                     ),
-            ));
+            );
+
+        let detail = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((TextBlock::new().text(texts.detail_label.clone()), confirmar));
 
         // La línea de estado es la región viva: cuando su texto cambia, el lector lo
         // anuncia sin que nadie tenga que mover el foco. Windows no entrega el

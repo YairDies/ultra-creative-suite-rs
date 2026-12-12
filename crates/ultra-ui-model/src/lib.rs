@@ -408,6 +408,26 @@ impl Document {
             .unwrap_or_default()
     }
 
+    /// El nombre accesible de la caja de edición.
+    ///
+    /// Lleva dentro el número de la línea elegida porque es lo único que dice **cuál** se
+    /// está editando sin tener que volver a la lista a comprobarlo. Se compone aquí y no en
+    /// cada interfaz por la misma razón que la fila: compuesto dos veces, un día dirían cosas
+    /// distintas.
+    ///
+    /// El número va entre paréntesis y sin traducir, y es deuda declarada: lo suyo sería un
+    /// mensaje del catálogo con su hueco —`detail-text-help` tomando un `{ $number }`—, y
+    /// cambiar los huecos de un mensaje obliga a rehacerlo en los 74 idiomas. Mientras tanto,
+    /// lo que se lee sigue estando traducido, y lo único que se añade es la cifra.
+    #[must_use]
+    pub fn detail_field_label(&self) -> String {
+        let rotulo = self.text("detail-text-help");
+        match self.selected.filter(|indice| *indice < self.captions.len()) {
+            Some(indice) => format!("{rotulo} ({})", indice + 1),
+            None => rotulo,
+        }
+    }
+
     /// Cuánto se mueve la posición al pedir un fotograma.
     ///
     /// Se usa la cadencia estándar del cine y de la televisión europea, 25 por segundo, porque el

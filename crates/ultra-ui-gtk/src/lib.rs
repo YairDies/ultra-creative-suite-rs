@@ -31,8 +31,8 @@
 use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
-    KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, Popover, ScrolledWindow, Shortcut,
-    ShortcutController, TextView, accessible, gdk, glib,
+    EventControllerFocus, KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, Popover,
+    ScrolledWindow, Shortcut, ShortcutController, TextView, accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -83,6 +83,12 @@ struct Playback {
 struct Ui {
     document: Document,
     playback: Playback,
+    /// Si se ha escrito en la caja de texto desde la última confirmación.
+    ///
+    /// Hace falta porque el modelo no publica nada mientras se escribe: sin esta cuenta no
+    /// habría forma de saber si al salir del campo hay algo nuevo que anunciar o si se sale
+    /// sin haber tocado nada.
+    texto_editado: bool,
 }
 
 type Shared = Rc<RefCell<Ui>>;
@@ -249,6 +255,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             playing: false,
             ticker: None,
         },
+        texto_editado: false,
     }));
 
     let widgets = Widgets {
@@ -612,8 +619,15 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             // El modelo dice si cambió algo. Al refrescar la vista se pone el texto
             // en el campo, y eso dispara este mismo manejador: si no se preguntara,
             // habría un ir y venir que no terminaría.
-            if !ui.borrow_mut().document.set_text(&text) {
-                return;
+            {
+                let mut ui = ui.borrow_mut();
+                if !ui.document.set_text(&text) {
+                    return;
+                }
+                // Se apunta que se editó algo. El anuncio **no** va aquí: hacerlo en cada
+                // tecla haría que el lector repitiera la fila mientras se escribe. Va al
+                // confirmar, y esta marca es lo que le dice que hay algo que contar.
+                ui.texto_editado = true;
             }
 
             // Se cambia solo la etiqueta de esa fila, y no se reconstruye la lista:
@@ -639,6 +653,30 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 row.update_property(&[accessible::Property::Label(&fila.label)]);
             }
         });
+    }
+
+    // ── Confirmar la edición ────────────────────────────────────────────────
+    //
+    // La caja de texto ya escribe en el modelo mientras se teclea, así que aquí no se
+    // guarda nada: lo que se hace al confirmar es **decirlo**, que es lo que no se puede
+    // hacer en cada tecla sin volver loco a quien escucha.
+    {
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        widgets.line_text.clone().connect_activate(move |_| {
+            confirmar_la_edicion(&ui, &widgets);
+        });
+    }
+    {
+        let ui = Rc::clone(&ui);
+        let widgets = widgets.clone();
+        // GTK4 no da señal de pérdida de foco en un `Entry`: la da un controlador de foco,
+        // que además se le puede poner sin envolverlo en nada.
+        let foco = EventControllerFocus::new();
+        foco.connect_leave(move |_| {
+            confirmar_la_edicion(&ui, &widgets);
+        });
+        widgets.line_text.add_controller(foco);
     }
 
     // ── Elegir idioma ───────────────────────────────────────────────────────
@@ -803,14 +841,31 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 .map(gtk::ListBoxRow::index)
                 .and_then(|index| usize::try_from(index).ok());
 
-            ui.borrow_mut().document.select(index);
+            {
+                let mut ui = ui.borrow_mut();
+                ui.document.select(index);
+                // Lo que hubiera a medio editar era de **otra** línea: la marca se borra
+                // para que salir del campo no anuncie la que ya no está elegida.
+                ui.texto_editado = false;
+            }
 
             // La caja de texto sigue a la selección, pero solo su texto: no se
             // reconstruye la lista, que es lo que se está tocando.
-            let text = { ui.borrow().document.text_of_selected() };
+            let (text, nombre) = {
+                let ui = ui.borrow();
+                (
+                    ui.document.text_of_selected(),
+                    ui.document.detail_field_label(),
+                )
+            };
             if widgets.line_text.text() != text.as_str() {
                 widgets.line_text.set_text(&text);
             }
+            // El nombre lleva el número de la línea, así que cambia con la selección: se
+            // recompone aquí y no en `refresh_texts`, que no se llama al elegir.
+            widgets
+                .line_text
+                .update_property(&[accessible::Property::Label(&nombre)]);
 
             announce(&ui, &widgets.status);
         });
@@ -1627,6 +1682,29 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
     announce(ui, &widgets.status);
 }
 
+/// Anuncia la línea editada, y solo si se editó algo desde la última vez.
+///
+/// El modelo se actualiza al escribir —así nada se pierde si la ventana se cierra a media
+/// edición—, pero el anuncio no puede ir en cada tecla: el lector repetiría la fila mientras
+/// se escribe y no se podría trabajar. Esto es lo que se dice al confirmar: Enter o salir
+/// del campo.
+fn confirmar_la_edicion(ui: &Shared, widgets: &Widgets) {
+    let editado = {
+        let mut ui = ui.borrow_mut();
+        let editado = ui.texto_editado;
+        ui.texto_editado = false;
+        if editado {
+            ui.document.announce_selected_row();
+        }
+        editado
+    };
+
+    // Sin edición no hay nada que decir: la línea ya se anunció al elegirla.
+    if editado {
+        announce(ui, &widgets.status);
+    }
+}
+
 /// Deja que el lector de pantalla diga lo que la política haya decidido.
 ///
 /// Y además lo deja **escrito** en la etiqueta. Sin eso, el estado solo lo oía el
@@ -1744,9 +1822,10 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
         .update_property(&[accessible::Property::Label(&texts.status_label)]);
 
     widgets.detail_label.set_text(&texts.detail_label);
+    let nombre_del_campo = { ui.borrow().document.detail_field_label() };
     widgets
         .line_text
-        .update_property(&[accessible::Property::Label(&texts.detail_help)]);
+        .update_property(&[accessible::Property::Label(&nombre_del_campo)]);
 
     // El control del fotograma, sus botones y la imagen. El nombre del control lleva el
     // estado dentro —«Fotograma de vídeo: pausado, en 00:00:05»—, que es lo único que dice

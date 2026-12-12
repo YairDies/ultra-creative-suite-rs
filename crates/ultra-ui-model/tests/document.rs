@@ -678,6 +678,34 @@ fn confirmar_la_edicion_anuncia_la_linea_con_el_texto_nuevo() {
 }
 
 #[test]
+fn el_nombre_del_campo_lleva_el_numero_de_la_linea() {
+    // Es lo único que dice cuál se está editando sin volver a la lista a mirarlo.
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    document.add_line(Duration::ZERO);
+    document.set_text("Segunda");
+    document.select(Some(1));
+
+    let nombre = document.detail_field_label();
+
+    assert!(nombre.contains('2'), "debería decir cuál es: {nombre}");
+    assert!(
+        nombre.contains(&document.text("detail-text-help")),
+        "y llevar el rótulo traducido del campo: {nombre}"
+    );
+}
+
+#[test]
+fn sin_linea_elegida_el_campo_lleva_solo_su_rotulo() {
+    // Un número sin línea sería mentira: no hay ninguna elegida.
+    let document = documento();
+    assert_eq!(
+        document.detail_field_label(),
+        document.text("detail-text-help")
+    );
+}
+
+#[test]
 fn confirmar_sin_cambios_no_repite_la_linea() {
     // Confirmar sin haber tocado nada no puede volver a leer la línea: sería ruido por
     // pulsar Enter.
