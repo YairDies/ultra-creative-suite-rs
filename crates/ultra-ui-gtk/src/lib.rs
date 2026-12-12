@@ -672,11 +672,14 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         let widgets = widgets.clone();
         // GTK4 no da señal de pérdida de foco en un `Entry`: la da un controlador de foco,
         // que además se le puede poner sin envolverlo en nada.
+        // El controlador se cuelga de una copia del campo, porque el cierre se queda con
+        // `widgets` y después ya no se podría pedir.
+        let campo = widgets.line_text.clone();
         let foco = EventControllerFocus::new();
         foco.connect_leave(move |_| {
             confirmar_la_edicion(&ui, &widgets);
         });
-        widgets.line_text.add_controller(foco);
+        campo.add_controller(foco);
     }
 
     // ── Elegir idioma ───────────────────────────────────────────────────────
