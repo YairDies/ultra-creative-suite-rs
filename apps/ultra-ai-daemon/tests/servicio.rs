@@ -73,3 +73,68 @@ fn el_cliente_recibe_la_salud_y_el_enrutado_por_el_canal() {
     drop(cliente);
     assert_eq!(hilo.join().expect("el servidor termina"), 3);
 }
+
+/// La recarga, por el canal y con un cliente de verdad.
+///
+/// Las pruebas de la librería llaman a `handle` directamente, que es lo correcto para probar
+/// qué contesta cada ruta. Esto comprueba lo otro: que la ventana de configuración **tiene un
+/// canal**, que lo abre el servicio, y que pedir la recarga por él llega y contesta. Si el canal
+/// de ajustes se cayera del plan, la ventana se quedaría sin poder pedir nada y ninguna prueba de
+/// la librería lo notaría.
+#[test]
+fn el_canal_de_la_ventana_de_ajustes_atiende_la_recarga() {
+    // El canal sale del plan de verdad, no de un `ChannelName::for_app` escrito a mano: es el
+    // plan el que decide qué se abre.
+    let config = ultra_ai_config::SuiteConfig::default();
+    let canales = ultra_ai_bus::channel_plan(&config);
+    let canal = canales
+        .iter()
+        .find(|canal| canal.as_str().ends_with(ultra_ai_proto::APP_AJUSTES))
+        .expect("el canal de ajustes tiene que estar en el plan");
+    let canal = canal.clone();
+
+    let servidor = Server::bind(&canal).expect("el canal se abre");
+
+    // Un fichero de configuración de verdad, con las dos cadenas que el daemon ya probó.
+    let ruta = std::env::temp_dir().join(format!(
+        "ultra-daemon-canal-{}-{}.toml",
+        std::process::id(),
+        Instant::now().elapsed().as_nanos()
+    ));
+    std::fs::write(&ruta, "[providers]\n").expect("se escribe la configuración de prueba");
+
+    let lanzador: LanzadorDeAjustes = Arc::new(|| Ok("ultra-ai-settings".to_string()));
+    let estado = Arc::new(ServiceState::new(
+        ultra_ai_config::SuiteConfig::default(),
+        lanzador,
+        Arc::new(SinAdaptador),
+        ruta.clone(),
+    ));
+
+    let estado_servidor = Arc::clone(&estado);
+    let hilo = thread::spawn(move || {
+        let mut conexion = servidor.accept().expect("llega la conexión");
+        atender(&mut conexion, &estado_servidor)
+    });
+
+    let mut cliente = Client::connect(&canal).expect("el cliente se conecta");
+    let respuesta = cliente
+        .request(&Envelope::post(rutas::RECARGAR, Vec::new()))
+        .expect("llega la respuesta");
+
+    assert_eq!(
+        respuesta.method, "200",
+        "la configuración de prueba es válida y vacía"
+    );
+    let json: serde_json::Value = serde_json::from_slice(&respuesta.body).expect("es JSON");
+    assert_eq!(
+        json["revision"], 2,
+        "la revisión se incrementa: la inicial era 1"
+    );
+    assert_eq!(estado.revision(), 2);
+
+    drop(cliente);
+    let atendidas = hilo.join().expect("el hilo del servidor termina");
+    assert_eq!(atendidas, 1);
+    let _ = std::fs::remove_file(&ruta);
+}

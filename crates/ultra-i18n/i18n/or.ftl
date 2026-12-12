@@ -275,3 +275,6 @@ settings-chain-default-model = ଡ
 settings-provider-added-cleared = ପ୍ରଦାନକାରୀ { $id } ଯୋଗ କରାଯାଇଛି | ଫର୍ମ ସଫା ହେଲା |
 settings-chain-list-name = { $capability } ଶୃଙ୍ଖଳରେ ମଡେଲଗୁଡିକ |
 settings-chain-row-accessible = ମଡେଲ୍ { $model }, ପ୍ରଦାନକାରୀ { $provider }, ପ୍ରାଥମିକତା { $position } |
+settings-saved-reloaded = ସଞ୍ଚୟ ହୋଇଛି | ସେବାଟି ପୂର୍ବରୁ ନୂତନ ସଂରଚନା (ସଂଶୋଧନ { $revision }) ବ୍ୟବହାର କରୁଛି |
+settings-saved-without-service = ସଞ୍ଚୟ ହୋଇଛି | ସେବା ଚାଲୁ ନାହିଁ; ଏହା ଆରମ୍ଭ ହେବାବେଳେ ଏହା ଏହି ସଂରଚନାକୁ ବ୍ୟବହାର କରିବ |
+settings-saved-not-applied = ସଞ୍ଚୟ ହୋଇଛି, କିନ୍ତୁ ସେବା ଏହାକୁ ପ୍ରୟୋଗ କରିନାହିଁ: { $reason } |

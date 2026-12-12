@@ -11,6 +11,13 @@
 use serde::{Deserialize, Serialize};
 /// Versión del contrato. Se sube cuando un mensaje cambia de forma.
 pub const CONTRACT_VERSION: u32 = 1;
+/// El identificador de la ventana de configuración.
+///
+/// Vive en el contrato y no en cada lado por una razón: el servicio abre el canal con este
+/// nombre y la ventana se conecta con él. Si cada uno tuviera su copia, un día dejarían de
+/// coincidir y la ventana se quedaría sin poder pedirle nada al servicio, con un «el canal
+/// no existe» que no dice por qué.
+pub const APP_AJUSTES: &str = "ultra-ai-settings";
 /// Las rutas del servicio.
 pub mod rutas {
     /// Consultar la ruta resuelta de una capacidad.

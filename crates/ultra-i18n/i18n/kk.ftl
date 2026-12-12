@@ -275,3 +275,6 @@ settings-chain-default-model = ә
 settings-provider-added-cleared = { $id } провайдері қосылды. Пішін тазартылды.
 settings-chain-row-accessible = Үлгі { $model }, провайдер { $provider }, басымдық { $position }
 settings-chain-list-name = { $capability } тізбегіндегі үлгілер
+settings-saved-reloaded = Сақталды. Қызмет жаңа конфигурацияны ({ $revision } ревизиясы) пайдаланып жатыр.
+settings-saved-without-service = Сақталды. Қызмет жұмыс істемейді; ол іске қосылғанда осы конфигурацияны пайдаланады.
+settings-saved-not-applied = Сақталды, бірақ қызмет оны қолданбады: { $reason }

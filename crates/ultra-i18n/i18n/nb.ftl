@@ -274,3 +274,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Leverandør { $id } lagt til. Skjema fjernet.
 settings-chain-list-name = Modeller i { $capability }-kjeden
 settings-chain-row-accessible = Modell { $model }, leverandør { $provider }, prioritet { $position }
+settings-saved-reloaded = Lagret. Tjenesten bruker allerede den nye konfigurasjonen (revisjon { $revision }).
+settings-saved-without-service = Lagret. Tjenesten kjører ikke; den vil bruke denne konfigurasjonen når den starter.
+settings-saved-not-applied = Lagret, men tjenesten brukte den ikke: { $reason }

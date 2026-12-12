@@ -274,3 +274,6 @@ settings-chain-default-model = デ
 settings-provider-added-cleared = プロバイダー { $id } が追加されました。フォームがクリアされました。
 settings-chain-list-name = { $capability } チェーン内のモデル
 settings-chain-row-accessible = モデル { $model }、プロバイダー { $provider }、優先度 { $position }
+settings-saved-reloaded = 保存されました。サービスはすでに新しい構成 (リビジョン { $revision }) を使用しています。
+settings-saved-without-service = 保存されました。サービスは実行されていません。起動時にこの構成が使用されます。
+settings-saved-not-applied = 保存されましたが、サービスはそれを適用しませんでした: { $reason }

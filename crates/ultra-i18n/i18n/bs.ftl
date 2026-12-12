@@ -280,3 +280,6 @@ settings-chain-default-model = p
 settings-provider-added-cleared = Dodan je provajder { $id }. Obrazac je očišćen.
 settings-chain-list-name = Modeli u lancu { $capability }.
 settings-chain-row-accessible = Model { $model }, provajder { $provider }, prioritet { $position }
+settings-saved-reloaded = Sačuvano. Usluga već koristi novu konfiguraciju (revizija { $revision }).
+settings-saved-without-service = Sačuvano. Usluga ne radi; koristit će ovu konfiguraciju kada se pokrene.
+settings-saved-not-applied = Sačuvano, ali usluga ga nije primijenila: { $reason }

@@ -280,3 +280,6 @@ settings-chain-default-model = d
 settings-provider-added-cleared = Dodano dostawcę { $id }. Formularz wyczyszczony.
 settings-chain-list-name = Modele w łańcuchu { $capability }.
 settings-chain-row-accessible = Model { $model }, dostawca { $provider }, priorytet { $position }
+settings-saved-reloaded = Zapisano. Usługa korzysta już z nowej konfiguracji (wersja { $revision }).
+settings-saved-without-service = Zapisano. Usługa nie działa; będzie używać tej konfiguracji podczas uruchamiania.
+settings-saved-not-applied = Zapisano, ale serwis tego nie zastosował: { $reason }

@@ -275,3 +275,6 @@ settings-chain-default-model = គ
 settings-provider-added-cleared = អ្នកផ្តល់ { $id } បានបន្ថែម។ ទម្រង់បែបបទត្រូវបានជម្រះ។
 settings-chain-list-name = ម៉ូដែលនៅក្នុងខ្សែសង្វាក់ { $capability }
 settings-chain-row-accessible = គំរូ { $model }, អ្នកផ្តល់សេវា { $provider }, អាទិភាព { $position }
+settings-saved-reloaded = បានរក្សាទុក។ សេវាកម្មកំពុងប្រើប្រាស់ការកំណត់រចនាសម្ព័ន្ធថ្មីរួចហើយ (ការកែប្រែ { $revision })។
+settings-saved-without-service = បានរក្សាទុក។ សេវាកម្មមិនដំណើរការ; វានឹងប្រើការកំណត់នេះនៅពេលវាចាប់ផ្តើម។
+settings-saved-not-applied = បានរក្សាទុក ប៉ុន្តែសេវាកម្មមិនអនុវត្តវាទេ៖ { $reason }

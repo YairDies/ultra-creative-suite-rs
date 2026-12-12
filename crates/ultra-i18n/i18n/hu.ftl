@@ -276,3 +276,6 @@ settings-chain-default-model = a
 settings-provider-added-cleared = A { $id } szolgáltató hozzáadva. Űrlap törölve.
 settings-chain-list-name = Modellek a { $capability } láncban
 settings-chain-row-accessible = Modell { $model }, szolgáltató { $provider }, prioritás { $position }
+settings-saved-reloaded = Mentve. A szolgáltatás már az új konfigurációt használja (revízió: { $revision }).
+settings-saved-without-service = Mentve. A szolgáltatás nem fut; ezt a konfigurációt fogja használni, amikor elindul.
+settings-saved-not-applied = Mentve, de a szolgáltatás nem alkalmazta: { $reason }

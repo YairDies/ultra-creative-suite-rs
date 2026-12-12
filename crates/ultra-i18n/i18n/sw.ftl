@@ -274,3 +274,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Mtoa huduma { $id } ameongezwa. Fomu imefutwa.
 settings-chain-list-name = Miundo katika msururu wa { $capability }.
 settings-chain-row-accessible = Mfano { $model }, mtoaji { $provider }, kipaumbele { $position }
+settings-saved-reloaded = Imehifadhiwa. Huduma tayari inatumia usanidi mpya (marekebisho { $revision }).
+settings-saved-without-service = Imehifadhiwa. Huduma haifanyiki; itatumia usanidi huu itakapoanza.
+settings-saved-not-applied = Imehifadhiwa, lakini huduma haikuitumia: { $reason }

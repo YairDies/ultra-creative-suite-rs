@@ -274,3 +274,6 @@ settings-chain-default-model = ड
 settings-provider-added-cleared = प्रदाता { $id } जोड़ा गया। फॉर्म क्लियर हो गया.
 settings-chain-list-name = { $capability } श्रृंखला में मॉडल
 settings-chain-row-accessible = मॉडल { $model }, प्रदाता { $provider }, प्राथमिकता { $position }
+settings-saved-reloaded = सहेजा गया. सेवा पहले से ही नए कॉन्फ़िगरेशन (संशोधन { $revision }) का उपयोग कर रही है।
+settings-saved-without-service = सहेजा गया. सेवा नहीं चल रही है; प्रारंभ होने पर यह इस कॉन्फ़िगरेशन का उपयोग करेगा.
+settings-saved-not-applied = सहेजा गया, लेकिन सेवा ने इसे लागू नहीं किया: { $reason }

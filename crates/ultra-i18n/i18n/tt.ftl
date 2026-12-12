@@ -275,3 +275,6 @@ settings-chain-default-model = к
 settings-provider-added-cleared = Провайдер { $id } өстәлде. Форма чистартылды.
 settings-chain-list-name = { $capability } чылбырындагы модельләр
 settings-chain-row-accessible = { $model } моделе, тәэмин итүче { $provider }, өстенлекле { $position }
+settings-saved-reloaded = Сакланган. Сервис яңа конфигурацияне куллана ({ $revision } редакциясе).
+settings-saved-without-service = Сакланган. Хезмәт эшләми; башлангач бу конфигурацияне кулланачак.
+settings-saved-not-applied = Сакланды, ләкин хезмәт аны кулланмады: { $reason }

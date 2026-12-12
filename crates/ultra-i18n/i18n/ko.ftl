@@ -275,3 +275,6 @@ settings-chain-default-model = 기
 settings-provider-added-cleared = 공급자 { $id }가 추가되었습니다. 양식이 삭제되었습니다.
 settings-chain-list-name = { $capability } 체인의 모델
 settings-chain-row-accessible = 모델 { $model }, 공급자 { $provider }, 우선순위 { $position }
+settings-saved-reloaded = 저장되었습니다. 서비스는 이미 새로운 구성(개정 { $revision })을 사용하고 있습니다.
+settings-saved-without-service = 저장되었습니다. 서비스가 실행되고 있지 않습니다. 시작할 때 이 구성을 사용합니다.
+settings-saved-not-applied = 저장했으나 서비스가 적용되지 않았습니다: { $reason }

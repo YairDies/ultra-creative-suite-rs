@@ -274,3 +274,6 @@ settings-chain-default-model = 默
 settings-provider-added-cleared = 添加了提供商 { $id }。表格已清除。
 settings-chain-list-name = { $capability } 链中的模型
 settings-chain-row-accessible = 型号 { $model }，提供商 { $provider }，优先级 { $position }
+settings-saved-reloaded = 已保存。该服务已在使用新配置（修订版 { $revision }）。
+settings-saved-without-service = 已保存。服务没有运行；启动时将使用此配置。
+settings-saved-not-applied = 已保存，但服务未应用它：{ $reason }

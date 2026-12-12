@@ -276,3 +276,6 @@ settings-chain-default-model = v
 settings-provider-added-cleared = Lisatud on teenusepakkuja { $id }. Vorm tühjendatud.
 settings-chain-list-name = Mudelid ahelas { $capability }
 settings-chain-row-accessible = Mudel { $model }, pakkuja { $provider }, prioriteet { $position }
+settings-saved-reloaded = Salvestatud. Teenus kasutab juba uut konfiguratsiooni (redaktsioon { $revision }).
+settings-saved-without-service = Salvestatud. Teenus ei tööta; see kasutab seda konfiguratsiooni käivitamisel.
+settings-saved-not-applied = Salvestatud, kuid teenus seda ei rakendanud: { $reason }

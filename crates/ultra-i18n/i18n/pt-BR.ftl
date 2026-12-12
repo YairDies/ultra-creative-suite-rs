@@ -274,3 +274,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Provedor { $id } adicionado. Formulário limpo.
 settings-chain-list-name = Modelos na cadeia { $capability }
 settings-chain-row-accessible = Modelo { $model }, provedor { $provider }, prioridade { $position }
+settings-saved-reloaded = Salvo. O serviço já está utilizando a nova configuração (revisão { $revision }).
+settings-saved-without-service = Salvo. O serviço não está em execução; ele usará essa configuração quando for iniciado.
+settings-saved-not-applied = Salvo, mas o serviço não aplicou: { $reason }

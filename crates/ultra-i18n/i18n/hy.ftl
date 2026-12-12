@@ -276,3 +276,6 @@ settings-chain-default-model = լ
 settings-provider-added-cleared = Ավելացվել է մատակարար { $id }: Ձևը մաքրված է:
 settings-chain-list-name = Մոդելներ { $capability } շղթայում
 settings-chain-row-accessible = Մոդել { $model }, մատակարար { $provider }, առաջնահերթություն { $position }
+settings-saved-reloaded = Պահպանված է: Ծառայությունն արդեն օգտագործում է նոր կոնֆիգուրացիան (վերափոխում { $revision }):
+settings-saved-without-service = Պահպանված է: Ծառայությունը չի աշխատում; այն կօգտագործի այս կոնֆիգուրացիան, երբ այն սկսվի:
+settings-saved-not-applied = Պահված է, բայց ծառայությունը չի կիրառել այն՝ { $reason }

@@ -274,3 +274,6 @@ settings-chain-default-model = S
 settings-provider-added-cleared = Provider { $id } dobäi. Form geläscht.
 settings-chain-list-name = Modeller an der { $capability } Kette
 settings-chain-row-accessible = Modell { $model }, Provider { $provider }, Prioritéit { $position }
+settings-saved-reloaded = Gespäichert. De Service benotzt schonn déi nei Konfiguratioun (Versioun { $revision }).
+settings-saved-without-service = Gespäichert. De Service leeft net; et wäert dës Konfiguratioun benotzen wann se ufänkt.
+settings-saved-not-applied = Gespäichert, awer de Service huet et net ugewannt: { $reason }

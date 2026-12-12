@@ -280,3 +280,6 @@ settings-chain-default-model = м
 settings-provider-added-cleared = Дададзены пастаўшчык { $id }. Форма ачышчана.
 settings-chain-list-name = Мадэлі ў сетцы { $capability }.
 settings-chain-row-accessible = Мадэль { $model }, пастаўшчык { $provider }, прыярытэт { $position }
+settings-saved-reloaded = Захавана. Сэрвіс ужо выкарыстоўвае новую канфігурацыю (рэвізія { $revision }).
+settings-saved-without-service = Захавана. Служба не працуе; ён будзе выкарыстоўваць гэтую канфігурацыю пры запуску.
+settings-saved-not-applied = Захавана, але сэрвіс не прымяніў: { $reason }

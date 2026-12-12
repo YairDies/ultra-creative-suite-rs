@@ -276,3 +276,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Fournisseur { $id } ajouté. Formulaire effacé.
 settings-chain-list-name = Modèles dans la chaîne { $capability }
 settings-chain-row-accessible = Modèle { $model }, fournisseur { $provider }, priorité { $position }
+settings-saved-reloaded = Enregistré. Le service utilise déjà la nouvelle configuration (révision { $revision }).
+settings-saved-without-service = Enregistré. Le service ne fonctionne pas ; il utilisera cette configuration au démarrage.
+settings-saved-not-applied = Enregistré, mais le service ne l'a pas appliqué : { $reason }

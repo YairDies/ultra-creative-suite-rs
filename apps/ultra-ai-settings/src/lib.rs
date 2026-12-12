@@ -14,6 +14,8 @@ pub mod i18n;
 pub mod llavero;
 pub mod model;
 pub mod probar;
+// El cliente del servicio, para pedirle que recargue la configuración tras guardarla.
+pub mod servicio;
 pub mod vista;
 
 // La ventana de Linux. Fuera de Linux no se compila ni el módulo ni GTK, así que este

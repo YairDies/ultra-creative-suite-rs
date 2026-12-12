@@ -274,3 +274,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Udbyder { $id } tilføjet. Formularen er ryddet.
 settings-chain-list-name = Modeller i { $capability } kæden
 settings-chain-row-accessible = Model { $model }, udbyder { $provider }, prioritet { $position }
+settings-saved-reloaded = Gemt. Tjenesten bruger allerede den nye konfiguration (revision { $revision }).
+settings-saved-without-service = Gemt. Tjenesten kører ikke; den vil bruge denne konfiguration, når den starter.
+settings-saved-not-applied = Gemt, men tjenesten anvendte den ikke: { $reason }

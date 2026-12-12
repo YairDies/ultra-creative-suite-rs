@@ -275,3 +275,6 @@ settings-chain-default-model = ნ
 settings-provider-added-cleared = დამატებულია პროვაიდერი { $id }. ფორმა გასუფთავებულია.
 settings-chain-list-name = მოდელები { $capability } ჯაჭვში
 settings-chain-row-accessible = მოდელი { $model }, პროვაიდერი { $provider }, პრიორიტეტი { $position }
+settings-saved-reloaded = შენახულია. სერვისი უკვე იყენებს ახალ კონფიგურაციას (რევიზია { $revision }).
+settings-saved-without-service = შენახულია. სერვისი არ მუშაობს; ის გამოიყენებს ამ კონფიგურაციას, როდესაც ის დაიწყება.
+settings-saved-not-applied = შენახულია, მაგრამ სერვისმა არ გამოიყენა: { $reason }

@@ -274,3 +274,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Þjónustuveitan { $id } bætt við. Eyðublað hreinsað.
 settings-chain-list-name = Líkön í { $capability } keðjunni
 settings-chain-row-accessible = Gerð { $model }, veitandi { $provider }, forgangur { $position }
+settings-saved-reloaded = Vistað. Þjónustan er nú þegar að nota nýju stillingarnar (endurskoðun { $revision }).
+settings-saved-without-service = Vistað. Þjónustan er ekki í gangi; það mun nota þessa stillingu þegar það byrjar.
+settings-saved-not-applied = Vistað, en þjónustan notaði hana ekki: { $reason }

@@ -275,3 +275,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Provayder { $id } qo'shildi. Shakl tozalandi.
 settings-chain-list-name = { $capability } zanjiridagi modellar
 settings-chain-row-accessible = Model { $model }, provayder { $provider }, ustuvorlik { $position }
+settings-saved-reloaded = Saqlangan. Xizmat allaqachon yangi konfiguratsiyadan foydalanmoqda ({ $revision } tahriri).
+settings-saved-without-service = Saqlangan. Xizmat ishlamayapti; u ishga tushganda ushbu konfiguratsiyadan foydalanadi.
+settings-saved-not-applied = Saqlandi, lekin xizmat uni qo'llamadi: { $reason }

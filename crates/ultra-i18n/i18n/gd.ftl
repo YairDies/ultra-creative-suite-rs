@@ -287,3 +287,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Solaraiche { $id } air a chur ris. Foirm air a ghlanadh.
 settings-chain-list-name = Modalan anns an t-sreath { $capability }
 settings-chain-row-accessible = Modail { $model }, solaraiche { $provider }, prìomhachas { $position }
+settings-saved-reloaded = Air a shàbhaladh. Tha an t-seirbheis mu thràth a’ cleachdadh an rèiteachaidh ùr (ath-sgrùdadh { $revision }).
+settings-saved-without-service = Air a shàbhaladh. Chan eil an t-seirbheis a 'ruith; cleachdaidh e an rèiteachadh seo nuair a thòisicheas e.
+settings-saved-not-applied = Air a shàbhaladh, ach cha do chuir an t-seirbheis an sàs e: { $reason }

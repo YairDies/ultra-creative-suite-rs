@@ -100,8 +100,12 @@ pub struct Etiquetas {
     pub tipos: [String; 3],
 
     // Mensajes de resultado, que van a la región viva.
-    /// Configuración guardada.
-    pub guardada: String,
+    /// Guardado, y el servicio ya lo está usando.
+    pub guardada_recargada: String,
+    /// Guardado, pero el servicio no está en marcha.
+    pub guardada_sin_servicio: String,
+    /// Guardado, pero el servicio no lo aplicó, y esto es por qué.
+    pub guardada_no_aplicada: String,
     /// El proveedor se dio de alta y el formulario quedó limpio para el siguiente.
     pub proveedor_anadido_limpio: String,
     /// Proveedor quitado.
@@ -272,7 +276,9 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
             textos.text("settings-credential-keyring"),
             textos.text("settings-credential-none"),
         ],
-        guardada: textos.text("settings-saved"),
+        guardada_recargada: textos.text("settings-saved-reloaded"),
+        guardada_sin_servicio: textos.text("settings-saved-without-service"),
+        guardada_no_aplicada: textos.text("settings-saved-not-applied"),
         proveedor_anadido_limpio: textos.text("settings-provider-added-cleared"),
         proveedor_quitado: textos.text("settings-provider-removed"),
         descubriendo: textos.text("settings-discovery-started"),
@@ -478,7 +484,18 @@ mod pruebas {
             (espanol.listo != ingles.listo, "listo"),
             (espanol.estado != ingles.estado, "estado"),
             (espanol.guardar != ingles.guardar, "guardar"),
-            (espanol.guardada != ingles.guardada, "guardada"),
+            (
+                espanol.guardada_recargada != ingles.guardada_recargada,
+                "guardada_recargada",
+            ),
+            (
+                espanol.guardada_sin_servicio != ingles.guardada_sin_servicio,
+                "guardada_sin_servicio",
+            ),
+            (
+                espanol.guardada_no_aplicada != ingles.guardada_no_aplicada,
+                "guardada_no_aplicada",
+            ),
             (
                 espanol.falta_credencial != ingles.falta_credencial,
                 "falta_credencial",

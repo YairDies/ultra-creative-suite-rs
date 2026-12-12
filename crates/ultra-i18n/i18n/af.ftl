@@ -274,3 +274,6 @@ settings-chain-default-model = v
 settings-provider-added-cleared = Verskaffer { $id } bygevoeg. Vorm uitgevee.
 settings-chain-list-name = Modelle in die { $capability }-ketting
 settings-chain-row-accessible = Model { $model }, verskaffer { $provider }, prioriteit { $position }
+settings-saved-reloaded = Gestoor. Die diens gebruik reeds die nuwe konfigurasie (hersiening { $revision }).
+settings-saved-without-service = Gestoor. Die diens loop nie; dit sal hierdie konfigurasie gebruik wanneer dit begin.
+settings-saved-not-applied = Gestoor, maar die diens het dit nie toegepas nie: { $reason }

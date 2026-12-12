@@ -275,3 +275,6 @@ settings-chain-default-model = ಡ
 settings-provider-added-cleared = ಪೂರೈಕೆದಾರ { $id } ಸೇರಿಸಲಾಗಿದೆ. ಫಾರ್ಮ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.
 settings-chain-list-name = { $capability } ಸರಪಳಿಯಲ್ಲಿನ ಮಾದರಿಗಳು
 settings-chain-row-accessible = ಮಾದರಿ { $model }, ಪೂರೈಕೆದಾರ { $provider }, ಆದ್ಯತೆ { $position }
+settings-saved-reloaded = ಉಳಿಸಲಾಗಿದೆ. ಸೇವೆಯು ಈಗಾಗಲೇ ಹೊಸ ಸಂರಚನೆಯನ್ನು ಬಳಸುತ್ತಿದೆ (ಪರಿಷ್ಕರಣೆ { $revision }).
+settings-saved-without-service = ಉಳಿಸಲಾಗಿದೆ. ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿಲ್ಲ; ಅದು ಪ್ರಾರಂಭವಾದಾಗ ಈ ಸಂರಚನೆಯನ್ನು ಬಳಸುತ್ತದೆ.
+settings-saved-not-applied = ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಸೇವೆಯು ಅದನ್ನು ಅನ್ವಯಿಸಲಿಲ್ಲ: { $reason }

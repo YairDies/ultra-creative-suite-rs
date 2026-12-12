@@ -290,3 +290,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Cuireadh an soláthraí { $id } leis. Glanadh an fhoirm.
 settings-chain-list-name = Múnlaí sa slabhra { $capability }
 settings-chain-row-accessible = Múnla { $model }, soláthraí { $provider }, tosaíocht { $position }
+settings-saved-reloaded = Shábháil. Tá an chumraíocht nua in úsáid ag an tseirbhís cheana féin (athbhreithniú { $revision }).
+settings-saved-without-service = Shábháil. Níl an tseirbhís ar siúl; úsáidfidh sé an chumraíocht seo nuair a thosaíonn sé.
+settings-saved-not-applied = Sábháilte, ach níor chuir an tseirbhís i bhfeidhm é: { $reason }

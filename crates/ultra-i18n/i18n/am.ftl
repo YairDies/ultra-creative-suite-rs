@@ -274,3 +274,6 @@ settings-chain-default-model = ነ
 settings-provider-added-cleared = አቅራቢ { $id } ታክሏል። ቅጽ ጸድቷል።
 settings-chain-row-accessible = ሞዴል { $model }፣ አቅራቢ { $provider }፣ ቅድሚያ %{ $position }
 settings-chain-list-name = በ { $capability } ሰንሰለት ውስጥ ያሉ ሞዴሎች
+settings-saved-reloaded = ተቀምጧል። አገልግሎቱ አስቀድሞ አዲሱን ውቅር (ክለሳ { $revision }) እየተጠቀመ ነው።
+settings-saved-without-service = ተቀምጧል። አገልግሎቱ እየሰራ አይደለም; ሲጀመር ይህንን ውቅር ይጠቀማል።
+settings-saved-not-applied = ተቀምጧል፣ ግን አገልግሎቱ አልተጠቀመበትም፡ { $reason }

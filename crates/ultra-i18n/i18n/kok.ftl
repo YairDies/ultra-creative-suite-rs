@@ -275,3 +275,6 @@ settings-chain-default-model = म
 settings-provider-added-cleared = पुरवणदार { $id } जोडला. फॉर्म क्लियर जालो.
 settings-chain-list-name = { $capability } साखळींतले मॉडेल
 settings-chain-row-accessible = मॉडेल { $model }, पुरवणदार { $provider }, प्राधान्य { $position }
+settings-saved-reloaded = जतनाय घेतल्या. सेवा पयलींच नवी संरचना (पुनरावलोकन { $revision }) वापरता.
+settings-saved-without-service = जतनाय घेतल्या. सेवा चलना; तो सुरू जातकच ही संरचना वापरतलो.
+settings-saved-not-applied = जतनाय केला, पूण सेवा लागू करूंक ना: { $reason }

@@ -170,6 +170,8 @@ enum Message {
         /// El reporte, o el motivo por el que no se pudo.
         resultado: Result<DiscoveryReport, String>,
     },
+    /// Volvió el hilo que le pidió al servicio que recargara la configuración.
+    RecargaTerminada(crate::servicio::Resultado),
     /// Se eligió otra habilidad en el desplegable de la cadena, por su posición.
     ElegirHabilidad(Option<usize>),
     /// Se pulsó «añadir modelo»: abre la lista si estaba cerrada, y la cierra si no.
@@ -557,7 +559,13 @@ impl Component for AjustesWindow {
                 }
             }
             Message::Alta => self.dar_de_alta(context),
-            Message::Guardar => self.guardar(),
+            Message::Guardar => self.guardar(context),
+            Message::RecargaTerminada(resultado) => {
+                // El anuncio se arma antes de escribirlo: lo que dice depende del idioma y
+                // del resultado, y así la función que lo arma se puede probar sola.
+                let anuncio = crate::vista::anuncio_de_guardado(&self.ajustes, &resultado);
+                self.mensaje = anuncio;
+            }
             Message::ElegirIdioma(indice) => {
                 if let Some(indice) = indice {
                     self.aplicar_accion(&Accion::ElegirIdioma(indice));
@@ -2153,13 +2161,20 @@ impl AjustesWindow {
             .filter(|valor| !valor.trim().is_empty())
     }
 
-    /// Guarda la configuración y lo cuenta.
-    fn guardar(&mut self) {
+    /// Guarda la configuración, y pide al servicio que la recargue.
+    ///
+    /// El guardado es de la ventana; el servicio es otro proceso, así que la petición va en
+    /// segundo plano y la ventana se entera por un mensaje. Hacerla aquí mismo dejaría la
+    /// ventana congelada —y con ella el lector de pantalla— mientras se escribe en un canal.
+    fn guardar(&mut self, context: &ComponentContext<Self>) {
         match self.ajustes.guardar(&self.ruta) {
+            // No se dice nada todavía: el resultado llega en milisegundos, y anunciar
+            // «guardando» para corregirlo acto seguido haría que el lector leyera dos avisos
+            // seguidos en vez de uno.
             Ok(()) => {
-                self.mensaje = etiquetas(&i18n::textos(self.ajustes.idioma()))
-                    .guardada
-                    .clone();
+                context.spawn_background(move |_| {
+                    Message::RecargaTerminada(crate::servicio::recargar())
+                });
             }
             Err(motivo) => self.mensaje = motivo,
         }

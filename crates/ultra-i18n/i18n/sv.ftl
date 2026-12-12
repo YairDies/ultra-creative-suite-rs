@@ -274,3 +274,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Leverantören { $id } har lagts till. Formulär rensad.
 settings-chain-list-name = Modeller i { $capability }-kedjan
 settings-chain-row-accessible = Modell { $model }, leverantör { $provider }, prioritet { $position }
+settings-saved-reloaded = Sparad. Tjänsten använder redan den nya konfigurationen (revision { $revision }).
+settings-saved-without-service = Sparad. Tjänsten körs inte; den kommer att använda den här konfigurationen när den startar.
+settings-saved-not-applied = Sparad, men tjänsten tillämpade den inte: { $reason }

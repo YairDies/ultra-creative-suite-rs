@@ -274,6 +274,10 @@ settings-chain-down = Pomeri { $model } od { $provider } nadole, prioritet { $po
 settings-chain-remove = Ukloni { $model } od { $provider } iz lanca
 # Korak lanca može da ne imenuje model: tada se koristi onaj od pružaoca.
 settings-chain-default-model = podrazumevani model
+# Čuvanje i šta je servis uradio sa sačuvanim.
+settings-saved-reloaded = Sačuvano. Servis već koristi novu konfiguraciju (revizija { $revision }).
+settings-saved-without-service = Sačuvano. Servis ne radi; koristiće ovu konfiguraciju kada se pokrene.
+settings-saved-not-applied = Sačuvano, ali servis je nije primenio: { $reason }
 # ── Lista lanca ────────────────────────
 # Naziv liste i naziv svakog reda za čitač ekrana.
 settings-chain-list-name = Modeli u lancu za { $capability }

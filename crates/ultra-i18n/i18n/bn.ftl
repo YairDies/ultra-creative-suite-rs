@@ -274,3 +274,6 @@ settings-chain-default-model = ড
 settings-provider-added-cleared = প্রদানকারী { $id } যোগ করা হয়েছে। ফর্ম সাফ করা হয়েছে।
 settings-chain-list-name = { $capability } চেইনের মডেলগুলি৷
 settings-chain-row-accessible = মডেল { $model }, প্রদানকারী { $provider }, অগ্রাধিকার { $position }
+settings-saved-reloaded = সংরক্ষিত পরিষেবাটি ইতিমধ্যেই নতুন কনফিগারেশন (রিভিশন { $revision }) ব্যবহার করছে৷
+settings-saved-without-service = সংরক্ষিত পরিষেবা চলছে না; এটি শুরু হলে এই কনফিগারেশনটি ব্যবহার করবে।
+settings-saved-not-applied = সংরক্ষণ করা হয়েছে, কিন্তু পরিষেবাটি এটি প্রয়োগ করেনি: { $reason }

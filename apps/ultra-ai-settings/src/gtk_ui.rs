@@ -1401,6 +1401,43 @@ fn lanzar_descubrimiento(ui: &Rc<Ui>, id: &ProviderId, base: &str) {
     });
 }
 
+/// Pide al servicio que recargue la configuración, sin congelar la ventana.
+///
+/// Es el mismo reparto que la descarga de modelos y el descubrimiento: el hilo trabaja y el
+/// hilo principal mira, porque `idle_add_local_once` desde otro hilo revienta. Aquí el sondeo
+/// es más fino que en el descubrimiento porque la respuesta tarda milisegundos: esperar un
+/// cuarto de segundo para contarlo se notaría como que el guardado «no hace nada».
+fn pedir_recarga(ui: &Rc<Ui>) {
+    let (emisor, receptor) = std::sync::mpsc::channel::<crate::servicio::Resultado>();
+    std::thread::spawn(move || {
+        // El hilo devuelve **datos**: ni el traductor ni el estado cruzan de hilo.
+        let _ = emisor.send(crate::servicio::recargar());
+    });
+
+    let ui_sondeo = Rc::clone(ui);
+    gtk::glib::timeout_add_local(Duration::from_millis(60), move || {
+        match receptor.try_recv() {
+            Ok(resultado) => {
+                let anuncio = {
+                    let estado = ui_sondeo.estado.borrow();
+                    vista::anuncio_de_guardado(&estado.ajustes, &resultado)
+                };
+                anunciar(&ui_sondeo, &anuncio);
+                gtk::glib::ControlFlow::Break
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+            // El hilo se murió sin contestar. Se dice que se guardó, que es lo que consta,
+            // en vez de dejar al usuario sin saber: lo que no puede pasar es que la ventana
+            // se quede callada después de guardar.
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                let e = etiquetas(&i18n::textos(ui_sondeo.estado.borrow().ajustes.idioma()));
+                anunciar(&ui_sondeo, &e.guardada_sin_servicio);
+                gtk::glib::ControlFlow::Break
+            }
+        }
+    });
+}
+
 /// De dónde sale la clave con la que descubrir, en GTK.
 fn clave_para_descubrir(id: &ProviderId) -> Option<String> {
     if let Ok(Some(clave)) = crate::llavero::leer(id.as_str())
@@ -1529,19 +1566,16 @@ fn ejecutar(ui: &Rc<Ui>, accion: &Accion) {
 
     // Guardar es la única acción que toca el disco, y lo hace de forma atómica.
     if matches!(accion, Accion::Guardar) {
-        let estado = ui.estado.borrow();
-        match estado.ajustes.guardar(&estado.ruta) {
-            Ok(()) => {
-                drop(estado);
-                anunciar(
-                    ui,
-                    &etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma())).guardada,
-                );
-            }
-            Err(motivo) => {
-                drop(estado);
-                anunciar(ui, &motivo);
-            }
+        let guardado = {
+            let estado = ui.estado.borrow();
+            estado.ajustes.guardar(&estado.ruta)
+        };
+        match guardado {
+            // Guardar solo escribe el fichero; el servicio es el que lo tiene cargado, así
+            // que hay que pedirle que lo relea. Va en su hilo: hacerlo aquí dejaría la
+            // ventana congelada, y con ella el lector de pantalla.
+            Ok(()) => pedir_recarga(ui),
+            Err(motivo) => anunciar(ui, &motivo),
         }
     }
 

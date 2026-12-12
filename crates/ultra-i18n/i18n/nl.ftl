@@ -274,3 +274,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Aanbieder { $id } toegevoegd. Formulier gewist.
 settings-chain-list-name = Modellen in de { $capability } keten
 settings-chain-row-accessible = Model { $model }, provider { $provider }, prioriteit { $position }
+settings-saved-reloaded = Opgeslagen. De service maakt al gebruik van de nieuwe configuratie (revisie { $revision }).
+settings-saved-without-service = Opgeslagen. De service is niet actief; het zal deze configuratie gebruiken wanneer het start.
+settings-saved-not-applied = Opgeslagen, maar de service heeft het niet toegepast: { $reason }

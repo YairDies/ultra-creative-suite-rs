@@ -274,3 +274,6 @@ settings-chain-default-model = π
 settings-provider-added-cleared = Προστέθηκε ο πάροχος { $id }. Η φόρμα διαγράφηκε.
 settings-chain-list-name = Μοντέλα στην αλυσίδα { $capability }.
 settings-chain-row-accessible = Μοντέλο { $model }, πάροχος { $provider }, προτεραιότητα { $position }
+settings-saved-reloaded = Αποθηκεύτηκε. Η υπηρεσία χρησιμοποιεί ήδη τη νέα διαμόρφωση (αναθεώρηση { $revision }).
+settings-saved-without-service = Αποθηκεύτηκε. Η υπηρεσία δεν εκτελείται. θα χρησιμοποιήσει αυτή τη διαμόρφωση όταν ξεκινήσει.
+settings-saved-not-applied = Αποθηκεύτηκε, αλλά η υπηρεσία δεν το εφάρμοσε: { $reason }

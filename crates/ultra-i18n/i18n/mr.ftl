@@ -275,3 +275,6 @@ settings-chain-default-model = ड
 settings-provider-added-cleared = प्रदाता { $id } जोडले. फॉर्म साफ केला.
 settings-chain-list-name = { $capability } साखळीतील मॉडेल
 settings-chain-row-accessible = मॉडेल { $model }, प्रदाता { $provider }, प्राधान्य { $position }
+settings-saved-reloaded = जतन केले. सेवा आधीच नवीन कॉन्फिगरेशन (पुनरावृत्ती { $revision }) वापरत आहे.
+settings-saved-without-service = जतन केले. सेवा चालू नाही; जेव्हा ते सुरू होईल तेव्हा हे कॉन्फिगरेशन वापरेल.
+settings-saved-not-applied = जतन केले, परंतु सेवेने ते लागू केले नाही: { $reason }

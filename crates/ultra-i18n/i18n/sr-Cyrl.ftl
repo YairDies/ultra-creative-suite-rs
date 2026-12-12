@@ -283,3 +283,6 @@ settings-chain-default-model = п
 settings-provider-added-cleared = Додан је провајдер { $id }. Образац је очишћен.
 settings-chain-list-name = Модели у ланцу { $capability }.
 settings-chain-row-accessible = Модел { $model }, добављач { $provider }, приоритет { $position }
+settings-saved-without-service = Сачувано. Услуга не ради; користиће ову конфигурацију када се покрене.
+settings-saved-reloaded = Сачувано. Услуга већ користи нову конфигурацију (ревизија { $revision }).
+settings-saved-not-applied = Сачувано, али услуга је није применила: { $reason }

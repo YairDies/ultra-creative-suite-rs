@@ -275,3 +275,6 @@ settings-chain-default-model = డ
 settings-provider-added-cleared = ప్రొవైడర్ { $id } జోడించబడింది. ఫారమ్ క్లియర్ చేయబడింది.
 settings-chain-list-name = { $capability } గొలుసులోని నమూనాలు
 settings-chain-row-accessible = మోడల్ { $model }, ప్రొవైడర్ { $provider }, ప్రాధాన్యత { $position }
+settings-saved-reloaded = సేవ్ చేయబడింది. సేవ ఇప్పటికే కొత్త కాన్ఫిగరేషన్‌ని ఉపయోగిస్తోంది (రివిజన్ { $revision }).
+settings-saved-without-service = సేవ్ చేయబడింది. సేవ అమలులో లేదు; ఇది ప్రారంభమైనప్పుడు ఈ కాన్ఫిగరేషన్‌ని ఉపయోగిస్తుంది.
+settings-saved-not-applied = సేవ్ చేయబడింది, కానీ సేవ దీన్ని వర్తింపజేయలేదు: { $reason }

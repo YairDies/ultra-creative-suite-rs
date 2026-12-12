@@ -275,3 +275,6 @@ settings-chain-default-model = ਡ
 settings-provider-added-cleared = ਪ੍ਰਦਾਤਾ { $id } ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ। ਫਾਰਮ ਕਲੀਅਰ ਕੀਤਾ ਗਿਆ।
 settings-chain-list-name = { $capability } ਚੇਨ ਵਿੱਚ ਮਾਡਲ
 settings-chain-row-accessible = ਮਾਡਲ { $model }, ਪ੍ਰਦਾਤਾ { $provider }, ਤਰਜੀਹ { $position }
+settings-saved-reloaded = ਸੰਭਾਲਿਆ। ਸੇਵਾ ਪਹਿਲਾਂ ਤੋਂ ਹੀ ਨਵੀਂ ਸੰਰਚਨਾ (ਸੰਸ਼ੋਧਨ { $revision }) ਦੀ ਵਰਤੋਂ ਕਰ ਰਹੀ ਹੈ।
+settings-saved-without-service = ਸੰਭਾਲਿਆ। ਸੇਵਾ ਨਹੀਂ ਚੱਲ ਰਹੀ ਹੈ; ਇਹ ਇਸ ਸੰਰਚਨਾ ਦੀ ਵਰਤੋਂ ਕਰੇਗਾ ਜਦੋਂ ਇਹ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।
+settings-saved-not-applied = ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ, ਪਰ ਸੇਵਾ ਨੇ ਇਸਨੂੰ ਲਾਗੂ ਨਹੀਂ ਕੀਤਾ: { $reason }

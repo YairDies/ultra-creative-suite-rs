@@ -275,3 +275,6 @@ settings-chain-default-model = t
 settings-provider-added-cleared = Kaiwhakarato { $id } kua taapiri. Kua whakakorehia te puka.
 settings-chain-list-name = Nga tauira kei roto i te mekameka { $capability }.
 settings-chain-row-accessible = Tauira { $model }, kaiwhakarato { $provider }, kaupapa matua { $position }
+settings-saved-reloaded = Whakaorangia. Kei te whakamahi kē te ratonga i te whirihoranga hou (whakaarohanga { $revision }).
+settings-saved-without-service = Whakaorangia. Kaore te ratonga e rere ana; ka whakamahia tenei whirihoranga ina timata ana.
+settings-saved-not-applied = I tiakina, engari kaore i whakamahia e te ratonga: { $reason }

@@ -275,3 +275,6 @@ settings-chain-default-model = โ
 settings-provider-added-cleared = เพิ่มผู้ให้บริการ { $id } แล้ว เคลียร์ฟอร์มแล้ว
 settings-chain-list-name = โมเดลในห่วงโซ่ { $capability }
 settings-chain-row-accessible = โมเดล { $model } ผู้ให้บริการ { $provider } ลำดับความสำคัญ { $position }
+settings-saved-reloaded = บันทึกแล้ว บริการกำลังใช้การกำหนดค่าใหม่อยู่แล้ว (การแก้ไข { $revision })
+settings-saved-without-service = บันทึกแล้ว บริการไม่ทำงาน มันจะใช้การกำหนดค่านี้เมื่อเริ่มต้น
+settings-saved-not-applied = บันทึกแล้ว แต่บริการไม่ได้ใช้: { $reason }

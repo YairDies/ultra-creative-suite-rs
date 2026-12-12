@@ -297,3 +297,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Ychwanegodd y darparwr { $id }. Ffurflen wedi'i chlirio.
 settings-chain-list-name = Modelau yn y gadwyn { $capability }
 settings-chain-row-accessible = Model { $model }, darparwr { $provider }, blaenoriaeth { $position }
+settings-saved-reloaded = Cadwedig. Mae'r gwasanaeth eisoes yn defnyddio'r ffurfweddiad newydd (adolygiad { $revision }).
+settings-saved-without-service = Cadwedig. Nid yw'r gwasanaeth yn rhedeg; bydd yn defnyddio'r cyfluniad hwn pan fydd yn dechrau.
+settings-saved-not-applied = Wedi'i gadw, ond ni wnaeth y gwasanaeth ei gymhwyso: { $reason }

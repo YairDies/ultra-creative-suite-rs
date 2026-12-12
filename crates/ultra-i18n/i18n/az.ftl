@@ -276,3 +276,6 @@ settings-chain-default-model = s
 settings-provider-added-cleared = Provayder { $id } əlavə edildi. Forma təmizləndi.
 settings-chain-list-name = { $capability } zəncirindəki modellər
 settings-chain-row-accessible = Model { $model }, provayder { $provider }, prioritet { $position }
+settings-saved-reloaded = Saxlandı. Xidmət artıq yeni konfiqurasiyadan istifadə edir (revision { $revision }).
+settings-saved-without-service = Saxlandı. Xidmət işləmir; başlayanda bu konfiqurasiyadan istifadə edəcək.
+settings-saved-not-applied = Yadda saxlandı, lakin xidmət bunu tətbiq etmədi: { $reason }

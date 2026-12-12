@@ -349,6 +349,32 @@ pub fn aplicar(ajustes: &mut Ajustes, accion: &Accion) -> Result<(), String> {
     }
 }
 
+/// Lo que se dice tras guardar, según lo que el servicio hiciera con lo guardado.
+///
+/// Vive aquí y no en cada ventana porque las dos tienen que decir exactamente lo mismo: la de
+/// Windows y la de Linux son la misma aplicación contada dos veces, y una que dijera «guardado
+/// y en marcha» mientras la otra dice «guardado y sin servicio» sería dos productos distintos.
+///
+/// Son tres respuestas porque son tres situaciones, y las tres importan: el servicio puede
+/// estar y haber recargado, puede no estar —entonces lo leerá al arrancar—, o puede estar y
+/// haber dicho que no. Decir «guardado» a secas en los tres casos dejaría al usuario creyendo
+/// que el cambio ya está en marcha cuando puede no estarlo.
+#[must_use]
+pub fn anuncio_de_guardado(ajustes: &Ajustes, resultado: &crate::servicio::Resultado) -> String {
+    let e = i18n::etiquetas(&i18n::textos(ajustes.idioma()));
+    match resultado {
+        crate::servicio::Resultado::Aplicada(recarga) => i18n::textos_con(
+            &e.guardada_recargada,
+            "{ $revision }",
+            &recarga.revision.to_string(),
+        ),
+        crate::servicio::Resultado::SinServicio => e.guardada_sin_servicio.clone(),
+        crate::servicio::Resultado::Rechazada(motivo) => {
+            i18n::textos_con(&e.guardada_no_aplicada, "{ $reason }", motivo)
+        }
+    }
+}
+
 #[cfg(test)]
 mod pruebas {
     use ultra_ai_config::{ApiFlavour, WeightsState};
@@ -678,5 +704,66 @@ mod pruebas {
                 .iter()
                 .any(|p| p.id == "groq")
         );
+    }
+    // ── Lo que se dice tras guardar ───────────────────────────────────────────
+
+    fn recarga_con_revision(revision: u64) -> crate::servicio::Recarga {
+        crate::servicio::Recarga {
+            revision,
+            proveedores: 2,
+            cadenas: 1,
+        }
+    }
+
+    #[test]
+    fn al_recargar_se_dice_la_revision_nueva() {
+        // La revisión no es un adorno: es lo que le permite al usuario comprobar que el
+        // servicio cogió lo que acaba de guardar.
+        let ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let anuncio = anuncio_de_guardado(
+            &ajustes,
+            &crate::servicio::Resultado::Aplicada(recarga_con_revision(7)),
+        );
+        assert!(anuncio.contains("7"), "{anuncio}");
+        assert!(anuncio.contains("Guardado"), "{anuncio}");
+    }
+
+    #[test]
+    fn sin_servicio_se_dice_que_se_usara_al_arrancar() {
+        // No es un fallo, y no puede sonar a fallo: lo guardado está bien, y el servicio lo
+        // leerá cuando arranque. Decir «error» aquí mandaría al usuario a buscar un problema
+        // que no existe.
+        let ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let anuncio = anuncio_de_guardado(&ajustes, &crate::servicio::Resultado::SinServicio);
+        assert!(anuncio.contains("Guardado"), "{anuncio}");
+        assert!(anuncio.contains("arranque"), "{anuncio}");
+        assert!(!anuncio.contains("error"), "{anuncio}");
+    }
+
+    #[test]
+    fn un_rechazo_del_servicio_cuenta_el_motivo() {
+        // El caso que más importa: se guardó, pero el servicio sigue con lo de antes. Callarlo
+        // dejaría al usuario creyendo que su cambio está en marcha.
+        let ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let anuncio = anuncio_de_guardado(
+            &ajustes,
+            &crate::servicio::Resultado::Rechazada("falta la cadena de voz".to_string()),
+        );
+        assert!(anuncio.contains("falta la cadena de voz"), "{anuncio}");
+        assert!(anuncio.contains("Guardado"), "{anuncio}");
+        assert!(!anuncio.contains("$"), "sin huecos a la vista: {anuncio}");
+    }
+
+    #[test]
+    fn el_anuncio_esta_en_el_idioma_de_la_ventana() {
+        // Los tres mensajes son enteros y traducidos: si alguno se armara pegando trozos, se
+        // vería aquí como el español en una ventana inglesa.
+        let en_es = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let en_ingles = Ajustes::en_blanco(Language::from_locale("en-US").expect("hay inglés"));
+        let resultado = crate::servicio::Resultado::Aplicada(recarga_con_revision(3));
+        let es = anuncio_de_guardado(&en_es, &resultado);
+        let ingles = anuncio_de_guardado(&en_ingles, &resultado);
+        assert_ne!(es, ingles);
+        assert!(ingles.contains("Saved"), "{ingles}");
     }
 }

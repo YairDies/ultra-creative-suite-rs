@@ -86,8 +86,12 @@ cambio, para que la configuración anterior siga sirviendo.
 
 * **No hay vigilante del fichero.** La recarga es explícita. Un `notify` que llame a la misma
   función es una comodidad posterior, no una pieza que falte.
-* **La ventana de ajustes no llama a esta ruta todavía.** Hoy se llama a mano. La conexión
-  desde `ultra-ai-settings` tras guardar es su propia fase.
+* **La ventana de ajustes sí llama a esta ruta**: al guardar pide la recarga y cuenta lo que
+  pasó —recargada, servicio sin arrancar, o rechazada con el motivo—. Se dejó de hacer a mano
+* El canal de la ventana de configuración (`ultra-ai.ultra-ai-settings`) se abre **siempre**,
+  aunque la ventana no esté en el catálogo de aplicaciones: no consume capacidades, así que no
+  tiene ficha de aplicación, pero es la que pide la recarga. Sin ese canal no habría por dónde
+  pedirla en una instalación normal.
 * **Si el fichero se escribe sin ser atómico**, la recarga puede leerlo a medias y contestar
   422. Eso es correcto —no se aplica nada y el servicio sigue—, pero la escritura atómica le
   toca a quien escribe, y esa parte ya está resuelta en `ultra-ai-settings`.

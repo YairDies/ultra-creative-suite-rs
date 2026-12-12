@@ -85,11 +85,25 @@ impl std::fmt::Display for ChannelName {
 /// depende de que la biblioteca de memoria compartida funcione para poder revisarse.
 #[must_use]
 pub fn channel_plan(config: &SuiteConfig) -> Vec<ChannelName> {
-    config
+    let mut canales: Vec<ChannelName> = config
         .apps
         .active()
         .map(|(id, _)| ChannelName::for_app(id))
-        .collect()
+        .collect();
+
+    // El canal de la ventana de configuración se abre **siempre**, aunque no esté en el
+    // catálogo de aplicaciones, y no por comodidad: esa ventana no consume capacidades, así
+    // que no tiene ficha de aplicación, pero sí necesita hablar con el servicio —es la que le
+    // pide que recargue la configuración—. Dejándolo a lo que hubiera en el catálogo, el
+    // canal no existiría en una instalación normal y la recarga no tendría por dónde pedirse.
+    if let Some(id) = AppId::new(ultra_ai_proto::APP_AJUSTES) {
+        let canal = ChannelName::for_app(&id);
+        if !canales.contains(&canal) {
+            canales.push(canal);
+        }
+    }
+
+    canales
 }
 /// Lo que puede fallar al abrir un canal.
 #[derive(Debug, thiserror::Error)]
@@ -248,9 +262,40 @@ mod pruebas {
             .register(id("ultra-doblaje"), AppRecord::new("Ultra Doblaje"));
 
         let plan = channel_plan(&cfg);
-        assert_eq!(plan.len(), 2);
-        assert_ne!(plan[0], plan[1]);
-        assert!(plan[0].as_str().starts_with("ultra-ai."));
+        // Dos aplicaciones más el canal de la ventana de configuración, que se abre siempre.
+        assert_eq!(plan.len(), 3);
+        let canales: std::collections::BTreeSet<&str> =
+            plan.iter().map(ChannelName::as_str).collect();
+        assert_eq!(canales.len(), 3, "ninguno se repite");
+        assert!(
+            canales.iter().all(|canal| canal.starts_with("ultra-ai.")),
+            "todos llevan el prefijo del bus: {canales:?}"
+        );
+    }
+
+    #[test]
+    fn el_canal_de_la_ventana_de_configuracion_se_abre_siempre() {
+        // La ventana de ajustes no está en el catálogo de aplicaciones —no consume
+        // capacidades—, pero es la que le pide al servicio que recargue. Si su canal
+        // dependiera del catálogo, en una instalación normal no existiría y la recarga no
+        // tendría por dónde pedirse.
+        let plan = channel_plan(&SuiteConfig::default());
+        let esperado = ChannelName::for_app(&id(ultra_ai_proto::APP_AJUSTES));
+        assert!(
+            plan.contains(&esperado),
+            "falta el canal de ajustes en {plan:?}"
+        );
+    }
+
+    #[test]
+    fn el_canal_de_ajustes_no_se_duplica_si_la_ventana_esta_en_el_catalogo() {
+        // Un usuario podría tenerla dada de alta a mano. Dos veces el mismo canal sería un
+        // error al abrirlo, así que se comprueba que no se repite.
+        let mut cfg = SuiteConfig::default();
+        cfg.apps
+            .register(id(ultra_ai_proto::APP_AJUSTES), AppRecord::new("Ajustes"));
+        let plan = channel_plan(&cfg);
+        assert_eq!(plan.len(), 1);
     }
 
     #[test]
@@ -267,9 +312,16 @@ mod pruebas {
     }
 
     #[test]
-    fn sin_aplicaciones_no_hay_ningun_canal() {
-        // Un daemon recién instalado no abre nada, y no es un error.
-        assert!(channel_plan(&SuiteConfig::default()).is_empty());
+    fn sin_aplicaciones_solo_queda_el_canal_de_la_ventana() {
+        // Un daemon recién instalado no tiene aplicaciones en el catálogo, y eso no es un
+        // error. Lo único que abre es el canal de la ventana de configuración, para poder
+        // atenderla cuando alguien la abra.
+        let plan = channel_plan(&SuiteConfig::default());
+        assert_eq!(plan.len(), 1, "solo el de ajustes: {plan:?}");
+        assert_eq!(
+            plan[0],
+            ChannelName::for_app(&id(ultra_ai_proto::APP_AJUSTES))
+        );
     }
 
     #[test]
@@ -278,6 +330,12 @@ mod pruebas {
         let mut record = AppRecord::new("Ultra Captions");
         record.disabled = true;
         cfg.apps.register(id("ultra-captions"), record);
-        assert!(channel_plan(&cfg).is_empty());
+        // Desactivarla quita SU canal; el de la ventana de configuración no es suyo y sigue.
+        let plan = channel_plan(&cfg);
+        assert_eq!(plan.len(), 1, "{plan:?}");
+        assert!(
+            !plan.contains(&ChannelName::for_app(&id("ultra-captions"))),
+            "una aplicación desactivada no puede tener canal"
+        );
     }
 }

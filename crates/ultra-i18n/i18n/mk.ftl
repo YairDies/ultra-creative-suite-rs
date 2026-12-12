@@ -275,3 +275,6 @@ settings-chain-default-model = с
 settings-provider-added-cleared = Додаден е провајдер { $id }. Формата е исчистена.
 settings-chain-list-name = Модели во синџирот { $capability }.
 settings-chain-row-accessible = Модел { $model }, давател { $provider }, приоритет { $position }
+settings-saved-reloaded = Зачувано. Услугата веќе ја користи новата конфигурација (ревизија { $revision }).
+settings-saved-without-service = Зачувано. Услугата не работи; ќе ја користи оваа конфигурација кога ќе започне.
+settings-saved-not-applied = Зачувано, но услугата не го примени: { $reason }

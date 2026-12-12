@@ -275,3 +275,6 @@ settings-chain-default-model = e
 settings-provider-added-cleared = { $id } hornitzailea gehitu da. Inprimakia garbitu da.
 settings-chain-list-name = { $capability } kateko ereduak
 settings-chain-row-accessible = { $model } eredua, { $provider } hornitzailea, lehentasuna { $position }
+settings-saved-reloaded = Gorde. Zerbitzua dagoeneko konfigurazio berria erabiltzen ari da ({ $revision } berrikuspena).
+settings-saved-without-service = Gorde. Zerbitzua ez dago martxan; abiaraztean erabiliko du konfigurazio hori.
+settings-saved-not-applied = Gorde, baina zerbitzuak ez du aplikatu: { $reason }

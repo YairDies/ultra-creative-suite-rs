@@ -275,3 +275,6 @@ settings-chain-default-model = സ
 settings-provider-added-cleared = ദാതാവ് { $id } ചേർത്തു. ഫോം മായ്ച്ചു.
 settings-chain-list-name = { $capability } ശൃംഖലയിലെ മോഡലുകൾ
 settings-chain-row-accessible = മോഡൽ { $model }, ദാതാവ് { $provider }, മുൻഗണന { $position }
+settings-saved-reloaded = സംരക്ഷിച്ചു. സേവനം ഇതിനകം തന്നെ പുതിയ കോൺഫിഗറേഷൻ ഉപയോഗിക്കുന്നു (റിവിഷൻ { $revision }).
+settings-saved-without-service = സംരക്ഷിച്ചു. സേവനം പ്രവർത്തിക്കുന്നില്ല; അത് ആരംഭിക്കുമ്പോൾ ഈ കോൺഫിഗറേഷൻ ഉപയോഗിക്കും.
+settings-saved-not-applied = സംരക്ഷിച്ചു, പക്ഷേ സേവനം ഇത് ബാധകമാക്കിയില്ല: { $reason }

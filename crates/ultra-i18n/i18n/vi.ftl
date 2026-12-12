@@ -275,3 +275,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Đã thêm nhà cung cấp { $id }. Đã xóa biểu mẫu.
 settings-chain-list-name = Các mô hình trong chuỗi { $capability }
 settings-chain-row-accessible = Mô hình { $model }, nhà cung cấp { $provider }, mức độ ưu tiên { $position }
+settings-saved-reloaded = Đã lưu. Dịch vụ này đã sử dụng cấu hình mới (bản sửa đổi { $revision }).
+settings-saved-without-service = Đã lưu. Dịch vụ không chạy; nó sẽ sử dụng cấu hình này khi khởi động.
+settings-saved-not-applied = Đã lưu nhưng dịch vụ không áp dụng: { $reason }

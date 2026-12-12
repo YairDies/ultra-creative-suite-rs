@@ -275,3 +275,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Penyedia { $id } ditambah. Borang dikosongkan.
 settings-chain-list-name = Model dalam rantaian { $capability }.
 settings-chain-row-accessible = Model { $model }, pembekal { $provider }, keutamaan { $position }
+settings-saved-reloaded = Disimpan. Perkhidmatan ini sudah menggunakan konfigurasi baharu (semakan { $revision }).
+settings-saved-without-service = Disimpan. Perkhidmatan tidak berjalan; ia akan menggunakan konfigurasi ini apabila ia bermula.
+settings-saved-not-applied = Disimpan, tetapi perkhidmatan tidak menggunakannya: { $reason }

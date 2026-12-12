@@ -280,3 +280,6 @@ settings-chain-default-model = p
 settings-provider-added-cleared = Bol pridaný poskytovateľ { $id }. Formulár bol vymazaný.
 settings-chain-list-name = Modely v reťazci { $capability }
 settings-chain-row-accessible = Model { $model }, poskytovateľ { $provider }, priorita { $position }
+settings-saved-reloaded = Uložené. Služba už používa novú konfiguráciu (revízia { $revision }).
+settings-saved-without-service = Uložené. Služba nie je spustená; pri spustení použije túto konfiguráciu.
+settings-saved-not-applied = Uložené, ale služba ho nepoužila: { $reason }

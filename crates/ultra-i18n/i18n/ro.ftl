@@ -281,3 +281,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Furnizorul { $id } a fost adăugat. Formularul a fost șters.
 settings-chain-list-name = Modele din lanțul { $capability }.
 settings-chain-row-accessible = Model { $model }, furnizor { $provider }, prioritate { $position }
+settings-saved-reloaded = Salvat. Serviciul utilizează deja noua configurație (reviziunea { $revision }).
+settings-saved-without-service = Salvat. Serviciul nu rulează; va folosi această configurație când va porni.
+settings-saved-not-applied = Salvat, dar serviciul nu l-a aplicat: { $reason }

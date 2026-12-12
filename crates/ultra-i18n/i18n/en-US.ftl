@@ -281,6 +281,12 @@ settings-chain-remove = Remove { $model } of { $provider } from the chain
 # Un paso de la cadena puede no nombrar modelo: entonces se usa el del proveedor, y si
 # tampoco lo hay, esto es lo que se lee en su lugar.
 settings-chain-default-model = default model
+# El guardado y lo que el servicio hizo con lo guardado. Son tres mensajes enteros y no
+# un «Guardado.» al que se le pega una frase: el orden de la oracion cambia de un idioma
+# a otro, y pegando trozos se traduce mal sin que nadie lo note.
+settings-saved-reloaded = Saved. The service is already using the new configuration (revision { $revision }).
+settings-saved-without-service = Saved. The service is not running; it will use this configuration when it starts.
+settings-saved-not-applied = Saved, but the service did not apply it: { $reason }
 # ── The chain list ────────────────────────
 # El nombre accesible de la LISTA y el de cada FILA. Son dos cosas distintas del texto
 # visible: el visible puede ser corto, pero el que oye necesita saber que es el modelo,

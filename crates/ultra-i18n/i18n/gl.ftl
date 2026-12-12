@@ -274,3 +274,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Engadiuse o fornecedor { $id }. Formulario borrado.
 settings-chain-list-name = Modelos da cadea { $capability }
 settings-chain-row-accessible = Modelo { $model }, provedor { $provider }, prioridade { $position }
+settings-saved-reloaded = Gardado. O servizo xa está a usar a nova configuración (revisión { $revision }).
+settings-saved-without-service = Gardado. O servizo non se está a executar; usará esta configuración cando se inicie.
+settings-saved-not-applied = Gardado, pero o servizo non o aplicou: { $reason }

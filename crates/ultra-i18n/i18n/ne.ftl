@@ -275,3 +275,6 @@ settings-chain-default-model = प
 settings-provider-added-cleared = प्रदायक { $id } थपियो। फारम खाली गरियो।
 settings-chain-list-name = { $capability } श्रृंखलामा मोडेलहरू
 settings-chain-row-accessible = मोडेल { $model }, प्रदायक { $provider }, प्राथमिकता { $position }
+settings-saved-reloaded = सुरक्षित गरियो। सेवाले पहिले नै नयाँ कन्फिगरेसन (संशोधन { $revision }) प्रयोग गरिरहेको छ।
+settings-saved-without-service = सुरक्षित गरियो। सेवा चलिरहेको छैन; यसले यो कन्फिगरेसन प्रयोग गर्नेछ जब यो सुरु हुन्छ।
+settings-saved-not-applied = बचत गरियो, तर सेवाले यसलाई लागू गरेन: { $reason }

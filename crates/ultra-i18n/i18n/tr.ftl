@@ -275,3 +275,6 @@ settings-chain-default-model = v
 settings-provider-added-cleared = Sağlayıcı { $id } eklendi. Form temizlendi.
 settings-chain-list-name = { $capability } zincirindeki modeller
 settings-chain-row-accessible = Model { $model }, sağlayıcı { $provider }, öncelik { $position }
+settings-saved-reloaded = Kaydedildi. Hizmet zaten yeni yapılandırmayı kullanıyor (revizyon { $revision }).
+settings-saved-without-service = Kaydedildi. Hizmet çalışmıyor; başladığında bu yapılandırmayı kullanacaktır.
+settings-saved-not-applied = Kaydedildi ancak hizmet bunu uygulamadı: { $reason }

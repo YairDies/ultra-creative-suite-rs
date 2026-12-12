@@ -283,3 +283,6 @@ settings-chain-default-model = n
 settings-provider-added-cleared = Pievienots nodrošinātājs { $id }. Veidlapa notīrīta.
 settings-chain-list-name = Modeļi ķēdē { $capability }
 settings-chain-row-accessible = Modelis { $model }, nodrošinātājs { $provider }, prioritāte { $position }
+settings-saved-reloaded = Saglabāts. Pakalpojums jau izmanto jauno konfigurāciju (pārskatīšana { $revision }).
+settings-saved-without-service = Saglabāts. Pakalpojums nedarbojas; startējot, tā izmantos šo konfigurāciju.
+settings-saved-not-applied = Saglabāts, bet pakalpojums to neizmantoja: { $reason }

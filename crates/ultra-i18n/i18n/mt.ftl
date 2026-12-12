@@ -287,3 +287,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Fornitur { $id } miżjud. Formola approvata.
 settings-chain-list-name = Mudelli fil-katina { $capability }.
 settings-chain-row-accessible = Mudell { $model }, fornitur { $provider }, prijorità { $position }
+settings-saved-reloaded = Salvat. Is-servizz diġà qed juża l-konfigurazzjoni l-ġdida (reviżjoni { $revision }).
+settings-saved-without-service = Salvat. Is-servizz mhux qed jaħdem; se juża din il-konfigurazzjoni meta tibda.
+settings-saved-not-applied = Salvat, iżda s-servizz ma applikax: { $reason }

@@ -275,3 +275,6 @@ settings-chain-default-model = இ
 settings-provider-added-cleared = வழங்குநர் { $id } சேர்க்கப்பட்டது. படிவம் அழிக்கப்பட்டது.
 settings-chain-list-name = { $capability } சங்கிலியில் மாதிரிகள்
 settings-chain-row-accessible = மாதிரி { $model }, வழங்குநர்{ $provider }, முன்னுரிமை{ $position }
+settings-saved-reloaded = சேமிக்கப்பட்டது. சேவை ஏற்கனவே புதிய உள்ளமைவைப் பயன்படுத்துகிறது (திருத்தம் { $revision }).
+settings-saved-without-service = சேமிக்கப்பட்டது. சேவை இயங்கவில்லை; அது தொடங்கும் போது இந்த கட்டமைப்பைப் பயன்படுத்தும்.
+settings-saved-not-applied = சேமிக்கப்பட்டது, ஆனால் சேவை அதைப் பயன்படுத்தவில்லை: { $reason }

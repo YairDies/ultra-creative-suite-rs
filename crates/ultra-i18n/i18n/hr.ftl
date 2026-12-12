@@ -280,3 +280,6 @@ settings-chain-default-model = z
 settings-provider-added-cleared = Dodan pružatelj { $id }. Obrazac očišćen.
 settings-chain-list-name = Modeli u lancu { $capability }.
 settings-chain-row-accessible = Model { $model }, pružatelj { $provider }, prioritet { $position }
+settings-saved-reloaded = Spremljeno. Usluga već koristi novu konfiguraciju (revizija { $revision }).
+settings-saved-without-service = Spremljeno. Usluga ne radi; koristit će ovu konfiguraciju kada se pokrene.
+settings-saved-not-applied = Spremljeno, ali usluga ga nije primijenila: { $reason }

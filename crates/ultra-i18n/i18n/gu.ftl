@@ -275,3 +275,6 @@ settings-chain-default-model = મ
 settings-provider-added-cleared = પ્રદાતા { $id } ઉમેર્યું. ફોર્મ સાફ કર્યું.
 settings-chain-list-name = { $capability } શૃંખલામાં મોડલ્સ
 settings-chain-row-accessible = મોડલ { $model }, પ્રદાતા { $provider }, અગ્રતા { $position }
+settings-saved-reloaded = સાચવેલ. સેવા પહેલેથી જ નવી ગોઠવણીનો ઉપયોગ કરી રહી છે (પુનરાવર્તન { $revision }).
+settings-saved-without-service = સાચવેલ. સેવા ચાલી રહી નથી; જ્યારે તે શરૂ થશે ત્યારે તે આ રૂપરેખાંકનનો ઉપયોગ કરશે.
+settings-saved-not-applied = સાચવેલ, પરંતુ સેવાએ તે લાગુ કર્યું નથી: { $reason }

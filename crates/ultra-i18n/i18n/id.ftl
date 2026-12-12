@@ -275,3 +275,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Penyedia { $id } ditambahkan. Formulir dibersihkan.
 settings-chain-list-name = Model dalam rantai { $capability }.
 settings-chain-row-accessible = Model { $model }, penyedia { $provider }, prioritas { $position }
+settings-saved-reloaded = Disimpan. Layanan sudah menggunakan konfigurasi baru (revisi { $revision }).
+settings-saved-without-service = Disimpan. Layanan tidak berjalan; itu akan menggunakan konfigurasi ini ketika dimulai.
+settings-saved-not-applied = Disimpan, tetapi layanan tidak menerapkannya: { $reason }

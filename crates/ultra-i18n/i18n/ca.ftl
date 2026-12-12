@@ -274,3 +274,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = S'ha afegit el proveïdor { $id }. Formulari esborrat.
 settings-chain-list-name = Models de la cadena { $capability }.
 settings-chain-row-accessible = Model { $model }, proveïdor { $provider }, prioritat { $position }
+settings-saved-reloaded = Desat. El servei ja està utilitzant la nova configuració (revisió { $revision }).
+settings-saved-without-service = Desat. El servei no s'està executant; utilitzarà aquesta configuració quan s'iniciï.
+settings-saved-not-applied = S'ha desat, però el servei no l'ha aplicat: { $reason }

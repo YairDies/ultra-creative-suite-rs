@@ -274,3 +274,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = U shtua ofruesi { $id }. Formulari u pastrua.
 settings-chain-list-name = Modelet në zinxhirin { $capability }.
 settings-chain-row-accessible = Modeli { $model }, ofruesi { $provider }, prioriteti { $position }
+settings-saved-reloaded = U ruajt. Shërbimi tashmë po përdor konfigurimin e ri (rishikimi { $revision }).
+settings-saved-without-service = U ruajt. Shërbimi nuk funksionon; ai do të përdorë këtë konfigurim kur të fillojë.
+settings-saved-not-applied = U ruajt, por shërbimi nuk e zbatoi: { $reason }

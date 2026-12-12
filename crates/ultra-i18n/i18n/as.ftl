@@ -275,3 +275,6 @@ settings-chain-default-model = অ
 settings-provider-added-cleared = প্ৰদানকাৰী { $id } যোগ কৰা হৈছে। ফৰ্ম ক্লিয়াৰ কৰা হৈছে।
 settings-chain-list-name = { $capability } শৃংখলত মডেল
 settings-chain-row-accessible = মডেল { $model }, প্ৰদানকাৰী { $provider }, অগ্ৰাধিকাৰ { $position }
+settings-saved-reloaded = সংৰক্ষণ কৰা হৈছে। সেৱাই ইতিমধ্যে নতুন বিন্যাস ব্যৱহাৰ কৰি আছে (পুনৰীক্ষণ { $revision })।
+settings-saved-without-service = সংৰক্ষণ কৰা হৈছে। সেৱা চলি থকা নাই; ই এই বিন্যাস ব্যৱহাৰ কৰিব যেতিয়া ই আৰম্ভ হয় ।
+settings-saved-not-applied = সংৰক্ষণ কৰা হৈছে, কিন্তু সেৱাই ইয়াক প্ৰয়োগ কৰা নাছিল: { $reason }

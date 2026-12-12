@@ -277,3 +277,6 @@ settings-chain-default-model = S
 settings-provider-added-cleared = Anbieter { $id } hinzugefügt. Formular gelöscht.
 settings-chain-list-name = Modelle in der { $capability }-Kette
 settings-chain-row-accessible = Modell { $model }, Anbieter { $provider }, Priorität { $position }
+settings-saved-reloaded = Gespeichert. Der Dienst verwendet bereits die neue Konfiguration (Revision { $revision }).
+settings-saved-without-service = Gespeichert. Der Dienst wird nicht ausgeführt. Beim Start wird diese Konfiguration verwendet.
+settings-saved-not-applied = Gespeichert, aber vom Dienst nicht angewendet: { $reason }

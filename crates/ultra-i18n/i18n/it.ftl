@@ -276,3 +276,6 @@ settings-chain-default-model = m
 settings-provider-added-cleared = Aggiunto il fornitore { $id }. Modulo cancellato.
 settings-chain-list-name = Modelli nella catena { $capability }.
 settings-chain-row-accessible = Modello { $model }, fornitore { $provider }, priorità { $position }
+settings-saved-reloaded = Salvato. Il servizio utilizza già la nuova configurazione (revisione { $revision }).
+settings-saved-without-service = Salvato. Il servizio non è attivo; utilizzerà questa configurazione all'avvio.
+settings-saved-not-applied = Salvato, ma il servizio non lo ha applicato: { $reason }

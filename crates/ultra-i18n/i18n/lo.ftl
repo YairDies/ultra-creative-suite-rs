@@ -275,3 +275,6 @@ settings-chain-default-model = ຮ
 settings-provider-added-cleared = ຜູ້ໃຫ້ບໍລິການ { $id } ເພີ່ມ. ລຶບລ້າງແບບຟອມແລ້ວ.
 settings-chain-list-name = ຕົວແບບໃນຕ່ອງໂສ້ { $capability }.
 settings-chain-row-accessible = ຮູບແບບ { $model }, ຜູ້ໃຫ້ບໍລິການ { $provider }, ບູລິມະສິດ { $position }
+settings-saved-reloaded = ບັນທຶກແລ້ວ. ການບໍລິການກໍາລັງໃຊ້ການຕັ້ງຄ່າໃຫມ່ແລ້ວ (ການແກ້ໄຂ { $revision }).
+settings-saved-without-service = ບັນທຶກແລ້ວ. ບໍລິການບໍ່ແລ່ນ; ມັນຈະໃຊ້ການຕັ້ງຄ່ານີ້ເມື່ອມັນເລີ່ມຕົ້ນ.
+settings-saved-not-applied = ບັນທຶກແລ້ວ, ແຕ່ການບໍລິການບໍ່ໄດ້ໃຊ້ມັນ: { $reason }

@@ -290,6 +290,10 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // El nombre de la lista de la cadena y el de cada fila: los dos llevan datos dentro.
     "settings-chain-list-name",
     "settings-chain-row-accessible",
+    // Lo que pasó al guardar. Los dos que llevan datos dentro; el tercero, el que dice que
+    // el servicio no está en marcha, no lleva ninguno y no va en esta lista.
+    "settings-saved-reloaded",
+    "settings-saved-not-applied",
 ];
 
 #[test]
