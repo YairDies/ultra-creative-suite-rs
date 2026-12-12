@@ -278,3 +278,7 @@ settings-saved-reloaded = Vistað. Þjónustan er nú þegar að nota nýju stil
 settings-saved-without-service = Vistað. Þjónustan er ekki í gangi; það mun nota þessa stillingu þegar það byrjar.
 settings-saved-not-applied = Vistað, en þjónustan notaði hana ekki: { $reason }
 settings-chain-add-complete = Sérhver uppgötvuð módel sem getur gert þetta er nú þegar í keðjunni. Fjarlægðu einn til að breyta því.
+transcribe-dialog-title = Skrifaðu upp fjölmiðla
+transcribe-dialog-language = Hljóð tungumál
+transcribe-action = Afrita
+cancel = Hætta við

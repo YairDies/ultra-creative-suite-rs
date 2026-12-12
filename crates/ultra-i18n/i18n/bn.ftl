@@ -278,3 +278,7 @@ settings-saved-reloaded = সংরক্ষিত পরিষেবাটি �
 settings-saved-without-service = সংরক্ষিত পরিষেবা চলছে না; এটি শুরু হলে এই কনফিগারেশনটি ব্যবহার করবে।
 settings-saved-not-applied = সংরক্ষণ করা হয়েছে, কিন্তু পরিষেবাটি এটি প্রয়োগ করেনি: { $reason }
 settings-chain-add-complete = এটি করতে পারে এমন প্রতিটি আবিষ্কৃত মডেল ইতিমধ্যে শৃঙ্খলে রয়েছে। এটি পরিবর্তন করতে একটি সরান.
+transcribe-dialog-title = মিডিয়া প্রতিলিপি
+transcribe-dialog-language = অডিও ভাষা
+transcribe-action = প্রতিলিপি
+cancel = বাতিল করুন

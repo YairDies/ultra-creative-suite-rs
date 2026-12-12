@@ -758,9 +758,14 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     }
 
     // ── Transcribir ─────────────────────────────────────────────────────────
+    //
+    // El diálogo del idioma necesita la ventana como padre para ser modal de verdad, así
+    // que la referencia se guarda **débil**, igual que en «Acerca de»: fuerte quedaría un
+    // ciclo (ventana → contenido → botón → cierre → ventana) y no se liberaría nunca.
     {
         let ui = Rc::clone(&ui);
         let widgets = widgets.clone();
+        let debil = window.downgrade();
         widgets.transcribe.clone().connect_clicked(move |_| {
             let path = {
                 ui.borrow()
@@ -778,52 +783,14 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 return;
             };
 
-            // El aviso va antes de empezar y no después de hacer esperar: si la capacidad de
-            // marcas por palabra tiene un solo proveedor, quien espera tiene que saberlo.
-            avisar_si_no_hay_respaldo(&ui);
-            ui.borrow_mut()
-                .document
-                .announce_status("status-transcribing");
-            announce(&ui, &widgets.status);
+            let Some(ventana) = debil.upgrade() else {
+                return;
+            };
 
-            // Transcribir bloquea, así que va en su propio hilo. El resultado se
-            // deja en una caja compartida y un latido lo recoge ya en el hilo de la
-            // interfaz, que es el único que puede tocar los controles. La caja es
-            // `Arc` y no `Rc` porque cruza de un hilo a otro.
-            let pending: Arc<Mutex<Option<Transcription>>> = Arc::new(Mutex::new(None));
-            let slot = Arc::clone(&pending);
-            std::thread::spawn(move || {
-                let outcome = transcribe(&path);
-                if let Ok(mut slot) = slot.lock() {
-                    *slot = Some(outcome);
-                }
-            });
-
-            let ui_for_wait = Rc::clone(&ui);
-            let widgets_for_wait = widgets.clone();
-            glib::timeout_add_local(TICK, move || {
-                let outcome = match pending.lock() {
-                    Ok(mut slot) => slot.take(),
-                    Err(_) => None,
-                };
-
-                let Some(outcome) = outcome else {
-                    return glib::ControlFlow::Continue;
-                };
-
-                {
-                    let mut ui = ui_for_wait.borrow_mut();
-                    match outcome {
-                        Ok(captions) => ui.document.adopt_transcription(captions),
-                        Err(detail) => ui
-                            .document
-                            .announce_failure("status-transcription-failed", &detail),
-                    }
-                }
-
-                after_change(&ui_for_wait, &widgets_for_wait);
-                glib::ControlFlow::Break
-            });
+            // Se pregunta el idioma **antes** de gastar nada: extraer y comprimir el
+            // audio de un medio largo cuesta, y si el usuario cancela no hay por qué
+            // haberlo hecho. La transcripción empieza al confirmar, no aquí.
+            preguntar_idioma_del_audio(&ui, &widgets, &ventana, path);
         });
     }
 
@@ -1943,22 +1910,190 @@ fn bisiesto(anio: i64) -> bool {
     (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0
 }
 
+/// Pregunta en qué idioma está el audio y, al confirmar, transcribe.
+///
+/// Es una ventana **modal** y no un `gtk::Dialog`, que está desaconsejado desde GTK 4.10 y
+/// aquí los avisos son errores: se ata a la ventana principal con `transient_for` y se marca
+/// como modal, que es lo que atrapa el foco dentro y lo que hace que el lector anuncie el
+/// título al aparecer. El rol accesible se refuerza con una descripción, porque una ventana
+/// no se anuncia como diálogo por sí sola.
+///
+/// No se usa `run()`: bloquea el bucle principal y dejaría la ventana sin hablar. Se usa
+/// `connect_clicked` y `present()`, como el resto del proyecto.
+fn preguntar_idioma_del_audio(
+    ui: &Shared,
+    widgets: &Widgets,
+    ventana: &gtk::ApplicationWindow,
+    path: std::path::PathBuf,
+) {
+    let e = { ui.borrow().document.texts() };
+
+    let dialogo = gtk::Window::builder()
+        .title(e.transcribe_dialog_title.clone())
+        .modal(true)
+        .resizable(false)
+        .build();
+    dialogo.set_transient_for(Some(ventana));
+    dialogo.set_hide_on_close(true);
+    // El nombre accesible del diálogo es su título, y se marca como modal para que el
+    // lector lo diga. El **rol** que anuncia AT-SPI será el de una ventana y no el de un
+    // diálogo, y es a sabiendas: el rol de diálogo solo lo da `gtk::Dialog`, que está
+    // desaconsejado desde GTK 4.10 y aquí los avisos son errores. Lo que importa para quien
+    // lo usa —que el foco no se escape, que se anuncie el título y que Escape lo cierre—
+    // lo da la modalidad.
+    dialogo.update_property(&[
+        accessible::Property::Label(&e.transcribe_dialog_title),
+        accessible::Property::Modal(true),
+    ]);
+
+    let caja = gtk::Box::new(Orientation::Vertical, 8);
+    caja.set_margin_top(16);
+    caja.set_margin_bottom(16);
+    caja.set_margin_start(16);
+    caja.set_margin_end(16);
+
+    let rotulo = gtk::Label::new(Some(&e.transcribe_dialog_language));
+    rotulo.set_xalign(0.0);
+
+    let idiomas = Document::languages();
+    let nombres: Vec<&str> = idiomas.iter().map(|idioma| idioma.native_name()).collect();
+    let desplegable = gtk::DropDown::from_strings(&nombres);
+    desplegable.update_property(&[accessible::Property::Label(&e.transcribe_dialog_language)]);
+    // Preseleccionado el idioma de la interfaz: es la mejor suposición y la que menos
+    // veces hay que cambiar.
+    let actual = ui.borrow().document.language();
+    if let Some(posicion) = idiomas.iter().position(|idioma| *idioma == actual) {
+        desplegable.set_selected(posicion as u32);
+    }
+    rotulo.set_mnemonic_widget(Some(&desplegable));
+
+    let botones = gtk::Box::new(Orientation::Horizontal, 8);
+    botones.set_halign(gtk::Align::End);
+    let cancelar = gtk::Button::with_label(&e.cancel);
+    let transcribir = gtk::Button::with_label(&e.transcribe_action);
+    transcribir.add_css_class("suggested-action");
+    botones.append(&cancelar);
+    botones.append(&transcribir);
+
+    caja.append(&rotulo);
+    caja.append(&desplegable);
+    caja.append(&botones);
+    dialogo.set_child(Some(&caja));
+
+    // El foco, en el desplegable: es lo que se viene a contestar.
+    let enfoque = desplegable.clone();
+    dialogo.connect_map(move |_| {
+        enfoque.grab_focus();
+    });
+
+    {
+        let dialogo = dialogo.clone();
+        cancelar.connect_clicked(move |_| {
+            dialogo.close();
+        });
+    }
+
+    {
+        let ui = Rc::clone(ui);
+        let widgets = widgets.clone();
+        let dialogo = dialogo.clone();
+        let idiomas = idiomas.clone();
+        transcribir.connect_clicked(move |_| {
+            // El índice es el de la lista de idiomas; lo que viaja al servicio es el código
+            // de dos letras. La conversión es la misma que usa el camino de la
+            // transcripción, no una copia.
+            let idioma = idiomas
+                .get(desplegable.selected() as usize)
+                .map(|idioma| idioma.tag().to_string())
+                .and_then(|etiqueta| {
+                    ultra_ai_bus::inferencia::idioma_de_la_etiqueta(&etiqueta)
+                        .ok()
+                        .flatten()
+                });
+            dialogo.close();
+            lanzar_transcripcion(&ui, &widgets, path.clone(), idioma);
+        });
+    }
+
+    dialogo.present();
+}
+
+/// Hace la transcripción: avisa, la lanza en su hilo y recoge el resultado.
+///
+/// Va en su propio hilo porque transcribir bloquea —Whisper local puede estar minutos con un
+/// fichero largo, y un servicio remoto depende de la red—: en el de la interfaz la ventana se
+/// quedaría congelada y el lector sin poder decir nada. El resultado se deja en una caja
+/// compartida y un latido lo recoge ya en el hilo de la interfaz, que es el único que puede
+/// tocar los controles. La caja es `Arc` y no `Rc` porque cruza de un hilo a otro.
+fn lanzar_transcripcion(
+    ui: &Shared,
+    widgets: &Widgets,
+    path: std::path::PathBuf,
+    idioma: Option<String>,
+) {
+    // El aviso va antes de empezar y no después de hacer esperar: si la capacidad de
+    // marcas por palabra tiene un solo proveedor, quien espera tiene que saberlo.
+    avisar_si_no_hay_respaldo(ui);
+    ui.borrow_mut()
+        .document
+        .announce_status("status-transcribing");
+    announce(ui, &widgets.status);
+
+    let pending: Arc<Mutex<Option<Transcription>>> = Arc::new(Mutex::new(None));
+    let slot = Arc::clone(&pending);
+    std::thread::spawn(move || {
+        let outcome = transcribe(&path, idioma);
+        if let Ok(mut slot) = slot.lock() {
+            *slot = Some(outcome);
+        }
+    });
+
+    let ui_for_wait = Rc::clone(ui);
+    let widgets_for_wait = widgets.clone();
+    glib::timeout_add_local(TICK, move || {
+        let outcome = match pending.lock() {
+            Ok(mut slot) => slot.take(),
+            Err(_) => None,
+        };
+
+        let Some(outcome) = outcome else {
+            return glib::ControlFlow::Continue;
+        };
+
+        {
+            let mut ui = ui_for_wait.borrow_mut();
+            match outcome {
+                Ok(captions) => ui.document.adopt_transcription(captions),
+                Err(detail) => ui
+                    .document
+                    .announce_failure("status-transcription-failed", &detail),
+            }
+        }
+
+        after_change(&ui_for_wait, &widgets_for_wait);
+        glib::ControlFlow::Break
+    });
+}
+
 /// Transcribe un medio por el servicio central, que es el camino nuevo.
-fn transcribir_por_el_servicio(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+fn transcribir_por_el_servicio(
+    path: &std::path::Path,
+    idioma: Option<&str>,
+) -> Result<Vec<CaptionEntry>, String> {
     let audio =
         std::fs::read(path).map_err(|error| format!("no se pudo leer el audio: {error}"))?;
     let nombre = path
         .file_name()
         .map_or_else(|| "audio".to_string(), |n| n.to_string_lossy().into_owned());
-    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, None, true)
+    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, idioma, true)
 }
 
 /// Transcribe un medio: primero el servicio, y mientras dure, el camino antiguo.
 ///
 /// El mensaje dice por dónde fue cuando falla, porque no es lo mismo no tener servicio que
 /// tener el camino antiguo retirado.
-fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
-    match transcribir_por_el_servicio(path) {
+fn transcribe(path: &std::path::Path, idioma: Option<String>) -> Result<Vec<CaptionEntry>, String> {
+    match transcribir_por_el_servicio(path, idioma.as_deref()) {
         Ok(entradas) => Ok(entradas),
         Err(motivo_servicio) => {
             if !compatibilidad_vigente() {
@@ -1972,8 +2107,10 @@ fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
             })?;
             let provider = build(config, Arc::new(ultra_ai::SystemStore))
                 .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))?;
+            // El camino antiguo también sabe de idiomas: se le pasa el mismo, para que caer
+            // en él no cambie en qué idioma se transcribe.
             provider
-                .transcribe(path, None)
+                .transcribe(path, idioma.as_deref())
                 .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))
         }
     }

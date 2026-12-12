@@ -285,3 +285,7 @@ settings-saved-reloaded = Salvat. Serviciul utilizează deja noua configurație 
 settings-saved-without-service = Salvat. Serviciul nu rulează; va folosi această configurație când va porni.
 settings-saved-not-applied = Salvat, dar serviciul nu l-a aplicat: { $reason }
 settings-chain-add-complete = Fiecare model descoperit care poate face acest lucru este deja în lanț. Scoateți unul pentru a-l schimba.
+transcribe-dialog-title = Transcrie media
+transcribe-dialog-language = Limba audio
+transcribe-action = Transcrie
+cancel = Anula

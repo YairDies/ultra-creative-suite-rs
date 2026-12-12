@@ -130,6 +130,14 @@ pub struct Texts {
     pub open_media_help: String,
     pub transcribe: String,
     pub transcribe_help: String,
+    /// Título del diálogo que pregunta el idioma del audio antes de transcribir.
+    pub transcribe_dialog_title: String,
+    /// Rótulo del desplegable de ese diálogo.
+    pub transcribe_dialog_language: String,
+    /// El botón que confirma, en el diálogo.
+    pub transcribe_action: String,
+    /// Cancelar, que cierra el diálogo sin transcribir.
+    pub cancel: String,
     pub play_pause: String,
     pub play_pause_help: String,
     pub mark_start: String,
@@ -927,6 +935,10 @@ impl Document {
             open_media_help: self.text("toolbar-open-media-help"),
             transcribe: self.text("toolbar-transcribe"),
             transcribe_help: self.text("toolbar-transcribe-help"),
+            transcribe_dialog_title: self.text("transcribe-dialog-title"),
+            transcribe_dialog_language: self.text("transcribe-dialog-language"),
+            transcribe_action: self.text("transcribe-action"),
+            cancel: self.text("cancel"),
             play_pause: self.text("play-pause"),
             play_pause_help: self.text("play-pause-help"),
             mark_start: self.text("mark-start"),

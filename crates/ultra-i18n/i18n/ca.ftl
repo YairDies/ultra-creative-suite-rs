@@ -278,3 +278,7 @@ settings-saved-reloaded = Desat. El servei ja està utilitzant la nova configura
 settings-saved-without-service = Desat. El servei no s'està executant; utilitzarà aquesta configuració quan s'iniciï.
 settings-saved-not-applied = S'ha desat, però el servei no l'ha aplicat: { $reason }
 settings-chain-add-complete = Tots els models descoberts que poden fer-ho ja estan a la cadena. Traieu-ne un per canviar-lo.
+transcribe-dialog-title = Transcriure els mitjans
+transcribe-dialog-language = Idioma d'àudio
+transcribe-action = Transcriure
+cancel = Cancel·la

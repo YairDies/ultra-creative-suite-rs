@@ -278,3 +278,7 @@ settings-saved-reloaded = Imehifadhiwa. Huduma tayari inatumia usanidi mpya (mar
 settings-saved-without-service = Imehifadhiwa. Huduma haifanyiki; itatumia usanidi huu itakapoanza.
 settings-saved-not-applied = Imehifadhiwa, lakini huduma haikuitumia: { $reason }
 settings-chain-add-complete = Kila mtindo uliogunduliwa ambao unaweza kufanya hivi tayari uko kwenye mnyororo. Ondoa moja ili kuibadilisha.
+transcribe-dialog-title = Nakili vyombo vya habari
+transcribe-dialog-language = Lugha ya sauti
+transcribe-action = Nakili
+cancel = Ghairi

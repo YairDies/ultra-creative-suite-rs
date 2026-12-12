@@ -279,3 +279,7 @@ settings-saved-reloaded = Disimpan. Perkhidmatan ini sudah menggunakan konfigura
 settings-saved-without-service = Disimpan. Perkhidmatan tidak berjalan; ia akan menggunakan konfigurasi ini apabila ia bermula.
 settings-saved-not-applied = Disimpan, tetapi perkhidmatan tidak menggunakannya: { $reason }
 settings-chain-add-complete = Setiap model yang ditemui yang boleh melakukan ini sudah ada dalam rantaian. Keluarkan satu untuk menukarnya.
+transcribe-dialog-title = Transkripsikan media
+transcribe-dialog-language = Bahasa audio
+transcribe-action = Transkripsikan
+cancel = Batal

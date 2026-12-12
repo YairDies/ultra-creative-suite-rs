@@ -284,3 +284,7 @@ settings-saved-reloaded = Uložené. Služba už používa novú konfiguráciu (
 settings-saved-without-service = Uložené. Služba nie je spustená; pri spustení použije túto konfiguráciu.
 settings-saved-not-applied = Uložené, ale služba ho nepoužila: { $reason }
 settings-chain-add-complete = Každý objavený model, ktorý to dokáže, je už v reťazci. Odstráňte jeden, aby ste ho zmenili.
+transcribe-dialog-title = Prepisujte médiá
+transcribe-dialog-language = Jazyk zvuku
+transcribe-action = Prepisovať
+cancel = Zrušiť

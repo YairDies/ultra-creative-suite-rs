@@ -284,3 +284,7 @@ settings-saved-reloaded = Spremljeno. Usluga već koristi novu konfiguraciju (re
 settings-saved-without-service = Spremljeno. Usluga ne radi; koristit će ovu konfiguraciju kada se pokrene.
 settings-saved-not-applied = Spremljeno, ali usluga ga nije primijenila: { $reason }
 settings-chain-add-complete = Svaki otkriveni model koji to može već je u lancu. Uklonite jedan da biste ga promijenili.
+transcribe-dialog-title = Prijepis medija
+transcribe-dialog-language = Audio jezik
+transcribe-action = Transkribirati
+cancel = Otkazati

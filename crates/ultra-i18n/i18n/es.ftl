@@ -311,3 +311,11 @@ settings-models = Modelos GGML
 settings-model-download = Descargar
 settings-model-cached = En caché
 settings-model-downloading = Descargando...
+
+# El diálogo que pregunta el idioma del audio antes de transcribir. Existe porque el
+# idioma del audio no tiene por qué ser el de la interfaz: la misma persona subtitula
+# material en varios idiomas.
+transcribe-dialog-title = Transcribir el medio
+transcribe-dialog-language = Idioma del audio
+transcribe-action = Transcribir
+cancel = Cancelar

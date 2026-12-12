@@ -287,3 +287,7 @@ settings-saved-reloaded = Saglabāts. Pakalpojums jau izmanto jauno konfigurāci
 settings-saved-without-service = Saglabāts. Pakalpojums nedarbojas; startējot, tā izmantos šo konfigurāciju.
 settings-saved-not-applied = Saglabāts, bet pakalpojums to neizmantoja: { $reason }
 settings-chain-add-complete = Katrs atklātais modelis, kas to spēj, jau ir ķēdē. Noņemiet vienu, lai to mainītu.
+transcribe-dialog-title = Transkribēt medijus
+transcribe-dialog-language = Audio valoda
+transcribe-action = Transkribēt
+cancel = Atcelt

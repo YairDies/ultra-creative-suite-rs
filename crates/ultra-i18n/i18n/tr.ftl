@@ -279,3 +279,7 @@ settings-saved-reloaded = Kaydedildi. Hizmet zaten yeni yapılandırmayı kullan
 settings-saved-without-service = Kaydedildi. Hizmet çalışmıyor; başladığında bu yapılandırmayı kullanacaktır.
 settings-saved-not-applied = Kaydedildi ancak hizmet bunu uygulamadı: { $reason }
 settings-chain-add-complete = Bunu yapabilen keşfedilen her model zaten zincirde yer alıyor. Değiştirmek için birini kaldırın.
+transcribe-dialog-title = Medyayı metne dönüştürün
+transcribe-dialog-language = Ses dili
+transcribe-action = Uyarlamak
+cancel = İptal etmek

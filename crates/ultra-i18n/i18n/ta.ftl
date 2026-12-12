@@ -279,3 +279,7 @@ settings-saved-reloaded = சேமிக்கப்பட்டது. சே�
 settings-saved-without-service = சேமிக்கப்பட்டது. சேவை இயங்கவில்லை; அது தொடங்கும் போது இந்த கட்டமைப்பைப் பயன்படுத்தும்.
 settings-saved-not-applied = சேமிக்கப்பட்டது, ஆனால் சேவை அதைப் பயன்படுத்தவில்லை: { $reason }
 settings-chain-add-complete = இதைச் செய்யக்கூடிய ஒவ்வொரு கண்டுபிடிக்கப்பட்ட மாதிரியும் ஏற்கனவே சங்கிலியில் உள்ளது. அதை மாற்ற ஒன்றை அகற்றவும்.
+transcribe-dialog-title = மீடியாவைப் படியெடுக்கவும்
+transcribe-dialog-language = ஆடியோ மொழி
+transcribe-action = படியெடுக்கவும்
+cancel = ரத்து செய்

@@ -279,3 +279,7 @@ settings-saved-reloaded = ਸੰਭਾਲਿਆ। ਸੇਵਾ ਪਹਿਲਾ�
 settings-saved-without-service = ਸੰਭਾਲਿਆ। ਸੇਵਾ ਨਹੀਂ ਚੱਲ ਰਹੀ ਹੈ; ਇਹ ਇਸ ਸੰਰਚਨਾ ਦੀ ਵਰਤੋਂ ਕਰੇਗਾ ਜਦੋਂ ਇਹ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।
 settings-saved-not-applied = ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ, ਪਰ ਸੇਵਾ ਨੇ ਇਸਨੂੰ ਲਾਗੂ ਨਹੀਂ ਕੀਤਾ: { $reason }
 settings-chain-add-complete = ਹਰ ਖੋਜਿਆ ਮਾਡਲ ਜੋ ਅਜਿਹਾ ਕਰ ਸਕਦਾ ਹੈ ਉਹ ਪਹਿਲਾਂ ਹੀ ਚੇਨ ਵਿੱਚ ਹੈ। ਇਸਨੂੰ ਬਦਲਣ ਲਈ ਇੱਕ ਨੂੰ ਹਟਾਓ।
+transcribe-dialog-title = ਮੀਡੀਆ ਨੂੰ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ
+transcribe-dialog-language = ਆਡੀਓ ਭਾਸ਼ਾ
+transcribe-action = ਪ੍ਰਤੀਲਿਪੀ
+cancel = ਰੱਦ ਕਰੋ

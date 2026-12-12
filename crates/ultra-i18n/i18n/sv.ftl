@@ -278,3 +278,7 @@ settings-saved-reloaded = Sparad. Tjänsten använder redan den nya konfiguratio
 settings-saved-without-service = Sparad. Tjänsten körs inte; den kommer att använda den här konfigurationen när den startar.
 settings-saved-not-applied = Sparad, men tjänsten tillämpade den inte: { $reason }
 settings-chain-add-complete = Varje upptäckt modell som kan göra detta finns redan i kedjan. Ta bort en för att ändra den.
+transcribe-dialog-title = Transkribera media
+transcribe-dialog-language = Ljudspråk
+transcribe-action = Transkribera
+cancel = Avboka

@@ -279,3 +279,7 @@ settings-saved-reloaded = Saqlangan. Xizmat allaqachon yangi konfiguratsiyadan f
 settings-saved-without-service = Saqlangan. Xizmat ishlamayapti; u ishga tushganda ushbu konfiguratsiyadan foydalanadi.
 settings-saved-not-applied = Saqlandi, lekin xizmat uni qo'llamadi: { $reason }
 settings-chain-add-complete = Buni qila oladigan har bir topilgan model allaqachon zanjirda. O'zgartirish uchun birini olib tashlang.
+transcribe-dialog-title = Ommaviy axborot vositalarini transkripsiya qilish
+transcribe-dialog-language = Audio tili
+transcribe-action = Transkripsiya
+cancel = Bekor qilish

@@ -278,3 +278,7 @@ settings-saved-reloaded = Gespäichert. De Service benotzt schonn déi nei Konfi
 settings-saved-without-service = Gespäichert. De Service leeft net; et wäert dës Konfiguratioun benotzen wann se ufänkt.
 settings-saved-not-applied = Gespäichert, awer de Service huet et net ugewannt: { $reason }
 settings-chain-add-complete = All entdeckte Modell deen dat maache kann ass schonn an der Kette. Ewechzehuelen engem et ze änneren.
+transcribe-dialog-title = Transkriptioun vun de Medien
+transcribe-dialog-language = Audio Sprooch
+transcribe-action = Transkriptioun
+cancel = Ofbriechen

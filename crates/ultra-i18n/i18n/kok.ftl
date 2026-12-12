@@ -279,3 +279,7 @@ settings-saved-reloaded = जतनाय घेतल्या. सेवा �
 settings-saved-without-service = जतनाय घेतल्या. सेवा चलना; तो सुरू जातकच ही संरचना वापरतलो.
 settings-saved-not-applied = जतनाय केला, पूण सेवा लागू करूंक ना: { $reason }
 settings-chain-add-complete = हें करपाक शकता अशें दरेक सोदून काडिल्लें मॉडेल पयलींच साखळींत आसा. तो बदलपाक एक काडून उडोवचो.
+transcribe-dialog-title = माध्यमांची प्रतिलिपी करची
+transcribe-dialog-language = ऑडियो भास
+transcribe-action = प्रतिलिपीत करप
+cancel = रद्द

@@ -284,3 +284,7 @@ settings-saved-reloaded = Захавана. Сэрвіс ужо выкарыст
 settings-saved-without-service = Захавана. Служба не працуе; ён будзе выкарыстоўваць гэтую канфігурацыю пры запуску.
 settings-saved-not-applied = Захавана, але сэрвіс не прымяніў: { $reason }
 settings-chain-add-complete = Кожная знойдзеная мадэль, якая можа гэта зрабіць, ужо ў ланцужку. Выдаліце ​​адзін, каб змяніць яго.
+transcribe-dialog-title = Транскрыбаваць медыя
+transcribe-dialog-language = Мова аўдыё
+transcribe-action = Расшыфруйце
+cancel = Адмяніць

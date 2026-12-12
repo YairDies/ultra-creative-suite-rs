@@ -301,3 +301,7 @@ settings-saved-reloaded = Cadwedig. Mae'r gwasanaeth eisoes yn defnyddio'r ffurf
 settings-saved-without-service = Cadwedig. Nid yw'r gwasanaeth yn rhedeg; bydd yn defnyddio'r cyfluniad hwn pan fydd yn dechrau.
 settings-saved-not-applied = Wedi'i gadw, ond ni wnaeth y gwasanaeth ei gymhwyso: { $reason }
 settings-chain-add-complete = Mae pob model a ddarganfuwyd a all wneud hyn eisoes yn y gadwyn. Tynnwch un i'w newid.
+transcribe-dialog-title = Trawsgrifio'r cyfryngau
+transcribe-dialog-language = Iaith sain
+transcribe-action = Trawsgrifio
+cancel = Canslo

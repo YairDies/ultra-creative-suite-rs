@@ -291,3 +291,7 @@ settings-saved-reloaded = Salvat. Is-servizz diġà qed juża l-konfigurazzjoni 
 settings-saved-without-service = Salvat. Is-servizz mhux qed jaħdem; se juża din il-konfigurazzjoni meta tibda.
 settings-saved-not-applied = Salvat, iżda s-servizz ma applikax: { $reason }
 settings-chain-add-complete = Kull mudell skopert li jista 'jagħmel dan huwa diġà fil-katina. Neħħi waħda biex tibdelha.
+transcribe-dialog-title = Traskrivi l-midja
+transcribe-dialog-language = Lingwa awdjo
+transcribe-action = Traskrivi
+cancel = Ikkanċella

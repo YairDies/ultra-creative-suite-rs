@@ -284,3 +284,7 @@ settings-saved-reloaded = Сохранено. Сервис уже использ
 settings-saved-without-service = Сохранено. Служба не запущена; он будет использовать эту конфигурацию при запуске.
 settings-saved-not-applied = Сохранил, но сервис его не применил: { $reason }
 settings-chain-add-complete = Каждая обнаруженная модель, способная это сделать, уже есть в цепочке. Удалите один, чтобы изменить его.
+transcribe-dialog-title = Транскрипция СМИ
+transcribe-dialog-language = Язык аудио
+transcribe-action = Расшифровать
+cancel = Отмена

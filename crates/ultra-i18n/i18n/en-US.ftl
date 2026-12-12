@@ -319,3 +319,11 @@ settings-models = GGML models
 settings-model-download = Download
 settings-model-cached = In cache
 settings-model-downloading = Downloading...
+
+# The dialog that asks for the audio language before transcribing. It exists because the
+# audio language need not match the interface language: the same person subtitles
+# material in several languages.
+transcribe-dialog-title = Transcribe the media
+transcribe-dialog-language = Audio language
+transcribe-action = Transcribe
+cancel = Cancel

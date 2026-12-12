@@ -280,3 +280,7 @@ settings-saved-reloaded = Salvestatud. Teenus kasutab juba uut konfiguratsiooni 
 settings-saved-without-service = Salvestatud. Teenus ei tööta; see kasutab seda konfiguratsiooni käivitamisel.
 settings-saved-not-applied = Salvestatud, kuid teenus seda ei rakendanud: { $reason }
 settings-chain-add-complete = Iga avastatud mudel, mis seda suudab, on juba ahelas. Selle muutmiseks eemaldage üks.
+transcribe-dialog-title = Transkribeeri meedia
+transcribe-dialog-language = Heli keel
+transcribe-action = Transkribeerimine
+cancel = Tühista

@@ -278,3 +278,7 @@ settings-saved-reloaded = Gestoor. Die diens gebruik reeds die nuwe konfigurasie
 settings-saved-without-service = Gestoor. Die diens loop nie; dit sal hierdie konfigurasie gebruik wanneer dit begin.
 settings-saved-not-applied = Gestoor, maar die diens het dit nie toegepas nie: { $reason }
 settings-chain-add-complete = Elke ontdekte model wat dit kan doen, is reeds in die ketting. Verwyder een om dit te verander.
+transcribe-dialog-title = Transkribeer die media
+transcribe-dialog-language = Oudiotaal
+transcribe-action = Transkribeer
+cancel = Kanselleer

@@ -284,3 +284,7 @@ settings-saved-reloaded = Zapisano. Usługa korzysta już z nowej konfiguracji (
 settings-saved-without-service = Zapisano. Usługa nie działa; będzie używać tej konfiguracji podczas uruchamiania.
 settings-saved-not-applied = Zapisano, ale serwis tego nie zastosował: { $reason }
 settings-chain-add-complete = Każdy odkryty model, który potrafi to zrobić, jest już w łańcuchu. Usuń jeden, aby go zmienić.
+transcribe-dialog-title = Transkrypcja multimediów
+transcribe-dialog-language = Język dźwięku
+transcribe-action = Rozpisać
+cancel = Anulować

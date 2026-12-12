@@ -279,3 +279,7 @@ settings-saved-reloaded = Зачувано. Услугата веќе ја ко�
 settings-saved-without-service = Зачувано. Услугата не работи; ќе ја користи оваа конфигурација кога ќе започне.
 settings-saved-not-applied = Зачувано, но услугата не го примени: { $reason }
 settings-chain-add-complete = Секој откриен модел што може да го направи тоа е веќе во синџирот. Отстранете еден за да го промените.
+transcribe-dialog-title = Транскрипција на медиумите
+transcribe-dialog-language = Аудио јазик
+transcribe-action = Транскрипција
+cancel = Откажи

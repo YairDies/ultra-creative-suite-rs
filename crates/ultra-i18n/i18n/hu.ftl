@@ -280,3 +280,7 @@ settings-saved-reloaded = Mentve. A szolgáltatás már az új konfigurációt h
 settings-saved-without-service = Mentve. A szolgáltatás nem fut; ezt a konfigurációt fogja használni, amikor elindul.
 settings-saved-not-applied = Mentve, de a szolgáltatás nem alkalmazta: { $reason }
 settings-chain-add-complete = Minden felfedezett modell, amely képes erre, már benne van a láncban. A módosításhoz távolítsa el az egyiket.
+transcribe-dialog-title = Írja át a médiát
+transcribe-dialog-language = Hang nyelve
+transcribe-action = Lemásol
+cancel = Mégsem

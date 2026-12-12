@@ -280,3 +280,7 @@ settings-saved-reloaded = Saxlandı. Xidmət artıq yeni konfiqurasiyadan istifa
 settings-saved-without-service = Saxlandı. Xidmət işləmir; başlayanda bu konfiqurasiyadan istifadə edəcək.
 settings-saved-not-applied = Yadda saxlandı, lakin xidmət bunu tətbiq etmədi: { $reason }
 settings-chain-add-complete = Bunu edə biləcək hər kəşf edilmiş model artıq zəncirdədir. Dəyişmək üçün birini çıxarın.
+transcribe-dialog-title = Medianı transkripsiya edin
+transcribe-dialog-language = Audio dili
+transcribe-action = Transkripsiya edin
+cancel = Ləğv et

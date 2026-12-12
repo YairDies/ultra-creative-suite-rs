@@ -278,3 +278,7 @@ settings-saved-reloaded = U ruajt. Shërbimi tashmë po përdor konfigurimin e r
 settings-saved-without-service = U ruajt. Shërbimi nuk funksionon; ai do të përdorë këtë konfigurim kur të fillojë.
 settings-saved-not-applied = U ruajt, por shërbimi nuk e zbatoi: { $reason }
 settings-chain-add-complete = Çdo model i zbuluar që mund ta bëjë këtë është tashmë në zinxhir. Hiq një për ta ndryshuar.
+transcribe-dialog-title = Transkriptoni mediat
+transcribe-dialog-language = Gjuha audio
+transcribe-action = Transkriptoj
+cancel = Anulo

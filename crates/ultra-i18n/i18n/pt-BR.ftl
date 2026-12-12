@@ -278,3 +278,7 @@ settings-saved-reloaded = Salvo. O serviço já está utilizando a nova configur
 settings-saved-without-service = Salvo. O serviço não está em execução; ele usará essa configuração quando for iniciado.
 settings-saved-not-applied = Salvo, mas o serviço não aplicou: { $reason }
 settings-chain-add-complete = Todo modelo descoberto que pode fazer isso já está na cadeia. Remova um para alterá-lo.
+transcribe-dialog-title = Transcreva a mídia
+transcribe-dialog-language = Idioma de áudio
+transcribe-action = Transcrever
+cancel = Cancelar

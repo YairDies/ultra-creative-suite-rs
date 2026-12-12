@@ -278,3 +278,7 @@ settings-saved-reloaded = 保存されました。サービスはすでに新し
 settings-saved-without-service = 保存されました。サービスは実行されていません。起動時にこの構成が使用されます。
 settings-saved-not-applied = 保存されましたが、サービスはそれを適用しませんでした: { $reason }
 settings-chain-add-complete = これを実行できる発見されたすべてのモデルはすでにチェーン内にあります。変更するには、1 つを削除します。
+transcribe-dialog-title = メディアを文字に起こす
+transcribe-dialog-language = 音声言語
+transcribe-action = 転写する
+cancel = キャンセル

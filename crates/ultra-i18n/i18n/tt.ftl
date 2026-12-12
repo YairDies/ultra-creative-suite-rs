@@ -279,3 +279,7 @@ settings-saved-reloaded = Сакланган. Сервис яңа конфигу
 settings-saved-without-service = Сакланган. Хезмәт эшләми; башлангач бу конфигурацияне кулланачак.
 settings-saved-not-applied = Сакланды, ләкин хезмәт аны кулланмады: { $reason }
 settings-chain-add-complete = Моны эшли алган һәрбер ачылган модель чылбырда. Аны үзгәртү өчен берсен алып ташлагыз.
+transcribe-dialog-title = Масса-күләм мәгълүмат чараларын транскрипцияләгез
+transcribe-dialog-language = Аудио тел
+transcribe-action = Транскрипция
+cancel = Баш тарту

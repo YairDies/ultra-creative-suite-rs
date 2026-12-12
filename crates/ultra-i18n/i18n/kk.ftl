@@ -279,3 +279,7 @@ settings-saved-reloaded = Сақталды. Қызмет жаңа конфигу
 settings-saved-without-service = Сақталды. Қызмет жұмыс істемейді; ол іске қосылғанда осы конфигурацияны пайдаланады.
 settings-saved-not-applied = Сақталды, бірақ қызмет оны қолданбады: { $reason }
 settings-chain-add-complete = Мұны істей алатын әрбір табылған модель қазірдің өзінде тізбекте. Оны өзгерту үшін біреуін алып тастаңыз.
+transcribe-dialog-title = Бұқаралық ақпарат құралдарын транскрипциялау
+transcribe-dialog-language = Аудио тілі
+transcribe-action = Транскрипциялау
+cancel = Болдырмау

@@ -279,3 +279,7 @@ settings-saved-reloaded = సేవ్ చేయబడింది. సేవ �
 settings-saved-without-service = సేవ్ చేయబడింది. సేవ అమలులో లేదు; ఇది ప్రారంభమైనప్పుడు ఈ కాన్ఫిగరేషన్‌ని ఉపయోగిస్తుంది.
 settings-saved-not-applied = సేవ్ చేయబడింది, కానీ సేవ దీన్ని వర్తింపజేయలేదు: { $reason }
 settings-chain-add-complete = దీన్ని చేయగల ప్రతి కనుగొనబడిన మోడల్ ఇప్పటికే గొలుసులో ఉంది. దాన్ని మార్చడానికి ఒకదాన్ని తీసివేయండి.
+transcribe-dialog-title = మీడియాను లిప్యంతరీకరించండి
+transcribe-dialog-language = ఆడియో భాష
+transcribe-action = లిప్యంతరీకరణ
+cancel = రద్దు చేయి

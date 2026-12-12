@@ -279,3 +279,7 @@ settings-saved-reloaded = Whakaorangia. Kei te whakamahi kē te ratonga i te whi
 settings-saved-without-service = Whakaorangia. Kaore te ratonga e rere ana; ka whakamahia tenei whirihoranga ina timata ana.
 settings-saved-not-applied = I tiakina, engari kaore i whakamahia e te ratonga: { $reason }
 settings-chain-add-complete = Ko nga tauira katoa kua kitea ka taea tenei kei roto i te mekameka. Tangohia tetahi hei huri.
+transcribe-dialog-title = Tuhia te pāpāho
+transcribe-dialog-language = Te reo ororongo
+transcribe-action = Tuhia
+cancel = Whakakore

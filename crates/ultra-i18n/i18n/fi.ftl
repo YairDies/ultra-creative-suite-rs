@@ -278,3 +278,7 @@ settings-saved-reloaded = Tallennettu. Palvelu käyttää jo uutta kokoonpanoa (
 settings-saved-without-service = Tallennettu. Palvelu ei ole käynnissä; se käyttää tätä kokoonpanoa käynnistyessään.
 settings-saved-not-applied = Tallennettu, mutta palvelu ei ottanut sitä käyttöön: { $reason }
 settings-chain-add-complete = Jokainen löydetty malli, joka pystyy tähän, on jo ketjussa. Poista yksi vaihtaaksesi sen.
+transcribe-dialog-title = Literoi media
+transcribe-dialog-language = Äänen kieli
+transcribe-action = Literoi
+cancel = Peruuttaa

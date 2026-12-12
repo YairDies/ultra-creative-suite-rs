@@ -279,3 +279,7 @@ settings-saved-reloaded = შენახულია. სერვისი უ
 settings-saved-without-service = შენახულია. სერვისი არ მუშაობს; ის გამოიყენებს ამ კონფიგურაციას, როდესაც ის დაიწყება.
 settings-saved-not-applied = შენახულია, მაგრამ სერვისმა არ გამოიყენა: { $reason }
 settings-chain-add-complete = ყველა აღმოჩენილი მოდელი, რომელსაც ამის გაკეთება შეუძლია, უკვე ჯაჭვშია. ამოიღეთ ერთი შესაცვლელად.
+transcribe-dialog-title = მედიის ტრანსკრიფცია
+transcribe-dialog-language = აუდიო ენა
+transcribe-action = ტრანსკრიფცია
+cancel = გაუქმება

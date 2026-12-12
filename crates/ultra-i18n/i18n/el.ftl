@@ -278,3 +278,7 @@ settings-saved-reloaded = Αποθηκεύτηκε. Η υπηρεσία χρησ
 settings-saved-without-service = Αποθηκεύτηκε. Η υπηρεσία δεν εκτελείται. θα χρησιμοποιήσει αυτή τη διαμόρφωση όταν ξεκινήσει.
 settings-saved-not-applied = Αποθηκεύτηκε, αλλά η υπηρεσία δεν το εφάρμοσε: { $reason }
 settings-chain-add-complete = Κάθε μοντέλο που ανακαλύφθηκε που μπορεί να το κάνει αυτό βρίσκεται ήδη στην αλυσίδα. Αφαιρέστε ένα για να το αλλάξετε.
+transcribe-dialog-title = Μεταγραφή των μέσων
+transcribe-dialog-language = Γλώσσα ήχου
+transcribe-action = Αντιγράφω
+cancel = Ματαίωση

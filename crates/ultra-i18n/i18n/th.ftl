@@ -279,3 +279,7 @@ settings-saved-reloaded = บันทึกแล้ว บริการก�
 settings-saved-without-service = บันทึกแล้ว บริการไม่ทำงาน มันจะใช้การกำหนดค่านี้เมื่อเริ่มต้น
 settings-saved-not-applied = บันทึกแล้ว แต่บริการไม่ได้ใช้: { $reason }
 settings-chain-add-complete = โมเดลทุกรุ่นที่ค้นพบซึ่งสามารถทำเช่นนี้ได้อยู่ในสายโซ่แล้ว ลบอันหนึ่งออกเพื่อเปลี่ยน
+transcribe-dialog-title = ถอดเสียงสื่อ
+transcribe-dialog-language = ภาษาเสียง
+transcribe-action = ถอดเสียง
+cancel = ยกเลิก

@@ -279,3 +279,7 @@ settings-saved-reloaded = સાચવેલ. સેવા પહેલેથી
 settings-saved-without-service = સાચવેલ. સેવા ચાલી રહી નથી; જ્યારે તે શરૂ થશે ત્યારે તે આ રૂપરેખાંકનનો ઉપયોગ કરશે.
 settings-saved-not-applied = સાચવેલ, પરંતુ સેવાએ તે લાગુ કર્યું નથી: { $reason }
 settings-chain-add-complete = દરેક શોધાયેલ મોડેલ જે આ કરી શકે છે તે પહેલાથી જ સાંકળમાં છે. તેને બદલવા માટે એક કાઢી નાખો.
+transcribe-dialog-title = મીડિયાની નકલ કરો
+transcribe-dialog-language = ઓડિયો ભાષા
+transcribe-action = ટ્રાંસ્ક્રાઇબ કરો
+cancel = રદ કરો

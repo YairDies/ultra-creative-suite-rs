@@ -308,3 +308,9 @@ settings-models = GGML modeli
 settings-model-download = Preuzmi
 settings-model-cached = U kešu
 settings-model-downloading = Preuzimanje...
+
+# Dijalog koji pita jezik zvuka pre transkripcije.
+transcribe-dialog-title = Transkribuj medij
+transcribe-dialog-language = Jezik zvuka
+transcribe-action = Transkribuj
+cancel = Otkaži

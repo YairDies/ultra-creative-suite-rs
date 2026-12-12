@@ -280,3 +280,7 @@ settings-saved-reloaded = Պահպանված է: Ծառայությունն ար
 settings-saved-without-service = Պահպանված է: Ծառայությունը չի աշխատում; այն կօգտագործի այս կոնֆիգուրացիան, երբ այն սկսվի:
 settings-saved-not-applied = Պահված է, բայց ծառայությունը չի կիրառել այն՝ { $reason }
 settings-chain-add-complete = Յուրաքանչյուր հայտնաբերված մոդել, որը կարող է դա անել, արդեն շղթայում է: Հեռացրեք մեկը՝ այն փոխելու համար:
+transcribe-dialog-title = Տառադարձեք լրատվամիջոցները
+transcribe-dialog-language = Աուդիո լեզու
+transcribe-action = Արտագրել
+cancel = Չեղարկել

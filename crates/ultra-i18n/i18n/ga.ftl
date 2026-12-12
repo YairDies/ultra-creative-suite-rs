@@ -294,3 +294,7 @@ settings-saved-reloaded = Shábháil. Tá an chumraíocht nua in úsáid ag an t
 settings-saved-without-service = Shábháil. Níl an tseirbhís ar siúl; úsáidfidh sé an chumraíocht seo nuair a thosaíonn sé.
 settings-saved-not-applied = Sábháilte, ach níor chuir an tseirbhís i bhfeidhm é: { $reason }
 settings-chain-add-complete = Tá gach múnla a fuarthas amach is féidir é seo a dhéanamh sa slabhra cheana féin. Bain ceann amháin chun é a athrú.
+transcribe-dialog-title = Trascríobh na meáin
+transcribe-dialog-language = Teanga fuaime
+transcribe-action = Trascríobh
+cancel = Cealaigh

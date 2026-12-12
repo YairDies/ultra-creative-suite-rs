@@ -278,3 +278,7 @@ settings-saved-reloaded = Lagret. Tjenesten bruker allerede den nye konfigurasjo
 settings-saved-without-service = Lagret. Tjenesten kjører ikke; den vil bruke denne konfigurasjonen når den starter.
 settings-saved-not-applied = Lagret, men tjenesten brukte den ikke: { $reason }
 settings-chain-add-complete = Hver oppdaget modell som kan gjøre dette er allerede i kjeden. Fjern en for å endre den.
+transcribe-dialog-title = Transkribere media
+transcribe-dialog-language = Lydspråk
+transcribe-action = Transkribere
+cancel = Kansellere

@@ -279,3 +279,7 @@ settings-saved-reloaded = ບັນທຶກແລ້ວ. ການບໍລິ�
 settings-saved-without-service = ບັນທຶກແລ້ວ. ບໍລິການບໍ່ແລ່ນ; ມັນຈະໃຊ້ການຕັ້ງຄ່ານີ້ເມື່ອມັນເລີ່ມຕົ້ນ.
 settings-saved-not-applied = ບັນທຶກແລ້ວ, ແຕ່ການບໍລິການບໍ່ໄດ້ໃຊ້ມັນ: { $reason }
 settings-chain-add-complete = ທຸກໆຕົວແບບທີ່ຄົ້ນພົບທີ່ສາມາດເຮັດໄດ້ນີ້ແມ່ນຢູ່ໃນລະບົບຕ່ອງໂສ້. ເອົາອັນນຶ່ງອອກເພື່ອປ່ຽນມັນ.
+transcribe-dialog-title = ຖອດຂໍ້ຄວາມຈາກສື່
+transcribe-dialog-language = ພາສາສຽງ
+transcribe-action = ການຖອດຂໍ້ຄວາມ
+cancel = ຍົກເລີກ

@@ -279,3 +279,7 @@ settings-saved-reloaded = সংৰক্ষণ কৰা হৈছে। সে
 settings-saved-without-service = সংৰক্ষণ কৰা হৈছে। সেৱা চলি থকা নাই; ই এই বিন্যাস ব্যৱহাৰ কৰিব যেতিয়া ই আৰম্ভ হয় ।
 settings-saved-not-applied = সংৰক্ষণ কৰা হৈছে, কিন্তু সেৱাই ইয়াক প্ৰয়োগ কৰা নাছিল: { $reason }
 settings-chain-add-complete = এই কাম কৰিব পৰা প্ৰতিটো আৱিষ্কৃত মডেল ইতিমধ্যে শৃংখলটোত আছে। সলনি কৰিবলৈ এটা আঁতৰাই পেলাওক।
+transcribe-dialog-title = সংবাদ মাধ্যমৰ লিপিবদ্ধ কৰক
+transcribe-dialog-language = অডিঅ' ভাষা
+transcribe-action = লিপিবদ্ধ কৰক
+cancel = বাতিল কৰক

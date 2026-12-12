@@ -278,3 +278,7 @@ settings-saved-reloaded = Gardado. O servizo xa está a usar a nova configuraci�
 settings-saved-without-service = Gardado. O servizo non se está a executar; usará esta configuración cando se inicie.
 settings-saved-not-applied = Gardado, pero o servizo non o aplicou: { $reason }
 settings-chain-add-complete = Todos os modelos descubertos que poden facelo xa están na cadea. Elimina un para cambialo.
+transcribe-dialog-title = Transcribe os medios
+transcribe-dialog-language = Linguaxe do audio
+cancel = Cancelar
+transcribe-action = Transcribe

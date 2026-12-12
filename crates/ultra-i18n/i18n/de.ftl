@@ -281,3 +281,7 @@ settings-saved-reloaded = Gespeichert. Der Dienst verwendet bereits die neue Kon
 settings-saved-without-service = Gespeichert. Der Dienst wird nicht ausgeführt. Beim Start wird diese Konfiguration verwendet.
 settings-saved-not-applied = Gespeichert, aber vom Dienst nicht angewendet: { $reason }
 settings-chain-add-complete = Jedes entdeckte Modell, das dies kann, ist bereits in der Kette. Entfernen Sie eines, um es zu ändern.
+transcribe-dialog-title = Transkribieren Sie die Medien
+transcribe-dialog-language = Audiosprache
+transcribe-action = Transkribieren
+cancel = Stornieren

@@ -278,3 +278,7 @@ settings-saved-reloaded = 已保存。该服务已在使用新配置（修订版
 settings-saved-without-service = 已保存。服务没有运行；启动时将使用此配置。
 settings-saved-not-applied = 已保存，但服务未应用它：{ $reason }
 settings-chain-add-complete = 每个发现的能够做到这一点的模型都已经在链中。删除一个即可更改它。
+transcribe-dialog-title = 转录媒体
+transcribe-dialog-language = 音频语言
+transcribe-action = 录制
+cancel = 取消

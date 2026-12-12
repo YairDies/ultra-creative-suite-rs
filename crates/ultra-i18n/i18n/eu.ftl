@@ -279,3 +279,7 @@ settings-saved-reloaded = Gorde. Zerbitzua dagoeneko konfigurazio berria erabilt
 settings-saved-without-service = Gorde. Zerbitzua ez dago martxan; abiaraztean erabiliko du konfigurazio hori.
 settings-saved-not-applied = Gorde, baina zerbitzuak ez du aplikatu: { $reason }
 settings-chain-add-complete = Hori egin dezakeen aurkitutako eredu bakoitza katean dago jada. Kendu bat aldatzeko.
+transcribe-dialog-title = Hedabideak transkribatu
+transcribe-dialog-language = Audio hizkuntza
+transcribe-action = Transkribatu
+cancel = Utzi

@@ -279,3 +279,7 @@ settings-saved-reloaded = സംരക്ഷിച്ചു. സേവനം ഇ
 settings-saved-without-service = സംരക്ഷിച്ചു. സേവനം പ്രവർത്തിക്കുന്നില്ല; അത് ആരംഭിക്കുമ്പോൾ ഈ കോൺഫിഗറേഷൻ ഉപയോഗിക്കും.
 settings-saved-not-applied = സംരക്ഷിച്ചു, പക്ഷേ സേവനം ഇത് ബാധകമാക്കിയില്ല: { $reason }
 settings-chain-add-complete = ഇത് ചെയ്യാൻ കഴിയുന്ന എല്ലാ കണ്ടെത്തിയ മോഡലുകളും ഇതിനകം തന്നെ ശൃംഖലയിലാണ്. അത് മാറ്റാൻ ഒരെണ്ണം നീക്കം ചെയ്യുക.
+transcribe-dialog-title = മീഡിയ ട്രാൻസ്ക്രൈബ് ചെയ്യുക
+transcribe-dialog-language = ഓഡിയോ ഭാഷ
+transcribe-action = ട്രാൻസ്ക്രൈബ് ചെയ്യുക
+cancel = റദ്ദാക്കുക

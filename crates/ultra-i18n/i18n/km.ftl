@@ -279,3 +279,7 @@ settings-saved-reloaded = បានរក្សាទុក។ សេវាក�
 settings-saved-without-service = បានរក្សាទុក។ សេវាកម្មមិនដំណើរការ; វានឹងប្រើការកំណត់នេះនៅពេលវាចាប់ផ្តើម។
 settings-saved-not-applied = បានរក្សាទុក ប៉ុន្តែសេវាកម្មមិនអនុវត្តវាទេ៖ { $reason }
 settings-chain-add-complete = រាល់​គំរូ​ដែល​បាន​រក​ឃើញ​ដែល​អាច​ធ្វើ​បាន​គឺ​ស្ថិត​ក្នុង​ខ្សែ​សង្វាក់​រួច​ហើយ។ យកមួយចេញដើម្បីផ្លាស់ប្តូរវា។
+transcribe-dialog-title = ចម្លងប្រព័ន្ធផ្សព្វផ្សាយ
+transcribe-dialog-language = ភាសាអូឌីយ៉ូ
+transcribe-action = ប្រតិចារឹក
+cancel = បោះបង់

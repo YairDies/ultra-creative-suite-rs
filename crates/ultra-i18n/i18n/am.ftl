@@ -278,3 +278,7 @@ settings-saved-reloaded = ተቀምጧል። አገልግሎቱ አስቀድሞ 
 settings-saved-without-service = ተቀምጧል። አገልግሎቱ እየሰራ አይደለም; ሲጀመር ይህንን ውቅር ይጠቀማል።
 settings-saved-not-applied = ተቀምጧል፣ ግን አገልግሎቱ አልተጠቀመበትም፡ { $reason }
 settings-chain-add-complete = ይህንን ማድረግ የሚችል እያንዳንዱ የተገኘ ሞዴል ቀድሞውኑ በሰንሰለት ውስጥ ነው. እሱን ለመቀየር አንዱን ያስወግዱት።
+transcribe-dialog-title = ሚዲያውን ገልብጥ
+transcribe-dialog-language = የድምጽ ቋንቋ
+transcribe-action = ገልብጥ
+cancel = ሰርዝ

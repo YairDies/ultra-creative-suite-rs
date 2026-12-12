@@ -279,3 +279,7 @@ settings-saved-reloaded = ಉಳಿಸಲಾಗಿದೆ. ಸೇವೆಯು ಈ
 settings-saved-without-service = ಉಳಿಸಲಾಗಿದೆ. ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿಲ್ಲ; ಅದು ಪ್ರಾರಂಭವಾದಾಗ ಈ ಸಂರಚನೆಯನ್ನು ಬಳಸುತ್ತದೆ.
 settings-saved-not-applied = ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಸೇವೆಯು ಅದನ್ನು ಅನ್ವಯಿಸಲಿಲ್ಲ: { $reason }
 settings-chain-add-complete = ಇದನ್ನು ಮಾಡಬಹುದಾದ ಪ್ರತಿಯೊಂದು ಕಂಡುಹಿಡಿದ ಮಾದರಿಯು ಈಗಾಗಲೇ ಸರಪಳಿಯಲ್ಲಿದೆ. ಅದನ್ನು ಬದಲಾಯಿಸಲು ಒಂದನ್ನು ತೆಗೆದುಹಾಕಿ.
+transcribe-dialog-title = ಮಾಧ್ಯಮವನ್ನು ಲಿಪ್ಯಂತರ ಮಾಡಿ
+transcribe-dialog-language = ಆಡಿಯೋ ಭಾಷೆ
+transcribe-action = ಲಿಪ್ಯಂತರ
+cancel = ರದ್ದುಮಾಡಿ

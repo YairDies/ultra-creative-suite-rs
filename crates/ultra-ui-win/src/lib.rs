@@ -57,7 +57,14 @@ enum Message {
     /// Escribir un `.srt`.
     ExportSrt,
     /// Transcribir el medio con el proveedor configurado.
+    ///
+    /// **Abre el diálogo del idioma**, no transcribe: el idioma del audio hay que preguntarlo
+    /// antes de gastar la extracción, y la transcripción empieza al confirmarlo.
     Transcribe,
+    /// Se cerró el diálogo del idioma del audio.
+    TranscribeDialogClosed(ContentDialogResult),
+    /// Se eligió otro idioma del audio en el diálogo, por su índice.
+    AudioLanguageChanged(Option<usize>),
     /// La transcripción ha terminado, bien o mal.
     Transcribed(Result<Vec<CaptionEntry>, String>),
     /// Abrir la ventana de configuración del servicio central.
@@ -180,6 +187,16 @@ struct CaptionsWindow {
     format_open: bool,
     /// El formato elegido en el diálogo, por su índice en el catálogo.
     format_index: usize,
+
+    /// Si el diálogo del idioma del audio está abierto.
+    ///
+    /// Como los otros: el diálogo vive en el árbol y esto lo abre. Existe porque el idioma
+    /// del audio no tiene por qué ser el de la interfaz —la misma persona subtitula material
+    /// en varios idiomas—, y preguntarlo cuesta menos que transcribir dos horas en el idioma
+    /// equivocado.
+    transcribe_open: bool,
+    /// El idioma del audio elegido, por su índice en la lista de idiomas.
+    audio_language: usize,
 }
 
 impl CaptionsWindow {
@@ -192,6 +209,40 @@ impl CaptionsWindow {
             self.status = text;
             self.status_priority = priority;
         }
+    }
+
+    /// Lanza la transcripción con el idioma que se eligió en el diálogo.
+    ///
+    /// Va aparte del manejador del mensaje porque el mensaje llega del cierre del diálogo y
+    /// esto es el trabajo: separarlo deja el flujo de la ventana legible y permite probar la
+    /// conversión del idioma sin abrir nada.
+    fn lanzar_transcripcion(&mut self, path: &std::path::Path, context: &ComponentContext<Self>) {
+        // El índice del desplegable es el de la lista de idiomas; lo que viaja al servicio es
+        // el código de dos letras, que es lo que pide el contrato. La conversión es la misma
+        // que usa el camino de la transcripción, no una copia.
+        let idioma = Document::languages()
+            .get(self.audio_language)
+            .map(|idioma| idioma.tag().to_string())
+            .and_then(|etiqueta| {
+                ultra_ai_bus::inferencia::idioma_de_la_etiqueta(&etiqueta)
+                    .ok()
+                    .flatten()
+            });
+
+        // Se avisa **antes** de empezar, no después de hacer esperar: si la capacidad de
+        // marcas por palabra tiene un solo proveedor, el usuario tiene que saberlo mientras
+        // espera y no descubrirlo cuando falle.
+        avisar_si_no_hay_respaldo(&mut self.document);
+        self.document.announce_status("status-transcribing");
+        self.sync_status();
+
+        // Transcribir tarda: Whisper local puede estar minutos con un fichero largo, y un
+        // servicio remoto depende de la red. Si se hiciera en el hilo de la interfaz, la
+        // ventana se quedaría congelada y el lector de pantalla sin poder decir nada.
+        let path = path.to_path_buf();
+        self.task = Some(
+            context.spawn_background(move |_| Message::Transcribed(transcribe(&path, idioma))),
+        );
     }
 
     /// Abre un medio y deja lista la reproducción.
@@ -320,6 +371,10 @@ impl Component for CaptionsWindow {
             frame_bytes: None,
             format_open: false,
             format_index: 0,
+            transcribe_open: false,
+            // Se pone al abrir el diálogo, con el idioma que tenga la interfaz: es la mejor
+            // suposición y la que menos veces hay que cambiar.
+            audio_language: 0,
         };
 
         if let Some(path) = input {
@@ -371,29 +426,39 @@ impl Component for CaptionsWindow {
             }
 
             Message::Transcribe => {
-                let Some(path) = self.media.as_ref().map(|media| media.path.clone()) else {
-                    // Sin medio abierto no hay nada que transcribir. Antes se decía
-                    // «listo», que es justo lo contrario de lo que pasa.
+                if self.media.is_none() {
+                    // Sin medio abierto no hay nada que transcribir, ni nada que preguntar.
+                    // Antes se decía «listo», que es justo lo contrario de lo que pasa.
                     self.document.announce_urgent("error-no-media");
                     self.sync_status();
                     return;
-                };
+                }
 
-                // Se avisa **antes** de empezar, no después de hacer esperar: si la capacidad
-                // de marcas por palabra tiene un solo proveedor, el usuario tiene que saberlo
-                // mientras espera y no descubrirlo cuando falle.
-                avisar_si_no_hay_respaldo(&mut self.document);
+                // Se abre el diálogo del idioma **antes** de gastar nada: extraer y comprimir
+                // el audio de un medio largo cuesta, y si el usuario cancela no hay por qué
+                // haberlo hecho.
+                self.audio_language = Document::languages()
+                    .iter()
+                    .position(|idioma| *idioma == self.document.language())
+                    .unwrap_or(0);
+                self.transcribe_open = true;
+            }
 
-                self.document.announce_status("status-transcribing");
-                self.sync_status();
+            Message::AudioLanguageChanged(indice) => {
+                if let Some(indice) = indice {
+                    self.audio_language = indice;
+                }
+            }
 
-                // Transcribir tarda: Whisper local puede estar minutos con un
-                // fichero largo, y un servicio remoto depende de la red. Si se
-                // hiciera en el hilo de la interfaz, la ventana se quedaría
-                // congelada y el lector de pantalla sin poder decir nada.
-                self.task = Some(
-                    context.spawn_background(move |_| Message::Transcribed(transcribe(&path))),
-                );
+            Message::TranscribeDialogClosed(resultado) => {
+                self.transcribe_open = false;
+                // Solo la acción primaria transcribe. `None` es el cierre con Esc y
+                // `Secondary` el botón de cancelar: los dos quieren decir «no».
+                if resultado == ContentDialogResult::Primary
+                    && let Some(path) = self.media.as_ref().map(|media| media.path.clone())
+                {
+                    self.lanzar_transcripcion(&path, context);
+                }
             }
 
             Message::Transcribed(outcome) => {
@@ -1018,12 +1083,46 @@ impl Component for CaptionsWindow {
             .default_button(ContentDialogButton::Primary)
             .on_closed(context.callback(Message::FormatClosed));
 
+        // El diálogo del idioma del audio. Como los otros dos: vive en el árbol y se abre con
+        // estado, así que la transcripción **no empieza** hasta que se confirma.
+        //
+        // El desplegable lleva los mismos idiomas que el de la interfaz, con sus nombres
+        // nativos: la lista ya está traducida por el proyecto y añadir otra obligaría a
+        // mantener dos. Lo que viaja al servicio es el código de dos letras, no el nombre.
+        //
+        // No se ofrece «detectar automáticamente»: el diálogo existe justo para que el
+        // usuario decida, y un «auto» ahí sería una forma de no preguntar. Quien no lo sepa
+        // elige el idioma más probable y el modelo igualmente acierta casi siempre.
+        let idioma_audio = ComboBox::new()
+            .automation_name(texts.transcribe_dialog_language.clone())
+            .items_source(
+                Document::languages()
+                    .iter()
+                    .map(|idioma| idioma.native_name().to_string())
+                    .collect::<Vec<String>>(),
+            )
+            .selected_index(Some(self.audio_language))
+            .on_selection_changed(context.callback(Message::AudioLanguageChanged));
+
+        let dialogo_idioma = ContentDialog::new()
+            .title(texts.transcribe_dialog_title.clone())
+            .content(StackPanel::new().spacing(8.0).children((
+                TextBlock::new().text(texts.transcribe_dialog_language.clone()),
+                idioma_audio,
+            )))
+            .is_open(self.transcribe_open)
+            .primary_button_text(texts.transcribe_action.clone())
+            .close_button_text(texts.cancel.clone())
+            .default_button(ContentDialogButton::Primary)
+            .on_closed(context.callback(Message::TranscribeDialogClosed));
+
         let content = Grid::new()
             .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
             .row_spacing(12.0)
             .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)))
             .content_dialog(about)
-            .content_dialog(dialogo_formato);
+            .content_dialog(dialogo_formato)
+            .content_dialog(dialogo_idioma);
 
         context.window_frame(texts.app_name.clone(), content)
     }
@@ -1161,13 +1260,16 @@ fn bisiesto(anio: i64) -> bool {
 }
 
 /// Transcribe un medio por el servicio central, que es el camino nuevo.
-fn transcribir_por_el_servicio(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
+fn transcribir_por_el_servicio(
+    path: &std::path::Path,
+    idioma: Option<&str>,
+) -> Result<Vec<CaptionEntry>, String> {
     let audio =
         std::fs::read(path).map_err(|error| format!("no se pudo leer el audio: {error}"))?;
     let nombre = path
         .file_name()
         .map_or_else(|| "audio".to_string(), |n| n.to_string_lossy().into_owned());
-    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, None, true)
+    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, idioma, true)
 }
 
 /// Transcribe un medio, por el servicio y —mientras dure— por el camino antiguo.
@@ -1175,8 +1277,8 @@ fn transcribir_por_el_servicio(path: &std::path::Path) -> Result<Vec<CaptionEntr
 /// Primero el servicio, que es el camino nuevo y el único que da marcas por palabra. Si no está
 /// o no puede, se usa el camino antiguo **solo si su fecha no ha pasado**, y el mensaje lo dice:
 /// no es lo mismo una transcripción del servicio que una del camino que se retira.
-fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
-    match transcribir_por_el_servicio(path) {
+fn transcribe(path: &std::path::Path, idioma: Option<String>) -> Result<Vec<CaptionEntry>, String> {
+    match transcribir_por_el_servicio(path, idioma.as_deref()) {
         Ok(entradas) => Ok(entradas),
         Err(motivo_servicio) => {
             if !compatibilidad_vigente() {
@@ -1192,8 +1294,10 @@ fn transcribe(path: &std::path::Path) -> Result<Vec<CaptionEntry>, String> {
             })?;
             let provider = build(config, Arc::new(ultra_ai::SystemStore))
                 .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))?;
+            // El camino antiguo también sabe de idiomas: se le pasa el mismo, para que
+            // caer en él no cambie en qué idioma se transcribe.
             provider
-                .transcribe(path, None)
+                .transcribe(path, idioma.as_deref())
                 .map_err(|error| format!("{motivo_servicio}. Y el camino antiguo: {error}"))
         }
     }
