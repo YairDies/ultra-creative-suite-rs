@@ -1305,11 +1305,28 @@ fn aplicar_formulario(ui: &Rc<Ui>) {
 
     match resultado {
         Ok(id) => {
-            anunciar(
-                ui,
-                &etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma())).proveedor_guardado,
-            );
+            let e = etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma()));
+            let anuncio = textos_con(&e.proveedor_anadido_limpio, "{ $id }", id.as_str());
+
+            // El formulario se vacía para el siguiente proveedor. Se vacía **solo aquí**,
+            // cuando el alta salió bien: si el identificador no vale, el usuario tiene que
+            // poder corregir lo que escribió sin teclearlo todo otra vez.
+            ui.entrada_id.set_text("");
+            ui.entrada_nombre.set_text("");
+            ui.entrada_url.set_text("");
+            ui.entrada_credencial.set_text("");
+            // Los desplegables y las casillas vuelven a su estado de la primera vez: dejarlos
+            // como estaban haría que el siguiente naciera con lo que se eligió para el anterior.
+            ui.tipo_credencial.set_selected(0);
+            ui.dialecto.set_selected(0);
+            for (_, casilla) in &ui.capacidades {
+                casilla.set_active(false);
+            }
+
+            anunciar(ui, &anuncio);
             repintar(ui);
+            // El foco vuelve al primer campo, que es donde va a escribir el siguiente.
+            ui.entrada_id.grab_focus();
             // El alta **no** se bloquea esperando al descubrimiento: el proveedor ya está
             // dado de alta y esto es un enriquecimiento posterior.
             lanzar_descubrimiento(ui, &id, &url);

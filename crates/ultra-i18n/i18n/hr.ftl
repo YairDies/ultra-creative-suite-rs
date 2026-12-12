@@ -277,3 +277,4 @@ settings-chain-capability-changed = Vještina: { $capability }
 settings-chain-model-added = { $model } dodan lancu { $capability }
 settings-chain-model-removed = { $model } skinut s lanca
 settings-chain-default-model = z
+settings-provider-added-cleared = Dodan pružatelj { $id }. Obrazac očišćen.

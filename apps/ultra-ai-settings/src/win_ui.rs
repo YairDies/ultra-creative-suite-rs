@@ -284,6 +284,41 @@ struct Formulario {
     capacidades: Vec<bool>,
 }
 
+impl Formulario {
+    /// Vacía el formulario, para el siguiente proveedor.
+    ///
+    /// Se limpia **después** de que el alta salga bien, nunca antes: si el identificador no
+    /// vale o falta la credencial, el usuario tiene que poder corregir lo que escribió, y
+    /// borrárselo le obligaría a teclearlo todo otra vez.
+    fn limpiar(&mut self) {
+        self.id.clear();
+        self.nombre.clear();
+        self.url.clear();
+        self.credencial.clear();
+        self.clave.clear();
+        // Los desplegables y las casillas vuelven a su estado de la primera vez: dejarlos
+        // como estaban haría que el proveedor siguiente naciera con lo que se eligió para el
+        // anterior, que es una forma silenciosa de heredar datos.
+        self.tipo = 0;
+        self.dialecto = 0;
+        self.capacidades = vec![false; capacidades_ofrecidas().len()];
+    }
+}
+
+/// Vacía el formulario **solo** si el alta salió bien.
+///
+/// Es una función y no dos líneas dentro del brazo `Ok` para que la regla se pueda probar sin
+/// abrir una ventana: lo que no puede pasar es que un identificador rechazado borre lo que el
+/// usuario escribió.
+fn limpiar_si_salio_bien(
+    formulario: &mut Formulario,
+    resultado: &Result<ProviderId, crate::model::ErrorDeEdicion>,
+) {
+    if resultado.is_ok() {
+        formulario.limpiar();
+    }
+}
+
 /// La ventana.
 struct AjustesWindow {
     ajustes: Ajustes,
@@ -2001,44 +2036,70 @@ impl AjustesWindow {
         );
 
         let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-        match self
+        let resultado = self
             .ajustes
-            .guardar_proveedor(&self.formulario.id, proveedor)
-        {
+            .guardar_proveedor(&self.formulario.id, proveedor);
+        match &resultado {
             Ok(id) => {
-                self.mensaje = e.proveedor_guardado.clone();
-                self.lanzar_descubrimiento(&id, context);
+                // La dirección y la clave las necesita el hilo de descubrimiento, y el
+                // formulario se vacía justo después: se copian **antes** de limpiarlo, o el
+                // descubrimiento saldría a preguntar a una dirección vacía.
+                let base = self.formulario.url.trim().to_string();
+                let clave = self.clave_para_descubrir(id);
+                let mut anuncio = textos_con(&e.proveedor_anadido_limpio, "{ $id }", id.as_str());
+
+                limpiar_si_salio_bien(&mut self.formulario, &resultado);
+                // El resultado de la prueba era de **ese** proveedor: dejarlo ahí hablaría
+                // de otro.
+                self.resultado_prueba.clear();
+                self.prueba_fallida = false;
+                // El foco vuelve al primer campo, que es donde va a escribir el siguiente.
+                let _ = self.refs_primer_control[0].request_focus();
+
+                // El descubrimiento arranca con lo copiado y **añade** su frase al anuncio:
+                // si la pisara, el usuario no oiría que el formulario quedó limpio.
+                if let Some(aviso) = self.iniciar_descubrimiento(id, base, clave, context) {
+                    anuncio = format!("{anuncio} {aviso}");
+                }
+                self.mensaje = anuncio;
             }
             Err(error) => self.mensaje = error.to_string(),
         }
     }
 
-    /// Lanza el descubrimiento de capacidades del proveedor recién dado de alta.
+    /// Arranca el descubrimiento y devuelve la frase que hay que **añadir** al anuncio, si hay.
     ///
     /// Va en segundo plano y **no bloquea el alta**: guardar el proveedor ya ocurrió. Si no hay
     /// ninguna clave con la que preguntar, no se lanza nada y se dice, en vez de gastar una
     /// petición que se sabe que va a fallar.
-    fn lanzar_descubrimiento(&mut self, id: &ProviderId, context: &ComponentContext<Self>) {
+    ///
+    /// Devuelve `None` si ya había uno en curso para ese proveedor: no se dice nada nuevo,
+    /// porque el que está corriendo ya lo contó y su resultado llegará igual.
+    fn iniciar_descubrimiento(
+        &mut self,
+        id: &ProviderId,
+        base: String,
+        clave: Option<String>,
+        context: &ComponentContext<Self>,
+    ) -> Option<String> {
         let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
         // Uno por proveedor a la vez: dos altas seguidas sobre el mismo gastarían cuota dos
         // veces, y la segunda respuesta pisaría a la primera.
         if !self.descubriendo.insert(id.clone()) {
-            return;
+            return None;
         }
-        let Some(clave) = self.clave_para_descubrir(id) else {
+        let Some(clave) = clave else {
             self.descubriendo.remove(id);
-            self.mensaje = e.descubrimiento_sin_clave.clone();
-            return;
+            return Some(e.descubrimiento_sin_clave.clone());
         };
         // Al hilo solo cruzan cadenas: ni `self` ni los ajustes, que no son `Send` y no tienen
         // por qué serlo.
-        let base = self.formulario.url.trim().to_string();
         let proveedor = id.to_string();
-        self.mensaje = e.descubriendo.clone();
         context.spawn_background(move |_| Message::DescubrimientoTerminado {
             proveedor,
             resultado: descubrir_capacidades(&base, &clave),
         });
+        Some(e.descubriendo.clone())
     }
 
     /// De dónde sale la clave con la que descubrir.
@@ -2104,4 +2165,79 @@ fn descubrir_capacidades(base: &str, clave: &str) -> Result<DiscoveryReport, Str
 /// falta el entorno de ejecución de Windows App.
 pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
     App::run_component::<AjustesWindow>((ajustes, ruta)).map_err(|error| error.to_string())
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use crate::model::ErrorDeEdicion;
+
+    /// Un formulario con todo puesto, como el que deja el usuario antes de dar de alta.
+    fn formulario_lleno() -> Formulario {
+        Formulario {
+            id: "groq".to_string(),
+            nombre: "Groq".to_string(),
+            url: "https://api.groq.com/openai/v1".to_string(),
+            credencial: "GROQ_API_KEY".to_string(),
+            clave: "secreta".to_string(),
+            tipo: 1,
+            dialecto: 2,
+            capacidades: vec![true; capacidades_ofrecidas().len()],
+        }
+    }
+
+    #[test]
+    fn el_formulario_se_vacia_entero() {
+        let mut formulario = formulario_lleno();
+        formulario.limpiar();
+
+        assert!(formulario.id.is_empty());
+        assert!(formulario.nombre.is_empty());
+        assert!(formulario.url.is_empty());
+        assert!(formulario.credencial.is_empty());
+        assert!(formulario.clave.is_empty());
+        // Los desplegables y las casillas vuelven a su estado de la primera vez: si no, el
+        // proveedor siguiente nacería con lo que se eligió para el anterior.
+        assert_eq!(formulario.tipo, 0);
+        assert_eq!(formulario.dialecto, 0);
+        assert_eq!(
+            formulario.capacidades,
+            vec![false; capacidades_ofrecidas().len()]
+        );
+    }
+
+    #[test]
+    fn una_alteracion_de_la_clave_no_deja_restos() {
+        // La clave es lo único que no puede quedarse por ahí: se escribe para un proveedor y
+        // se va con él.
+        let mut formulario = formulario_lleno();
+        formulario.limpiar();
+        assert!(
+            formulario.clave.is_empty(),
+            "la clave tiene que irse con el proveedor"
+        );
+    }
+
+    #[test]
+    fn un_alta_que_sale_bien_vacia_el_formulario() {
+        let mut formulario = formulario_lleno();
+        let resultado = Ok(ProviderId::new("groq").expect("identificador válido"));
+        limpiar_si_salio_bien(&mut formulario, &resultado);
+        assert!(formulario.id.is_empty());
+        assert!(formulario.url.is_empty());
+    }
+
+    #[test]
+    fn un_alta_que_falla_no_toca_lo_escrito() {
+        // Es la regla que importa: si el identificador no vale, borrar lo que el usuario
+        // escribió le obliga a teclearlo todo otra vez.
+        let mut formulario = formulario_lleno();
+        let resultado = Err(ErrorDeEdicion::IdentificadorInvalido("no vale".to_string()));
+        limpiar_si_salio_bien(&mut formulario, &resultado);
+
+        assert_eq!(formulario.id, "groq");
+        assert_eq!(formulario.url, "https://api.groq.com/openai/v1");
+        assert_eq!(formulario.clave, "secreta");
+        assert_eq!(formulario.tipo, 1);
+    }
 }

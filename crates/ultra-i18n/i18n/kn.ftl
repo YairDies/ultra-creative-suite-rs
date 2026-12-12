@@ -272,3 +272,4 @@ settings-chain-capability-changed = ಕೌಶಲ್ಯ: { $capability }
 settings-chain-model-added = { $model } { $capability } ಸರಣಿಗೆ ಸೇರಿಸಲಾಗಿದೆ
 settings-chain-model-removed = { $model } ಸರಪಳಿಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ
 settings-chain-default-model = ಡ
+settings-provider-added-cleared = ಪೂರೈಕೆದಾರ { $id } ಸೇರಿಸಲಾಗಿದೆ. ಫಾರ್ಮ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.

@@ -277,3 +277,4 @@ settings-chain-capability-changed = Навички: { $capability }
 settings-chain-model-added = { $model } додано до ланцюжка { $capability }
 settings-chain-model-removed = { $model } знято з ланцюга
 settings-chain-default-model = м
+settings-provider-added-cleared = Додано постачальника { $id }. Форма очищена.

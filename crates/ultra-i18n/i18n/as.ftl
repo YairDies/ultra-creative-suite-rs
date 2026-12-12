@@ -272,3 +272,4 @@ settings-chain-capability-changed = দক্ষতা: { $capability }
 settings-chain-model-added = { $model } { $capability } শৃংখলত যোগ কৰা হৈছে
 settings-chain-model-removed = { $model } শৃংখলৰ পৰা আঁতৰাই দিয়া হৈছে
 settings-chain-default-model = অ
+settings-provider-added-cleared = প্ৰদানকাৰী { $id } যোগ কৰা হৈছে। ফৰ্ম ক্লিয়াৰ কৰা হৈছে।

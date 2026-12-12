@@ -272,3 +272,4 @@ settings-chain-capability-changed = უნარი: { $capability }
 settings-chain-model-added = { $model } დაემატა { $capability } ჯაჭვს
 settings-chain-model-removed = { $model } ამოღებულია ჯაჭვიდან
 settings-chain-default-model = ნ
+settings-provider-added-cleared = დამატებულია პროვაიდერი { $id }. ფორმა გასუფთავებულია.

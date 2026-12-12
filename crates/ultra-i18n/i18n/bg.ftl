@@ -271,3 +271,4 @@ settings-chain-capability-changed = Умение: { $capability }
 settings-chain-model-added = { $model } е добавен към веригата { $capability }
 settings-chain-model-removed = { $model } отстранен от веригата
 settings-chain-default-model = м
+settings-provider-added-cleared = Добавен е доставчик { $id }. Формулярът е изчистен.

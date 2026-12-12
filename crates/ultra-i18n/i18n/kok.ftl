@@ -272,3 +272,4 @@ settings-chain-capability-changed = कुशळटाय: { $capability }
 settings-chain-model-added = { $model } हें { $capability } साखळींत जोडलां
 settings-chain-model-removed = { $model } साखळींतल्यान काडून उडयलो
 settings-chain-default-model = म
+settings-provider-added-cleared = पुरवणदार { $id } जोडला. फॉर्म क्लियर जालो.

@@ -272,3 +272,4 @@ settings-chain-capability-changed = ଦକ୍ଷତା: { $capability } |
 settings-chain-model-added = { $model } { $capability } ଶୃଙ୍ଖଳରେ ଯୋଗ କରାଯାଇଛି |
 settings-chain-model-removed = { $model } ଶୃଙ୍ଖଳରୁ ଅପସାରିତ |
 settings-chain-default-model = ଡ
+settings-provider-added-cleared = ପ୍ରଦାନକାରୀ { $id } ଯୋଗ କରାଯାଇଛି | ଫର୍ମ ସଫା ହେଲା |

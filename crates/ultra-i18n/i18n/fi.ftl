@@ -271,3 +271,4 @@ settings-chain-capability-changed = Taito: { $capability }
 settings-chain-model-added = { $model } lisätty { $capability }-ketjuun
 settings-chain-model-removed = { $model } poistettu ketjusta
 settings-chain-default-model = o
+settings-provider-added-cleared = Palveluntarjoaja { $id } lisätty. Lomake tyhjennetty.

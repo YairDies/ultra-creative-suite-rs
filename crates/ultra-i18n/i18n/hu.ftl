@@ -273,3 +273,4 @@ settings-chain-capability-changed = Képesség: { $capability }
 settings-chain-model-added = { $model } hozzáadva a { $capability } lánchoz
 settings-chain-model-removed = { $model } eltávolítva a láncból
 settings-chain-default-model = a
+settings-provider-added-cleared = A { $id } szolgáltató hozzáadva. Űrlap törölve.

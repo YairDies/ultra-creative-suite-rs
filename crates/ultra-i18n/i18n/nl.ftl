@@ -271,3 +271,4 @@ settings-chain-capability-changed = Vaardigheid: { $capability }
 settings-chain-model-added = { $model } toegevoegd aan de { $capability }-keten
 settings-chain-model-removed = { $model } uit de ketting verwijderd
 settings-chain-default-model = s
+settings-provider-added-cleared = Aanbieder { $id } toegevoegd. Formulier gewist.

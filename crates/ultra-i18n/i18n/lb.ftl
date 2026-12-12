@@ -271,3 +271,4 @@ settings-chain-capability-changed = Fäegkeet: { $capability }
 settings-chain-model-added = { $model } der { $capability } Kette dobäi
 settings-chain-model-removed = { $model } aus der Kette geläscht
 settings-chain-default-model = S
+settings-provider-added-cleared = Provider { $id } dobäi. Form geläscht.

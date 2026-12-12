@@ -272,3 +272,4 @@ settings-chain-capability-changed = ជំនាញ៖ { $capability }
 settings-chain-model-added = { $model } បានបន្ថែមទៅខ្សែសង្វាក់ { $capability }
 settings-chain-model-removed = { $model } បានដកចេញពីខ្សែសង្វាក់
 settings-chain-default-model = គ
+settings-provider-added-cleared = អ្នកផ្តល់ { $id } បានបន្ថែម។ ទម្រង់បែបបទត្រូវបានជម្រះ។

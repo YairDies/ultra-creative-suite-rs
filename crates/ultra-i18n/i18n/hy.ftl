@@ -273,3 +273,4 @@ settings-chain-capability-changed = Հմտություն՝ { $capability }
 settings-chain-model-added = { $model } ավելացվել է { $capability } շղթային
 settings-chain-model-removed = { $model }-ը հանվել է շղթայից
 settings-chain-default-model = լ
+settings-provider-added-cleared = Ավելացվել է մատակարար { $id }: Ձևը մաքրված է:

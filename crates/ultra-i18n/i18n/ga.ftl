@@ -287,3 +287,4 @@ settings-chain-capability-changed = Scil: { $capability }
 settings-chain-model-added = { $model } curtha leis an slabhra { $capability }
 settings-chain-model-removed = { $model } bhaint as an slabhra
 settings-chain-default-model = s
+settings-provider-added-cleared = Cuireadh an soláthraí { $id } leis. Glanadh an fhoirm.

@@ -273,3 +273,4 @@ settings-chain-capability-changed = Oskus: { $capability }
 settings-chain-model-added = { $model } lisati { $capability } ketti
 settings-chain-model-removed = { $model } keti küljest eemaldatud
 settings-chain-default-model = v
+settings-provider-added-cleared = Lisatud on teenusepakkuja { $id }. Vorm tühjendatud.

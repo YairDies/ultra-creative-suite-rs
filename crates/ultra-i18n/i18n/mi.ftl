@@ -272,3 +272,4 @@ settings-chain-capability-changed = Pukenga: { $capability }
 settings-chain-model-added = { $model } kua taapiri atu ki te mekameka { $capability }
 settings-chain-model-removed = { $model } i tangohia mai i te mekameka
 settings-chain-default-model = t
+settings-provider-added-cleared = Kaiwhakarato { $id } kua taapiri. Kua whakakorehia te puka.

@@ -272,3 +272,4 @@ settings-chain-capability-changed = कौशल्य: { $capability }
 settings-chain-model-added = { $model } { $capability } साखळीत जोडले
 settings-chain-model-removed = { $model } साखळीतून काढले
 settings-chain-default-model = ड
+settings-provider-added-cleared = प्रदाता { $id } जोडले. फॉर्म साफ केला.

@@ -274,3 +274,4 @@ settings-chain-capability-changed = Fähigkeit: { $capability }
 settings-chain-model-added = { $model } zur { $capability }-Kette hinzugefügt
 settings-chain-model-removed = { $model } aus der Kette entfernt
 settings-chain-default-model = S
+settings-provider-added-cleared = Anbieter { $id } hinzugefügt. Formular gelöscht.

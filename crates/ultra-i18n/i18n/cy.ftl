@@ -294,3 +294,4 @@ settings-chain-capability-changed = Sgil: { $capability }
 settings-chain-model-added = Ychwanegodd { $model } at y gadwyn { $capability }
 settings-chain-model-removed = { $model } tynnu oddi ar y gadwyn
 settings-chain-default-model = m
+settings-provider-added-cleared = Ychwanegodd y darparwr { $id }. Ffurflen wedi'i chlirio.

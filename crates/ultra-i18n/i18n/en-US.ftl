@@ -255,6 +255,9 @@ settings-status = Configuration status
 settings-saved = Configuration saved.
 settings-provider-saved = Provider saved.
 settings-provider-removed = Provider removed.
+# El alta deja el formulario vacio para el siguiente: se dice que el proveedor quedo dado de
+# alta y que el formulario esta limpio, porque el usuario tiene que saber que puede seguir.
+settings-provider-added-cleared = Provider { $id } added. Form cleared.
 # El descubrimiento va pegado al alta: el proveedor se guarda primero y esto cuenta
 # despues como va. El motivo de un fallo viaja en { $reason }, ya en palabras.
 settings-discovery-started = Discovering model capabilities...

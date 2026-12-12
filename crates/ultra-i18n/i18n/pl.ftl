@@ -277,3 +277,4 @@ settings-chain-capability-changed = Umiejętność: { $capability }
 settings-chain-model-added = { $model } dodano do łańcucha { $capability }
 settings-chain-model-removed = { $model } zdjęty z łańcucha
 settings-chain-default-model = d
+settings-provider-added-cleared = Dodano dostawcę { $id }. Formularz wyczyszczony.

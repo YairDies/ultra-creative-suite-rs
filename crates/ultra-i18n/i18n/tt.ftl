@@ -272,3 +272,4 @@ settings-chain-capability-changed = Осталык: { $capability }
 settings-chain-model-added = { $model } { $capability } чылбырына өстәлде
 settings-chain-model-removed = { $model } чылбырдан алынды
 settings-chain-default-model = к
+settings-provider-added-cleared = Провайдер { $id } өстәлде. Форма чистартылды.

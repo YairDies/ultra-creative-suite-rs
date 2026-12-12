@@ -271,3 +271,4 @@ settings-chain-capability-changed = Færni: { $capability }
 settings-chain-model-added = { $model } bættist við { $capability } keðjuna
 settings-chain-model-removed = { $model } fjarlægður úr keðjunni
 settings-chain-default-model = s
+settings-provider-added-cleared = Þjónustuveitan { $id } bætt við. Eyðublað hreinsað.

@@ -271,3 +271,4 @@ settings-chain-capability-changed = দক্ষতা: { $capability }
 settings-chain-model-added = { $model } { $capability } চেইনে যোগ করা হয়েছে
 settings-chain-model-removed = { $model } চেইন থেকে সরানো হয়েছে
 settings-chain-default-model = ড
+settings-provider-added-cleared = প্রদানকারী { $id } যোগ করা হয়েছে। ফর্ম সাফ করা হয়েছে।

@@ -277,3 +277,4 @@ settings-chain-capability-changed = Zručnosť: { $capability }
 settings-chain-model-added = { $model } pridaný do reťazca { $capability }
 settings-chain-model-removed = { $model } odstránené z reťaze
 settings-chain-default-model = p
+settings-provider-added-cleared = Bol pridaný poskytovateľ { $id }. Formulár bol vymazaný.

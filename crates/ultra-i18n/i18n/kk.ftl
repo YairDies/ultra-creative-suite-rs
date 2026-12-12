@@ -272,3 +272,4 @@ settings-chain-capability-changed = Дағды: { $capability }
 settings-chain-model-added = { $model } { $capability } тізбегіне қосылды
 settings-chain-model-removed = { $model } тізбектен жойылды
 settings-chain-default-model = ә
+settings-provider-added-cleared = { $id } провайдері қосылды. Пішін тазартылды.

@@ -272,3 +272,4 @@ settings-chain-capability-changed = કૌશલ્ય: { $capability }
 settings-chain-model-added = { $model } { $capability } સાંકળમાં ઉમેર્યું
 settings-chain-model-removed = { $model } સાંકળમાંથી દૂર કર્યું
 settings-chain-default-model = મ
+settings-provider-added-cleared = પ્રદાતા { $id } ઉમેર્યું. ફોર્મ સાફ કર્યું.

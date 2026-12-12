@@ -272,3 +272,4 @@ settings-chain-capability-changed = Beceri: { $capability }
 settings-chain-model-added = { $model }, { $capability } zincirine eklendi
 settings-chain-model-removed = { $model } zincirden çıkarıldı
 settings-chain-default-model = v
+settings-provider-added-cleared = Sağlayıcı { $id } eklendi. Form temizlendi.

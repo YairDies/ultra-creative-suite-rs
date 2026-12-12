@@ -272,3 +272,4 @@ settings-chain-capability-changed = 스킬: { $capability }
 settings-chain-model-added = { $capability } 체인에 { $model }가 추가되었습니다.
 settings-chain-model-removed = { $model }가 체인에서 제거됨
 settings-chain-default-model = 기
+settings-provider-added-cleared = 공급자 { $id }가 추가되었습니다. 양식이 삭제되었습니다.

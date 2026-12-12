@@ -272,3 +272,4 @@ settings-chain-capability-changed = Keahlian: { $capability }
 settings-chain-model-added = { $model } ditambahkan ke rantai { $capability }
 settings-chain-model-removed = { $model } dilepas dari rantai
 settings-chain-default-model = m
+settings-provider-added-cleared = Penyedia { $id } ditambahkan. Formulir dibersihkan.

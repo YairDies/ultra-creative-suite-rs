@@ -271,3 +271,4 @@ settings-chain-capability-changed = Färdighet: { $capability }
 settings-chain-model-added = { $model } läggs till i { $capability }-kedjan
 settings-chain-model-removed = { $model } borttagen från kedjan
 settings-chain-default-model = s
+settings-provider-added-cleared = Leverantören { $id } har lagts till. Formulär rensad.

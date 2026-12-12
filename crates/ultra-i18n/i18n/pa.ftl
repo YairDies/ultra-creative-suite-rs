@@ -272,3 +272,4 @@ settings-chain-capability-changed = ਹੁਨਰ: { $capability }
 settings-chain-model-added = { $model } ਨੂੰ { $capability } ਚੇਨ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ
 settings-chain-model-removed = { $model } ਚੇਨ ਤੋਂ ਹਟਾਇਆ ਗਿਆ
 settings-chain-default-model = ਡ
+settings-provider-added-cleared = ਪ੍ਰਦਾਤਾ { $id } ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ। ਫਾਰਮ ਕਲੀਅਰ ਕੀਤਾ ਗਿਆ।

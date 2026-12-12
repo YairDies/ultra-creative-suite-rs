@@ -278,3 +278,4 @@ settings-chain-capability-changed = Abilitate: { $capability }
 settings-chain-model-added = { $model } adăugat la lanțul { $capability }
 settings-chain-model-removed = { $model } scos din lanț
 settings-chain-default-model = m
+settings-provider-added-cleared = Furnizorul { $id } a fost adăugat. Formularul a fost șters.

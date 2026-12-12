@@ -272,3 +272,4 @@ settings-chain-capability-changed = నైపుణ్యం: { $capability }
 settings-chain-model-added = { $model } { $capability } గొలుసుకు జోడించబడింది
 settings-chain-model-removed = { $model } గొలుసు నుండి తీసివేయబడింది
 settings-chain-default-model = డ
+settings-provider-added-cleared = ప్రొవైడర్ { $id } జోడించబడింది. ఫారమ్ క్లియర్ చేయబడింది.

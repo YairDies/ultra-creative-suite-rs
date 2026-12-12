@@ -273,3 +273,4 @@ settings-chain-capability-changed = Bacarıq: { $capability }
 settings-chain-model-added = { $model } { $capability } zəncirinə əlavə edildi
 settings-chain-model-removed = { $model } zəncirdən çıxarıldı
 settings-chain-default-model = s
+settings-provider-added-cleared = Provayder { $id } əlavə edildi. Forma təmizləndi.

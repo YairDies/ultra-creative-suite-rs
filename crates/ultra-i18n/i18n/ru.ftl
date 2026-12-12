@@ -277,3 +277,4 @@ settings-chain-capability-changed = Навык: { $capability }
 settings-chain-model-added = { $model } добавлен в цепочку { $capability }
 settings-chain-model-removed = { $model } удален из цепочки
 settings-chain-default-model = м
+settings-provider-added-cleared = Добавлен провайдер { $id }. Форма очищена.

@@ -280,3 +280,4 @@ settings-chain-capability-changed = Вештина: { $capability }
 settings-chain-model-added = { $model } је додат у ланац { $capability }
 settings-chain-model-removed = { $model } уклоњен из ланца
 settings-chain-default-model = п
+settings-provider-added-cleared = Додан је провајдер { $id }. Образац је очишћен.

@@ -272,3 +272,4 @@ settings-chain-capability-changed = ທັກສະ: { $capability }
 settings-chain-model-added = { $model } ເພີ່ມໃສ່ຕ່ອງໂສ້ { $capability }
 settings-chain-model-removed = { $model } ເອົາອອກຈາກລະບົບຕ່ອງໂສ້
 settings-chain-default-model = ຮ
+settings-provider-added-cleared = ຜູ້ໃຫ້ບໍລິການ { $id } ເພີ່ມ. ລຶບລ້າງແບບຟອມແລ້ວ.

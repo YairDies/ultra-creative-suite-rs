@@ -271,3 +271,4 @@ settings-chain-capability-changed = Ujuzi: { $capability }
 settings-chain-model-added = { $model } imeongezwa kwenye mnyororo wa { $capability }
 settings-chain-model-removed = { $model } imeondolewa kwenye mnyororo
 settings-chain-default-model = m
+settings-provider-added-cleared = Mtoa huduma { $id } ameongezwa. Fomu imefutwa.

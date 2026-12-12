@@ -252,6 +252,8 @@ settings-status = Stanje podešavanja
 settings-saved = Podešavanja su sačuvana.
 settings-provider-saved = Pružalac je sačuvan.
 settings-provider-removed = Pružalac je uklonjen.
+# Prijava ostavlja obrazac praznim za sledećeg.
+settings-provider-added-cleared = Pružalac { $id } je dodat. Obrazac je očišćen.
 # Otkrivanje ide uz prijavu: pružalac se prvo sačuva, a ovo je izveštaj posle.
 settings-discovery-started = Otkrivam mogućnosti modela...
 settings-discovery-done = { $models } modela, { $confirmed } sa potvrđenom mogućnošću.

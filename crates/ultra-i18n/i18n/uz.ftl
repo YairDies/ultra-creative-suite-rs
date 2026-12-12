@@ -272,3 +272,4 @@ settings-chain-capability-changed = Malaka: { $capability }
 settings-chain-model-added = { $model } { $capability } zanjiriga qo‘shildi
 settings-chain-model-removed = { $model } zanjirdan olib tashlandi
 settings-chain-default-model = s
+settings-provider-added-cleared = Provayder { $id } qo'shildi. Shakl tozalandi.

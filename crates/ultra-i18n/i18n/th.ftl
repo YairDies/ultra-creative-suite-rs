@@ -272,3 +272,4 @@ settings-chain-capability-changed = ทักษะ: { $capability }
 settings-chain-model-added = เพิ่ม { $model } เข้ากับเชน { $capability }
 settings-chain-model-removed = { $model } ถูกถอดออกจากโซ่
 settings-chain-default-model = โ
+settings-provider-added-cleared = เพิ่มผู้ให้บริการ { $id } แล้ว เคลียร์ฟอร์มแล้ว

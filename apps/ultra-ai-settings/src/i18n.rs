@@ -102,8 +102,8 @@ pub struct Etiquetas {
     // Mensajes de resultado, que van a la región viva.
     /// Configuración guardada.
     pub guardada: String,
-    /// Proveedor guardado.
-    pub proveedor_guardado: String,
+    /// El proveedor se dio de alta y el formulario quedó limpio para el siguiente.
+    pub proveedor_anadido_limpio: String,
     /// Proveedor quitado.
     pub proveedor_quitado: String,
     /// Se está descubriendo qué sabe hacer cada modelo del proveedor recién dado de alta.
@@ -269,7 +269,7 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
             textos.text("settings-credential-none"),
         ],
         guardada: textos.text("settings-saved"),
-        proveedor_guardado: textos.text("settings-provider-saved"),
+        proveedor_anadido_limpio: textos.text("settings-provider-added-cleared"),
         proveedor_quitado: textos.text("settings-provider-removed"),
         descubriendo: textos.text("settings-discovery-started"),
         descubrimiento_terminado: textos.text("settings-discovery-done"),

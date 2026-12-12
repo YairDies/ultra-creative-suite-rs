@@ -272,3 +272,4 @@ settings-chain-capability-changed = सीप: { $capability }
 settings-chain-model-added = { $model } { $capability } चेनमा थपियो
 settings-chain-model-removed = { $model } चेनबाट हटाइयो
 settings-chain-default-model = प
+settings-provider-added-cleared = प्रदायक { $id } थपियो। फारम खाली गरियो।

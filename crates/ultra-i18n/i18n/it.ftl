@@ -273,3 +273,4 @@ settings-chain-capability-changed = Abilità: { $capability }
 settings-chain-model-added = { $model } aggiunto alla catena { $capability }
 settings-chain-model-removed = { $model } rimosso dalla catena
 settings-chain-default-model = m
+settings-provider-added-cleared = Aggiunto il fornitore { $id }. Modulo cancellato.

@@ -284,3 +284,4 @@ settings-chain-capability-changed = Ħila: { $capability }
 settings-chain-model-added = { $model } miżjud mal-katina { $capability }
 settings-chain-model-removed = { $model } imneħħija mill-katina
 settings-chain-default-model = m
+settings-provider-added-cleared = Fornitur { $id } miżjud. Formola approvata.

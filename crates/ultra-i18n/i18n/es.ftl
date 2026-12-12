@@ -247,6 +247,9 @@ settings-status = Estado de la configuración
 settings-saved = Configuración guardada.
 settings-provider-saved = Proveedor guardado.
 settings-provider-removed = Proveedor quitado.
+# El alta deja el formulario vacio para el siguiente: se dice que el proveedor quedo dado de
+# alta y que el formulario esta limpio, porque el usuario tiene que saber que puede seguir.
+settings-provider-added-cleared = Proveedor { $id } anadido. Formulario limpio.
 # El descubrimiento va pegado al alta: el proveedor se guarda primero y esto cuenta
 # despues como va. El motivo de un fallo viaja en { $reason }, ya en palabras.
 settings-discovery-started = Descubriendo las capacidades de los modelos...

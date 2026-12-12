@@ -271,3 +271,4 @@ settings-chain-capability-changed = Færdighed: { $capability }
 settings-chain-model-added = { $model } tilføjet til { $capability }-kæden
 settings-chain-model-removed = { $model } fjernet fra kæden
 settings-chain-default-model = s
+settings-provider-added-cleared = Udbyder { $id } tilføjet. Formularen er ryddet.

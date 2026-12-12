@@ -285,6 +285,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-chain-capability-changed",
     "settings-chain-model-added",
     "settings-chain-model-removed",
+    // El alta de un proveedor, con su identificador dentro.
+    "settings-provider-added-cleared",
 ];
 
 #[test]

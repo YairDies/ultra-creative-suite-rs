@@ -271,3 +271,4 @@ settings-chain-capability-changed = Habilitat: { $capability }
 settings-chain-model-added = { $model } afegit a la cadena { $capability }
 settings-chain-model-removed = { $model } eliminat de la cadena
 settings-chain-default-model = m
+settings-provider-added-cleared = S'ha afegit el proveïdor { $id }. Formulari esborrat.

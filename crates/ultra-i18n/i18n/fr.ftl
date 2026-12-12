@@ -273,3 +273,4 @@ settings-chain-capability-changed = Compétence : { $capability }
 settings-chain-model-added = { $model } ajouté à la chaîne { $capability }
 settings-chain-model-removed = { $model } retiré de la chaîne
 settings-chain-default-model = m
+settings-provider-added-cleared = Fournisseur { $id } ajouté. Formulaire effacé.

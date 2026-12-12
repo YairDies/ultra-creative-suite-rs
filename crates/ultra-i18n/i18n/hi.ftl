@@ -271,3 +271,4 @@ settings-chain-capability-changed = कौशल: { $capability }
 settings-chain-model-added = { $model } को { $capability } श्रृंखला में जोड़ा गया
 settings-chain-model-removed = { $model } को श्रृंखला से हटा दिया गया
 settings-chain-default-model = ड
+settings-provider-added-cleared = प्रदाता { $id } जोड़ा गया। फॉर्म क्लियर हो गया.
