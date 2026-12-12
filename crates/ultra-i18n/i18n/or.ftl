@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } ଶୃଙ୍ଖଳରେ
 settings-chain-model-removed = { $model } ଶୃଙ୍ଖଳରୁ ଅପସାରିତ |
 settings-chain-default-model = ଡ
 settings-provider-added-cleared = ପ୍ରଦାନକାରୀ { $id } ଯୋଗ କରାଯାଇଛି | ଫର୍ମ ସଫା ହେଲା |
+settings-chain-list-name = { $capability } ଶୃଙ୍ଖଳରେ ମଡେଲଗୁଡିକ |
+settings-chain-row-accessible = ମଡେଲ୍ { $model }, ପ୍ରଦାନକାରୀ { $provider }, ପ୍ରାଥମିକତା { $position } |

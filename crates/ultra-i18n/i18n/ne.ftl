@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } चेनमा थप�
 settings-chain-model-removed = { $model } चेनबाट हटाइयो
 settings-chain-default-model = प
 settings-provider-added-cleared = प्रदायक { $id } थपियो। फारम खाली गरियो।
+settings-chain-list-name = { $capability } श्रृंखलामा मोडेलहरू
+settings-chain-row-accessible = मोडेल { $model }, प्रदायक { $provider }, प्राथमिकता { $position }

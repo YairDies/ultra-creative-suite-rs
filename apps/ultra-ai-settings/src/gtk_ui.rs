@@ -925,6 +925,13 @@ fn repintar(ui: &Rc<Ui>) {
     let total_modelos = vista.cadena.filas.len();
     if total_modelos > 0 {
         let lista_modelos = lista_navegable();
+        // El nombre de la lista, para que al entrar en ella se sepa de qué cadena es.
+        let nombre_lista = textos_con(
+            &e.cadena_lista_nombre,
+            "{ $capability }",
+            &vista.cadena.habilidad,
+        );
+        lista_modelos.update_property(&[accessible::Property::Label(&nombre_lista)]);
         for fila_actual in &vista.cadena.filas {
             let fila = gtk::Box::new(Orientation::Horizontal, 8);
             let mut texto = textos_con(&e.cadena_fila, "{ $model }", &fila_actual.modelo);
@@ -981,9 +988,15 @@ fn repintar(ui: &Rc<Ui>) {
                 fila.append(&boton);
             }
 
-            let nombre_fila = format!(
-                "{} en la cadena de {} ({} de {})",
-                fila_actual.modelo, vista.cadena.habilidad, fila_actual.posicion, total_modelos
+            // El nombre de la fila dice **qué es**, de quién y en qué prioridad: al
+            // recorrer varias seguidas, los valores sueltos no dicen qué es cada cosa.
+            let mut nombre_fila =
+                textos_con(&e.cadena_fila_accesible, "{ $model }", &fila_actual.modelo);
+            nombre_fila = textos_con(&nombre_fila, "{ $provider }", &fila_actual.proveedor_nombre);
+            nombre_fila = textos_con(
+                &nombre_fila,
+                "{ $position }",
+                &fila_actual.posicion.to_string(),
             );
             lista_modelos.append(&fila_navegable(fila.upcast_ref(), &nombre_fila));
         }

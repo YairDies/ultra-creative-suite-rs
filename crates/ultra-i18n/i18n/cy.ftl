@@ -295,3 +295,5 @@ settings-chain-model-added = Ychwanegodd { $model } at y gadwyn { $capability }
 settings-chain-model-removed = { $model } tynnu oddi ar y gadwyn
 settings-chain-default-model = m
 settings-provider-added-cleared = Ychwanegodd y darparwr { $id }. Ffurflen wedi'i chlirio.
+settings-chain-list-name = Modelau yn y gadwyn { $capability }
+settings-chain-row-accessible = Model { $model }, darparwr { $provider }, blaenoriaeth { $position }

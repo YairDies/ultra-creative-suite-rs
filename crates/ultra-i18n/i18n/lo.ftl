@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } ເພີ່ມໃສ່ຕ່ອງໂ�
 settings-chain-model-removed = { $model } ເອົາອອກຈາກລະບົບຕ່ອງໂສ້
 settings-chain-default-model = ຮ
 settings-provider-added-cleared = ຜູ້ໃຫ້ບໍລິການ { $id } ເພີ່ມ. ລຶບລ້າງແບບຟອມແລ້ວ.
+settings-chain-list-name = ຕົວແບບໃນຕ່ອງໂສ້ { $capability }.
+settings-chain-row-accessible = ຮູບແບບ { $model }, ຜູ້ໃຫ້ບໍລິການ { $provider }, ບູລິມະສິດ { $position }

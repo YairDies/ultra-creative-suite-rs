@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } katean gehitu da
 settings-chain-model-removed = { $model } katetik kenduta
 settings-chain-default-model = e
 settings-provider-added-cleared = { $id } hornitzailea gehitu da. Inprimakia garbitu da.
+settings-chain-list-name = { $capability } kateko ereduak
+settings-chain-row-accessible = { $model } eredua, { $provider } hornitzailea, lehentasuna { $position }

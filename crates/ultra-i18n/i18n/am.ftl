@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } ወደ { $capability } ሰንሰለት �
 settings-chain-model-removed = { $model } ከሰንሰለቱ ተወግዷል
 settings-chain-default-model = ነ
 settings-provider-added-cleared = አቅራቢ { $id } ታክሏል። ቅጽ ጸድቷል።
+settings-chain-row-accessible = ሞዴል { $model }፣ አቅራቢ { $provider }፣ ቅድሚያ %{ $position }
+settings-chain-list-name = በ { $capability } ሰንሰለት ውስጥ ያሉ ሞዴሎች

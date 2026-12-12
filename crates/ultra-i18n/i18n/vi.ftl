@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } được thêm vào chuỗi { $capabilit
 settings-chain-model-removed = { $model } bị xóa khỏi chuỗi
 settings-chain-default-model = m
 settings-provider-added-cleared = Đã thêm nhà cung cấp { $id }. Đã xóa biểu mẫu.
+settings-chain-list-name = Các mô hình trong chuỗi { $capability }
+settings-chain-row-accessible = Mô hình { $model }, nhà cung cấp { $provider }, mức độ ưu tiên { $position }

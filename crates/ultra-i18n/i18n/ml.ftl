@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } ചെയിനിലേ
 settings-chain-model-removed = { $model } ചെയിനിൽ നിന്ന് നീക്കം ചെയ്തു
 settings-chain-default-model = സ
 settings-provider-added-cleared = ദാതാവ് { $id } ചേർത്തു. ഫോം മായ്ച്ചു.
+settings-chain-list-name = { $capability } ശൃംഖലയിലെ മോഡലുകൾ
+settings-chain-row-accessible = മോഡൽ { $model }, ദാതാവ് { $provider }, മുൻഗണന { $position }

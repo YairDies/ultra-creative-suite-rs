@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } हें { $capability } साखळ�
 settings-chain-model-removed = { $model } साखळींतल्यान काडून उडयलो
 settings-chain-default-model = म
 settings-provider-added-cleared = पुरवणदार { $id } जोडला. फॉर्म क्लियर जालो.
+settings-chain-list-name = { $capability } साखळींतले मॉडेल
+settings-chain-row-accessible = मॉडेल { $model }, पुरवणदार { $provider }, प्राधान्य { $position }

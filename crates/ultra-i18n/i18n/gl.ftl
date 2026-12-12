@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } engadiuse á cadea { $capability }
 settings-chain-model-removed = { $model } eliminado da cadea
 settings-chain-default-model = m
 settings-provider-added-cleared = Engadiuse o fornecedor { $id }. Formulario borrado.
+settings-chain-list-name = Modelos da cadea { $capability }
+settings-chain-row-accessible = Modelo { $model }, provedor { $provider }, prioridade { $position }

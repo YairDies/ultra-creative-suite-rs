@@ -285,3 +285,5 @@ settings-chain-model-added = { $model } air a chur ris an t-sreath { $capability
 settings-chain-model-removed = { $model } air a thoirt air falbh bhon t-sreath
 settings-chain-default-model = m
 settings-provider-added-cleared = Solaraiche { $id } air a chur ris. Foirm air a ghlanadh.
+settings-chain-list-name = Modalan anns an t-sreath { $capability }
+settings-chain-row-accessible = Modail { $model }, solaraiche { $provider }, prìomhachas { $position }

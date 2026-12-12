@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } साखळीत ज�
 settings-chain-model-removed = { $model } साखळीतून काढले
 settings-chain-default-model = ड
 settings-provider-added-cleared = प्रदाता { $id } जोडले. फॉर्म साफ केला.
+settings-chain-list-name = { $capability } साखळीतील मॉडेल
+settings-chain-row-accessible = मॉडेल { $model }, प्रदाता { $provider }, प्राधान्य { $position }

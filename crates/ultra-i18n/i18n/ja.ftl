@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } が { $capability } チェーンに追�
 settings-chain-model-removed = { $model } がチェーンから削除されました
 settings-chain-default-model = デ
 settings-provider-added-cleared = プロバイダー { $id } が追加されました。フォームがクリアされました。
+settings-chain-list-name = { $capability } チェーン内のモデル
+settings-chain-row-accessible = モデル { $model }、プロバイダー { $provider }、優先度 { $position }

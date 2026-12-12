@@ -1330,12 +1330,19 @@ impl Component for AjustesWindow {
         }
 
         // Las filas de la cadena, en orden de prioridad.
+        // Las filas de la cadena, en **una lista navegable**: es la misma que usa la sección 2
+        // para los proveedores, y no por copiar: sin semántica de lista no hay flechas entre
+        // filas, y el lector solo puede ir botón a botón con el tabulador.
+        //
+        // Lo que hace falta para que funcione, y está medido: el nombre accesible va en el
+        // **elemento de la lista**, no en el texto de dentro. WinUI no compone el nombre de la
+        // fila a partir de su contenido cuando la fila lleva **varios** controles —aquí lleva un
+        // texto y tres botones—, así que sin nombre propio el lector diría «1 de 3» y nada más.
         let total = vista.cadena.filas.len();
+        let mut filas_cadena: Vec<View> = Vec::new();
         for fila in &vista.cadena.filas {
             let mut texto = textos_con(&e.cadena_fila, "{ $model }", &fila.modelo);
             texto = textos_con(&texto, "{ $provider }", &fila.proveedor_nombre);
-            // La prioridad se ve en el texto y se dice en cada botón: sin ella, «subir» no
-            // dice desde dónde ni hacia dónde.
             let visible: View = texto_que_se_oye(format!("{}. {texto}", fila.posicion)).into();
 
             let mut subir = textos_con(&e.cadena_subir, "{ $model }", &fila.modelo);
@@ -1347,12 +1354,21 @@ impl Component for AjustesWindow {
             let mut quitar = textos_con(&e.cadena_quitar, "{ $model }", &fila.modelo);
             quitar = textos_con(&quitar, "{ $provider }", &fila.proveedor_nombre);
 
+            // El nombre de la fila dice **qué es**, de quién y en qué prioridad. El texto
+            // visible dice casi lo mismo, pero el accesible añade las palabras «Modelo» y
+            // «proveedor»: al recorrer veinte filas seguidas, los valores sueltos no dicen qué
+            // es cada cosa.
+            let mut nombre = textos_con(&e.cadena_fila_accesible, "{ $model }", &fila.modelo);
+            nombre = textos_con(&nombre, "{ $provider }", &fila.proveedor_nombre);
+            nombre = textos_con(&nombre, "{ $position }", &fila.posicion.to_string());
+
             // `posicion` empieza en 1 y la pone `vista.rs`, así que esta resta no puede
             // bajar de cero. Se deja dicho porque el cero es justo donde el índice de
             // arriba sí desborda.
             let indice = fila.posicion - 1;
-            piezas.push(
+            filas_cadena.push(
                 Border::new()
+                    .automation_name(nombre)
                     .padding(Thickness::new(2.0, 2.0, 2.0, 2.0))
                     .content(
                         StackPanel::new().spacing(4.0).children((
@@ -1399,7 +1415,9 @@ impl Component for AjustesWindow {
                     .into(),
             );
         }
-        if total == 0 {
+        if filas_cadena.is_empty() {
+            // Sin filas, el texto va **fuera** de la lista y no dentro: una lista con una fila
+            // de relleno sería una fila más que recorrer para oír que no hay nada.
             piezas.push(
                 TextBlock::new()
                     .text(textos_con(
@@ -1407,6 +1425,17 @@ impl Component for AjustesWindow {
                         "{ $capability }",
                         &vista.cadena.habilidad,
                     ))
+                    .into(),
+            );
+        } else {
+            piezas.push(
+                ListBox::new()
+                    .automation_name(textos_con(
+                        &e.cadena_lista_nombre,
+                        "{ $capability }",
+                        &vista.cadena.habilidad,
+                    ))
+                    .items(filas_cadena)
                     .into(),
             );
         }

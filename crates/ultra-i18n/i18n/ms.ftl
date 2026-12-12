@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } ditambahkan pada rantai { $capability }
 settings-chain-model-removed = { $model } dikeluarkan daripada rantai
 settings-chain-default-model = m
 settings-provider-added-cleared = Penyedia { $id } ditambah. Borang dikosongkan.
+settings-chain-list-name = Model dalam rantaian { $capability }.
+settings-chain-row-accessible = Model { $model }, pembekal { $provider }, keutamaan { $position }

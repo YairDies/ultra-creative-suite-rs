@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } е добавен към веригат�
 settings-chain-model-removed = { $model } отстранен от веригата
 settings-chain-default-model = м
 settings-provider-added-cleared = Добавен е доставчик { $id }. Формулярът е изчистен.
+settings-chain-list-name = Модели от веригата { $capability }.
+settings-chain-row-accessible = Модел { $model }, доставчик { $provider }, приоритет { $position }

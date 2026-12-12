@@ -287,6 +287,9 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "settings-chain-model-removed",
     // El alta de un proveedor, con su identificador dentro.
     "settings-provider-added-cleared",
+    // El nombre de la lista de la cadena y el de cada fila: los dos llevan datos dentro.
+    "settings-chain-list-name",
+    "settings-chain-row-accessible",
 ];
 
 #[test]

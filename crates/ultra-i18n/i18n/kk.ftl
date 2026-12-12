@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } тізбегіне қо�
 settings-chain-model-removed = { $model } тізбектен жойылды
 settings-chain-default-model = ә
 settings-provider-added-cleared = { $id } провайдері қосылды. Пішін тазартылды.
+settings-chain-row-accessible = Үлгі { $model }, провайдер { $provider }, басымдық { $position }
+settings-chain-list-name = { $capability } тізбегіндегі үлгілер

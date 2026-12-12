@@ -273,3 +273,5 @@ settings-chain-model-added = Idinagdag ang { $model } sa { $capability } chain
 settings-chain-model-removed = Inalis ang { $model } sa chain
 settings-chain-default-model = d
 settings-provider-added-cleared = Idinagdag ang provider na { $id }. Na-clear ang form.
+settings-chain-list-name = Mga modelo sa { $capability } chain
+settings-chain-row-accessible = Modelo { $model }, provider { $provider }, priyoridad { $position }

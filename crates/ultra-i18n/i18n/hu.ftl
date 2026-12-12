@@ -274,3 +274,5 @@ settings-chain-model-added = { $model } hozzáadva a { $capability } lánchoz
 settings-chain-model-removed = { $model } eltávolítva a láncból
 settings-chain-default-model = a
 settings-provider-added-cleared = A { $id } szolgáltató hozzáadva. Űrlap törölve.
+settings-chain-list-name = Modellek a { $capability } láncban
+settings-chain-row-accessible = Modell { $model }, szolgáltató { $provider }, prioritás { $position }

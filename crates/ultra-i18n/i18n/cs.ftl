@@ -278,3 +278,5 @@ settings-chain-model-added = { $model } přidán do řetězce { $capability }
 settings-chain-model-removed = { $model } odstraněn z řetězu
 settings-chain-default-model = v
 settings-provider-added-cleared = Přidán poskytovatel { $id }. Formulář vymazán.
+settings-chain-list-name = Modely v řetězci { $capability }
+settings-chain-row-accessible = Model { $model }, poskytovatel { $provider }, priorita { $position }

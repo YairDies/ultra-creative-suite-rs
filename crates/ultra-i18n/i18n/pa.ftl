@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } ਨੂੰ { $capability } ਚੇਨ ਵ�
 settings-chain-model-removed = { $model } ਚੇਨ ਤੋਂ ਹਟਾਇਆ ਗਿਆ
 settings-chain-default-model = ਡ
 settings-provider-added-cleared = ਪ੍ਰਦਾਤਾ { $id } ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ। ਫਾਰਮ ਕਲੀਅਰ ਕੀਤਾ ਗਿਆ।
+settings-chain-list-name = { $capability } ਚੇਨ ਵਿੱਚ ਮਾਡਲ
+settings-chain-row-accessible = ਮਾਡਲ { $model }, ਪ੍ਰਦਾਤਾ { $provider }, ਤਰਜੀਹ { $position }

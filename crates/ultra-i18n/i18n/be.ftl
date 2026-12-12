@@ -278,3 +278,5 @@ settings-chain-model-added = { $model } дададзены ў ланцуг { $ca
 settings-chain-model-removed = { $model } выдалены з ланцужка
 settings-chain-default-model = м
 settings-provider-added-cleared = Дададзены пастаўшчык { $id }. Форма ачышчана.
+settings-chain-list-name = Мадэлі ў сетцы { $capability }.
+settings-chain-row-accessible = Мадэль { $model }, пастаўшчык { $provider }, прыярытэт { $position }

@@ -278,3 +278,5 @@ settings-chain-model-added = { $model } dodano do łańcucha { $capability }
 settings-chain-model-removed = { $model } zdjęty z łańcucha
 settings-chain-default-model = d
 settings-provider-added-cleared = Dodano dostawcę { $id }. Formularz wyczyszczony.
+settings-chain-list-name = Modele w łańcuchu { $capability }.
+settings-chain-row-accessible = Model { $model }, dostawca { $provider }, priorytet { $position }

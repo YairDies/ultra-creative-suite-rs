@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } додаден во ланецот { $ca
 settings-chain-model-removed = { $model } отстранет од ланецот
 settings-chain-default-model = с
 settings-provider-added-cleared = Додаден е провајдер { $id }. Формата е исчистена.
+settings-chain-list-name = Модели во синџирот { $capability }.
+settings-chain-row-accessible = Модел { $model }, давател { $provider }, приоритет { $position }

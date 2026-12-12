@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } adicionado à cadeia { $capability }
 settings-chain-model-removed = { $model } removido da cadeia
 settings-chain-default-model = m
 settings-provider-added-cleared = Provedor { $id } adicionado. Formulário limpo.
+settings-chain-list-name = Modelos na cadeia { $capability }
+settings-chain-row-accessible = Modelo { $model }, provedor { $provider }, prioridade { $position }

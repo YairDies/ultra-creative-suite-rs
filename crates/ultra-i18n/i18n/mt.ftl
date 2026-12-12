@@ -285,3 +285,5 @@ settings-chain-model-added = { $model } miżjud mal-katina { $capability }
 settings-chain-model-removed = { $model } imneħħija mill-katina
 settings-chain-default-model = m
 settings-provider-added-cleared = Fornitur { $id } miżjud. Formola approvata.
+settings-chain-list-name = Mudelli fil-katina { $capability }.
+settings-chain-row-accessible = Mudell { $model }, fornitur { $provider }, prijorità { $position }

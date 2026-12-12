@@ -136,6 +136,10 @@ pub struct Etiquetas {
     pub cadena_quitar: String,
     /// Lo que se lee donde iría el modelo cuando el escalón no nombra ninguno.
     pub cadena_modelo_por_defecto: String,
+    /// El nombre accesible de la lista de la cadena, con la habilidad dentro.
+    pub cadena_lista_nombre: String,
+    /// El nombre accesible de una fila: modelo, proveedor y prioridad.
+    pub cadena_fila_accesible: String,
     /// El anuncio al cambiar de habilidad.
     pub cadena_habilidad_cambiada: String,
     /// El anuncio al añadir un modelo.
@@ -286,6 +290,8 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         cadena_bajar: textos.text("settings-chain-down"),
         cadena_quitar: textos.text("settings-chain-remove"),
         cadena_modelo_por_defecto: textos.text("settings-chain-default-model"),
+        cadena_lista_nombre: textos.text("settings-chain-list-name"),
+        cadena_fila_accesible: textos.text("settings-chain-row-accessible"),
         cadena_habilidad_cambiada: textos.text("settings-chain-capability-changed"),
         cadena_modelo_anadido: textos.text("settings-chain-model-added"),
         cadena_modelo_quitado: textos.text("settings-chain-model-removed"),

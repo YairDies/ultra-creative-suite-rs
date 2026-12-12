@@ -274,6 +274,10 @@ settings-chain-down = Pomeri { $model } od { $provider } nadole, prioritet { $po
 settings-chain-remove = Ukloni { $model } od { $provider } iz lanca
 # Korak lanca može da ne imenuje model: tada se koristi onaj od pružaoca.
 settings-chain-default-model = podrazumevani model
+# ── Lista lanca ────────────────────────
+# Naziv liste i naziv svakog reda za čitač ekrana.
+settings-chain-list-name = Modeli u lancu za { $capability }
+settings-chain-row-accessible = Model { $model }, pružalac { $provider }, prioritet { $position }
 settings-chain-capability-changed = Veština: { $capability }
 settings-chain-model-added = { $model } je dodat u lanac za { $capability }
 settings-chain-model-removed = { $model } je uklonjen iz lanca

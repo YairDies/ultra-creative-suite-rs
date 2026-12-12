@@ -278,3 +278,5 @@ settings-chain-model-added = { $model } dodan lancu { $capability }
 settings-chain-model-removed = { $model } skinut s lanca
 settings-chain-default-model = z
 settings-provider-added-cleared = Dodan pružatelj { $id }. Obrazac očišćen.
+settings-chain-list-name = Modeli u lancu { $capability }.
+settings-chain-row-accessible = Model { $model }, pružatelj { $provider }, prioritet { $position }

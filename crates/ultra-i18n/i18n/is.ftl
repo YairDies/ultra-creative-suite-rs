@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } bættist við { $capability } keðjuna
 settings-chain-model-removed = { $model } fjarlægður úr keðjunni
 settings-chain-default-model = s
 settings-provider-added-cleared = Þjónustuveitan { $id } bætt við. Eyðublað hreinsað.
+settings-chain-list-name = Líkön í { $capability } keðjunni
+settings-chain-row-accessible = Gerð { $model }, veitandi { $provider }, forgangur { $position }

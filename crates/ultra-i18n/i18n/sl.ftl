@@ -284,3 +284,5 @@ settings-chain-model-added = { $model } dodan v verigo { $capability }
 settings-chain-model-removed = { $model } odstranjen iz verige
 settings-chain-default-model = p
 settings-provider-added-cleared = Dodan ponudnik { $id }. Obrazec počiščen.
+settings-chain-list-name = Modeli v verigi { $capability }.
+settings-chain-row-accessible = Model { $model }, ponudnik { $provider }, prednost { $position }

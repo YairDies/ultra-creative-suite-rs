@@ -274,3 +274,5 @@ settings-chain-model-added = { $model } ajouté à la chaîne { $capability }
 settings-chain-model-removed = { $model } retiré de la chaîne
 settings-chain-default-model = m
 settings-provider-added-cleared = Fournisseur { $id } ajouté. Formulaire effacé.
+settings-chain-list-name = Modèles dans la chaîne { $capability }
+settings-chain-row-accessible = Modèle { $model }, fournisseur { $provider }, priorité { $position }

@@ -274,3 +274,5 @@ settings-chain-model-added = { $model } ավելացվել է { $capability } շ
 settings-chain-model-removed = { $model }-ը հանվել է շղթայից
 settings-chain-default-model = լ
 settings-provider-added-cleared = Ավելացվել է մատակարար { $id }: Ձևը մաքրված է:
+settings-chain-list-name = Մոդելներ { $capability } շղթայում
+settings-chain-row-accessible = Մոդել { $model }, մատակարար { $provider }, առաջնահերթություն { $position }

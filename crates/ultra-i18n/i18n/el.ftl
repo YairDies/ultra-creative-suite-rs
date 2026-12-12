@@ -272,3 +272,5 @@ settings-chain-model-added = Το { $model } προστέθηκε στην αλ�
 settings-chain-model-removed = Το { $model } αφαιρέθηκε από την αλυσίδα
 settings-chain-default-model = π
 settings-provider-added-cleared = Προστέθηκε ο πάροχος { $id }. Η φόρμα διαγράφηκε.
+settings-chain-list-name = Μοντέλα στην αλυσίδα { $capability }.
+settings-chain-row-accessible = Μοντέλο { $model }, πάροχος { $provider }, προτεραιότητα { $position }

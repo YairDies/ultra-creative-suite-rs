@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } ಸರಣಿಗೆ ಸ�
 settings-chain-model-removed = { $model } ಸರಪಳಿಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ
 settings-chain-default-model = ಡ
 settings-provider-added-cleared = ಪೂರೈಕೆದಾರ { $id } ಸೇರಿಸಲಾಗಿದೆ. ಫಾರ್ಮ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.
+settings-chain-list-name = { $capability } ಸರಪಳಿಯಲ್ಲಿನ ಮಾದರಿಗಳು
+settings-chain-row-accessible = ಮಾದರಿ { $model }, ಪೂರೈಕೆದಾರ { $provider }, ಆದ್ಯತೆ { $position }

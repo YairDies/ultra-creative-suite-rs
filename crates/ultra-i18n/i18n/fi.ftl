@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } lisätty { $capability }-ketjuun
 settings-chain-model-removed = { $model } poistettu ketjusta
 settings-chain-default-model = o
 settings-provider-added-cleared = Palveluntarjoaja { $id } lisätty. Lomake tyhjennetty.
+settings-chain-list-name = Mallit { $capability } ketjussa
+settings-chain-row-accessible = Malli { $model }, toimittaja { $provider }, prioriteetti { $position }

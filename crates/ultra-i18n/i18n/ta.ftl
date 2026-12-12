@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } சங்கிலிய
 settings-chain-model-removed = { $model } சங்கிலியிலிருந்து அகற்றப்பட்டது
 settings-chain-default-model = இ
 settings-provider-added-cleared = வழங்குநர் { $id } சேர்க்கப்பட்டது. படிவம் அழிக்கப்பட்டது.
+settings-chain-list-name = { $capability } சங்கிலியில் மாதிரிகள்
+settings-chain-row-accessible = மாதிரி { $model }, வழங்குநர்{ $provider }, முன்னுரிமை{ $position }

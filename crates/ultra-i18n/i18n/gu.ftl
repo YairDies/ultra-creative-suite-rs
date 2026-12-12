@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } સાંકળમાં
 settings-chain-model-removed = { $model } સાંકળમાંથી દૂર કર્યું
 settings-chain-default-model = મ
 settings-provider-added-cleared = પ્રદાતા { $id } ઉમેર્યું. ફોર્મ સાફ કર્યું.
+settings-chain-list-name = { $capability } શૃંખલામાં મોડલ્સ
+settings-chain-row-accessible = મોડલ { $model }, પ્રદાતા { $provider }, અગ્રતા { $position }

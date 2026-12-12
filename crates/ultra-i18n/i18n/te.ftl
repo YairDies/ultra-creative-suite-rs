@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } గొలుసుకు
 settings-chain-model-removed = { $model } గొలుసు నుండి తీసివేయబడింది
 settings-chain-default-model = డ
 settings-provider-added-cleared = ప్రొవైడర్ { $id } జోడించబడింది. ఫారమ్ క్లియర్ చేయబడింది.
+settings-chain-list-name = { $capability } గొలుసులోని నమూనాలు
+settings-chain-row-accessible = మోడల్ { $model }, ప్రొవైడర్ { $provider }, ప్రాధాన్యత { $position }

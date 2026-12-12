@@ -279,3 +279,5 @@ settings-chain-model-added = { $model } adăugat la lanțul { $capability }
 settings-chain-model-removed = { $model } scos din lanț
 settings-chain-default-model = m
 settings-provider-added-cleared = Furnizorul { $id } a fost adăugat. Formularul a fost șters.
+settings-chain-list-name = Modele din lanțul { $capability }.
+settings-chain-row-accessible = Model { $model }, furnizor { $provider }, prioritate { $position }

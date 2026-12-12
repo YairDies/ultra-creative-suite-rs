@@ -273,3 +273,5 @@ settings-chain-model-added = เพิ่ม { $model } เข้ากับเ
 settings-chain-model-removed = { $model } ถูกถอดออกจากโซ่
 settings-chain-default-model = โ
 settings-provider-added-cleared = เพิ่มผู้ให้บริการ { $id } แล้ว เคลียร์ฟอร์มแล้ว
+settings-chain-list-name = โมเดลในห่วงโซ่ { $capability }
+settings-chain-row-accessible = โมเดล { $model } ผู้ให้บริการ { $provider } ลำดับความสำคัญ { $position }

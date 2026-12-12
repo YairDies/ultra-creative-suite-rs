@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } kua taapiri atu ki te mekameka { $capabi
 settings-chain-model-removed = { $model } i tangohia mai i te mekameka
 settings-chain-default-model = t
 settings-provider-added-cleared = Kaiwhakarato { $id } kua taapiri. Kua whakakorehia te puka.
+settings-chain-list-name = Nga tauira kei roto i te mekameka { $capability }.
+settings-chain-row-accessible = Tauira { $model }, kaiwhakarato { $provider }, kaupapa matua { $position }

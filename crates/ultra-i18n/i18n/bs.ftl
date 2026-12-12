@@ -278,3 +278,5 @@ settings-chain-model-added = { $model } je dodat u lanac { $capability }
 settings-chain-model-removed = { $model } uklonjen iz lanca
 settings-chain-default-model = p
 settings-provider-added-cleared = Dodan je provajder { $id }. Obrazac je očišćen.
+settings-chain-list-name = Modeli u lancu { $capability }.
+settings-chain-row-accessible = Model { $model }, provajder { $provider }, prioritet { $position }

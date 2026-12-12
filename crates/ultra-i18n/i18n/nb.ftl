@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } lagt til { $capability }-kjeden
 settings-chain-model-removed = { $model } fjernet fra kjeden
 settings-chain-default-model = s
 settings-provider-added-cleared = Leverandør { $id } lagt til. Skjema fjernet.
+settings-chain-list-name = Modeller i { $capability }-kjeden
+settings-chain-row-accessible = Modell { $model }, leverandør { $provider }, prioritet { $position }

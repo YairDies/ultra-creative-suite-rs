@@ -275,3 +275,5 @@ settings-chain-model-added = { $model } zur { $capability }-Kette hinzugefügt
 settings-chain-model-removed = { $model } aus der Kette entfernt
 settings-chain-default-model = S
 settings-provider-added-cleared = Anbieter { $id } hinzugefügt. Formular gelöscht.
+settings-chain-list-name = Modelle in der { $capability }-Kette
+settings-chain-row-accessible = Modell { $model }, Anbieter { $provider }, Priorität { $position }

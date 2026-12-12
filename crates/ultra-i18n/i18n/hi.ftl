@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } को { $capability } श्रृं�
 settings-chain-model-removed = { $model } को श्रृंखला से हटा दिया गया
 settings-chain-default-model = ड
 settings-provider-added-cleared = प्रदाता { $id } जोड़ा गया। फॉर्म क्लियर हो गया.
+settings-chain-list-name = { $capability } श्रृंखला में मॉडल
+settings-chain-row-accessible = मॉडल { $model }, प्रदाता { $provider }, प्राथमिकता { $position }

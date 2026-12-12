@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } დაემატა { $capability } �
 settings-chain-model-removed = { $model } ამოღებულია ჯაჭვიდან
 settings-chain-default-model = ნ
 settings-provider-added-cleared = დამატებულია პროვაიდერი { $id }. ფორმა გასუფთავებულია.
+settings-chain-list-name = მოდელები { $capability } ჯაჭვში
+settings-chain-row-accessible = მოდელი { $model }, პროვაიდერი { $provider }, პრიორიტეტი { $position }

@@ -281,3 +281,5 @@ settings-chain-model-added = { $model } је додат у ланац { $capabil
 settings-chain-model-removed = { $model } уклоњен из ланца
 settings-chain-default-model = п
 settings-provider-added-cleared = Додан је провајдер { $id }. Образац је очишћен.
+settings-chain-list-name = Модели у ланцу { $capability }.
+settings-chain-row-accessible = Модел { $model }, добављач { $provider }, приоритет { $position }

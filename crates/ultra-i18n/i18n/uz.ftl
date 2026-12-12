@@ -273,3 +273,5 @@ settings-chain-model-added = { $model } { $capability } zanjiriga qo‘shildi
 settings-chain-model-removed = { $model } zanjirdan olib tashlandi
 settings-chain-default-model = s
 settings-provider-added-cleared = Provayder { $id } qo'shildi. Shakl tozalandi.
+settings-chain-list-name = { $capability } zanjiridagi modellar
+settings-chain-row-accessible = Model { $model }, provayder { $provider }, ustuvorlik { $position }

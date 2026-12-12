@@ -278,3 +278,5 @@ settings-chain-model-added = { $model } добавлен в цепочку { $ca
 settings-chain-model-removed = { $model } удален из цепочки
 settings-chain-default-model = м
 settings-provider-added-cleared = Добавлен провайдер { $id }. Форма очищена.
+settings-chain-list-name = Модели в цепочке { $capability }
+settings-chain-row-accessible = Модель { $model }, поставщик { $provider }, приоритет { $position }

@@ -274,3 +274,5 @@ settings-chain-model-added = { $model } { $capability } zəncirinə əlavə edil
 settings-chain-model-removed = { $model } zəncirdən çıxarıldı
 settings-chain-default-model = s
 settings-provider-added-cleared = Provayder { $id } əlavə edildi. Forma təmizləndi.
+settings-chain-list-name = { $capability } zəncirindəki modellər
+settings-chain-row-accessible = Model { $model }, provayder { $provider }, prioritet { $position }

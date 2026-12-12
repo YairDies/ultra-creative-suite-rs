@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } shtuar në zinxhirin { $capability }
 settings-chain-model-removed = { $model } hiqet nga zinxhiri
 settings-chain-default-model = m
 settings-provider-added-cleared = U shtua ofruesi { $id }. Formulari u pastrua.
+settings-chain-list-name = Modelet në zinxhirin { $capability }.
+settings-chain-row-accessible = Modeli { $model }, ofruesi { $provider }, prioriteti { $position }

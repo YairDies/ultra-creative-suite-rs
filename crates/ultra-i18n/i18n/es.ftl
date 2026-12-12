@@ -273,6 +273,12 @@ settings-chain-remove = Quitar { $model } de { $provider } de la cadena
 # Un paso de la cadena puede no nombrar modelo: entonces se usa el del proveedor, y si
 # tampoco lo hay, esto es lo que se lee en su lugar.
 settings-chain-default-model = modelo por defecto
+# ── La lista de la cadena ────────────────────────
+# El nombre accesible de la LISTA y el de cada FILA. Son dos cosas distintas del texto
+# visible: el visible puede ser corto, pero el que oye necesita saber que es el modelo,
+# de que proveedor y en que prioridad, porque veinte filas seguidas suenan igual.
+settings-chain-list-name = Modelos de la cadena de { $capability }
+settings-chain-row-accessible = Modelo { $model }, proveedor { $provider }, prioridad { $position }
 settings-chain-capability-changed = Habilidad: { $capability }
 settings-chain-model-added = { $model } anadido a la cadena de { $capability }
 settings-chain-model-removed = { $model } quitado de la cadena

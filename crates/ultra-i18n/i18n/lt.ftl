@@ -282,3 +282,5 @@ settings-chain-model-added = { $model } pridėtas prie { $capability } grandinė
 settings-chain-model-removed = { $model } nuimtas nuo grandinės
 settings-chain-default-model = n
 settings-provider-added-cleared = Teikėjas { $id } pridėtas. Forma išvalyta.
+settings-chain-list-name = Modeliai { $capability } grandinėje
+settings-chain-row-accessible = Modelis { $model }, teikėjas { $provider }, prioritetas { $position }

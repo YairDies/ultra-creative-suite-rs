@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } toegevoegd aan de { $capability }-keten
 settings-chain-model-removed = { $model } uit de ketting verwijderd
 settings-chain-default-model = s
 settings-provider-added-cleared = Aanbieder { $id } toegevoegd. Formulier gewist.
+settings-chain-list-name = Modellen in de { $capability } keten
+settings-chain-row-accessible = Model { $model }, provider { $provider }, prioriteit { $position }

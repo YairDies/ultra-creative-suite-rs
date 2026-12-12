@@ -273,3 +273,5 @@ settings-chain-model-added = { $model }, { $capability } zincirine eklendi
 settings-chain-model-removed = { $model } zincirden çıkarıldı
 settings-chain-default-model = v
 settings-provider-added-cleared = Sağlayıcı { $id } eklendi. Form temizlendi.
+settings-chain-list-name = { $capability } zincirindeki modeller
+settings-chain-row-accessible = Model { $model }, sağlayıcı { $provider }, öncelik { $position }

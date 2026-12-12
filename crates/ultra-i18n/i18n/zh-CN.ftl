@@ -272,3 +272,5 @@ settings-chain-model-added = { $model } 添加到 { $capability } 链中
 settings-chain-model-removed = { $model } 从链条中移除
 settings-chain-default-model = 默
 settings-provider-added-cleared = 添加了提供商 { $id }。表格已清除。
+settings-chain-list-name = { $capability } 链中的模型
+settings-chain-row-accessible = 型号 { $model }，提供商 { $provider }，优先级 { $position }
