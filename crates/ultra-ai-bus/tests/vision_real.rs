@@ -39,6 +39,9 @@ fn describe_una_imagen_que_se_sabe_de_que_color_es() {
         "ultra-captions",
         PNG_ROJO,
         "What colour is this image? Answer in one word.",
+        // La pregunta va en inglés y se pide inglés: así lo que se comprueba es que el
+        // color llega bien, y no se mezcla con el idioma de la respuesta.
+        Some("en"),
     )
     .expect("debería describirse");
 

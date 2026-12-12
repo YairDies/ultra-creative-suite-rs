@@ -353,6 +353,22 @@ fn inferir(state: &ServiceState, sobre: &Envelope) -> Envelope {
         );
     };
 
+    // El idioma se comprueba **aquí**, antes de gastar una llamada: un código que ninguna
+    // API entiende no se arregla reintentando contra otro proveedor, así que no tiene
+    // sentido que llegue a la cadena y la agote entera.
+    let idioma = match ultra_ai_proto::idioma_de_la_tarea(peticion.language.as_deref()) {
+        Ok(idioma) => idioma,
+        Err(motivo) => {
+            return responder(
+                400,
+                &Fallo {
+                    error: motivo,
+                    intentos: Vec::new(),
+                },
+            );
+        }
+    };
+
     // La conmutación la decide el enrutado, no este bucle: aquí solo se cuenta el
     // resultado.
     //
@@ -365,6 +381,7 @@ fn inferir(state: &ServiceState, sobre: &Envelope) -> Envelope {
         &capacidad,
         runtime.backend.as_ref(),
         &peticion.body,
+        idioma.as_deref(),
     );
 
     match recorrido {
@@ -773,6 +790,7 @@ mod pruebas {
             capability: "speech-to-text+word".to_string(),
             body: b"audio".to_vec(),
             explain: true,
+            language: None,
         };
         let sobre = Envelope::post(
             rutas::INFERIR,
@@ -797,6 +815,7 @@ mod pruebas {
             capability: "embeddings".to_string(),
             body: Vec::new(),
             explain: false,
+            language: None,
         };
         let sobre = Envelope::post(
             rutas::INFERIR,
@@ -1119,5 +1138,55 @@ mod pruebas {
             .expect("hay pasos")
             .len();
         assert_eq!(pasos, 3, "y los pasos son los de la cadena nueva");
+    }
+    #[test]
+    fn un_idioma_que_ninguna_api_entiende_es_400_antes_de_gastar_la_cadena() {
+        // No se arregla reintentando contra otro proveedor, así que no tiene sentido dejar que
+        // recorra la cadena y la agote: sería más lento y el motivo se perdería entre intentos.
+        let estado = estado();
+        let peticion = ultra_ai_proto::InferenceRequest {
+            app: "ultra-captions".to_string(),
+            capability: "speech-to-text+word".to_string(),
+            body: b"audio".to_vec(),
+            explain: true,
+            language: Some("español".to_string()),
+        };
+        let sobre = Envelope::post(
+            rutas::INFERIR,
+            serde_json::to_vec(&peticion).expect("serializa"),
+        );
+
+        let respuesta = handle(&estado, &sobre);
+        assert_eq!(respuesta.method, "400");
+        let json = cuerpo(&respuesta);
+        assert!(
+            json["error"]
+                .as_str()
+                .is_some_and(|e| e.contains("español")),
+            "el motivo tiene que decir qué llegó: {json}"
+        );
+    }
+
+    #[test]
+    fn un_idioma_valido_no_estorba_y_la_cadena_se_recorre_igual() {
+        // Con `SinAdaptador` la cadena se agota: lo que se comprueba es que el idioma no la
+        // corta antes ni la salta, que es lo único que podría romperse al validarlo.
+        let estado = estado();
+        let peticion = ultra_ai_proto::InferenceRequest {
+            app: "ultra-captions".to_string(),
+            capability: "speech-to-text+word".to_string(),
+            body: b"audio".to_vec(),
+            explain: true,
+            language: Some("ES".to_string()),
+        };
+        let sobre = Envelope::post(
+            rutas::INFERIR,
+            serde_json::to_vec(&peticion).expect("serializa"),
+        );
+
+        let respuesta = handle(&estado, &sobre);
+        assert_eq!(respuesta.method, "503", "se intentó la cadena entera");
+        let json = cuerpo(&respuesta);
+        assert_eq!(json["intentos"].as_array().map(Vec::len), Some(2));
     }
 }

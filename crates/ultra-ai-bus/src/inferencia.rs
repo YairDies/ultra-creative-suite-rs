@@ -95,12 +95,16 @@ pub fn transcribir(
     idioma: Option<&str>,
     por_palabra: bool,
 ) -> Result<Vec<CaptionEntry>, String> {
-    let cuerpo = cuerpo_de_peticion(audio, nombre, idioma, por_palabra)?;
+    let cuerpo = cuerpo_de_peticion(audio, nombre, por_palabra)?;
     let peticion = InferenceRequest {
         app: app.to_string(),
         capability: capacidad(por_palabra).slug(),
         body: cuerpo,
         explain: true,
+        // El idioma va en el contrato y **solo** ahí: mandarlo también dentro del encargo
+        // del adaptador sería dos fuentes para el mismo dato, y el día que discreparan no
+        // habría forma de saber cuál manda.
+        language: idioma_normalizado(idioma)?,
     };
     let serializada =
         serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))?;
@@ -119,18 +123,33 @@ pub fn transcribir(
     a_entradas(&sobre.body)
 }
 
+/// Reduce el idioma de la interfaz al de la tarea, y lo comprueba.
+///
+/// La interfaz habla locales completos —`sr-Latn`, `en-US`, `es`— y el contrato pide
+/// ISO-639-1 de dos letras. Se queda la parte de delante del guion, que es lo que las APIs
+/// entienden, y se comprueba con la misma función que usa el servicio: si lo que llega no
+/// vale, se dice **aquí**, con el nombre del idioma, en vez de dejar que el servicio conteste
+/// un 400 genérico que la aplicación tendría que traducir.
+fn idioma_normalizado(idioma: Option<&str>) -> Result<Option<String>, String> {
+    let corto = idioma.map(|lengua| {
+        lengua
+            .split('-')
+            .next()
+            .unwrap_or(lengua)
+            .to_ascii_lowercase()
+    });
+    ultra_ai_proto::idioma_de_la_tarea(corto.as_deref())
+}
+
 /// El cuerpo que viaja al servicio: la petición del adaptador, serializada.
-fn cuerpo_de_peticion(
-    audio: &[u8],
-    nombre: &str,
-    idioma: Option<&str>,
-    por_palabra: bool,
-) -> Result<Vec<u8>, String> {
+fn cuerpo_de_peticion(audio: &[u8], nombre: &str, por_palabra: bool) -> Result<Vec<u8>, String> {
     let peticion = serde_json::json!({
         "operacion": "transcribir",
         "audio": audio,
         "nombre": nombre,
-        "idioma": idioma,
+        // El campo sigue en el encargo porque es su forma; se manda vacío porque el idioma
+        // de la tarea va en el contrato y el adaptador prefiere ese.
+        "idioma": null,
         "modelo": null,
         "por_palabra": por_palabra,
     });
@@ -165,13 +184,21 @@ pub fn hay_vision(app: &str) -> Option<bool> {
 /// Devuelve el motivo ya en palabras. El caso que importa es que **no haya proveedor de visión
 /// configurado**: eso llega como `NoRoute` del servicio, con su mensaje, y quien llama lo anuncia
 /// en vez de callarse.
-pub fn describir(app: &str, imagen: &[u8], pregunta: &str) -> Result<String, String> {
+pub fn describir(
+    app: &str,
+    imagen: &[u8],
+    pregunta: &str,
+    idioma: Option<&str>,
+) -> Result<String, String> {
     let cuerpo = cuerpo_de_descripcion(imagen, pregunta)?;
     let peticion = InferenceRequest {
         app: app.to_string(),
         capability: Capability::ImageUnderstanding.slug(),
         body: cuerpo,
         explain: true,
+        // Sin esto, la descripción sale en el idioma que le apetezca al modelo —casi
+        // siempre inglés—, que es justo el defecto que arregla esta pieza.
+        language: idioma_normalizado(idioma)?,
     };
     let serializada =
         serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))?;

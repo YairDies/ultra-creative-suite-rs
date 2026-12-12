@@ -37,7 +37,13 @@ pub trait Backend {
     ///
     /// Devuelve [`BackendError`] con el fallo **clasificado**, porque de la clase
     /// depende que se conmute o no.
-    fn call(&self, step: &ChainStep, request: &[u8]) -> BackendResult;
+    /// `idioma` es el que pidió la tarea, en ISO-639-1, o `None` si no dijo ninguno.
+    ///
+    /// Viaja como argumento y no dentro de `request` a propósito: `request` es el cuerpo que
+    /// la aplicación escribió, y el idioma es una decisión suya que el servicio propaga.
+    /// Mezclarlos obligaría a cada adaptador a rebuscar en un cuerpo que no es suyo qué
+    /// campos son del proveedor y cuáles del servicio.
+    fn call(&self, step: &ChainStep, request: &[u8], idioma: Option<&str>) -> BackendResult;
 }
 /// Lo que se consiguió, y a costa de cuántos intentos.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,13 +96,14 @@ pub fn run_chain(
     chain: &FallbackChain,
     backend: &dyn Backend,
     request: &[u8],
+    idioma: Option<&str>,
 ) -> Result<Outcome, RouteError> {
     let mut failures = Vec::new();
     let mut attempts: u32 = 0;
 
     for step in &chain.steps {
         attempts += 1;
-        match backend.call(step, request) {
+        match backend.call(step, request, idioma) {
             Ok(body) => {
                 return Ok(Outcome {
                     body,
@@ -130,13 +137,14 @@ pub fn route(
     capability: &Capability,
     backend: &dyn Backend,
     request: &[u8],
+    idioma: Option<&str>,
 ) -> Result<Outcome, RouteError> {
     let Some(chain) = config.chain_for(capability) else {
         return Err(RouteError::NoRoute {
             capability: capability.slug(),
         });
     };
-    run_chain(chain, backend, request)
+    run_chain(chain, backend, request, idioma)
 }
 #[cfg(test)]
 mod pruebas {
@@ -150,17 +158,23 @@ mod pruebas {
     struct Falso {
         respuestas: RefCell<Vec<BackendResult>>,
         llamadas: RefCell<Vec<String>>,
+        /// El idioma con el que se llamó a cada escalón.
+        idiomas: RefCell<Vec<Option<String>>>,
     }
     impl Falso {
         fn nuevo(respuestas: Vec<BackendResult>) -> Self {
             Self {
                 respuestas: RefCell::new(respuestas),
                 llamadas: RefCell::new(Vec::new()),
+                idiomas: RefCell::new(Vec::new()),
             }
         }
     }
     impl Backend for Falso {
-        fn call(&self, step: &ChainStep, _request: &[u8]) -> BackendResult {
+        fn call(&self, step: &ChainStep, _request: &[u8], idioma: Option<&str>) -> BackendResult {
+            // Se anota también el idioma: es lo que comprueba que `route` lo propaga y no se
+            // queda por el camino.
+            self.idiomas.borrow_mut().push(idioma.map(str::to_string));
             self.llamadas.borrow_mut().push(step.provider.to_string());
             let mut respuestas = self.respuestas.borrow_mut();
             if respuestas.is_empty() {
@@ -231,8 +245,14 @@ mod pruebas {
             fallo("principal", FailureKind::ServerError),
             Ok(b"respuesta de la reserva".to_vec()),
         ]);
-        let salida = route(&cfg, &Capability::TextGeneration, &backend, b"peticion")
-            .expect("la reserva atiende");
+        let salida = route(
+            &cfg,
+            &Capability::TextGeneration,
+            &backend,
+            b"peticion",
+            None,
+        )
+        .expect("la reserva atiende");
         assert_eq!(salida.provider, "reserva");
         assert_eq!(salida.body, b"respuesta de la reserva".to_vec());
         assert_eq!(salida.attempts, 2);
@@ -246,8 +266,14 @@ mod pruebas {
             fallo("principal", FailureKind::Timeout),
             Ok(b"a la segunda".to_vec()),
         ]);
-        let salida = route(&cfg, &Capability::TextGeneration, &backend, b"peticion")
-            .expect("la reserva atiende");
+        let salida = route(
+            &cfg,
+            &Capability::TextGeneration,
+            &backend,
+            b"peticion",
+            None,
+        )
+        .expect("la reserva atiende");
 
         assert_eq!(salida.provider, "reserva");
         assert_eq!(salida.attempts, 2);
@@ -260,8 +286,14 @@ mod pruebas {
             fallo("principal", FailureKind::ServerError),
             fallo("reserva", FailureKind::Timeout),
         ]);
-        let error = route(&cfg, &Capability::TextGeneration, &backend, b"peticion")
-            .expect_err("no queda nadie");
+        let error = route(
+            &cfg,
+            &Capability::TextGeneration,
+            &backend,
+            b"peticion",
+            None,
+        )
+        .expect_err("no queda nadie");
         match error {
             RouteError::Exhausted { attempts, failures } => {
                 // Se probaron los DOS escalones: ni uno menos ni uno de más.
@@ -283,8 +315,14 @@ mod pruebas {
             Ok(b"no deberia llegarse".to_vec()),
         ]);
 
-        let error = route(&cfg, &Capability::TextGeneration, &backend, b"peticion")
-            .expect_err("para en el primero");
+        let error = route(
+            &cfg,
+            &Capability::TextGeneration,
+            &backend,
+            b"peticion",
+            None,
+        )
+        .expect_err("para en el primero");
         match error {
             RouteError::Exhausted { attempts, .. } => assert_eq!(attempts, 1),
             otro => panic!("se esperaba parada en el primer intento, salió {otro:?}"),
@@ -295,9 +333,52 @@ mod pruebas {
     fn una_capacidad_sin_cadena_lo_dice() {
         let cfg = cadena_de(true);
         let backend = Falso::nuevo(Vec::new());
-        let error =
-            route(&cfg, &Capability::Embeddings, &backend, b"peticion").expect_err("no hay cadena");
+        let error = route(&cfg, &Capability::Embeddings, &backend, b"peticion", None)
+            .expect_err("no hay cadena");
         assert!(matches!(error, RouteError::NoRoute { .. }));
         assert!(error.to_string().contains("embeddings"));
+    }
+    #[test]
+    fn el_idioma_de_la_tarea_llega_a_cada_escalon() {
+        let cfg = cadena_de(true);
+        // Es la garantía que hace útil todo lo demás: da igual que el contrato lo acepte y que
+        // el adaptador sepa usarlo, si el enrutado se lo queda por el camino. Se comprueba en
+        // los **dos** escalones, porque la conmutación no puede perderlo al reintentar.
+        let backend = Falso::nuevo(vec![
+            fallo("uno", FailureKind::Network),
+            Ok(b"respuesta".to_vec()),
+        ]);
+        let salida = route(
+            &cfg,
+            &Capability::TextGeneration,
+            &backend,
+            b"peticion",
+            Some("es"),
+        )
+        .expect("atina el segundo");
+
+        assert_eq!(salida.attempts, 2);
+        assert_eq!(
+            backend.idiomas.borrow().clone(),
+            vec![Some("es".to_string()), Some("es".to_string())],
+            "los dos escalones tienen que ver el idioma"
+        );
+    }
+
+    #[test]
+    fn sin_idioma_los_escalones_reciben_nada() {
+        let cfg = cadena_de(false);
+        // No se inventa un idioma por defecto: `None` significa «no lo dijo», y el adaptador
+        // hace entonces lo que hacía antes.
+        let backend = Falso::nuevo(vec![Ok(b"respuesta".to_vec())]);
+        route(
+            &cfg,
+            &Capability::TextGeneration,
+            &backend,
+            b"peticion",
+            None,
+        )
+        .expect("va bien");
+        assert_eq!(backend.idiomas.borrow().clone(), vec![None]);
     }
 }

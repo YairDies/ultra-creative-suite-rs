@@ -88,7 +88,44 @@ pub struct InferenceRequest {
     /// Si el cliente quiere saber qué proveedor se usó.
     #[serde(default)]
     pub explain: bool,
+    /// Idioma esperado del resultado, en ISO-639-1 de dos letras (`es`, `en`, `sr`).
+    ///
+    /// Va aquí, en el contrato, y no dentro de `body`, por una razón de reparto: `body` es el
+    /// formato del adaptador, que las aplicaciones no conocen ni deben conocer. El idioma, en
+    /// cambio, es una decisión de quien pide la tarea, y el servicio la propaga.
+    ///
+    /// Si falta, **no se adivina**: el adaptador hace lo de siempre (que Whisper detecte el
+    /// idioma del audio, y el modelo de visión conteste en el que le salga del prompt).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
+/// Comprueba y normaliza el idioma de una tarea.
+///
+/// Se acepta **solo** el código ISO-639-1 de dos letras, en minúsculas al devolverlo. No se
+/// valida contra una lista cerrada a propósito: la interfaz habla 74 idiomas y las APIs
+/// aceptan un conjunto amplio, así que una lista nuestra se quedaría corta el día que alguien
+/// añada uno. Lo que sí se rechaza es lo que ninguna API entiende: `español`, `e`, o una
+/// variante regional como `es-ES-extra`.
+///
+/// `None` y una cadena vacía significan «no se dijo», que es un caso legítimo y no un error.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si lo que llegó no es un código de dos letras.
+pub fn idioma_de_la_tarea(lengua: Option<&str>) -> Result<Option<String>, String> {
+    let Some(lengua) = lengua.map(str::trim).filter(|lengua| !lengua.is_empty()) else {
+        return Ok(None);
+    };
+
+    if lengua.len() == 2 && lengua.chars().all(|letra| letra.is_ascii_alphabetic()) {
+        return Ok(Some(lengua.to_ascii_lowercase()));
+    }
+
+    Err(format!(
+        "«{lengua}» no es un código de idioma de dos letras: se espera ISO-639-1, como «es» o «en»"
+    ))
+}
+
 /// Respuesta del servicio.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InferenceResponse {
@@ -210,5 +247,95 @@ impl TranscriptionBody {
             ResponseShape::Unknown
         };
         Self { body, shape }
+    }
+}
+
+#[cfg(test)]
+mod pruebas_del_idioma {
+    use super::*;
+
+    #[test]
+    fn un_codigo_de_dos_letras_vale_y_se_devuelve_en_minusculas() {
+        assert_eq!(
+            idioma_de_la_tarea(Some("es")).expect("vale"),
+            Some("es".to_string())
+        );
+        assert_eq!(
+            idioma_de_la_tarea(Some("ES")).expect("vale"),
+            Some("es".to_string())
+        );
+        assert_eq!(
+            idioma_de_la_tarea(Some(" sr ")).expect("vale"),
+            Some("sr".to_string())
+        );
+    }
+
+    #[test]
+    fn sin_idioma_no_es_un_error() {
+        // «No lo dijo» es un caso legítimo: el adaptador hace entonces lo de siempre. Tratarlo
+        // como error obligaría a toda aplicación a mandar un idioma, aunque no lo sepa.
+        assert_eq!(idioma_de_la_tarea(None).expect("vale"), None);
+        assert_eq!(idioma_de_la_tarea(Some("")).expect("vale"), None);
+        assert_eq!(idioma_de_la_tarea(Some("   ")).expect("vale"), None);
+    }
+
+    #[test]
+    fn lo_que_ninguna_api_entiende_se_rechaza() {
+        // Los tres casos que pidió la fase, y el motivo de cada uno: un nombre de idioma no
+        // es un código, una letra sola no identifica nada, y una variante regional no es
+        // ISO-639-1. Se rechazan aquí y no en el proveedor, para que el usuario lea qué pasó.
+        for malo in ["español", "e", "es-ES-extra", "espanol", "12", "e5"] {
+            assert!(
+                idioma_de_la_tarea(Some(malo)).is_err(),
+                "«{malo}» no debería valer"
+            );
+        }
+    }
+
+    #[test]
+    fn el_motivo_del_rechazo_dice_que_se_esperaba() {
+        let motivo = idioma_de_la_tarea(Some("español")).expect_err("no vale");
+        assert!(motivo.contains("español"), "{motivo}");
+        assert!(motivo.contains("dos letras"), "{motivo}");
+    }
+
+    #[test]
+    fn una_peticion_sin_idioma_se_lee_como_sin_idioma() {
+        // El campo es opcional en el contrato: una aplicación que no lo mande tiene que
+        // seguir funcionando tal cual.
+        let json = serde_json::json!({
+            "app": "ultra-captions",
+            "capability": "speech-to-text+word",
+            "body": [],
+        });
+        let peticion: InferenceRequest = serde_json::from_value(json).expect("se lee");
+        assert_eq!(peticion.language, None);
+    }
+
+    #[test]
+    fn una_peticion_con_idioma_se_lee_con_idioma() {
+        let json = serde_json::json!({
+            "app": "ultra-captions",
+            "capability": "speech-to-text+word",
+            "body": [],
+            "language": "es",
+        });
+        let peticion: InferenceRequest = serde_json::from_value(json).expect("se lee");
+        assert_eq!(peticion.language.as_deref(), Some("es"));
+    }
+
+    #[test]
+    fn sin_idioma_el_campo_no_se_serializa() {
+        // No se manda `"language": null`: un campo que no se pidió no viaja, y así el
+        // contrato que ya hablaban las aplicaciones no cambia de forma.
+        let peticion = InferenceRequest {
+            app: "ultra-captions".to_string(),
+            capability: "speech-to-text+word".to_string(),
+            body: Vec::new(),
+            explain: false,
+            language: None,
+        };
+        let texto = serde_json::to_string(&peticion).expect("serializa");
+        assert!(!texto.contains("language"), "{texto}");
     }
 }

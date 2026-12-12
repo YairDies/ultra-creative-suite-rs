@@ -466,6 +466,9 @@ impl Component for CaptionsWindow {
 
                 let path = media.path.clone();
                 let posicion = self.position;
+                // El idioma se lee **aquí**, fuera del hilo: dentro de la clausura `self`
+                // ya no está, y la etiqueta que viaja es una cadena quieta.
+                let idioma = self.document.language().tag().to_string();
                 self.document.announce_status("status-describing");
                 self.sync_status();
 
@@ -479,6 +482,9 @@ impl Component for CaptionsWindow {
                             "Describe what is happening in this video frame in one or two \
                              sentences, focusing on what a subtitle editor would need to know \
                              to caption it.",
+                            // El idioma de la ventana: la descripción sale en el mismo
+                            // idioma que la interfaz, que es lo que espera quien la lee.
+                            Some(idioma.as_str()),
                         ),
                         Err(error) => Err(error.to_string()),
                     };

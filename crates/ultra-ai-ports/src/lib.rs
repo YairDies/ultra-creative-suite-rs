@@ -69,6 +69,7 @@ mod pruebas {
             capability: "speech-to-text+word".to_string(),
             body: Vec::new(),
             explain: false,
+            language: None,
         };
         let error = puerto.infer(&peticion).expect_err("no hay servicio");
         assert!(matches!(error, PortError::Unavailable { .. }));

@@ -28,11 +28,15 @@ fn main() {
             }
         };
 
+    // El último argumento es el idioma de la respuesta, en ISO-639-1. Aquí se deja a
+    // `None` para que conteste en el que le parezca; pasando `Some("es")` contesta en
+    // español. Una aplicación de verdad pasa el idioma de su interfaz.
     match ultra_ai_bus::inferencia::describir(
         "ultra-captions",
         &fotograma,
         "Describe what is happening in this video frame in one or two sentences, \
          focusing on what a subtitle editor would need to know to caption it.",
+        None,
     ) {
         Ok(descripcion) => println!("descrIPCION: {descripcion}"),
         Err(motivo) => println!("error: {motivo}"),
