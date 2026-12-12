@@ -675,11 +675,26 @@ impl Document {
     /// necesita saber dónde está dentro del documento, y «En vivo» a secas no lo dice.
     pub fn select(&mut self, index: Option<usize>) {
         self.selected = index;
-        if let Some(indice) = index.filter(|indice| *indice < self.captions.len()) {
-            let total = self.captions.len();
-            let label = self.row_label(indice, total, &self.captions[indice]);
-            self.live.publish(label, Priority::Polite);
-        }
+        self.announce_selected_row();
+    }
+
+    /// Vuelve a anunciar la línea elegida tal como está ahora.
+    ///
+    /// Es lo que se llama al **confirmar** una edición —Enter o salir del campo—, y no en cada
+    /// tecla. `set_text` no publica nada a propósito: anunciar mientras se escribe haría que
+    /// el lector repitiera la fila en cada pulsación, y con eso no se puede trabajar. Al
+    /// confirmar, en cambio, lo que se quiere oír es la línea tal como quedó.
+    ///
+    /// Compone la etiqueta con la misma función que al elegir la línea. Si el texto cambió, el
+    /// anuncio lo lleva; y si no cambió, el mensaje sale idéntico al último anunciado y la
+    /// región viva no lo repite: confirmar sin haber cambiado nada no vuelve a leer la línea.
+    pub fn announce_selected_row(&mut self) {
+        let Some(indice) = self.selected.filter(|indice| *indice < self.captions.len()) else {
+            return;
+        };
+        let total = self.captions.len();
+        let label = self.row_label(indice, total, &self.captions[indice]);
+        self.live.publish(label, Priority::Polite);
     }
 
     /// Despliega o pliega las palabras de una línea, y lo anuncia.

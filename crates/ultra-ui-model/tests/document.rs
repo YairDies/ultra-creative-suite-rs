@@ -616,6 +616,93 @@ fn una_linea_sin_palabras_no_se_despliega_y_lo_dice() {
 }
 
 #[test]
+fn editar_el_texto_conserva_las_palabras() {
+    // El texto y las palabras son dos cosas distintas: el texto se corrige a mano y las
+    // palabras son los tiempos que dio el proveedor. Editar el texto no puede tirarlas,
+    // porque sin ellas se pierde justo el corte por palabra que se acaba de pagar.
+    let mut document = documento();
+    document.adopt_transcription(vec![
+        CaptionEntry::new(Duration::ZERO, Duration::from_millis(900), "En vivo").con_palabras(
+            vec![
+                ultra_core::CaptionWord::new(Duration::ZERO, Duration::from_millis(400), "En"),
+                ultra_core::CaptionWord::new(
+                    Duration::from_millis(400),
+                    Duration::from_millis(900),
+                    "vivo",
+                ),
+            ],
+        ),
+    ]);
+    document.select(Some(0));
+    let _ = document.take_announcement();
+
+    assert!(document.set_text("En directo"), "el texto sí cambia");
+
+    assert_eq!(document.captions()[0].text, "En directo");
+    assert_eq!(
+        document.captions()[0].words.len(),
+        2,
+        "las palabras siguen ahí"
+    );
+    assert_eq!(document.rows()[0].words, 2, "y la fila las sigue contando");
+
+    // Y se pueden seguir mirando: el despliegue no depende del texto.
+    document.toggle_words(0);
+    assert_eq!(document.rows()[0].word_lines.len(), 2);
+}
+
+#[test]
+fn confirmar_la_edicion_anuncia_la_linea_con_el_texto_nuevo() {
+    // Escribir no anuncia nada —si lo hiciera, el lector repetiría la fila en cada tecla y
+    // no se podría escribir—. Lo que se anuncia es al confirmar, y con el texto ya corregido.
+    let mut document = documento();
+    document.adopt_transcription(vec![CaptionEntry::new(
+        Duration::ZERO,
+        Duration::from_millis(900),
+        "En vivo",
+    )]);
+    document.select(Some(0));
+    let _ = document.take_announcement();
+
+    assert!(document.set_text("En directo"));
+    assert!(
+        anuncio(&mut document).is_none(),
+        "mientras se escribe no se anuncia nada"
+    );
+
+    document.announce_selected_row();
+
+    let dicho = anuncio(&mut document).expect("al confirmar sí se anuncia");
+    assert!(dicho.contains("En directo"), "con el texto nuevo: {dicho}");
+    assert!(dicho.contains('1'), "y con la posición: {dicho}");
+}
+
+#[test]
+fn confirmar_sin_cambios_no_repite_la_linea() {
+    // Confirmar sin haber tocado nada no puede volver a leer la línea: sería ruido por
+    // pulsar Enter.
+    let mut document = documento();
+    document.add_line(Duration::ZERO);
+    document.set_text("En vivo");
+    document.select(Some(0));
+    let _ = document.take_announcement();
+
+    document.announce_selected_row();
+
+    assert!(anuncio(&mut document).is_none(), "nada nuevo que decir");
+}
+
+#[test]
+fn confirmar_sin_linea_elegida_no_dice_nada() {
+    let mut document = documento();
+    let _ = document.take_announcement();
+
+    document.announce_selected_row();
+
+    assert!(anuncio(&mut document).is_none());
+}
+
+#[test]
 fn borrar_una_linea_recoloca_las_desplegadas() {
     // Sin esto, tras borrar una línea se desplegaría la de al lado sin que nadie la abriera.
     let mut document = documento();
