@@ -131,14 +131,34 @@ pub fn transcribir(
 /// vale, se dice **aquí**, con el nombre del idioma, en vez de dejar que el servicio conteste
 /// un 400 genérico que la aplicación tendría que traducir.
 fn idioma_normalizado(idioma: Option<&str>) -> Result<Option<String>, String> {
-    let corto = idioma.map(|lengua| {
-        lengua
-            .split('-')
-            .next()
-            .unwrap_or(lengua)
-            .to_ascii_lowercase()
-    });
-    ultra_ai_proto::idioma_de_la_tarea(corto.as_deref())
+    let Some(etiqueta) = idioma else {
+        return Ok(None);
+    };
+    idioma_de_la_etiqueta(etiqueta)
+}
+
+/// Reduce una etiqueta de idioma al ISO-639-1 que pide el contrato.
+///
+/// La interfaz y el usuario hablan etiquetas completas —`es`, `en-US`, `sr-Latn`—, y el
+/// contrato pide dos letras. La regla es la misma en todas partes: **se queda la parte de
+/// delante del guion**, que es lo que entienden las APIs, y se comprueba con la misma función
+/// que usa el servicio. Así una aplicación no puede mandar un idioma que el servicio va a
+/// rechazar sin enterarse antes.
+///
+/// Es pública porque la necesita más de un sitio: el que manda una transcripción y la ventana
+/// que pregunta en qué idioma está el audio. Duplicarla sería garantizar que un día digan
+/// cosas distintas.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si la etiqueta no empieza por un código de dos letras.
+pub fn idioma_de_la_etiqueta(etiqueta: &str) -> Result<Option<String>, String> {
+    let corto = etiqueta
+        .split('-')
+        .next()
+        .unwrap_or(etiqueta)
+        .to_ascii_lowercase();
+    ultra_ai_proto::idioma_de_la_tarea(Some(corto.as_str()))
 }
 
 /// El cuerpo que viaja al servicio: la petición del adaptador, serializada.
@@ -466,5 +486,41 @@ mod pruebas {
     fn un_srt_vacio_lo_dice() {
         let error = a_entradas(b"").expect_err("no hay nada");
         assert!(error.contains("vacía") || error.contains("ilegible"));
+    }
+    #[test]
+    fn la_etiqueta_de_la_interfaz_se_reduce_a_dos_letras() {
+        // Es lo que hace que elegir «Srpski» en el diálogo mande «sr» y no «sr-Latn», que el
+        // contrato rechaza.
+        assert_eq!(
+            idioma_de_la_etiqueta("sr-Latn").expect("vale"),
+            Some("sr".to_string())
+        );
+        assert_eq!(
+            idioma_de_la_etiqueta("en-US").expect("vale"),
+            Some("en".to_string())
+        );
+        assert_eq!(
+            idioma_de_la_etiqueta("es").expect("vale"),
+            Some("es".to_string())
+        );
+        assert_eq!(
+            idioma_de_la_etiqueta("PT-br").expect("vale"),
+            Some("pt".to_string())
+        );
+    }
+
+    #[test]
+    fn una_etiqueta_vacia_es_no_haber_dicho_nada() {
+        // No es un error: el contrato trata igual «no lo mandé» y «lo mandé vacío».
+        assert_eq!(idioma_de_la_etiqueta("").expect("vale"), None);
+        assert_eq!(idioma_normalizado(None).expect("vale"), None);
+    }
+
+    #[test]
+    fn una_etiqueta_que_no_empieza_por_dos_letras_se_rechaza_aqui() {
+        // Se dice antes de llamar al servicio, con el nombre del idioma, en vez de dejar que
+        // conteste un 400 genérico que la aplicación tendría que traducir.
+        let motivo = idioma_de_la_etiqueta("espanol").expect_err("no vale");
+        assert!(motivo.contains("espanol"), "{motivo}");
     }
 }
