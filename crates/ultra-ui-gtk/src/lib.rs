@@ -1157,6 +1157,11 @@ fn describir_fotograma(ui: &Shared, widgets: &Widgets) {
         .announce_status("status-describing");
     announce(ui, &widgets.status);
 
+    // El idioma se lee **aquí**, antes del hilo: dentro de la clausura el documento ya no
+    // está, y lo que viaja es una cadena quieta. Es el de la interfaz, que es el que espera
+    // quien lee la descripción.
+    let idioma = ui.borrow().document.language().tag().to_string();
+
     let pendiente: Arc<Mutex<Option<Description>>> = Arc::new(Mutex::new(None));
     let caja = Arc::clone(&pendiente);
     std::thread::spawn(move || {
@@ -1165,6 +1170,7 @@ fn describir_fotograma(ui: &Shared, widgets: &Widgets) {
                 "ultra-captions",
                 &bytes,
                 &pregunta_de_descripcion(),
+                Some(idioma.as_str()),
             ),
             Err(error) => Err(error.to_string()),
         };
