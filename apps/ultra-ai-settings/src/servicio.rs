@@ -54,11 +54,22 @@ pub fn recargar() -> Resultado {
         // «no hay servicio» porque el efecto para el usuario es el mismo.
         return Resultado::SinServicio;
     };
+    recargar_en(&canal)
+}
 
+/// Lo mismo, pero por un canal concreto.
+///
+/// Existe para las pruebas, y no es un atajo: el canal del contrato es **uno solo**, así que
+/// dos pruebas que lo abran a la vez se pisan —y se pisaban, incluso entre paquetes distintos
+/// que corren en paralelo—. Con esto cada prueba abre el suyo y la aplicación sigue usando el
+/// del contrato.
+#[doc(hidden)]
+#[must_use]
+pub fn recargar_en(canal: &ChannelName) -> Resultado {
     // `esperar_cliente` y no `Client::connect` a pelo: el servicio puede estar arrancando justo
     // ahora —la ventana la abre él, así que lo normal es que ya esté— y el canal tarda un
     // instante más en existir que el proceso.
-    let Ok(mut cliente) = ultra_ai_bus::servicio::esperar_cliente(&canal, PLAZO) else {
+    let Ok(mut cliente) = ultra_ai_bus::servicio::esperar_cliente(canal, PLAZO) else {
         return Resultado::SinServicio;
     };
 
