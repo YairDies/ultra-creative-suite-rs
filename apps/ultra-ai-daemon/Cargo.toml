@@ -17,11 +17,21 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 ultra-ai-bus = { workspace = true }
 ultra-ai-config = { workspace = true }
+# El cambio de configuración se hace sustituyendo un `Arc` inmutable de golpe, con
+# `ArcSwap`: los lectores no toman ningún cerrojo, así que una inferencia que tarda minutos
+# no deja esperando a la recarga, ni la recarga a las inferencias.
+arc-swap = "1.7"
 ultra-ai-proto = { workspace = true }
 ultra-ai-providers = { workspace = true }
 ultra-ai-router = { workspace = true }
 ultra-ai-secrets = { workspace = true }
 ultra-ai-tray = { workspace = true }
+
+[dev-dependencies]
+# Las pruebas de la recarga escriben ficheros de configuración de verdad y comprueban que
+# la lectura devuelve lo mismo: fabricar el TOML a mano dejaría la prueba mintiendo el día
+# que el esquema cambie.
+toml = "0.9.8"
 
 [build-dependencies]
 # Incrusta en el ejecutable el manifiesto de Windows de `app.manifest`: asInvoker y

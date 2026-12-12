@@ -9,7 +9,9 @@
 //! permite que una aplicación sepa que su copia quedó vieja sin volver a preguntar: hoy
 //! la configuración se lee al arrancar, pero el número está desde el principio para que
 //! añadir la recarga no cambie el contrato.
+use arc_swap::ArcSwap;
 use serde::Serialize;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use ultra_ai_bus::BusError;
@@ -25,12 +27,51 @@ use ultra_ai_secrets::resolve;
 /// que se abra una ventana de verdad, y sin embargo sí hay que comprobar que la ruta
 /// contesta lo que debe.
 pub type LanzadorDeAjustes = Arc<dyn Fn() -> Result<String, String> + Send + Sync>;
+/// La revisión con la que arranca el servicio.
+///
+/// Es la 1 y no la 0: así «0» puede significar «no lo sé» en un cliente, sin ambigüedad.
+pub const REVISION_INICIAL: u64 = 1;
+
+/// Lo que se sustituye de golpe en una recarga: la configuración **y** con qué se atiende,
+/// en el mismo paquete.
+///
+/// Van juntos a propósito. Si fueran dos campos sueltos habría un instante en el que la
+/// configuración sería la nueva y el repartidor el viejo, y una petición que cayera justo ahí
+/// elegiría un proveedor con las reglas de antes. Con un solo `Arc` inmutable ese estado
+/// intermedio no existe: se ve el de antes o el de después.
+pub struct Runtime {
+    config: SuiteConfig,
+    backend: Arc<dyn Backend + Send + Sync>,
+    revision: u64,
+}
+
+impl Runtime {
+    /// La configuración que este `Runtime` está sirviendo.
+    #[must_use]
+    pub fn config(&self) -> &SuiteConfig {
+        &self.config
+    }
+
+    /// La revisión de esta configuración concreta.
+    #[must_use]
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+}
+
 /// El estado que el servicio mantiene entre peticiones.
 pub struct ServiceState {
-    config: SuiteConfig,
+    /// Lo que se está sirviendo ahora mismo.
+    runtime: ArcSwap<Runtime>,
+    /// Fuente de verdad de la revisión, **fuera** del `Runtime`.
+    ///
+    /// Está aquí y no dentro porque dos recargas a la vez leerían la misma revisión y las dos
+    /// escribirían la misma: el número se quedaría corto. Con `fetch_add` cada recarga se lleva
+    /// la suya y el `Runtime` que gana lleva la que le tocó.
     revision: AtomicU64,
     ajustes: LanzadorDeAjustes,
-    backend: Arc<dyn Backend + Send + Sync>,
+    /// El fichero que se relee al recargar.
+    ruta: PathBuf,
 }
 
 impl ServiceState {
@@ -40,27 +81,41 @@ impl ServiceState {
         config: SuiteConfig,
         ajustes: LanzadorDeAjustes,
         backend: Arc<dyn Backend + Send + Sync>,
+        ruta: PathBuf,
     ) -> Self {
         Self {
-            config,
-            // La primera revisión es la 1, no la 0: así «0» puede significar «no lo sé»
-            // en un cliente, sin ambigüedad.
-            revision: AtomicU64::new(1),
+            runtime: ArcSwap::from_pointee(Runtime {
+                config,
+                backend,
+                revision: REVISION_INICIAL,
+            }),
+            revision: AtomicU64::new(REVISION_INICIAL),
             ajustes,
-            backend,
+            ruta,
         }
     }
 
     /// La revisión actual de la configuración.
     #[must_use]
     pub fn revision(&self) -> u64 {
-        self.revision.load(Ordering::Relaxed)
+        self.revision.load(Ordering::SeqCst)
     }
 
-    /// La configuración que se está sirviendo.
+    /// Lo que se está sirviendo, como instantánea.
+    ///
+    /// Devuelve el `Arc` entero y no una referencia: quien lo pida se queda con la
+    /// configuración **y** el repartidor de ese momento hasta que lo suelte, aunque entre
+    /// medias haya una recarga. Es lo que hace que una petición en vuelo termine con lo que
+    /// empezó.
     #[must_use]
-    pub fn config(&self) -> &SuiteConfig {
-        &self.config
+    pub fn runtime(&self) -> Arc<Runtime> {
+        self.runtime.load_full()
+    }
+
+    /// El fichero del que se relee la configuración.
+    #[must_use]
+    pub fn ruta_de_configuracion(&self) -> &std::path::Path {
+        &self.ruta
     }
 }
 
@@ -125,7 +180,8 @@ pub fn handle(state: &ServiceState, sobre: &Envelope) -> Envelope {
     // [`rutas::RESOLVER`] con un parámetro, no otra ruta.
     let ruta = sobre.path.split('?').next().unwrap_or_default();
     match ruta {
-        rutas::SALUD => responder(200, &salud(state)),
+        rutas::SALUD => responder(200, &salud(&state.runtime())),
+        rutas::RECARGAR => recargar(state),
         rutas::RESOLVER => resolver_ruta(state, sobre),
         rutas::INFERIR => inferir(state, sobre),
         rutas::ABRIR_AJUSTES => abrir_ajustes(state),
@@ -153,8 +209,11 @@ fn responder<T: Serialize>(estado: u16, cuerpo: &T) -> Envelope {
 }
 
 /// La salud del servicio y de sus proveedores.
-fn salud(state: &ServiceState) -> Salud {
-    let proveedores = state
+///
+/// Recibe la **instantánea** y no el estado: así lo que cuenta de la configuración y la
+/// revisión que anuncia son del mismo momento, aunque una recarga entre a mitad de armarlo.
+fn salud(runtime: &Runtime) -> Salud {
+    let proveedores = runtime
         .config
         .providers
         .iter()
@@ -190,16 +249,19 @@ fn salud(state: &ServiceState) -> Salud {
 
     Salud {
         estado: "ok",
-        revision: state.revision(),
+        revision: runtime.revision(),
         version_del_contrato: ultra_ai_proto::CONTRACT_VERSION,
-        cadenas: state.config.chains.len(),
-        aplicaciones: state.config.apps.len(),
+        cadenas: runtime.config.chains.len(),
+        aplicaciones: runtime.config.apps.len(),
         proveedores,
     }
 }
 
 /// La ruta de una capacidad.
 fn resolver_ruta(state: &ServiceState, sobre: &Envelope) -> Envelope {
+    // Una sola instantánea para toda la respuesta: si se cargara dos veces, los pasos y la
+    // revisión podrían venir de configuraciones distintas.
+    let runtime = state.runtime();
     // La capacidad puede venir en el cuerpo (lo normal) o en la consulta de la ruta, que
     // es más cómodo para probar a mano desde la consola.
     let pedida = if sobre.body.is_empty() {
@@ -228,7 +290,7 @@ fn resolver_ruta(state: &ServiceState, sobre: &Envelope) -> Envelope {
         );
     };
 
-    let pasos = state
+    let pasos = runtime
         .config
         .chain_for(&capacidad)
         .map(|cadena| {
@@ -238,7 +300,7 @@ fn resolver_ruta(state: &ServiceState, sobre: &Envelope) -> Envelope {
                 .map(|paso| PasoRuta {
                     proveedor: paso.provider.to_string(),
                     modelo: paso.model.clone().or_else(|| {
-                        state
+                        runtime
                             .config
                             .providers
                             .get(&paso.provider)
@@ -253,7 +315,7 @@ fn resolver_ruta(state: &ServiceState, sobre: &Envelope) -> Envelope {
         200,
         &Ruta {
             capacidad: capacidad.slug(),
-            revision: state.revision(),
+            revision: runtime.revision(),
             enrutable: !pasos.is_empty(),
             pasos,
         },
@@ -293,10 +355,15 @@ fn inferir(state: &ServiceState, sobre: &Envelope) -> Envelope {
 
     // La conmutación la decide el enrutado, no este bucle: aquí solo se cuenta el
     // resultado.
+    //
+    // La instantánea se toma **aquí** y se mantiene durante el intento entero. Es lo que
+    // hace que una inferencia en curso termine con la cadena con la que empezó aunque una
+    // recarga entre a mitad: el `Arc` que se sostiene es el de antes.
+    let runtime = state.runtime();
     let recorrido = ultra_ai_router::route(
-        &state.config,
+        &runtime.config,
         &capacidad,
-        state.backend.as_ref(),
+        runtime.backend.as_ref(),
         &peticion.body,
     );
 
@@ -304,6 +371,9 @@ fn inferir(state: &ServiceState, sobre: &Envelope) -> Envelope {
         Ok(salida) => responder(
             200,
             &serde_json::json!({
+                // La revisión con la que se atendió, para que el cliente sepa si su copia
+                // quedó vieja sin volver a preguntar.
+                "revision": runtime.revision,
                 "served_by": salida.provider,
                 "attempts": salida.attempts,
                 "body": salida.body,
@@ -339,6 +409,129 @@ fn abrir_ajustes(state: &ServiceState) -> Envelope {
                 error: format!("no se pudo abrir la configuración: {error}"),
                 intentos: Vec::new(),
             },
+        ),
+    }
+}
+
+/// Por qué no se pudo aplicar una recarga.
+#[derive(Debug)]
+pub enum MotivoDeRecarga {
+    /// El fichero no se pudo leer o no se entiende. La configuración anterior sigue.
+    NoSePudoLeer(String),
+    /// La configuración se leyó, pero no se sostiene. La anterior sigue.
+    Invalida {
+        /// Lo que impide que se sostenga.
+        errores: Vec<String>,
+        /// Lo que conviene saber aunque no impida nada.
+        avisos: Vec<String>,
+    },
+}
+
+/// Lo que se aplicó, para poder contestarlo.
+#[derive(Debug, Serialize)]
+pub struct Recarga {
+    /// La revisión **nueva**, ya aplicada.
+    pub revision: u64,
+    /// Cuántos proveedores tiene la configuración nueva.
+    pub proveedores: usize,
+    /// Cuántas cadenas tiene.
+    pub cadenas: usize,
+    /// Lo que conviene saber de la configuración nueva.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub avisos: Vec<String>,
+}
+
+impl ServiceState {
+    /// Aplica una configuración **ya leída**: valida, reconstruye y sustituye de golpe.
+    ///
+    /// Es la mitad pura de la recarga, y está separada de la lectura del fichero a propósito:
+    /// así se puede probar el cambio —que es lo delicado— sin escribir en el disco ni depender
+    /// del sistema de ficheros.
+    ///
+    /// # Errors
+    ///
+    /// [`MotivoDeRecarga::Invalida`] si la configuración no se sostiene. En ese caso **no se
+    /// toca nada**: la validación entera ocurre antes del cambio, así que no hay forma de
+    /// quedarse con media configuración nueva.
+    pub fn aplicar(&self, config: SuiteConfig) -> Result<Recarga, MotivoDeRecarga> {
+        let reporte = config.validate_with_models();
+        if !reporte.errors.is_empty() {
+            return Err(MotivoDeRecarga::Invalida {
+                errores: reporte.errors.iter().map(ToString::to_string).collect(),
+                avisos: reporte.warnings,
+            });
+        }
+
+        let proveedores = config.providers.len();
+        let cadenas = config.chains.len();
+        // El repartidor se rehace entero con los proveedores nuevos. Clonar el viejo no
+        // valdría: lleva dentro las direcciones y las credenciales de la configuración con la
+        // que se construyó.
+        let backend = Arc::new(ultra_ai_providers::repartidor::Repartidor::con_sistema(
+            &config,
+        ));
+
+        // La revisión se pide **antes** del cambio y no del `Runtime` viejo: dos recargas a la
+        // vez leerían el mismo número y las dos escribirían el mismo.
+        let revision = self.revision.fetch_add(1, Ordering::SeqCst) + 1;
+        self.runtime.store(Arc::new(Runtime {
+            config,
+            backend,
+            revision,
+        }));
+
+        Ok(Recarga {
+            revision,
+            proveedores,
+            cadenas,
+            avisos: reporte.warnings,
+        })
+    }
+
+    /// Relee el fichero de configuración y lo aplica.
+    ///
+    /// # Errors
+    ///
+    /// [`MotivoDeRecarga::NoSePudoLeer`] si el fichero no está o no se entiende, e
+    /// [`MotivoDeRecarga::Invalida`] si no se sostiene. En los dos casos la configuración que se
+    /// está sirviendo **no se toca**.
+    pub fn recargar(&self) -> Result<Recarga, MotivoDeRecarga> {
+        let texto = std::fs::read_to_string(&self.ruta).map_err(|error| {
+            MotivoDeRecarga::NoSePudoLeer(format!("{}: {error}", self.ruta.display()))
+        })?;
+        let config = SuiteConfig::from_toml(&texto)
+            .map_err(|error| MotivoDeRecarga::NoSePudoLeer(error.to_string()))?;
+        self.aplicar(config)
+    }
+}
+
+/// La ruta que relee la configuración y la aplica sin reiniciar.
+///
+/// Los estados que puede devolver son los mismos que usa el transporte: 200 si se aplicó, 422
+/// si no. El 422 lleva el detalle para que quien lo pida pueda arreglar el fichero, y en los dos
+/// casos la respuesta dice con qué revisión se está **quedando** el servicio, que es la de antes
+/// cuando no se aplica nada.
+fn recargar(state: &ServiceState) -> Envelope {
+    // La revisión de partida se lee una vez: si la recarga se aplica, la respuesta lleva la
+    // nueva; si no, esta, que es la que sigue sirviendo.
+    let antes = state.revision();
+    match state.recargar() {
+        Ok(recarga) => responder(200, &recarga),
+        Err(MotivoDeRecarga::NoSePudoLeer(motivo)) => responder(
+            422,
+            &serde_json::json!({
+                "error": format!("no se pudo leer la configuración: {motivo}"),
+                "revision": antes,
+            }),
+        ),
+        Err(MotivoDeRecarga::Invalida { errores, avisos }) => responder(
+            422,
+            &serde_json::json!({
+                "error": "configuración inválida",
+                "revision": antes,
+                "errors": errores,
+                "warnings": avisos,
+            }),
         ),
     }
 }
@@ -466,7 +659,13 @@ mod pruebas {
     }
 
     fn estado_con(ajustes: LanzadorDeAjustes) -> ServiceState {
-        ServiceState::new(configuracion(), ajustes, Arc::new(SinAdaptador))
+        ServiceState::new(
+            configuracion(),
+            ajustes,
+            Arc::new(SinAdaptador),
+            // No existe: estas pruebas no recargan del disco salvo las que lo preparan.
+            std::path::PathBuf::from("no-existe-esta-prueba.toml"),
+        )
     }
 
     fn cuerpo(respuesta: &Envelope) -> serde_json::Value {
@@ -641,5 +840,284 @@ mod pruebas {
     fn una_ruta_desconocida_lo_dice() {
         let respuesta = handle(&estado(), &Envelope::get("/v9/no-existe"));
         assert_eq!(respuesta.method, "404");
+    }
+    // ── La recarga en caliente ────────────────────────────────────────────────
+
+    fn stt() -> Capability {
+        Capability::SpeechToText {
+            timestamps: ultra_ai_config::TimestampNeed::Word,
+        }
+    }
+
+    /// La misma configuración con un proveedor más y un escalón más en la cadena.
+    fn configuracion_con_dos() -> SuiteConfig {
+        let mut config = configuracion();
+        config
+            .providers
+            .insert(id("otro"), remoto(CredentialRef::None));
+        if let Some(cadena) = config
+            .chains
+            .iter_mut()
+            .find(|cadena| cadena.capability == stt())
+        {
+            cadena.steps.push(ChainStep {
+                provider: id("otro"),
+                model: Some("modelo-de-otro".to_string()),
+                on: FailureSet::default(),
+            });
+        }
+        config
+    }
+
+    /// Una configuración que **no** se sostiene, y por una razón que solo se ve con las
+    /// capacidades por modelo: la cadena pide marcas por palabra y el único modelo que consta
+    /// para ese proveedor transcribe sin tiempos.
+    fn configuracion_invalida() -> SuiteConfig {
+        let mut config = configuracion();
+        // El proveedor declara que transcribe, que es lo que antes bastaba.
+        if let Some(cadena) = config
+            .chains
+            .iter_mut()
+            .find(|cadena| cadena.capability == stt())
+        {
+            cadena.steps[0].model = Some("sin-tiempos".to_string());
+        }
+        config.model_capabilities.insert(
+            id("groq"),
+            BTreeMap::from([(
+                "sin-tiempos".to_string(),
+                BTreeSet::from([Capability::SpeechToText {
+                    timestamps: ultra_ai_config::TimestampNeed::None,
+                }]),
+            )]),
+        );
+        config
+    }
+
+    /// Un contador para que cada prueba escriba en **su** fichero.
+    ///
+    /// Con el identificador del proceso a secas, las pruebas que recargan comparten ruta y se
+    /// pisan entre ellas: corren en paralelo dentro del mismo proceso, así que el fichero de
+    /// una es el de otra. Se vio como una prueba que pasaba sola y fallaba en conjunto.
+    static SIGUIENTE_FICHERO: AtomicU64 = AtomicU64::new(1);
+
+    /// Un estado con un fichero de configuración de verdad, para la recarga.
+    fn estado_con_fichero(config: &SuiteConfig) -> (ServiceState, std::path::PathBuf) {
+        let marca = SIGUIENTE_FICHERO.fetch_add(1, Ordering::Relaxed);
+        let ruta = std::env::temp_dir().join(format!(
+            "ultra-daemon-recarga-{}-{marca}.toml",
+            std::process::id()
+        ));
+        escribir_config(&ruta, config);
+        let estado = ServiceState::new(
+            configuracion(),
+            Arc::new(|| Ok("ultra-ai-settings".to_string())),
+            Arc::new(SinAdaptador),
+            ruta.clone(),
+        );
+        (estado, ruta)
+    }
+
+    fn escribir_config(ruta: &std::path::Path, config: &SuiteConfig) {
+        let texto = toml::to_string(config).expect("se serializa");
+        std::fs::write(ruta, texto).expect("se escribe la configuración de prueba");
+    }
+
+    #[test]
+    fn aplicar_una_configuracion_valida_cambia_lo_que_se_sirve() {
+        let estado = estado();
+        assert_eq!(estado.revision(), REVISION_INICIAL);
+        assert_eq!(estado.runtime().config().providers.len(), 2);
+
+        let recarga = estado.aplicar(configuracion_con_dos()).expect("se aplica");
+
+        // La revisión sube y lo que se sirve es lo nuevo.
+        assert_eq!(recarga.revision, REVISION_INICIAL + 1);
+        assert_eq!(recarga.proveedores, 3);
+        assert_eq!(estado.revision(), REVISION_INICIAL + 1);
+        let runtime = estado.runtime();
+        assert_eq!(runtime.config().providers.len(), 3);
+        assert_eq!(runtime.revision(), REVISION_INICIAL + 1);
+        assert_eq!(
+            runtime
+                .config()
+                .chain_for(&stt())
+                .expect("hay cadena")
+                .steps
+                .len(),
+            3,
+            "la cadena nueva tiene el escalón añadido"
+        );
+    }
+
+    #[test]
+    fn una_configuracion_invalida_no_toca_lo_que_se_sirve() {
+        let estado = estado();
+        let antes = estado.runtime();
+
+        let motivo = estado
+            .aplicar(configuracion_invalida())
+            .expect_err("no debería aplicarse");
+        match motivo {
+            MotivoDeRecarga::Invalida { errores, .. } => {
+                assert!(!errores.is_empty(), "el motivo tiene que traer el detalle");
+                assert!(
+                    errores.iter().any(|e| e.contains("sin-tiempos")),
+                    "y tiene que señalar el modelo culpable: {errores:?}"
+                );
+            }
+            otro => panic!("se esperaba una invalidación, y salió {otro:?}"),
+        }
+
+        // Nada cambió: ni la revisión, ni la configuración.
+        assert_eq!(estado.revision(), REVISION_INICIAL);
+        let despues = estado.runtime();
+        assert_eq!(despues.revision(), antes.revision());
+        assert_eq!(despues.config(), antes.config());
+    }
+
+    #[test]
+    fn una_instantanea_retenida_sigue_viendo_lo_de_antes() {
+        // Es la garantía que hace que una inferencia en vuelo termine con la cadena con la que
+        // empezó: quien ya cargó, se queda con lo suyo.
+        let estado = estado();
+        let instantanea = estado.runtime();
+        assert_eq!(instantanea.config().providers.len(), 2);
+
+        estado.aplicar(configuracion_con_dos()).expect("se aplica");
+
+        assert_eq!(
+            instantanea.config().providers.len(),
+            2,
+            "la instantánea vieja no puede cambiar por debajo"
+        );
+        assert_eq!(estado.runtime().config().providers.len(), 3);
+    }
+
+    #[test]
+    fn dos_instantaneas_seguidas_son_la_misma_si_nadie_recarga() {
+        let estado = estado();
+        assert!(Arc::ptr_eq(&estado.runtime(), &estado.runtime()));
+    }
+
+    #[test]
+    fn la_revision_no_se_repite_entre_recargas() {
+        // El número se pide con `fetch_add` y no del `Runtime`: dos recargas seguidas tienen que
+        // llevar revisiones distintas, o un cliente no sabría cuál es la última.
+        let estado = estado();
+        let primera = estado.aplicar(configuracion_con_dos()).expect("se aplica");
+        let segunda = estado.aplicar(configuracion_con_dos()).expect("se aplica");
+        assert_eq!(primera.revision + 1, segunda.revision);
+        assert_eq!(estado.revision(), segunda.revision);
+    }
+
+    #[test]
+    fn recargar_del_fichero_cambia_lo_que_se_sirve() {
+        let (estado, ruta) = estado_con_fichero(&configuracion());
+        assert_eq!(estado.runtime().config().providers.len(), 2);
+
+        // Se reescribe el fichero con un proveedor más, como haría la ventana de ajustes.
+        escribir_config(&ruta, &configuracion_con_dos());
+
+        let recarga = estado.recargar().expect("se aplica");
+        assert_eq!(recarga.proveedores, 3);
+        assert_eq!(estado.runtime().config().providers.len(), 3);
+        let _ = std::fs::remove_file(&ruta);
+    }
+
+    #[test]
+    fn recargar_de_un_fichero_que_no_esta_no_toca_nada() {
+        // Este estado apunta a un fichero que no existe, que es como nace el de las demás
+        // pruebas.
+        let estado = estado();
+        let motivo = estado.recargar().expect_err("no debería aplicarse");
+        assert!(matches!(motivo, MotivoDeRecarga::NoSePudoLeer(_)));
+        assert_eq!(estado.revision(), REVISION_INICIAL);
+    }
+
+    #[test]
+    fn recargar_de_un_fichero_roto_deja_lo_anterior() {
+        // Es el caso del fichero a medio escribir: se dice, y el servicio sigue con lo que tenía
+        // en vez de quedarse sin configuración.
+        let (estado, ruta) = estado_con_fichero(&configuracion());
+        std::fs::write(&ruta, "esto no es toml {{{").expect("se reescribe roto");
+
+        let motivo = estado.recargar().expect_err("no debería aplicarse");
+        assert!(matches!(motivo, MotivoDeRecarga::NoSePudoLeer(_)));
+        assert_eq!(estado.runtime().config().providers.len(), 2);
+        let _ = std::fs::remove_file(&ruta);
+    }
+
+    #[test]
+    fn la_ruta_de_recarga_contesta_200_y_422_como_toca() {
+        let (estado, ruta) = estado_con_fichero(&configuracion());
+
+        // Con una configuración válida: 200 y la revisión nueva.
+        escribir_config(&ruta, &configuracion_con_dos());
+        let respuesta = handle(&estado, &Envelope::post(rutas::RECARGAR, Vec::new()));
+        assert_eq!(respuesta.method, "200");
+        let json = cuerpo(&respuesta);
+        assert_eq!(json["revision"], REVISION_INICIAL + 1);
+        assert_eq!(json["proveedores"], 3);
+
+        // Con una inválida: 422, el detalle, y la revisión que **sigue** sirviendo.
+        escribir_config(&ruta, &configuracion_invalida());
+        let respuesta = handle(&estado, &Envelope::post(rutas::RECARGAR, Vec::new()));
+        assert_eq!(respuesta.method, "422");
+        let json = cuerpo(&respuesta);
+        assert_eq!(
+            json["revision"],
+            REVISION_INICIAL + 1,
+            "la que sigue sirviendo"
+        );
+        assert_eq!(json["error"], "configuración inválida");
+        assert!(json["errors"].as_array().is_some_and(|e| !e.is_empty()));
+
+        // Y un fichero que no se entiende: también 422, con el motivo.
+        std::fs::write(&ruta, "no es toml [[[").expect("se reescribe roto");
+        let respuesta = handle(&estado, &Envelope::post(rutas::RECARGAR, Vec::new()));
+        assert_eq!(respuesta.method, "422");
+        let json = cuerpo(&respuesta);
+        assert_eq!(json["revision"], REVISION_INICIAL + 1);
+        assert!(json["error"].as_str().is_some_and(|e| e.contains("leer")));
+
+        // El servicio sigue atendiendo con lo que tenía.
+        assert_eq!(estado.runtime().config().providers.len(), 3);
+        let _ = std::fs::remove_file(&ruta);
+    }
+
+    #[test]
+    fn la_salud_dice_la_revision_nueva_tras_recargar() {
+        // La salud y lo que se sirve tienen que contar lo mismo: si la revisión viniera del
+        // contador y la configuración del `Runtime`, podrían no coincidir.
+        let estado = estado();
+        estado.aplicar(configuracion_con_dos()).expect("se aplica");
+
+        let respuesta = handle(&estado, &Envelope::get(rutas::SALUD));
+        let json = cuerpo(&respuesta);
+        assert_eq!(json["revision"], REVISION_INICIAL + 1);
+        assert_eq!(json["proveedores"].as_array().expect("hay lista").len(), 3);
+    }
+
+    #[test]
+    fn el_enrutado_contesta_con_la_revision_de_su_instantanea() {
+        let estado = estado();
+        let respuesta = handle(
+            &estado,
+            &Envelope::post(rutas::RESOLVER, stt().slug().into_bytes()),
+        );
+        assert_eq!(cuerpo(&respuesta)["revision"], REVISION_INICIAL);
+
+        estado.aplicar(configuracion_con_dos()).expect("se aplica");
+        let respuesta = handle(
+            &estado,
+            &Envelope::post(rutas::RESOLVER, stt().slug().into_bytes()),
+        );
+        assert_eq!(cuerpo(&respuesta)["revision"], REVISION_INICIAL + 1);
+        let pasos = cuerpo(&respuesta)["pasos"]
+            .as_array()
+            .expect("hay pasos")
+            .len();
+        assert_eq!(pasos, 3, "y los pasos son los de la cadena nueva");
     }
 }

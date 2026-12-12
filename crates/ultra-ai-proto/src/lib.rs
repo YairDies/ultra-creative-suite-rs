@@ -23,6 +23,12 @@ pub mod rutas {
     pub const ABRIR_AJUSTES: &str = "/v1/settings/open";
     /// Comprobar que el servicio está vivo.
     pub const SALUD: &str = "/v1/health";
+    /// Volver a leer la configuración y aplicarla **sin reiniciar**.
+    ///
+    /// Es `POST` porque tiene efectos: la configuración que se está sirviendo cambia. Va en
+    /// su propia ruta y no dentro de `/v1/health` para que se pueda pedir explícitamente y
+    /// para que un sondeo de salud no dispare recargas sin querer.
+    pub const RECARGAR: &str = "/v1/reload";
 }
 
 /// El sobre que viaja por el canal local, con la misma forma que una petición HTTP.

@@ -116,7 +116,14 @@ fn main() -> ExitCode {
         println!("motor local: no encontrado (solo se atenderá con proveedores remotos)");
     }
     let ajustes = Arc::new(abrir_ajustes);
-    let state = Arc::new(ServiceState::new(config, ajustes, Arc::new(repartidor)));
+    // La ruta va al estado porque `/v1/reload` la necesita para releer el fichero: sin ella
+    // la recarga no sabría qué volver a leer.
+    let state = Arc::new(ServiceState::new(
+        config,
+        ajustes,
+        Arc::new(repartidor),
+        std::path::PathBuf::from(&ruta),
+    ));
     println!("revisión de la configuración: {}", state.revision());
     let menu = TrayMenu {
         settings_label: "Configuración".to_string(),

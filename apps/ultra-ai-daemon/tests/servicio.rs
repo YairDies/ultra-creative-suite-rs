@@ -25,6 +25,9 @@ fn estado() -> Arc<ServiceState> {
         ultra_ai_config::SuiteConfig::default(),
         lanzador,
         Arc::new(SinAdaptador),
+        // Una ruta que no existe: esta prueba no recarga, y si lo intentara tiene que
+        // fallar sin tocar nada, que es justo el comportamiento que se busca.
+        std::path::PathBuf::from("no-existe-esta-prueba.toml"),
     ))
 }
 #[test]
