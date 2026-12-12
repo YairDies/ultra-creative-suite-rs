@@ -278,3 +278,4 @@ settings-chain-row-accessible = Mô hình { $model }, nhà cung cấp { $provide
 settings-saved-reloaded = Đã lưu. Dịch vụ này đã sử dụng cấu hình mới (bản sửa đổi { $revision }).
 settings-saved-without-service = Đã lưu. Dịch vụ không chạy; nó sẽ sử dụng cấu hình này khi khởi động.
 settings-saved-not-applied = Đã lưu nhưng dịch vụ không áp dụng: { $reason }
+settings-chain-add-complete = Mọi mô hình được phát hiện có thể làm được điều này đều đã có trong chuỗi. Loại bỏ một để thay đổi nó.

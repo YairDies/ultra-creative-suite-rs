@@ -277,3 +277,4 @@ settings-chain-row-accessible = Mfano { $model }, mtoaji { $provider }, kipaumbe
 settings-saved-reloaded = Imehifadhiwa. Huduma tayari inatumia usanidi mpya (marekebisho { $revision }).
 settings-saved-without-service = Imehifadhiwa. Huduma haifanyiki; itatumia usanidi huu itakapoanza.
 settings-saved-not-applied = Imehifadhiwa, lakini huduma haikuitumia: { $reason }
+settings-chain-add-complete = Kila mtindo uliogunduliwa ambao unaweza kufanya hivi tayari uko kwenye mnyororo. Ondoa moja ili kuibadilisha.

@@ -278,3 +278,4 @@ settings-chain-row-accessible = Model { $model }, pembekal { $provider }, keutam
 settings-saved-reloaded = Disimpan. Perkhidmatan ini sudah menggunakan konfigurasi baharu (semakan { $revision }).
 settings-saved-without-service = Disimpan. Perkhidmatan tidak berjalan; ia akan menggunakan konfigurasi ini apabila ia bermula.
 settings-saved-not-applied = Disimpan, tetapi perkhidmatan tidak menggunakannya: { $reason }
+settings-chain-add-complete = Setiap model yang ditemui yang boleh melakukan ini sudah ada dalam rantaian. Keluarkan satu untuk menukarnya.

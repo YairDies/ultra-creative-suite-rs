@@ -286,3 +286,4 @@ settings-chain-row-accessible = Modelis { $model }, nodrošinātājs { $provider
 settings-saved-reloaded = Saglabāts. Pakalpojums jau izmanto jauno konfigurāciju (pārskatīšana { $revision }).
 settings-saved-without-service = Saglabāts. Pakalpojums nedarbojas; startējot, tā izmantos šo konfigurāciju.
 settings-saved-not-applied = Saglabāts, bet pakalpojums to neizmantoja: { $reason }
+settings-chain-add-complete = Katrs atklātais modelis, kas to spēj, jau ir ķēdē. Noņemiet vienu, lai to mainītu.

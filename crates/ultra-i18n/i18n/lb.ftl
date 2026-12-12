@@ -277,3 +277,4 @@ settings-chain-row-accessible = Modell { $model }, Provider { $provider }, Prior
 settings-saved-reloaded = Gespäichert. De Service benotzt schonn déi nei Konfiguratioun (Versioun { $revision }).
 settings-saved-without-service = Gespäichert. De Service leeft net; et wäert dës Konfiguratioun benotzen wann se ufänkt.
 settings-saved-not-applied = Gespäichert, awer de Service huet et net ugewannt: { $reason }
+settings-chain-add-complete = All entdeckte Modell deen dat maache kann ass schonn an der Kette. Ewechzehuelen engem et ze änneren.

@@ -277,3 +277,4 @@ settings-chain-list-name = በ { $capability } ሰንሰለት ውስጥ ያሉ 
 settings-saved-reloaded = ተቀምጧል። አገልግሎቱ አስቀድሞ አዲሱን ውቅር (ክለሳ { $revision }) እየተጠቀመ ነው።
 settings-saved-without-service = ተቀምጧል። አገልግሎቱ እየሰራ አይደለም; ሲጀመር ይህንን ውቅር ይጠቀማል።
 settings-saved-not-applied = ተቀምጧል፣ ግን አገልግሎቱ አልተጠቀመበትም፡ { $reason }
+settings-chain-add-complete = ይህንን ማድረግ የሚችል እያንዳንዱ የተገኘ ሞዴል ቀድሞውኑ በሰንሰለት ውስጥ ነው. እሱን ለመቀየር አንዱን ያስወግዱት።

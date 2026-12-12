@@ -277,3 +277,4 @@ settings-chain-row-accessible = Modelo { $model }, provedor { $provider }, prior
 settings-saved-reloaded = Gardado. O servizo xa está a usar a nova configuración (revisión { $revision }).
 settings-saved-without-service = Gardado. O servizo non se está a executar; usará esta configuración cando se inicie.
 settings-saved-not-applied = Gardado, pero o servizo non o aplicou: { $reason }
+settings-chain-add-complete = Todos os modelos descubertos que poden facelo xa están na cadea. Elimina un para cambialo.

@@ -277,3 +277,4 @@ settings-chain-row-accessible = Model { $model }, provider { $provider }, priori
 settings-saved-reloaded = Opgeslagen. De service maakt al gebruik van de nieuwe configuratie (revisie { $revision }).
 settings-saved-without-service = Opgeslagen. De service is niet actief; het zal deze configuratie gebruiken wanneer het start.
 settings-saved-not-applied = Opgeslagen, maar de service heeft het niet toegepast: { $reason }
+settings-chain-add-complete = Elk ontdekt model dat dit kan, zit al in de keten. Verwijder er één om deze te wijzigen.

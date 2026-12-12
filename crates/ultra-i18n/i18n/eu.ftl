@@ -278,3 +278,4 @@ settings-chain-row-accessible = { $model } eredua, { $provider } hornitzailea, l
 settings-saved-reloaded = Gorde. Zerbitzua dagoeneko konfigurazio berria erabiltzen ari da ({ $revision } berrikuspena).
 settings-saved-without-service = Gorde. Zerbitzua ez dago martxan; abiaraztean erabiliko du konfigurazio hori.
 settings-saved-not-applied = Gorde, baina zerbitzuak ez du aplikatu: { $reason }
+settings-chain-add-complete = Hori egin dezakeen aurkitutako eredu bakoitza katean dago jada. Kendu bat aldatzeko.

@@ -94,6 +94,14 @@ pub struct SeccionCadena {
     pub elegida: usize,
     /// Los modelos que se pueden añadir, sin los que ya están.
     pub disponibles: Vec<ModeloOfrecido>,
+    /// Si no queda nada que ofrecer **porque ya está todo puesto**.
+    ///
+    /// Es la diferencia entre «no hay nada descubierto para esto» y «ya tienes todos los
+    /// modelos que pueden atenderlo». Las dos dejan la lista vacía, pero significan lo
+    /// contrario, y decirle a quien ya lo tiene todo montado que configure un proveedor es
+    /// mandarlo a arreglar lo que no está roto. Se vio de verdad: alguien dio de alta sus
+    /// proveedores, los borró y volvió a darlos porque el aviso le decía que no había nada.
+    pub completo: bool,
     /// Las filas de la cadena, en orden de prioridad.
     pub filas: Vec<FilaModelo>,
 }
@@ -236,7 +244,7 @@ fn cadena(ajustes: &Ajustes) -> SeccionCadena {
         })
         .unwrap_or_default();
 
-    let disponibles = ajustes
+    let disponibles: Vec<ModeloOfrecido> = ajustes
         .modelos_para_habilidad(&activa)
         .into_iter()
         .map(|(proveedor, modelo)| {
@@ -249,6 +257,10 @@ fn cadena(ajustes: &Ajustes) -> SeccionCadena {
         })
         .collect();
 
+    // «Completo» solo tiene sentido si no hay nada que ofrecer: si hay algo, el botón está
+    // vivo y el aviso no se enseña.
+    let completo = disponibles.is_empty() && !ajustes.modelos_descubiertos_para(&activa).is_empty();
+
     SeccionCadena {
         habilidad: activa.slug(),
         habilidades: habilidades
@@ -257,6 +269,7 @@ fn cadena(ajustes: &Ajustes) -> SeccionCadena {
             .collect(),
         elegida,
         disponibles,
+        completo,
         filas,
     }
 }
@@ -765,5 +778,70 @@ mod pruebas {
         let ingles = anuncio_de_guardado(&en_ingles, &resultado);
         assert_ne!(es, ingles);
         assert!(ingles.contains("Saved"), "{ingles}");
+    }
+
+    // ── Cuando no queda nada que ofrecer ──────────────────────────────────────
+
+    #[test]
+    fn con_todo_puesto_la_seccion_se_sabe_completa() {
+        // Es el caso que confundía: la lista de disponibles se queda vacía porque los dos
+        // modelos que pueden atender la habilidad ya están en la cadena, no porque no haya
+        // nada descubierto. El aviso tiene que decir lo segundo, no lo primero.
+        let mut ajustes = con_modelos();
+        // La habilidad, a mano: sin cadenas previas no hay una que copiar, y la vista enseña
+        // la que esté activa, así que hay que decir cuál es.
+        let habilidad = Capability::SpeechToText {
+            timestamps: TimestampNeed::Word,
+        };
+        let groq = ProviderId::new("groq").expect("identificador válido");
+        for modelo in ["grande", "pequeno"] {
+            ajustes
+                .anadir_modelo_a_cadena(&habilidad, &groq, modelo)
+                .expect("el modelo está descubierto");
+        }
+        ajustes.cambiar_habilidad(habilidad.clone());
+
+        let vista = componer(&ajustes);
+        assert!(
+            vista.cadena.disponibles.is_empty(),
+            "no debería quedar nada: {:?}",
+            vista.cadena.disponibles
+        );
+        assert!(
+            vista.cadena.completo,
+            "y tiene que saberse que es porque ya está todo puesto"
+        );
+    }
+
+    #[test]
+    fn sin_nada_descubierto_la_seccion_no_se_da_por_completa() {
+        // El otro caso, que es el que sí pide configurar un proveedor: aquí no es que esté
+        // todo puesto, es que no hay nada. Distinguirlos es el arreglo entero.
+        let vista = componer(&ajustes_con_dos());
+        assert!(vista.cadena.disponibles.is_empty());
+        assert!(
+            !vista.cadena.completo,
+            "sin descubrimiento no puede darse por completo"
+        );
+    }
+
+    #[test]
+    fn si_queda_algo_por_ofrecer_no_se_da_por_completa() {
+        // Con algo que añadir, el botón está vivo y el aviso no se enseña. Marcarlo como
+        // completo apagaría el botón por la puerta de atrás.
+        let mut ajustes = con_modelos();
+        let habilidad = Capability::SpeechToText {
+            timestamps: TimestampNeed::Word,
+        };
+        let groq = ProviderId::new("groq").expect("identificador válido");
+        ajustes
+            .anadir_modelo_a_cadena(&habilidad, &groq, "grande")
+            .expect("está descubierto");
+        ajustes.cambiar_habilidad(habilidad);
+
+        // Queda «pequeno» por ofrecer, así que no está completo.
+        let vista = componer(&ajustes);
+        assert_eq!(vista.cadena.disponibles.len(), 1);
+        assert!(!vista.cadena.completo);
     }
 }

@@ -283,3 +283,4 @@ settings-chain-row-accessible = Model { $model }, provajder { $provider }, prior
 settings-saved-reloaded = Sačuvano. Usluga već koristi novu konfiguraciju (revizija { $revision }).
 settings-saved-without-service = Sačuvano. Usluga ne radi; koristit će ovu konfiguraciju kada se pokrene.
 settings-saved-not-applied = Sačuvano, ali usluga ga nije primijenila: { $reason }
+settings-chain-add-complete = Svaki otkriveni model koji to može učiniti je već u lancu. Uklonite jedan da ga promijenite.

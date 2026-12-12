@@ -278,3 +278,4 @@ settings-chain-row-accessible = ਮਾਡਲ { $model }, ਪ੍ਰਦਾਤਾ {
 settings-saved-reloaded = ਸੰਭਾਲਿਆ। ਸੇਵਾ ਪਹਿਲਾਂ ਤੋਂ ਹੀ ਨਵੀਂ ਸੰਰਚਨਾ (ਸੰਸ਼ੋਧਨ { $revision }) ਦੀ ਵਰਤੋਂ ਕਰ ਰਹੀ ਹੈ।
 settings-saved-without-service = ਸੰਭਾਲਿਆ। ਸੇਵਾ ਨਹੀਂ ਚੱਲ ਰਹੀ ਹੈ; ਇਹ ਇਸ ਸੰਰਚਨਾ ਦੀ ਵਰਤੋਂ ਕਰੇਗਾ ਜਦੋਂ ਇਹ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।
 settings-saved-not-applied = ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ, ਪਰ ਸੇਵਾ ਨੇ ਇਸਨੂੰ ਲਾਗੂ ਨਹੀਂ ਕੀਤਾ: { $reason }
+settings-chain-add-complete = ਹਰ ਖੋਜਿਆ ਮਾਡਲ ਜੋ ਅਜਿਹਾ ਕਰ ਸਕਦਾ ਹੈ ਉਹ ਪਹਿਲਾਂ ਹੀ ਚੇਨ ਵਿੱਚ ਹੈ। ਇਸਨੂੰ ਬਦਲਣ ਲਈ ਇੱਕ ਨੂੰ ਹਟਾਓ।

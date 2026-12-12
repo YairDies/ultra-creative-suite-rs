@@ -300,3 +300,4 @@ settings-chain-row-accessible = Model { $model }, darparwr { $provider }, blaeno
 settings-saved-reloaded = Cadwedig. Mae'r gwasanaeth eisoes yn defnyddio'r ffurfweddiad newydd (adolygiad { $revision }).
 settings-saved-without-service = Cadwedig. Nid yw'r gwasanaeth yn rhedeg; bydd yn defnyddio'r cyfluniad hwn pan fydd yn dechrau.
 settings-saved-not-applied = Wedi'i gadw, ond ni wnaeth y gwasanaeth ei gymhwyso: { $reason }
+settings-chain-add-complete = Mae pob model a ddarganfuwyd a all wneud hyn eisoes yn y gadwyn. Tynnwch un i'w newid.

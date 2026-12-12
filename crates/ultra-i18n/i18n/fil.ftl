@@ -278,3 +278,4 @@ settings-chain-row-accessible = Modelo { $model }, provider { $provider }, priyo
 settings-saved-reloaded = Nai-save. Ginagamit na ng serbisyo ang bagong configuration (rebisyon { $revision }).
 settings-saved-without-service = Nai-save. Ang serbisyo ay hindi tumatakbo; gagamitin nito ang pagsasaayos na ito kapag nagsimula ito.
 settings-saved-not-applied = Nai-save, ngunit hindi ito inilapat ng serbisyo: { $reason }
+settings-chain-add-complete = Ang bawat natuklasang modelo na maaaring gawin ito ay nasa kadena na. Alisin ang isa para baguhin ito.

@@ -1308,8 +1308,16 @@ impl Component for AjustesWindow {
             .on_click(context.message(Message::AlternarEligiendoModelo));
         if !hay_disponibles {
             // El motivo de que esté apagado, que es lo que hace falta para arreglarlo: un
-            // botón deshabilitado sin explicación deja al usuario sin salida.
-            anadir = anadir.automation_help_text(e.cadena_anadir_vacio.clone());
+            // botón deshabilitado sin explicación deja al usuario sin salida. Y hay **dos**
+            // motivos que dejan la lista vacía y significan lo contrario: que no haya nada
+            // descubierto, o que ya esté todo puesto. Decirle «configura un proveedor» a
+            // quien ya lo tiene todo montado lo manda a arreglar lo que no está roto.
+            let motivo = if vista.cadena.completo {
+                e.cadena_anadir_completo.clone()
+            } else {
+                e.cadena_anadir_vacio.clone()
+            };
+            anadir = anadir.automation_help_text(motivo);
         }
         piezas.push(anadir.into());
 

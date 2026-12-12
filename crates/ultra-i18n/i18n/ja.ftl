@@ -277,3 +277,4 @@ settings-chain-row-accessible = モデル { $model }、プロバイダー { $pro
 settings-saved-reloaded = 保存されました。サービスはすでに新しい構成 (リビジョン { $revision }) を使用しています。
 settings-saved-without-service = 保存されました。サービスは実行されていません。起動時にこの構成が使用されます。
 settings-saved-not-applied = 保存されましたが、サービスはそれを適用しませんでした: { $reason }
+settings-chain-add-complete = これを実行できる発見されたすべてのモデルはすでにチェーン内にあります。変更するには、1 つを削除します。

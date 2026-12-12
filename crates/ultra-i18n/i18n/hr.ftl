@@ -283,3 +283,4 @@ settings-chain-row-accessible = Model { $model }, pružatelj { $provider }, prio
 settings-saved-reloaded = Spremljeno. Usluga već koristi novu konfiguraciju (revizija { $revision }).
 settings-saved-without-service = Spremljeno. Usluga ne radi; koristit će ovu konfiguraciju kada se pokrene.
 settings-saved-not-applied = Spremljeno, ali usluga ga nije primijenila: { $reason }
+settings-chain-add-complete = Svaki otkriveni model koji to može već je u lancu. Uklonite jedan da biste ga promijenili.

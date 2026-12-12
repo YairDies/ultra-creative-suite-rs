@@ -277,3 +277,4 @@ settings-chain-row-accessible = Модел { $model }, доставчик { $pro
 settings-saved-reloaded = Запазено. Услугата вече използва новата конфигурация (версия { $revision }).
 settings-saved-without-service = Запазено. Услугата не работи; ще използва тази конфигурация, когато стартира.
 settings-saved-not-applied = Запазено, но услугата не го е приложила: { $reason }
+settings-chain-add-complete = Всеки открит модел, който може да направи това, вече е във веригата. Премахнете един, за да го промените.

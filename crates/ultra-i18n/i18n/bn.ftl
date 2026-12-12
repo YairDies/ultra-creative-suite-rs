@@ -277,3 +277,4 @@ settings-chain-row-accessible = মডেল { $model }, প্রদানক�
 settings-saved-reloaded = সংরক্ষিত পরিষেবাটি ইতিমধ্যেই নতুন কনফিগারেশন (রিভিশন { $revision }) ব্যবহার করছে৷
 settings-saved-without-service = সংরক্ষিত পরিষেবা চলছে না; এটি শুরু হলে এই কনফিগারেশনটি ব্যবহার করবে।
 settings-saved-not-applied = সংরক্ষণ করা হয়েছে, কিন্তু পরিষেবাটি এটি প্রয়োগ করেনি: { $reason }
+settings-chain-add-complete = এটি করতে পারে এমন প্রতিটি আবিষ্কৃত মডেল ইতিমধ্যে শৃঙ্খলে রয়েছে। এটি পরিবর্তন করতে একটি সরান.

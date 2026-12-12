@@ -279,3 +279,4 @@ settings-chain-row-accessible = Model { $model }, provayder { $provider }, prior
 settings-saved-reloaded = Saxlandı. Xidmət artıq yeni konfiqurasiyadan istifadə edir (revision { $revision }).
 settings-saved-without-service = Saxlandı. Xidmət işləmir; başlayanda bu konfiqurasiyadan istifadə edəcək.
 settings-saved-not-applied = Yadda saxlandı, lakin xidmət bunu tətbiq etmədi: { $reason }
+settings-chain-add-complete = Bunu edə biləcək hər kəşf edilmiş model artıq zəncirdədir. Dəyişmək üçün birini çıxarın.

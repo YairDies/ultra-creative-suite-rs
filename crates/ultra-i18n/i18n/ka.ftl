@@ -278,3 +278,4 @@ settings-chain-row-accessible = მოდელი { $model }, პროვა�
 settings-saved-reloaded = შენახულია. სერვისი უკვე იყენებს ახალ კონფიგურაციას (რევიზია { $revision }).
 settings-saved-without-service = შენახულია. სერვისი არ მუშაობს; ის გამოიყენებს ამ კონფიგურაციას, როდესაც ის დაიწყება.
 settings-saved-not-applied = შენახულია, მაგრამ სერვისმა არ გამოიყენა: { $reason }
+settings-chain-add-complete = ყველა აღმოჩენილი მოდელი, რომელსაც ამის გაკეთება შეუძლია, უკვე ჯაჭვშია. ამოიღეთ ერთი შესაცვლელად.

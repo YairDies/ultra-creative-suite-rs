@@ -401,6 +401,24 @@ impl Ajustes {
     ///
     /// El orden es el de los proveedores y, dentro de cada uno, el de sus modelos: dos
     /// `BTreeMap` dan un orden estable sin tener que ordenar nada.
+    /// Los modelos descubiertos que pueden atender una habilidad, **estén o no** en la cadena.
+    ///
+    /// Es lo que hace falta para distinguir dos situaciones que dejan la lista de disponibles
+    /// igual de vacía pero significan lo contrario: que no haya nada descubierto para esa
+    /// habilidad, o que ya esté todo puesto en la cadena.
+    #[must_use]
+    pub fn modelos_descubiertos_para(&self, habilidad: &Capability) -> Vec<(ProviderId, String)> {
+        let mut salida = Vec::new();
+        for (proveedor, por_modelo) in &self.config.model_capabilities {
+            for (modelo, caps) in por_modelo {
+                if caps.iter().any(|c| satisface(c, habilidad)) {
+                    salida.push((proveedor.clone(), modelo.clone()));
+                }
+            }
+        }
+        salida
+    }
+
     #[must_use]
     pub fn modelos_para_habilidad(&self, habilidad: &Capability) -> Vec<(ProviderId, String)> {
         let ya_puestos: Vec<(String, String)> = self

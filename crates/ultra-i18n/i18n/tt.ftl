@@ -278,3 +278,4 @@ settings-chain-row-accessible = { $model } моделе, тәэмин итүче
 settings-saved-reloaded = Сакланган. Сервис яңа конфигурацияне куллана ({ $revision } редакциясе).
 settings-saved-without-service = Сакланган. Хезмәт эшләми; башлангач бу конфигурацияне кулланачак.
 settings-saved-not-applied = Сакланды, ләкин хезмәт аны кулланмады: { $reason }
+settings-chain-add-complete = Моны эшли алган һәрбер ачылган модель чылбырда. Аны үзгәртү өчен берсен алып ташлагыз.

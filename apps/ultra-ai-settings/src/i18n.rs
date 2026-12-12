@@ -128,6 +128,8 @@ pub struct Etiquetas {
     pub cadena_anadir: String,
     /// Lo que se dice cuando no hay ningún modelo descubierto que ofrecer.
     pub cadena_anadir_vacio: String,
+    /// Lo mismo, pero cuando lo que pasa es que ya está todo puesto.
+    pub cadena_anadir_completo: String,
     /// Lo que se dice cuando la cadena de la habilidad está vacía.
     pub cadena_vacia: String,
     /// Una fila: el modelo y su proveedor.
@@ -290,6 +292,7 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         cadena_habilidad_nombre: textos.text("settings-chain-capability-name"),
         cadena_anadir: textos.text("settings-chain-add"),
         cadena_anadir_vacio: textos.text("settings-chain-add-empty"),
+        cadena_anadir_completo: textos.text("settings-chain-add-complete"),
         cadena_vacia: textos.text("settings-chain-empty"),
         cadena_fila: textos.text("settings-chain-row"),
         cadena_subir: textos.text("settings-chain-up"),

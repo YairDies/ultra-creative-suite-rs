@@ -289,3 +289,4 @@ settings-chain-row-accessible = Model { $model }, ponudnik { $provider }, predno
 settings-saved-reloaded = Shranjeno. Storitev že uporablja novo konfiguracijo (revizija { $revision }).
 settings-saved-without-service = Shranjeno. Storitev ne deluje; ob zagonu bo uporabil to konfiguracijo.
 settings-saved-not-applied = Shranjeno, vendar ga storitev ni uporabila: { $reason }
+settings-chain-add-complete = Vsak odkrit model, ki to zmore, je že v verigi. Odstranite eno, da jo spremenite.

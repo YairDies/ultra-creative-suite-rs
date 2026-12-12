@@ -278,3 +278,4 @@ settings-chain-row-accessible = 모델 { $model }, 공급자 { $provider }, 우�
 settings-saved-reloaded = 저장되었습니다. 서비스는 이미 새로운 구성(개정 { $revision })을 사용하고 있습니다.
 settings-saved-without-service = 저장되었습니다. 서비스가 실행되고 있지 않습니다. 시작할 때 이 구성을 사용합니다.
 settings-saved-not-applied = 저장했으나 서비스가 적용되지 않았습니다: { $reason }
+settings-chain-add-complete = 이를 수행할 수 있는 모든 발견된 모델은 이미 체인에 있습니다. 변경하려면 하나를 제거하세요.

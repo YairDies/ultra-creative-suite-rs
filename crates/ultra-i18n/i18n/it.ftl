@@ -279,3 +279,4 @@ settings-chain-row-accessible = Modello { $model }, fornitore { $provider }, pri
 settings-saved-reloaded = Salvato. Il servizio utilizza già la nuova configurazione (revisione { $revision }).
 settings-saved-without-service = Salvato. Il servizio non è attivo; utilizzerà questa configurazione all'avvio.
 settings-saved-not-applied = Salvato, ma il servizio non lo ha applicato: { $reason }
+settings-chain-add-complete = Ogni modello scoperto in grado di farlo è già nella catena. Rimuovine uno per cambiarlo.

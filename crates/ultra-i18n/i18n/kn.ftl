@@ -278,3 +278,4 @@ settings-chain-row-accessible = ಮಾದರಿ { $model }, ಪೂರೈಕೆ�
 settings-saved-reloaded = ಉಳಿಸಲಾಗಿದೆ. ಸೇವೆಯು ಈಗಾಗಲೇ ಹೊಸ ಸಂರಚನೆಯನ್ನು ಬಳಸುತ್ತಿದೆ (ಪರಿಷ್ಕರಣೆ { $revision }).
 settings-saved-without-service = ಉಳಿಸಲಾಗಿದೆ. ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿಲ್ಲ; ಅದು ಪ್ರಾರಂಭವಾದಾಗ ಈ ಸಂರಚನೆಯನ್ನು ಬಳಸುತ್ತದೆ.
 settings-saved-not-applied = ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಸೇವೆಯು ಅದನ್ನು ಅನ್ವಯಿಸಲಿಲ್ಲ: { $reason }
+settings-chain-add-complete = ಇದನ್ನು ಮಾಡಬಹುದಾದ ಪ್ರತಿಯೊಂದು ಕಂಡುಹಿಡಿದ ಮಾದರಿಯು ಈಗಾಗಲೇ ಸರಪಳಿಯಲ್ಲಿದೆ. ಅದನ್ನು ಬದಲಾಯಿಸಲು ಒಂದನ್ನು ತೆಗೆದುಹಾಕಿ.

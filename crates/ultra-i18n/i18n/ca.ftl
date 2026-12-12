@@ -277,3 +277,4 @@ settings-chain-row-accessible = Model { $model }, proveïdor { $provider }, prio
 settings-saved-reloaded = Desat. El servei ja està utilitzant la nova configuració (revisió { $revision }).
 settings-saved-without-service = Desat. El servei no s'està executant; utilitzarà aquesta configuració quan s'iniciï.
 settings-saved-not-applied = S'ha desat, però el servei no l'ha aplicat: { $reason }
+settings-chain-add-complete = Tots els models descoberts que poden fer-ho ja estan a la cadena. Traieu-ne un per canviar-lo.

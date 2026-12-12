@@ -278,3 +278,4 @@ settings-chain-row-accessible = ମଡେଲ୍ { $model }, ପ୍ରଦାନ�
 settings-saved-reloaded = ସଞ୍ଚୟ ହୋଇଛି | ସେବାଟି ପୂର୍ବରୁ ନୂତନ ସଂରଚନା (ସଂଶୋଧନ { $revision }) ବ୍ୟବହାର କରୁଛି |
 settings-saved-without-service = ସଞ୍ଚୟ ହୋଇଛି | ସେବା ଚାଲୁ ନାହିଁ; ଏହା ଆରମ୍ଭ ହେବାବେଳେ ଏହା ଏହି ସଂରଚନାକୁ ବ୍ୟବହାର କରିବ |
 settings-saved-not-applied = ସଞ୍ଚୟ ହୋଇଛି, କିନ୍ତୁ ସେବା ଏହାକୁ ପ୍ରୟୋଗ କରିନାହିଁ: { $reason } |
+settings-chain-add-complete = ପ୍ରତ୍ୟେକ ଆବିଷ୍କୃତ ମଡେଲ୍ ଯାହା ଏହା କରିପାରିବ ତାହା ପୂର୍ବରୁ ଶୃଙ୍ଖଳରେ ଅଛି | ଏହାକୁ ପରିବର୍ତ୍ତନ କରିବାକୁ ଗୋଟିଏ ଅପସାରଣ କରନ୍ତୁ |

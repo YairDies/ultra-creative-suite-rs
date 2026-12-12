@@ -266,7 +266,10 @@ settings-chain-title = Lanac modela po veštini
 settings-chain-capability = Veština
 settings-chain-capability-name = Veština lanca
 settings-chain-add = Dodaj model u lanac za { $capability }
-settings-chain-add-empty = Nema otkrivenih modela za ovu veštinu. Podesi pružaoca u Ctrl+1.
+settings-chain-add-empty = Nijedan model nije otkriven za ovu veštinu. Podesi pružaoca u Ctrl+1.
+# Dugme za dodavanje je isključeno jer je sve već postavljeno, što je suprotno od toga da
+# ništa nije otkriveno. Zato ima svoju poruku.
+settings-chain-add-complete = Svi otkriveni modeli koji ovo mogu već su u lancu. Ukloni jedan da ga promeniš.
 settings-chain-empty = Još nema nijednog modela u lancu za { $capability }.
 settings-chain-row = { $model } — { $provider }
 settings-chain-up = Pomeri { $model } od { $provider } nagore, prioritet { $position }

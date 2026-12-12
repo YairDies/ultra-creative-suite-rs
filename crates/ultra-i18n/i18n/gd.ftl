@@ -290,3 +290,4 @@ settings-chain-row-accessible = Modail { $model }, solaraiche { $provider }, pr�
 settings-saved-reloaded = Air a shàbhaladh. Tha an t-seirbheis mu thràth a’ cleachdadh an rèiteachaidh ùr (ath-sgrùdadh { $revision }).
 settings-saved-without-service = Air a shàbhaladh. Chan eil an t-seirbheis a 'ruith; cleachdaidh e an rèiteachadh seo nuair a thòisicheas e.
 settings-saved-not-applied = Air a shàbhaladh, ach cha do chuir an t-seirbheis an sàs e: { $reason }
+settings-chain-add-complete = Tha a h-uile modal a chaidh a lorg a nì seo mar-thà anns an t-sreath. Thoir air falbh fear airson atharrachadh.

@@ -279,3 +279,4 @@ settings-chain-row-accessible = Mudel { $model }, pakkuja { $provider }, priorit
 settings-saved-reloaded = Salvestatud. Teenus kasutab juba uut konfiguratsiooni (redaktsioon { $revision }).
 settings-saved-without-service = Salvestatud. Teenus ei tööta; see kasutab seda konfiguratsiooni käivitamisel.
 settings-saved-not-applied = Salvestatud, kuid teenus seda ei rakendanud: { $reason }
+settings-chain-add-complete = Iga avastatud mudel, mis seda suudab, on juba ahelas. Selle muutmiseks eemaldage üks.

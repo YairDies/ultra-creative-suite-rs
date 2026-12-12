@@ -283,3 +283,4 @@ settings-chain-row-accessible = Model { $model }, poskytovatel { $provider }, pr
 settings-saved-reloaded = Uloženo. Služba již používá novou konfiguraci (revize { $revision }).
 settings-saved-without-service = Uloženo. Služba neběží; při spuštění použije tuto konfiguraci.
 settings-saved-not-applied = Uloženo, ale služba to nepoužila: { $reason }
+settings-chain-add-complete = Každý objevený model, který to umí, je již v řetězci. Chcete-li jej změnit, jeden odstraňte.

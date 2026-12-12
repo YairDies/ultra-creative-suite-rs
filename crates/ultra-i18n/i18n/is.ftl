@@ -277,3 +277,4 @@ settings-chain-row-accessible = Gerð { $model }, veitandi { $provider }, forgan
 settings-saved-reloaded = Vistað. Þjónustan er nú þegar að nota nýju stillingarnar (endurskoðun { $revision }).
 settings-saved-without-service = Vistað. Þjónustan er ekki í gangi; það mun nota þessa stillingu þegar það byrjar.
 settings-saved-not-applied = Vistað, en þjónustan notaði hana ekki: { $reason }
+settings-chain-add-complete = Sérhver uppgötvuð módel sem getur gert þetta er nú þegar í keðjunni. Fjarlægðu einn til að breyta því.

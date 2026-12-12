@@ -264,7 +264,10 @@ settings-chain-title = Cadena de modelos por habilidad
 settings-chain-capability = Habilidad
 settings-chain-capability-name = Habilidad de la cadena
 settings-chain-add = Anadir un modelo a la cadena de { $capability }
-settings-chain-add-empty = No hay modelos descubiertos para esta habilidad. Configura un proveedor en Ctrl+1.
+settings-chain-add-empty = No se ha descubierto ningún modelo para esta habilidad. Configura un proveedor en Ctrl+1.
+# El boton de anadir esta apagado porque ya esta todo puesto, que es lo contrario de que no
+# haya nada descubierto. Por eso tiene su propio mensaje.
+settings-chain-add-complete = Ya están en la cadena todos los modelos descubiertos que pueden con esto. Quita uno para cambiarlo.
 settings-chain-empty = Todavia no hay ningun modelo en la cadena de { $capability }.
 settings-chain-row = { $model } — { $provider }
 settings-chain-up = Subir { $model } de { $provider }, prioridad { $position }

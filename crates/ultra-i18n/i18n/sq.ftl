@@ -277,3 +277,4 @@ settings-chain-row-accessible = Modeli { $model }, ofruesi { $provider }, priori
 settings-saved-reloaded = U ruajt. Shërbimi tashmë po përdor konfigurimin e ri (rishikimi { $revision }).
 settings-saved-without-service = U ruajt. Shërbimi nuk funksionon; ai do të përdorë këtë konfigurim kur të fillojë.
 settings-saved-not-applied = U ruajt, por shërbimi nuk e zbatoi: { $reason }
+settings-chain-add-complete = Çdo model i zbuluar që mund ta bëjë këtë është tashmë në zinxhir. Hiq një për ta ndryshuar.

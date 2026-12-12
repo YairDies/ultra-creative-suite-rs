@@ -283,3 +283,4 @@ settings-chain-row-accessible = Модель { $model }, поставщик { $p
 settings-saved-reloaded = Сохранено. Сервис уже использует новую конфигурацию (версия { $revision }).
 settings-saved-without-service = Сохранено. Служба не запущена; он будет использовать эту конфигурацию при запуске.
 settings-saved-not-applied = Сохранил, но сервис его не применил: { $reason }
+settings-chain-add-complete = Каждая обнаруженная модель, способная это сделать, уже есть в цепочке. Удалите один, чтобы изменить его.

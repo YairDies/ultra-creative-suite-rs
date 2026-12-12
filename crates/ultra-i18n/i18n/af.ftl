@@ -277,3 +277,4 @@ settings-chain-row-accessible = Model { $model }, verskaffer { $provider }, prio
 settings-saved-reloaded = Gestoor. Die diens gebruik reeds die nuwe konfigurasie (hersiening { $revision }).
 settings-saved-without-service = Gestoor. Die diens loop nie; dit sal hierdie konfigurasie gebruik wanneer dit begin.
 settings-saved-not-applied = Gestoor, maar die diens het dit nie toegepas nie: { $reason }
+settings-chain-add-complete = Elke ontdekte model wat dit kan doen, is reeds in die ketting. Verwyder een om dit te verander.

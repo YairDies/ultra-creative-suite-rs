@@ -278,3 +278,4 @@ settings-chain-row-accessible = मॉडेल { $model }, पुरवणद�
 settings-saved-reloaded = जतनाय घेतल्या. सेवा पयलींच नवी संरचना (पुनरावलोकन { $revision }) वापरता.
 settings-saved-without-service = जतनाय घेतल्या. सेवा चलना; तो सुरू जातकच ही संरचना वापरतलो.
 settings-saved-not-applied = जतनाय केला, पूण सेवा लागू करूंक ना: { $reason }
+settings-chain-add-complete = हें करपाक शकता अशें दरेक सोदून काडिल्लें मॉडेल पयलींच साखळींत आसा. तो बदलपाक एक काडून उडोवचो.

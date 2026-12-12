@@ -278,3 +278,4 @@ settings-chain-row-accessible = মডেল { $model }, প্ৰদানক�
 settings-saved-reloaded = সংৰক্ষণ কৰা হৈছে। সেৱাই ইতিমধ্যে নতুন বিন্যাস ব্যৱহাৰ কৰি আছে (পুনৰীক্ষণ { $revision })।
 settings-saved-without-service = সংৰক্ষণ কৰা হৈছে। সেৱা চলি থকা নাই; ই এই বিন্যাস ব্যৱহাৰ কৰিব যেতিয়া ই আৰম্ভ হয় ।
 settings-saved-not-applied = সংৰক্ষণ কৰা হৈছে, কিন্তু সেৱাই ইয়াক প্ৰয়োগ কৰা নাছিল: { $reason }
+settings-chain-add-complete = এই কাম কৰিব পৰা প্ৰতিটো আৱিষ্কৃত মডেল ইতিমধ্যে শৃংখলটোত আছে। সলনি কৰিবলৈ এটা আঁতৰাই পেলাওক।

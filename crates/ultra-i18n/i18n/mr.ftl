@@ -278,3 +278,4 @@ settings-chain-row-accessible = मॉडेल { $model }, प्रदात�
 settings-saved-reloaded = जतन केले. सेवा आधीच नवीन कॉन्फिगरेशन (पुनरावृत्ती { $revision }) वापरत आहे.
 settings-saved-without-service = जतन केले. सेवा चालू नाही; जेव्हा ते सुरू होईल तेव्हा हे कॉन्फिगरेशन वापरेल.
 settings-saved-not-applied = जतन केले, परंतु सेवेने ते लागू केले नाही: { $reason }
+settings-chain-add-complete = हे करू शकणारे प्रत्येक शोधलेले मॉडेल आधीपासूनच साखळीत आहे. ते बदलण्यासाठी एक काढा.

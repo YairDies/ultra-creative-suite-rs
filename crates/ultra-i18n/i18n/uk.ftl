@@ -283,3 +283,4 @@ settings-chain-row-accessible = Модель { $model }, постачальни�
 settings-saved-reloaded = Збережено. Сервіс уже використовує нову конфігурацію (версія { $revision }).
 settings-saved-without-service = Збережено. Служба не працює; він використовуватиме цю конфігурацію під час запуску.
 settings-saved-not-applied = Збережено, але сервіс не застосував: { $reason }
+settings-chain-add-complete = Кожна знайдена модель, яка може це зробити, вже є в ланцюжку. Видаліть один, щоб змінити його.

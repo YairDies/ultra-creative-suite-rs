@@ -278,3 +278,4 @@ settings-chain-row-accessible = Model { $model }, sağlayıcı { $provider }, ö
 settings-saved-reloaded = Kaydedildi. Hizmet zaten yeni yapılandırmayı kullanıyor (revizyon { $revision }).
 settings-saved-without-service = Kaydedildi. Hizmet çalışmıyor; başladığında bu yapılandırmayı kullanacaktır.
 settings-saved-not-applied = Kaydedildi ancak hizmet bunu uygulamadı: { $reason }
+settings-chain-add-complete = Bunu yapabilen keşfedilen her model zaten zincirde yer alıyor. Değiştirmek için birini kaldırın.

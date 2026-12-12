@@ -277,3 +277,4 @@ settings-chain-row-accessible = Model { $model }, udbyder { $provider }, priorit
 settings-saved-reloaded = Gemt. Tjenesten bruger allerede den nye konfiguration (revision { $revision }).
 settings-saved-without-service = Gemt. Tjenesten kører ikke; den vil bruge denne konfiguration, når den starter.
 settings-saved-not-applied = Gemt, men tjenesten anvendte den ikke: { $reason }
+settings-chain-add-complete = Hver opdaget model, der kan gøre dette, er allerede i kæden. Fjern en for at ændre den.

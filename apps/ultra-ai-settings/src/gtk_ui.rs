@@ -881,8 +881,14 @@ fn repintar(ui: &Rc<Ui>) {
     anadir.set_sensitive(hay_disponibles);
     if !hay_disponibles {
         // El motivo de que esté apagado: un botón deshabilitado sin explicación deja al
-        // usuario sin salida.
-        anadir.update_property(&[accessible::Property::Description(&e.cadena_anadir_vacio)]);
+        // usuario sin salida. Y hay **dos** motivos que dejan la lista vacía y significan lo
+        // contrario: que no haya nada descubierto, o que ya esté todo puesto.
+        let motivo = if vista.cadena.completo {
+            &e.cadena_anadir_completo
+        } else {
+            &e.cadena_anadir_vacio
+        };
+        anadir.update_property(&[accessible::Property::Description(motivo)]);
     }
     {
         let ui_anadir = Rc::clone(ui);

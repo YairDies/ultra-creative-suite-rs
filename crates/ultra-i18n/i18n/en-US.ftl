@@ -272,7 +272,10 @@ settings-chain-title = Model chain by skill
 settings-chain-capability = Skill
 settings-chain-capability-name = Chain skill
 settings-chain-add = Add a model to the { $capability } chain
-settings-chain-add-empty = No models discovered for this skill. Configure a provider in Ctrl+1.
+settings-chain-add-empty = No models have been discovered for this skill. Set up a provider in Ctrl+1.
+# The add button is off because everything is already in, which is the opposite of nothing
+# having been discovered. That is why it has its own message.
+settings-chain-add-complete = Every discovered model that can do this is already in the chain. Remove one to change it.
 settings-chain-empty = No model in the { $capability } chain yet.
 settings-chain-row = { $model } — { $provider }
 settings-chain-up = Move { $model } of { $provider } up, priority { $position }

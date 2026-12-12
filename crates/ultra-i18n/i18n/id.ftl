@@ -278,3 +278,4 @@ settings-chain-row-accessible = Model { $model }, penyedia { $provider }, priori
 settings-saved-reloaded = Disimpan. Layanan sudah menggunakan konfigurasi baru (revisi { $revision }).
 settings-saved-without-service = Disimpan. Layanan tidak berjalan; itu akan menggunakan konfigurasi ini ketika dimulai.
 settings-saved-not-applied = Disimpan, tetapi layanan tidak menerapkannya: { $reason }
+settings-chain-add-complete = Setiap model yang ditemukan dan dapat melakukan hal ini sudah ada dalam rantai. Hapus satu untuk mengubahnya.

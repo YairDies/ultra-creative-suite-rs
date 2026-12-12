@@ -287,3 +287,4 @@ settings-chain-row-accessible = Modelis { $model }, teikėjas { $provider }, pri
 settings-saved-reloaded = Išsaugota. Paslauga jau naudoja naują konfigūraciją (pataisa { $revision }).
 settings-saved-without-service = Išsaugota. Paslauga neveikia; ji naudos šią konfigūraciją, kai bus paleista.
 settings-saved-not-applied = Išsaugota, bet paslauga jo nepritaikė: { $reason }
+settings-chain-add-complete = Kiekvienas atrastas modelis, galintis tai padaryti, jau yra grandinėje. Pašalinkite vieną, kad jį pakeistumėte.

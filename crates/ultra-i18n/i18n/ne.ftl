@@ -278,3 +278,4 @@ settings-chain-row-accessible = मोडेल { $model }, प्रदाय�
 settings-saved-reloaded = सुरक्षित गरियो। सेवाले पहिले नै नयाँ कन्फिगरेसन (संशोधन { $revision }) प्रयोग गरिरहेको छ।
 settings-saved-without-service = सुरक्षित गरियो। सेवा चलिरहेको छैन; यसले यो कन्फिगरेसन प्रयोग गर्नेछ जब यो सुरु हुन्छ।
 settings-saved-not-applied = बचत गरियो, तर सेवाले यसलाई लागू गरेन: { $reason }
+settings-chain-add-complete = यो गर्न सक्ने हरेक आविष्कार गरिएको मोडेल पहिले नै श्रृंखलामा छ। यसलाई परिवर्तन गर्न एउटा हटाउनुहोस्।

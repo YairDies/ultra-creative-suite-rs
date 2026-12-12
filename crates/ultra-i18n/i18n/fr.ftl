@@ -279,3 +279,4 @@ settings-chain-row-accessible = Modèle { $model }, fournisseur { $provider }, p
 settings-saved-reloaded = Enregistré. Le service utilise déjà la nouvelle configuration (révision { $revision }).
 settings-saved-without-service = Enregistré. Le service ne fonctionne pas ; il utilisera cette configuration au démarrage.
 settings-saved-not-applied = Enregistré, mais le service ne l'a pas appliqué : { $reason }
+settings-chain-add-complete = Tous les modèles découverts capables de faire cela sont déjà dans la chaîne. Retirez-en un pour le changer.

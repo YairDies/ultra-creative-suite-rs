@@ -277,3 +277,4 @@ settings-chain-row-accessible = Malli { $model }, toimittaja { $provider }, prio
 settings-saved-reloaded = Tallennettu. Palvelu käyttää jo uutta kokoonpanoa (versio { $revision }).
 settings-saved-without-service = Tallennettu. Palvelu ei ole käynnissä; se käyttää tätä kokoonpanoa käynnistyessään.
 settings-saved-not-applied = Tallennettu, mutta palvelu ei ottanut sitä käyttöön: { $reason }
+settings-chain-add-complete = Jokainen löydetty malli, joka pystyy tähän, on jo ketjussa. Poista yksi vaihtaaksesi sen.

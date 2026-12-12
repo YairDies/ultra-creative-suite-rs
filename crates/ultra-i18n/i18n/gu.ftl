@@ -278,3 +278,4 @@ settings-chain-row-accessible = મોડલ { $model }, પ્રદાતા {
 settings-saved-reloaded = સાચવેલ. સેવા પહેલેથી જ નવી ગોઠવણીનો ઉપયોગ કરી રહી છે (પુનરાવર્તન { $revision }).
 settings-saved-without-service = સાચવેલ. સેવા ચાલી રહી નથી; જ્યારે તે શરૂ થશે ત્યારે તે આ રૂપરેખાંકનનો ઉપયોગ કરશે.
 settings-saved-not-applied = સાચવેલ, પરંતુ સેવાએ તે લાગુ કર્યું નથી: { $reason }
+settings-chain-add-complete = દરેક શોધાયેલ મોડેલ જે આ કરી શકે છે તે પહેલાથી જ સાંકળમાં છે. તેને બદલવા માટે એક કાઢી નાખો.

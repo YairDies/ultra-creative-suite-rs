@@ -278,3 +278,4 @@ settings-chain-row-accessible = โมเดล { $model } ผู้ให้บ
 settings-saved-reloaded = บันทึกแล้ว บริการกำลังใช้การกำหนดค่าใหม่อยู่แล้ว (การแก้ไข { $revision })
 settings-saved-without-service = บันทึกแล้ว บริการไม่ทำงาน มันจะใช้การกำหนดค่านี้เมื่อเริ่มต้น
 settings-saved-not-applied = บันทึกแล้ว แต่บริการไม่ได้ใช้: { $reason }
+settings-chain-add-complete = โมเดลทุกรุ่นที่ค้นพบซึ่งสามารถทำเช่นนี้ได้อยู่ในสายโซ่แล้ว ลบอันหนึ่งออกเพื่อเปลี่ยน

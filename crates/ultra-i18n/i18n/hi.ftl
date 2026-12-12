@@ -277,3 +277,4 @@ settings-chain-row-accessible = मॉडल { $model }, प्रदाता {
 settings-saved-reloaded = सहेजा गया. सेवा पहले से ही नए कॉन्फ़िगरेशन (संशोधन { $revision }) का उपयोग कर रही है।
 settings-saved-without-service = सहेजा गया. सेवा नहीं चल रही है; प्रारंभ होने पर यह इस कॉन्फ़िगरेशन का उपयोग करेगा.
 settings-saved-not-applied = सहेजा गया, लेकिन सेवा ने इसे लागू नहीं किया: { $reason }
+settings-chain-add-complete = प्रत्येक खोजा गया मॉडल जो ऐसा कर सकता है वह पहले से ही श्रृंखला में है। इसे बदलने के लिए एक को हटाएँ.
