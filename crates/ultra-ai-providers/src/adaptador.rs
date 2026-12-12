@@ -32,6 +32,21 @@ use ultra_ai_config::{
 use ultra_ai_router::{Backend, BackendError, BackendResult};
 use ultra_ai_secrets::resolve;
 
+/// El modelo de voz con el que se sintetiza si nadie dice otro.
+///
+/// Es el nombre que usa el dialecto de OpenAI. Un proveedor compatible que use otro nombre
+/// lo declara en su ficha —modelo por defecto o modelo del paso— y esto no se toca.
+const MODELO_DE_VOZ: &str = "tts-1";
+
+/// La voz con la que se sintetiza si nadie dice otra.
+///
+/// `alloy` es la voz neutra del dialecto. **No se elige la voz por idioma**: las voces de
+/// este dialecto no están repartidas por idioma de forma fiable, y un mapa nuestro
+/// acertaría unas veces y fallaría otras en silencio. El idioma llega hasta aquí y se usa
+/// cuando el proveedor acepte un parámetro para él; mientras tanto, el que manda es el
+/// texto, que ya viene en el idioma de la tarea.
+const VOZ_POR_DEFECTO: &str = "alloy";
+
 /// Qué se le está pidiendo al proveedor.
 ///
 /// Viaja serializada en los bytes de la petición, que es el contrato del trait `Backend`, y
@@ -51,6 +66,20 @@ pub enum Peticion {
         modelo: Option<String>,
         /// Si hace falta marcas por palabra.
         por_palabra: bool,
+    },
+    /// Sintetizar voz a partir de un texto.
+    ///
+    /// El idioma **no** va aquí: viaja en el contrato de la tarea y llega al adaptador como
+    /// argumento. Así, el día que un proveedor acepte un parámetro de idioma en la síntesis,
+    /// solo cambia este adaptador y no hay que reabrir el contrato ni tocar a las
+    /// aplicaciones.
+    Sintetizar {
+        /// Lo que se quiere oír.
+        texto: String,
+        /// Voz pedida. Si falta, se usa la del proveedor o la de por defecto.
+        voz: Option<String>,
+        /// Modelo pedido; si falta se usa el del proveedor.
+        modelo: Option<String>,
     },
     /// Conversar, con texto o con imágenes.
     Conversar {
@@ -361,6 +390,47 @@ impl AdaptadorOpenAi {
 }
 impl AdaptadorOpenAi {
     /// Un mensaje en el dialecto de OpenAI, con los matices de su familia.
+    /// Añade la instrucción de idioma a la conversación, si la tarea pidió uno.
+    ///
+    /// Se **añade a la instrucción de sistema** en vez de crear otro mensaje de sistema cuando
+    /// ya hay uno de texto: dos mensajes de sistema seguidos funcionan, pero el modelo reparte
+    /// su atención entre ellos y lo que se dijo primero pesa menos, que no es lo que se quiere
+    /// de una instrucción de idioma.
+    ///
+    /// No se traduce la instrucción a los 74 idiomas: los modelos leen el código ISO sin
+    /// problema y traducirla obligaría a mantener 74 frases por cada matiz de esta frase.
+    fn con_idioma(mensajes: &[Mensaje], idioma: Option<&str>) -> Vec<Mensaje> {
+        let Some(idioma) = idioma.map(str::trim).filter(|lengua| !lengua.is_empty()) else {
+            return mensajes.to_vec();
+        };
+
+        let instruccion = format!("Responde en {idioma}.");
+        let mut salida = mensajes.to_vec();
+
+        // Si ya hay una instrucción de sistema en texto, se le añade al final.
+        if let Some(Mensaje {
+            contenido: Contenido::Texto(texto),
+            ..
+        }) = salida.iter_mut().find(|mensaje| mensaje.rol == Rol::System)
+        {
+            if !texto.trim().is_empty() {
+                texto.push(' ');
+            }
+            texto.push_str(&instruccion);
+            return salida;
+        }
+
+        // Si no la hay —o la que hay lleva imágenes—, se pone delante una propia.
+        salida.insert(
+            0,
+            Mensaje {
+                rol: Rol::System,
+                contenido: Contenido::Texto(instruccion),
+            },
+        );
+        salida
+    }
+
     fn mensaje_json(mensaje: &Mensaje, familia: Familia) -> serde_json::Value {
         let rol = match mensaje.rol {
             Rol::System => "system",
@@ -391,7 +461,12 @@ impl AdaptadorOpenAi {
 }
 
 impl Backend for AdaptadorOpenAi {
-    fn call(&self, paso: &ChainStep, peticion: &[u8]) -> BackendResult {
+    fn call(
+        &self,
+        paso: &ChainStep,
+        peticion: &[u8],
+        idioma_pedido: Option<&str>,
+    ) -> BackendResult {
         let (proveedor, base_url, familia) = self.buscar(paso)?;
         let pedido: Peticion = serde_json::from_slice(peticion).map_err(|error| BackendError {
             provider: paso.provider.to_string(),
@@ -423,7 +498,12 @@ impl Backend for AdaptadorOpenAi {
                 // Se pide el formato detallado porque el simple devuelve solo el texto: sin
                 // él no hay tiempos, y sin tiempos no hay subtítulo.
                 campos.push(("response_format".to_string(), "verbose_json".to_string()));
-                if let Some(idioma) = idioma.as_deref().map(str::trim).filter(|l| !l.is_empty()) {
+                // El idioma de la **tarea** manda sobre el de la petición del adaptador.
+                // Y si no hay ninguno, el campo **no se envía**: mandarlo vacío o con «auto»
+                // confunde a unos proveedores y hace que otros devuelvan 400, así que la
+                // auto-detección se deja pidiéndola callando.
+                let idioma = idioma_pedido.or(idioma.as_deref());
+                if let Some(idioma) = idioma.map(str::trim).filter(|l| !l.is_empty()) {
                     campos.push(("language".to_string(), idioma.to_string()));
                 }
                 if *por_palabra {
@@ -457,8 +537,14 @@ impl Backend for AdaptadorOpenAi {
                     .clone()
                     .or_else(|| paso.model.clone())
                     .or_else(|| proveedor.default_model.clone());
+                // La instrucción de idioma entra aquí y no en cada aplicación: la visión
+                // es justo donde el modelo contesta en el idioma que le parece si nadie se
+                // lo dice, y el resultado es que una ventana en español describe la imagen
+                // en inglés. Poniéndolo en el adaptador, ninguna aplicación puede
+                // olvidarse.
+                let con_idioma = Self::con_idioma(mensajes, idioma_pedido);
                 let mut cuerpo = serde_json::json!({
-                    "messages": mensajes
+                    "messages": con_idioma
                         .iter()
                         .map(|mensaje| Self::mensaje_json(mensaje, familia))
                         .collect::<Vec<_>>(),
@@ -468,6 +554,38 @@ impl Backend for AdaptadorOpenAi {
                 }
                 Solicitud {
                     url: format!("{raiz}/chat/completions"),
+                    clave,
+                    cuerpo: Cuerpo::Json(cuerpo),
+                    espera,
+                }
+            }
+            Peticion::Sintetizar { texto, voz, modelo } => {
+                // El modelo, en el mismo orden que las demás operaciones: lo que pide la
+                // petición, lo que fija el paso de la cadena, y lo que trae el proveedor.
+                // Si al final no hay ninguno se usa el del dialecto, porque un TTS sin
+                // modelo no arranca y quedarse sin voz por no repetir un nombre conocido
+                // sería peor que pedirlo.
+                let elegido = modelo
+                    .clone()
+                    .or_else(|| paso.model.clone())
+                    .or_else(|| proveedor.default_model.clone())
+                    .unwrap_or_else(|| MODELO_DE_VOZ.to_string());
+
+                // El idioma **no se manda**, y es a propósito. La síntesis de voz de este
+                // dialecto no declara un parámetro de idioma: se deduce del texto que se le
+                // da, y el texto ya viene en el idioma que la tarea pidió. Mandar un campo
+                // que el proveedor no conoce no se ignora: devuelve 400, y ese 400 gastaría
+                // un escalón de la cadena por un dato que nadie iba a leer. El día que un
+                // proveedor lo acepte, se añade aquí y no hay que tocar el contrato: el
+                // idioma ya llega hasta este punto.
+                let cuerpo = serde_json::json!({
+                    "model": elegido,
+                    "input": texto,
+                    "voice": voz.clone().unwrap_or_else(|| VOZ_POR_DEFECTO.to_string()),
+                    "response_format": "mp3",
+                });
+                Solicitud {
+                    url: format!("{raiz}/audio/speech"),
                     clave,
                     cuerpo: Cuerpo::Json(cuerpo),
                     espera,
@@ -636,7 +754,7 @@ mod pruebas {
         );
         let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
         adaptador
-            .call(&paso("groq"), &transcripcion())
+            .call(&paso("groq"), &transcripcion(), None)
             .expect("atendido");
 
         let visto = doble
@@ -673,7 +791,7 @@ mod pruebas {
         })
         .expect("serializa");
         adaptador
-            .call(&paso("openai"), &sin_marcas)
+            .call(&paso("openai"), &sin_marcas, None)
             .expect("atendido");
 
         let visto = doble
@@ -702,7 +820,7 @@ mod pruebas {
         let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
         adaptador
-            .call(&paso("openai"), &conversacion())
+            .call(&paso("openai"), &conversacion(), None)
             .expect("atendido");
 
         let visto = doble
@@ -734,7 +852,7 @@ mod pruebas {
         })
         .expect("serializa");
         adaptador
-            .call(&paso("mistral"), &con_developer)
+            .call(&paso("mistral"), &con_developer, None)
             .expect("atendido");
 
         let visto = doble
@@ -763,7 +881,7 @@ mod pruebas {
         })
         .expect("serializa");
         adaptador
-            .call(&paso("openai"), &con_developer)
+            .call(&paso("openai"), &con_developer, None)
             .expect("atendido");
 
         let visto = doble
@@ -799,7 +917,7 @@ mod pruebas {
         })
         .expect("serializa");
         adaptador
-            .call(&paso("groq"), &con_imagen)
+            .call(&paso("groq"), &con_imagen, None)
             .expect("atendido");
 
         let visto = doble
@@ -824,7 +942,7 @@ mod pruebas {
         let cfg = configuracion("groq", "https://api.groq.com/openai/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble);
         let error = adaptador
-            .call(&paso("groq"), &conversacion())
+            .call(&paso("groq"), &conversacion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::RateLimited);
     }
@@ -837,7 +955,7 @@ mod pruebas {
         let cfg = configuracion("groq", "https://api.groq.com/openai/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble);
         let error = adaptador
-            .call(&paso("groq"), &conversacion())
+            .call(&paso("groq"), &conversacion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Authentication);
     }
@@ -848,7 +966,7 @@ mod pruebas {
         let cfg = configuracion("mistral", "https://api.mistral.ai/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble);
         let error = adaptador
-            .call(&paso("mistral"), &conversacion())
+            .call(&paso("mistral"), &conversacion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Authentication);
     }
@@ -859,7 +977,7 @@ mod pruebas {
         let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble);
         let error = adaptador
-            .call(&paso("openai"), &conversacion())
+            .call(&paso("openai"), &conversacion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::ServerError);
     }
@@ -870,7 +988,7 @@ mod pruebas {
         let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
         let error = adaptador
-            .call(&paso("openai"), b"no soy json")
+            .call(&paso("openai"), b"no soy json", None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Unhealthy);
         assert!(
@@ -885,7 +1003,7 @@ mod pruebas {
         let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
         let adaptador = AdaptadorOpenAi::new(&cfg, doble);
         let error = adaptador
-            .call(&paso("no-existe"), &conversacion())
+            .call(&paso("no-existe"), &conversacion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Unhealthy);
     }
@@ -902,7 +1020,7 @@ mod pruebas {
         }
         let adaptador = AdaptadorOpenAi::new(&cfg, doble);
         let error = adaptador
-            .call(&paso("openai"), &conversacion())
+            .call(&paso("openai"), &conversacion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Unhealthy);
     }
@@ -939,5 +1057,212 @@ mod pruebas {
         assert!(Familia::OpenAi.acepta_muestreo_fino());
         assert!(Familia::Mistral.acepta_muestreo_fino());
         assert!(Familia::Otro.acepta_muestreo_fino());
+    }
+    // ── El idioma de la tarea ─────────────────────────────────────────────────
+
+    /// El cuerpo del envío que hizo el adaptador, para poder mirarlo.
+    fn enviado(doble: &Arc<Doble>) -> Solicitud {
+        doble
+            .visto
+            .lock()
+            .expect("sin envenenar")
+            .clone()
+            .expect("se envió")
+    }
+
+    #[test]
+    fn el_idioma_de_la_tarea_manda_sobre_el_del_encargo() {
+        // El encargo trae «es» (lo pone el ayudante) y la tarea pide «en»: manda la tarea,
+        // porque es lo que el usuario eligió en su interfaz. Si no mandara, cambiar el idioma
+        // de la ventana no cambiaría nada.
+        let doble = Arc::new(Doble::new(200, "{}"));
+        let cfg = configuracion(
+            "groq",
+            "https://api.groq.com/openai/v1",
+            &[Capability::SpeechToText {
+                timestamps: TimestampNeed::Word,
+            }],
+        );
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+        adaptador
+            .call(&paso("groq"), &transcripcion(), Some("en"))
+            .expect("atendido");
+
+        let visto = enviado(&doble);
+        let Cuerpo::Multipart { campos, .. } = &visto.cuerpo else {
+            panic!("la transcripción va por multipart");
+        };
+        assert!(
+            campos.contains(&("language".to_string(), "en".to_string())),
+            "tiene que mandarse el de la tarea: {campos:?}"
+        );
+    }
+
+    #[test]
+    fn sin_idioma_no_se_manda_el_campo_de_idioma() {
+        // Mandarlo vacío o con «auto» hace que unos proveedores devuelvan 400 y que otros se
+        // confundan. La auto-detección se pide **callando**.
+        let doble = Arc::new(Doble::new(200, "{}"));
+        let cfg = configuracion(
+            "openai",
+            "https://api.openai.com/v1",
+            &[Capability::SpeechToText {
+                timestamps: TimestampNeed::Word,
+            }],
+        );
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+        let sin_idioma = serde_json::to_vec(&Peticion::Transcribir {
+            audio: b"x".to_vec(),
+            nombre: "a.mp3".to_string(),
+            idioma: None,
+            modelo: None,
+            por_palabra: true,
+        })
+        .expect("serializa");
+
+        adaptador
+            .call(&paso("openai"), &sin_idioma, None)
+            .expect("atendido");
+
+        let visto = enviado(&doble);
+        let Cuerpo::Multipart { campos, .. } = &visto.cuerpo else {
+            panic!("la transcripción va por multipart");
+        };
+        assert!(
+            !campos.iter().any(|(campo, _)| campo == "language"),
+            "no puede ir el campo de idioma: {campos:?}"
+        );
+    }
+
+    #[test]
+    fn la_conversacion_recibe_la_instruccion_de_idioma() {
+        // Es el arreglo de la visión: sin esto, una ventana en español describe la imagen en
+        // inglés, porque el modelo contesta en el idioma que le parece.
+        let doble = Arc::new(Doble::new(200, "{}"));
+        let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+        adaptador
+            .call(&paso("openai"), &conversacion(), Some("es"))
+            .expect("atendido");
+
+        let visto = enviado(&doble);
+        let Cuerpo::Json(cuerpo) = &visto.cuerpo else {
+            panic!("la conversación va en JSON");
+        };
+        let mensajes = cuerpo["messages"].as_array().expect("hay mensajes");
+        let primero = &mensajes[0];
+        assert_eq!(
+            primero["role"], "system",
+            "la instrucción va delante: {primero}"
+        );
+        let texto = primero["content"].as_str().expect("es texto");
+        assert!(texto.contains("es"), "{texto}");
+    }
+
+    #[test]
+    fn sin_idioma_la_conversacion_no_se_toca() {
+        // No se inventa un idioma ni se añade una instrucción vacía: si la tarea no lo dijo,
+        // el comportamiento es el de antes.
+        let doble = Arc::new(Doble::new(200, "{}"));
+        let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+        adaptador
+            .call(&paso("openai"), &conversacion(), None)
+            .expect("atendido");
+
+        let visto = enviado(&doble);
+        let Cuerpo::Json(cuerpo) = &visto.cuerpo else {
+            panic!("la conversación va en JSON");
+        };
+        let mensajes = cuerpo["messages"].as_array().expect("hay mensajes");
+        assert_eq!(
+            mensajes.len(),
+            1,
+            "no se añade ningún mensaje: {mensajes:?}"
+        );
+        assert_eq!(mensajes[0]["role"], "user");
+    }
+
+    #[test]
+    fn la_instruccion_se_anade_al_sistema_que_ya_hay() {
+        // Dos mensajes de sistema seguidos funcionan, pero el modelo reparte su atención entre
+        // ellos y lo que se dijo primero pesa menos. Se añade al que hay.
+        let mensajes = vec![
+            Mensaje {
+                rol: Rol::System,
+                contenido: Contenido::Texto("Eres un asistente.".to_string()),
+            },
+            Mensaje {
+                rol: Rol::User,
+                contenido: Contenido::Texto("hola".to_string()),
+            },
+        ];
+        let con = AdaptadorOpenAi::con_idioma(&mensajes, Some("sr"));
+        assert_eq!(con.len(), 2, "no se añade un mensaje de más: {con:?}");
+        let Contenido::Texto(texto) = &con[0].contenido else {
+            panic!("tiene que seguir siendo texto");
+        };
+        assert!(texto.contains("Eres un asistente."), "{texto}");
+        assert!(texto.contains("sr"), "{texto}");
+    }
+
+    #[test]
+    fn la_sintesis_pide_voz_a_la_ruta_de_voz() {
+        // La pieza que faltaba: sin esto no había forma de pedir voz, y el día que la
+        // aplicación de doblaje exista tendría que haberse inventado aquí.
+        let doble = Arc::new(Doble::new(200, "audio"));
+        let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+        let peticion = serde_json::to_vec(&Peticion::Sintetizar {
+            texto: "Hola, mundo.".to_string(),
+            voz: None,
+            modelo: None,
+        })
+        .expect("serializa");
+
+        adaptador
+            .call(&paso("openai"), &peticion, Some("es"))
+            .expect("atendido");
+
+        let visto = enviado(&doble);
+        assert_eq!(visto.url, "https://api.openai.com/v1/audio/speech");
+        let Cuerpo::Json(cuerpo) = &visto.cuerpo else {
+            panic!("la síntesis va en JSON");
+        };
+        assert_eq!(cuerpo["input"], "Hola, mundo.");
+        assert_eq!(cuerpo["voice"], "alloy", "la voz de por defecto");
+        assert_eq!(cuerpo["model"], "modelo-de-prueba", "el del proveedor");
+        assert_eq!(cuerpo["response_format"], "mp3");
+    }
+
+    #[test]
+    fn la_sintesis_no_manda_un_idioma_que_el_proveedor_no_conoce() {
+        // Es la limitación, y se prueba para que nadie la «arregle» mandando el campo: este
+        // dialecto no declara un parámetro de idioma en la síntesis, y un campo que no conoce
+        // no se ignora, devuelve 400 y gasta un escalón de la cadena para nada. El texto ya va
+        // en el idioma de la tarea, y el idioma se deduce de él.
+        let doble = Arc::new(Doble::new(200, "audio"));
+        let cfg = configuracion("openai", "https://api.openai.com/v1", &[]);
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+        let peticion = serde_json::to_vec(&Peticion::Sintetizar {
+            texto: "Hola.".to_string(),
+            voz: Some("nova".to_string()),
+            modelo: None,
+        })
+        .expect("serializa");
+
+        adaptador
+            .call(&paso("openai"), &peticion, Some("es"))
+            .expect("atendido");
+
+        let visto = enviado(&doble);
+        let Cuerpo::Json(cuerpo) = &visto.cuerpo else {
+            panic!("la síntesis va en JSON");
+        };
+        assert!(
+            cuerpo.get("language").is_none(),
+            "no puede viajar un campo que el proveedor no conoce: {cuerpo}"
+        );
+        assert_eq!(cuerpo["voice"], "nova", "la voz que se pidió sí manda");
     }
 }

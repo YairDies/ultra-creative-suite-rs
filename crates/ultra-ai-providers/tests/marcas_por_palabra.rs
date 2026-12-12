@@ -132,7 +132,7 @@ pub fn medir(
     .map_err(|error| error.to_string())?;
 
     use ultra_ai_router::Backend;
-    let resultado = adaptador.call(&paso, &peticion);
+    let resultado = adaptador.call(&paso, &peticion, None);
     Ok(analizar(proveedor, resultado))
 }
 
@@ -420,6 +420,6 @@ fn medir_crudo(
     })
     .map_err(|error| error.to_string())?;
     adaptador
-        .call(&paso, &peticion)
+        .call(&paso, &peticion, None)
         .map_err(|error| error.detail)
 }

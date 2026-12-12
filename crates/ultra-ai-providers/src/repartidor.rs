@@ -77,13 +77,16 @@ impl Repartidor {
 }
 
 impl Backend for Repartidor {
-    fn call(&self, paso: &ChainStep, peticion: &[u8]) -> BackendResult {
+    fn call(&self, paso: &ChainStep, peticion: &[u8], idioma: Option<&str>) -> BackendResult {
         match self.donde.get(&paso.provider) {
-            Some(ProviderLocation::Local { .. }) => self.local.call(paso, peticion),
+            // El idioma viaja a los dos lados: el motor local lo pasa como `--language` a
+            // Whisper, y el remoto en el multipart. El repartidor no decide nada, solo
+            // reparte.
+            Some(ProviderLocation::Local { .. }) => self.local.call(paso, peticion, idioma),
             // Un remoto de GPU habla HTTP igual que uno de API: lo que cambia es dónde corre,
             // no cómo se le pide.
             Some(ProviderLocation::RemoteApi { .. } | ProviderLocation::RemoteGpu { .. }) => {
-                self.remoto.call(paso, peticion)
+                self.remoto.call(paso, peticion, idioma)
             }
             None => Err(BackendError {
                 provider: paso.provider.to_string(),
@@ -229,7 +232,7 @@ mod pruebas {
             }),
         );
         repartidor
-            .call(&paso("groq"), &transcripcion())
+            .call(&paso("groq"), &transcripcion(), None)
             .expect("atendido");
         let visto = red.visto.lock().expect("sin envenenar").clone();
         assert_eq!(visto.len(), 1);
@@ -250,7 +253,7 @@ mod pruebas {
         let repartidor = Repartidor::new(&cfg, red.clone(), proceso.clone());
         repartidor
             .con_motor(Some(std::path::PathBuf::from("whisper-de-prueba")))
-            .call(&paso("local"), &transcripcion())
+            .call(&paso("local"), &transcripcion(), None)
             .expect("atendido");
         assert!(
             red.visto.lock().expect("sin envenenar").is_empty(),
@@ -272,7 +275,7 @@ mod pruebas {
             }),
         );
         let error = repartidor
-            .call(&paso("no-existe"), &transcripcion())
+            .call(&paso("no-existe"), &transcripcion(), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Unhealthy);
     }

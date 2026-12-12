@@ -226,7 +226,12 @@ fn buscar_ejecutable() -> Option<PathBuf> {
     candidatos().into_iter().find(|ruta| ruta.is_file())
 }
 impl Backend for WhisperLocal {
-    fn call(&self, paso: &ChainStep, peticion: &[u8]) -> BackendResult {
+    fn call(
+        &self,
+        paso: &ChainStep,
+        peticion: &[u8],
+        idioma_pedido: Option<&str>,
+    ) -> BackendResult {
         let fallo = |detalle: String| BackendError {
             provider: paso.provider.to_string(),
             kind: FailureKind::Unhealthy,
@@ -276,14 +281,12 @@ impl Backend for WhisperLocal {
         std::fs::create_dir_all(&carpeta)
             .map_err(|error| fallo(format!("no se pudo preparar la carpeta temporal: {error}")))?;
 
-        let resultado = self.transcribir(
-            programa,
-            &audio,
-            &nombre,
-            idioma.as_deref(),
-            por_palabra,
-            &carpeta,
-        );
+        // El idioma de la **tarea** manda sobre el que venga dentro de la petición del
+        // adaptador: si la aplicación lo dijo en el contrato, esa es la última palabra,
+        // porque es la que ve el usuario en su interfaz. Si no lo dijo, se usa el de la
+        // petición, que es como viajaba antes de que existiera el del contrato.
+        let idioma = idioma_pedido.or(idioma.as_deref());
+        let resultado = self.transcribir(programa, &audio, &nombre, idioma, por_palabra, &carpeta);
         let _ = std::fs::remove_dir_all(&carpeta);
         resultado.map_err(fallo)
     }
@@ -473,7 +476,7 @@ mod pruebas {
             // que la prueba usa una suya dentro de `target/` en vez de suponerlo.
             .con_carpeta(carpeta_de_prueba("local-srt"));
         let cuerpo = motor
-            .call(&paso("whisper-local"), &peticion(false))
+            .call(&paso("whisper-local"), &peticion(false), None)
             .expect("atendido");
 
         let texto = String::from_utf8(cuerpo).expect("es texto");
@@ -508,7 +511,7 @@ mod pruebas {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
             .con_programa(None);
         let error = motor
-            .call(&paso("whisper-local"), &peticion(false))
+            .call(&paso("whisper-local"), &peticion(false), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Unhealthy);
         assert!(
@@ -523,7 +526,7 @@ mod pruebas {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
             .con_programa(Some(PathBuf::from("whisper-de-prueba")));
         let error = motor
-            .call(&paso("otro"), &peticion(false))
+            .call(&paso("otro"), &peticion(false), None)
             .expect_err("falla");
         assert_eq!(error.kind, FailureKind::Unhealthy);
     }
@@ -538,7 +541,7 @@ mod pruebas {
         })
         .expect("serializa");
         let error = motor
-            .call(&paso("whisper-local"), &conversacion)
+            .call(&paso("whisper-local"), &conversacion, None)
             .expect_err("falla");
         assert!(error.detail.contains("solo transcribe"));
     }
@@ -559,7 +562,7 @@ mod pruebas {
         // Lo que se comprueba es que no falla: el nombre se saneó en vez de provocar una
         // escritura fuera de la carpeta temporal.
         motor
-            .call(&paso("whisper-local"), &con_rutas)
+            .call(&paso("whisper-local"), &con_rutas, None)
             .expect("atendido");
     }
 }

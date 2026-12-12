@@ -94,7 +94,12 @@ pub fn prepare(config: &SuiteConfig) -> Result<Vec<ReadyProvider>, ProviderError
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SinAdaptador;
 impl Backend for SinAdaptador {
-    fn call(&self, step: &ultra_ai_config::ChainStep, _request: &[u8]) -> BackendResult {
+    fn call(
+        &self,
+        step: &ultra_ai_config::ChainStep,
+        _request: &[u8],
+        _idioma: Option<&str>,
+    ) -> BackendResult {
         Err(BackendError {
             provider: step.provider.to_string(),
             kind: ultra_ai_config::FailureKind::Network,
@@ -175,7 +180,7 @@ mod pruebas {
             on: FailureSet::default(),
         };
         let error = SinAdaptador
-            .call(&escalon, b"peticion")
+            .call(&escalon, b"peticion", None)
             .expect_err("no hay adaptador");
         assert_eq!(error.kind, FailureKind::Network);
     }
