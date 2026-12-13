@@ -443,6 +443,10 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
         .build();
 
+    // El modelo del que ya hay pesos se calcula **antes** de montar el estado: dentro del propio
+    // literal no se puede preguntar a quien todavía no existe.
+    let modelo_inicial = indice_del_modelo_que_hay(&ajustes);
+
     let estado = Rc::new(RefCell::new(Estado {
         ajustes,
         ruta,
@@ -452,9 +456,7 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         // Arranca en **el modelo que ya está descargado**, si hay alguno: empezar siempre por el
         // primero de la lista ofrecería bajar medio gigabyte cuando el que se puede usar es otro,
         // y al guardar dejaría apuntado un modelo que no está.
-        modelo_elegido: std::rc::Rc::new(std::cell::Cell::new(indice_del_modelo_que_hay(
-            &estado.borrow().ajustes,
-        ))),
+        modelo_elegido: std::rc::Rc::new(std::cell::Cell::new(modelo_inicial)),
         modelo_confirmando: std::rc::Rc::new(std::cell::RefCell::new(None)),
         refs_secciones_componentes: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
         seccion_componentes: false,
