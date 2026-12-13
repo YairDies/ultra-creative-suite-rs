@@ -118,6 +118,12 @@ struct Ui {
     fila_credencial: gtk::Box,
     dialecto: gtk::DropDown,
     capacidades: Vec<(Capability, gtk::CheckButton)>,
+    /// El campo de la ruta del motor, para poder **preguntarle** dónde van los modelos.
+    ///
+    /// Se guarda porque el estado del modelo se compone en funciones que no lo tienen en la
+    /// mano, y la carpeta de modelos depende de lo que haya escrito: preguntárselo a la
+    /// configuración guardada daría la ruta vieja hasta que se guarde.
+    motor_ruta: std::cell::RefCell<Option<gtk::Entry>>,
 }
 
 /// El origen y el nombre de la credencial que dice el formulario, si usa alguna.
@@ -443,7 +449,12 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
         confirmando: None,
         devolver_foco: None,
         refs_secciones: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
-        modelo_elegido: std::rc::Rc::new(std::cell::Cell::new(0)),
+        // Arranca en **el modelo que ya está descargado**, si hay alguno: empezar siempre por el
+        // primero de la lista ofrecería bajar medio gigabyte cuando el que se puede usar es otro,
+        // y al guardar dejaría apuntado un modelo que no está.
+        modelo_elegido: std::rc::Rc::new(std::cell::Cell::new(indice_del_modelo_que_hay(
+            &estado.borrow().ajustes,
+        ))),
         modelo_confirmando: std::rc::Rc::new(std::cell::RefCell::new(None)),
         refs_secciones_componentes: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
         seccion_componentes: false,
@@ -576,6 +587,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         fila_credencial,
         dialecto,
         capacidades,
+        motor_ruta: std::cell::RefCell::new(None),
     });
 
     // Y ahora sí, el formulario dentro de su contenedor.
@@ -1745,6 +1757,8 @@ fn terminar_descubrimiento(
             texto = textos_con(&texto, "{ $confirmed }", &confirmados.to_string());
             // El fichero lo escribe un solo sitio, el hilo de la interfaz, y el mensaje del
             // recuento no se pisa: si el guardado falla, eso es lo urgente que hay que contar.
+            aplicar_ruta_del_motor(ui);
+            aplicar_modelo_del_motor(ui);
             let mensaje = {
                 let estado = ui.estado.borrow();
                 match estado.ajustes.guardar(&estado.ruta) {
@@ -1830,6 +1844,11 @@ fn ejecutar(ui: &Rc<Ui>, accion: &Accion) {
 
     // Guardar es la única acción que toca el disco, y lo hace de forma atómica.
     if matches!(accion, Accion::Guardar) {
+        // La ruta del motor va en el **mismo** guardado y en el mismo fichero que el resto: es un
+        // dato de la configuración como cualquier otro, y guardarla aparte serían dos escrituras
+        // y dos momentos en los que puede fallar una.
+        aplicar_ruta_del_motor(ui);
+        aplicar_modelo_del_motor(ui);
         let guardado = {
             let estado = ui.estado.borrow();
             estado.ajustes.guardar(&estado.ruta)
@@ -2027,6 +2046,13 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
 
     let ruta_motor = gtk::Entry::new();
     ruta_motor.update_property(&[accessible::Property::Label(&e.motor_ruta)]);
+    // Lo que **ya está guardado**, a la vista desde el principio. Antes este campo arrancaba
+    // vacío siempre, así que la ruta que el usuario había elegido desaparecía al cerrar la
+    // ventana y parecía que no se había guardado nunca. Era exactamente eso.
+    if let Some(ruta) = ui.estado.borrow().ajustes.ruta_del_motor() {
+        ruta_motor.set_text(&ruta.display().to_string());
+    }
+    *ui.motor_ruta.borrow_mut() = Some(ruta_motor.clone());
     caja.append(&fila_con_rotulo(&e.motor_ruta, &ruta_motor));
 
     let examinar = gtk::Button::with_label(&e.motor_examinar);
@@ -2117,7 +2143,7 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
         if let Some(modelo) = catalogo.get(elegido) {
             let nombre = modelo.nombre.to_string();
             let id = modelo.id.to_string();
-            let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
+            let en_cache = ultra_tools::modelos::esta_en_cache(&carpeta_modelos(ui), modelo.id);
             let confirmando = ui.estado.borrow().modelo_confirmando.borrow().clone();
             if confirmando.as_deref() == Some(modelo.id) {
                 let no = gtk::Button::with_label(&e.borrar_no);
@@ -2139,7 +2165,8 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                     let e = etiquetas(&textos);
                     // El error distingue «ya no estaba» de «no se pudo»: lo primero no es un
                     // fallo y decirlo así mandaría a mirar permisos sin motivo.
-                    let aviso = match ultra_tools::modelos::borrar(&id_si) {
+                    let aviso = match ultra_tools::modelos::borrar(&carpeta_modelos(&ui_si), &id_si)
+                    {
                         Ok(()) | Err(ultra_tools::modelos::ErrorAlBorrar::NoExiste) => {
                             textos_con(&e.modelo_borrado, "{ $name }", &nombre_borrado(&id_si))
                         }
@@ -2188,17 +2215,21 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                     {
                         let porcentaje = Arc::clone(&porcentaje);
                         let id_hilo = id_descarga.clone();
+                        // La carpeta se resuelve en el hilo de la interfaz: el trabajo se lleva
+                        // una ruta propia y no depende de que el campo siga igual mientras baja.
+                        let carpeta = carpeta_modelos(&ui_descargar);
                         std::thread::spawn(move || {
-                            let _ = ultra_tools::modelos::descargar(&id_hilo, &mut |aviso| {
-                                if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } =
-                                    aviso
-                                    && let Some(total) = total
-                                    && total > 0
-                                {
-                                    let valor = (hechos * 100 / total).min(100) as u32;
-                                    porcentaje.store(valor, Ordering::Relaxed);
-                                }
-                            });
+                            let _ =
+                                ultra_tools::modelos::descargar(&carpeta, &id_hilo, &mut |aviso| {
+                                    if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } =
+                                        aviso
+                                        && let Some(total) = total
+                                        && total > 0
+                                    {
+                                        let valor = (hechos * 100 / total).min(100) as u32;
+                                        porcentaje.store(valor, Ordering::Relaxed);
+                                    }
+                                });
                         });
                     }
                     let boton = boton.clone();
@@ -2209,7 +2240,10 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                         std::time::Duration::from_millis(250),
                         move || {
                             let valor = porcentaje.load(Ordering::Relaxed);
-                            if ultra_tools::modelos::esta_en_cache(&id_latido) {
+                            if ultra_tools::modelos::esta_en_cache(
+                                &carpeta_modelos(&ui_latido),
+                                &id_latido,
+                            ) {
                                 // Al terminar se anuncia y se repinta para que el estado pase a
                                 // «listo para usar» y el botón cambie a eliminar.
                                 anunciar(
@@ -2240,6 +2274,75 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
 /// Es la única fuente del texto de estado: la usan el rótulo de debajo del desplegable y el
 /// anuncio al cambiar de modelo, así que no pueden discrepar. Distingue tres casos y no dos:
 /// mientras baja interesa el porcentaje; después, el botón.
+/// Donde van los modelos, según lo que hay escrito ahora en el campo de la ruta del motor.
+///
+/// Se mira **el campo** y no la configuración guardada, y es a propósito: el usuario cambia la
+/// ruta y la lista de modelos tiene que decir la verdad de la ruta nueva en cuanto la escribe,
+/// sin esperar a guardar.
+fn carpeta_modelos(ui: &Rc<Ui>) -> std::path::PathBuf {
+    let texto = ui
+        .motor_ruta
+        .borrow()
+        .as_ref()
+        .map(|entrada| entrada.text().to_string())
+        .unwrap_or_default();
+    crate::model::carpeta_de_modelos_para(Some(std::path::Path::new(texto.trim())))
+}
+
+/// El índice del primer modelo del catálogo que ya esté descargado.
+///
+/// Cero —el primero de la lista— cuando no hay ninguno: es el más pequeño, el que funciona en
+/// cualquier equipo, y proponerlo es lo razonable cuando no hay nada que reutilizar.
+fn indice_del_modelo_que_hay(ajustes: &Ajustes) -> usize {
+    let carpeta = ajustes.carpeta_de_modelos();
+    ultra_tools::modelos::catalogo()
+        .iter()
+        .position(|modelo| ultra_tools::modelos::esta_en_cache(&carpeta, modelo.id))
+        .unwrap_or(0)
+}
+
+/// Pasa el modelo elegido en el desplegable a la configuración, antes de escribirla.
+///
+/// El motor **no adivina** cuál usar: sin esto cae en su valor por defecto, que es un fichero
+/// solo-inglés que no descargamos, y la transcripción local falla con un mensaje que no dice que
+/// lo que falta es el modelo.
+fn aplicar_modelo_del_motor(ui: &Rc<Ui>) {
+    let elegido = ui.estado.borrow().modelo_elegido.get();
+    let Some(modelo) = ultra_tools::modelos::catalogo().get(elegido) else {
+        return;
+    };
+    let id = modelo.id.to_string();
+
+    let mut estado = ui.estado.borrow_mut();
+    if estado.ajustes.local_de_whisper().is_none() {
+        return;
+    }
+    let _ = estado.ajustes.fijar_modelo_del_motor(Some(id));
+}
+
+/// Pasa lo que hay en el campo de la ruta a la configuración, antes de escribirla.
+///
+/// Se hace al guardar y no con cada tecla: escribir en el campo no es haber decidido, y escribir
+/// el fichero a cada pulsación sería guardar cientos de veces lo mismo.
+fn aplicar_ruta_del_motor(ui: &Rc<Ui>) {
+    let texto = ui
+        .motor_ruta
+        .borrow()
+        .as_ref()
+        .map(|entrada| entrada.text().to_string())
+        .unwrap_or_default();
+    let texto = texto.trim().to_string();
+
+    let mut estado = ui.estado.borrow_mut();
+    // Sin un motor local de Whisper no hay dónde apuntarla. Se deja estar en vez de impedir
+    // guardar: un campo que no va a ninguna parte no puede bloquear lo que sí importa.
+    if estado.ajustes.local_de_whisper().is_none() {
+        return;
+    }
+    let ruta = (!texto.is_empty()).then(|| std::path::PathBuf::from(texto));
+    let _ = estado.ajustes.fijar_ruta_del_motor(ruta);
+}
+
 fn estado_del_modelo(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> String {
     let e = etiquetas(textos);
     let elegido = ui.estado.borrow().modelo_elegido.get();
@@ -2247,7 +2350,7 @@ fn estado_del_modelo(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> String {
         return String::new();
     };
     let nombre = modelo.nombre.to_string();
-    if ultra_tools::modelos::esta_en_cache(modelo.id) {
+    if ultra_tools::modelos::esta_en_cache(&carpeta_modelos(ui), modelo.id) {
         return textos_con(&e.modelo_listo, "{$name}", &nombre);
     }
     // El marcador **normalizado**, que es lo que Fluent deja: `text()` pasa el mensaje por el

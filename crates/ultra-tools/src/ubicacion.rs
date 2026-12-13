@@ -12,7 +12,7 @@
 //! No se instala nada en el sistema ni se tocan variables de entorno: hace falta permiso de
 //! administrador para eso, y una aplicación de escritorio no debe pedirlo para bajar una
 //! herramienta que solo ella usa.
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// El nombre de la carpeta de la suite dentro de los datos del usuario.
 pub const CARPETA: &str = "ultra-suite";
@@ -67,14 +67,38 @@ pub fn carpeta_de_binarios() -> Result<PathBuf, String> {
     Ok(carpeta_de_datos()?.join("bin"))
 }
 
-/// La carpeta donde se guardan los modelos descargados.
+/// La carpeta de modelos que le toca a un motor, si se sabe cuál es.
+///
+/// **Junto al motor**, en su subcarpeta `models`, y esto no es una preferencia: es la convención
+/// de whisper.cpp. Su `--model` por defecto es `models/ggml-base.en.bin`, **relativo a la carpeta
+/// desde la que se ejecuta**, así que el motor espera sus pesos ahí; además así los modelos viajan
+/// con quien los usa. Medido el 13 de diciembre de 2026: los 2,9 GB del Large v3 estaban en el
+/// disco del sistema mientras el motor vivía en otro.
+///
+/// Sin motor —todavía no se ha elegido ninguno— cae en la carpeta de datos de la aplicación, que
+/// es donde estaban antes y sigue siendo un sitio válido. Se prefiere eso a no dejar descargar
+/// nada hasta tener motor.
 ///
 /// # Errors
 ///
-/// Devuelve el motivo si no se puede saber cuál es.
-pub fn carpeta_de_modelos() -> Result<PathBuf, String> {
-    Ok(carpeta_de_datos()?.join("modelos"))
+/// Devuelve el motivo si no hay ni motor ni carpeta de datos, que es el único caso en que no se
+/// puede saber dónde escribir.
+pub fn carpeta_de_modelos(motor: Option<&Path>) -> Result<PathBuf, String> {
+    if let Some(carpeta) = motor
+        .and_then(Path::parent)
+        .filter(|carpeta| !carpeta.as_os_str().is_empty())
+    {
+        return Ok(carpeta.join(ultra_ai_config::CARPETA_DE_MODELOS));
+    }
+
+    Ok(carpeta_de_datos()?.join(CARPETA_DE_MODELOS_POR_DEFECTO))
 }
+
+/// Cómo se llama la carpeta de modelos cuando no hay motor.
+///
+/// En minúscula y en el idioma del proyecto, a diferencia de `models` del motor: aquella es una
+/// convención de fuera y esta la pusimos nosotros.
+const CARPETA_DE_MODELOS_POR_DEFECTO: &str = "modelos";
 
 #[cfg(test)]
 mod pruebas {
@@ -96,11 +120,28 @@ mod pruebas {
     #[test]
     fn los_binarios_y_los_modelos_no_se_mezclan() {
         let bin = carpeta_de_binarios().expect("hay carpeta");
-        let modelos = carpeta_de_modelos().expect("hay carpeta");
+        let modelos = carpeta_de_modelos(None).expect("hay carpeta");
         assert_ne!(bin, modelos);
         assert!(bin.ends_with("bin"));
         // Los dos cuelgan del mismo sitio: una sola carpeta que borrar si hay que empezar de
         // cero.
         assert_eq!(bin.parent(), modelos.parent());
+    }
+
+    #[test]
+    fn con_motor_los_modelos_van_junto_al_motor() {
+        // Es la decisión que se tomó midiendo, y el caso real que la motivó: el motor en G: y
+        // los modelos en el disco del sistema.
+        let con_motor =
+            carpeta_de_modelos(Some(Path::new("G:/motor/whisper-cli.exe"))).expect("se sabe dónde");
+        assert_eq!(
+            con_motor,
+            PathBuf::from("G:/motor").join(ultra_ai_config::CARPETA_DE_MODELOS)
+        );
+
+        // Un nombre suelto —el motor buscado en el PATH— no dice dónde poner nada: se cae al
+        // respaldo en vez de inventarse una carpeta relativa.
+        let sin_carpeta = carpeta_de_modelos(Some(Path::new("whisper-cli"))).expect("hay respaldo");
+        assert_eq!(sin_carpeta, carpeta_de_modelos(None).expect("hay respaldo"));
     }
 }

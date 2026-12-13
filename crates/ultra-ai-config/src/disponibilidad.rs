@@ -117,6 +117,7 @@ mod pruebas {
             ProviderLocation::Local {
                 runtime: LocalRuntime::Whisper,
                 weights: WeightsState::Ready,
+                program: None,
             }
         } else {
             ProviderLocation::RemoteApi {

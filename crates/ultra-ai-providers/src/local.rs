@@ -55,15 +55,28 @@ pub fn candidatos() -> Vec<PathBuf> {
 ///
 /// Es un trait para que la prueba no dependa de qué haya instalado la máquina ni de qué
 /// shell tenga: pide ejecutar, y el doble escribe el fichero que habría escrito el motor.
+/// El motor con el que se transcribe: dónde está y con qué pesos.
+///
+/// Van juntos y no como dos parámetros sueltos porque **los pesos se buscan junto al motor**:
+/// un ejecutable y un modelo que no se corresponden no sirven para nada, y separarlos invitaría
+/// a pasar uno de cada sitio.
+#[derive(Debug, Clone, Copy)]
+pub struct Motor<'a> {
+    /// El ejecutable.
+    pub programa: &'a Path,
+    /// El fichero del modelo, en la carpeta `models` de al lado.
+    pub modelo: &'a Path,
+}
+
 pub trait Ejecutor: Send + Sync {
-    /// Ejecuta el motor sobre un audio y deja el `.srt` donde se le dice.
+    /// Ejecuta el motor sobre un audio y deja el JSON donde se le dice.
     ///
     /// # Errors
     ///
     /// Devuelve el motivo ya en palabras si el proceso no arranca o termina con error.
     fn ejecutar(
         &self,
-        programa: &Path,
+        motor: Motor<'_>,
         audio: &Path,
         idioma: Option<&str>,
         salida: &Path,
@@ -194,7 +207,12 @@ fn en_el_formato_del_motor(carpeta: &Path, ruta_audio: &Path) -> Result<PathBuf,
 /// El resultado es un `.srt` con **un subtítulo por palabra**, que agrupa
 /// `ultra_core::en_lineas`: el motor da el dato fino, y la aplicación decide cómo se lee.
 #[must_use]
-pub fn argumentos(por_palabra: bool, idioma: Option<&str>, salida: &Path) -> Vec<String> {
+pub fn argumentos(
+    por_palabra: bool,
+    idioma: Option<&str>,
+    modelo: &Path,
+    salida: &Path,
+) -> Vec<String> {
     // El nombre del fichero de salida lo elige el adaptador, no el audio: así no depende de
     // cómo se llame el original ni de que su nombre traiga caracteres raros.
     let tallo_salida = NOMBRE_SALIDA;
@@ -205,6 +223,13 @@ pub fn argumentos(por_palabra: bool, idioma: Option<&str>, salida: &Path) -> Vec
     // imprime la ayuda y no escribe nada, que es peor que fallar: parece que funciona. Se
     // comprobó ejecutándolo de verdad, no leyendo la documentación.
     let mut args = vec![
+        // **El modelo, primero y explícito.** El valor por defecto de whisper-cli es
+        // `models/ggml-base.en.bin`: un fichero que no hemos descargado, solo para inglés, y
+        // buscado **relativo a la carpeta desde la que se ejecuta**. Sin esta bandera el motor
+        // falla con un mensaje que no dice que lo que falta es el modelo, y con un audio en
+        // español lo peor no sería fallar: sería transcribirlo como si fuera inglés.
+        "-m".to_string(),
+        modelo.display().to_string(),
         "-oj".to_string(),
         "-of".to_string(),
         // Sin extensión: el motor la añade según el formato.
@@ -229,7 +254,7 @@ pub struct Proceso;
 impl Ejecutor for Proceso {
     fn ejecutar(
         &self,
-        programa: &Path,
+        motor: Motor<'_>,
         audio: &Path,
         idioma: Option<&str>,
         salida: &Path,
@@ -241,12 +266,12 @@ impl Ejecutor for Proceso {
         // en_el_formato_del_motor.
         let audio = en_el_formato_del_motor(salida, audio)?;
 
-        let mut orden = Command::new(programa);
+        let mut orden = Command::new(motor.programa);
         orden.arg(&audio);
         // Se piden siempre las marcas por palabra, y no lo que haya pedido el cliente: una sola
         // invocación sirve para las dos cosas, y el `.srt` de una palabra por línea se agrupa
         // después cuando hacen falta líneas. Pedir menos obligaría a transcribir dos veces.
-        orden.args(argumentos(true, idioma, salida));
+        orden.args(argumentos(true, idioma, motor.modelo, salida));
         let resultado = orden
             .output()
             .map_err(|error| format!("no se pudo ejecutar el motor: {error}"))?;
@@ -325,7 +350,13 @@ impl WhisperLocal {
     /// Si el motor está disponible.
     #[must_use]
     pub fn disponible(&self) -> bool {
+        // Vale cualquiera de los dos: el que trae la configuración de un proveedor local, o el
+        // que se encontró junto a la aplicación o en el PATH.
         self.programa.is_some()
+            || self
+                .proveedores
+                .iter()
+                .any(|(_, proveedor)| proveedor.location.programa_del_motor().is_some())
     }
 }
 
@@ -346,12 +377,38 @@ impl Backend for WhisperLocal {
             detail: detalle,
         };
 
-        if !self.proveedores.iter().any(|(id, _)| *id == paso.provider) {
+        let Some((_, proveedor)) = self.proveedores.iter().find(|(id, _)| *id == paso.provider)
+        else {
             return Err(fallo(
                 "el proveedor no es local, o no está en la configuración".to_string(),
             ));
-        }
-        let Some(programa) = self.programa.as_deref() else {
+        };
+
+        // **Qué modelo, dicho explícitamente.** El escalón de la cadena es lo primero, porque un
+        // mismo motor puede tener varios pesos bajados y el que manda es el que eligió quien
+        // configuró la cadena; si el escalón no lo dice, se usa el del proveedor.
+        //
+        // Y si no lo dice ninguno, se falla: dejar que el motor caiga en su valor por defecto
+        // —`models/ggml-base.en.bin`, solo inglés— haría que un audio en español se transcribiera
+        // en inglés y sin avisar, que es mucho peor que no transcribirlo.
+        let Some(modelo_id) = paso.model.as_deref().or(proveedor.default_model.as_deref()) else {
+            return Err(fallo(
+                "no se ha dicho qué modelo de Whisper usar: elígelo en la cadena o como modelo \
+                 por defecto del proveedor"
+                    .to_string(),
+            ));
+        };
+
+        // El ejecutable sale de la configuración **del proveedor** y no de un campo único del
+        // motor: con varios proveedores locales cada uno tiene el suyo, y el que eligió el
+        // usuario manda sobre lo que se haya encontrado por ahí. Si la configuración no dice
+        // nada —todavía no se ha elegido, o se está en una prueba—, se usa el que se encontró
+        // junto a la aplicación o en el PATH.
+        let programa = proveedor
+            .location
+            .programa_del_motor()
+            .or_else(|| self.programa.clone());
+        let Some(programa) = programa else {
             // No se trata como un fallo de red: no hay nada que reintentar, lo que falta es
             // instalar el motor. La cadena decidirá si hay otro que pueda atender.
             return Err(fallo(
@@ -360,6 +417,18 @@ impl Backend for WhisperLocal {
                  ajustes"
                     .to_string(),
             ));
+        };
+
+        // El fichero del modelo, a partir del ejecutable que se va a lanzar: los pesos viven
+        // junto al motor, y usar la ruta del ejecutable —y no la de la configuración— es lo
+        // correcto porque es **el motor que de verdad corre**.
+        let Some(modelo) = ultra_ai_config::archivo_del_modelo_del_motor(&programa, modelo_id)
+        else {
+            return Err(fallo(format!(
+                "no se sabe dónde está el modelo {modelo_id}: la ruta del motor —{}— no tiene \
+                 carpeta de la que colgar los pesos",
+                programa.display()
+            )));
         };
 
         let pedido: crate::adaptador::Peticion = serde_json::from_slice(peticion)
@@ -394,7 +463,17 @@ impl Backend for WhisperLocal {
         // porque es la que ve el usuario en su interfaz. Si no lo dijo, se usa el de la
         // petición, que es como viajaba antes de que existiera el del contrato.
         let idioma = idioma_pedido.or(idioma.as_deref());
-        let resultado = self.transcribir(programa, &audio, &nombre, idioma, por_palabra, &carpeta);
+        let resultado = self.transcribir(
+            Motor {
+                programa: &programa,
+                modelo: &modelo,
+            },
+            &audio,
+            &nombre,
+            idioma,
+            por_palabra,
+            &carpeta,
+        );
         let _ = std::fs::remove_dir_all(&carpeta);
         resultado.map_err(fallo)
     }
@@ -404,7 +483,7 @@ impl WhisperLocal {
     /// Deja el audio en la carpeta, pide el JSON y devuelve su contenido tal cual.
     fn transcribir(
         &self,
-        programa: &Path,
+        motor: Motor<'_>,
         audio: &[u8],
         nombre: &str,
         idioma: Option<&str>,
@@ -432,7 +511,7 @@ impl WhisperLocal {
             .map_err(|error| format!("no se pudo escribir el audio: {error}"))?;
 
         self.ejecutor
-            .ejecutar(programa, &ruta_audio, idioma, carpeta)?;
+            .ejecutar(motor, &ruta_audio, idioma, carpeta)?;
 
         let json = carpeta.join(format!("{NOMBRE_SALIDA}.json"));
         if !json.is_file() {
@@ -469,7 +548,7 @@ mod pruebas {
     /// Linux un `#!/bin/sh`, y esas dos cosas no se comportan igual; el doble deja la prueba
     /// idéntica en las dos plataformas y sin depender de que el motor esté instalado.
     struct Doble {
-        visto: Mutex<Option<(Option<String>, usize)>>,
+        visto: Mutex<Option<(Option<String>, usize, String)>>,
     }
 
     impl Doble {
@@ -483,14 +562,18 @@ mod pruebas {
     impl Ejecutor for Doble {
         fn ejecutar(
             &self,
-            _programa: &Path,
+            motor: Motor<'_>,
             audio: &Path,
             idioma: Option<&str>,
             salida: &Path,
         ) -> Result<(), String> {
             let bytes = std::fs::read(audio).map_or(0, |datos| datos.len());
             if let Ok(mut hueco) = self.visto.lock() {
-                *hueco = Some((idioma.map(str::to_string), bytes));
+                *hueco = Some((
+                    idioma.map(str::to_string),
+                    bytes,
+                    motor.modelo.display().to_string(),
+                ));
             }
             std::fs::write(salida.join(format!("{NOMBRE_SALIDA}.json")), SUBTITULO)
                 .map_err(|error| error.to_string())?;
@@ -514,6 +597,21 @@ mod pruebas {
         ProviderId::new(valor).expect("identificador válido")
     }
 
+    /// La misma configuración, con el ejecutable del motor fijado como lo deja la ventana.
+    fn configuracion_con_motor(programa: &str) -> SuiteConfig {
+        let mut cfg = configuracion();
+        let proveedor = cfg
+            .providers
+            .get_mut(&id("whisper-local"))
+            .expect("está puesto");
+        proveedor.location = ProviderLocation::Local {
+            runtime: LocalRuntime::Whisper,
+            weights: WeightsState::Ready,
+            program: Some(PathBuf::from(programa)),
+        };
+        cfg
+    }
+
     fn configuracion() -> SuiteConfig {
         let mut cfg = SuiteConfig::default();
         cfg.providers.insert(
@@ -523,6 +621,7 @@ mod pruebas {
                 location: ProviderLocation::Local {
                     runtime: LocalRuntime::Whisper,
                     weights: WeightsState::Ready,
+                    program: None,
                 },
                 capabilities: [Capability::SpeechToText {
                     timestamps: TimestampNeed::Segment,
@@ -541,7 +640,9 @@ mod pruebas {
     fn paso(proveedor: &str) -> ChainStep {
         ChainStep {
             provider: id(proveedor),
-            model: None,
+            // El modelo lo dice la cadena, como en la configuración de verdad. Dejarlo en
+            // `None` es lo que hacía que el motor cayera en su valor por defecto.
+            model: Some("base".to_string()),
             on: FailureSet::default(),
         }
     }
@@ -613,10 +714,33 @@ mod pruebas {
     }
 
     #[test]
+    fn el_motor_recibe_el_modelo_y_no_cae_en_su_valor_por_defecto() {
+        // El fallo que esto fija: **no se pasaba `-m`**, así que whisper-cli usaba su valor por
+        // defecto —`models/ggml-base.en.bin`—, que es un fichero que no descargamos, solo para
+        // inglés, y buscado relativo a la carpeta desde la que se ejecute. Con un audio en
+        // español, lo peor no era fallar: era transcribirlo como si fuera inglés.
+        let args = argumentos(
+            true,
+            None,
+            Path::new("G:/motor/models/ggml-large-v3.bin"),
+            Path::new("salida"),
+        );
+        let posicion = args.iter().position(|arg| arg == "-m").expect(
+            "`-m` tiene que estar: es lo que hace que el motor use el modelo que le decimos",
+        );
+        assert_eq!(args[posicion + 1], "G:/motor/models/ggml-large-v3.bin");
+    }
+
+    #[test]
     fn se_piden_las_marcas_por_palabra_al_motor() {
         // `--max-len 1` no solo limita el segmento: en whisper.cpp es lo que activa
         // `token_timestamps`, así que sin estas banderas no hay tiempos por palabra.
-        let args = argumentos(true, Some("es"), Path::new("salida"));
+        let args = argumentos(
+            true,
+            Some("es"),
+            Path::new("modelo.bin"),
+            Path::new("salida"),
+        );
         assert!(args.contains(&"--max-len".to_string()));
         assert!(args.contains(&"1".to_string()));
         assert!(args.contains(&"--split-on-word".to_string()));
@@ -626,7 +750,7 @@ mod pruebas {
 
     #[test]
     fn sin_idioma_no_se_manda_la_bandera_de_idioma() {
-        let args = argumentos(true, None, Path::new("salida"));
+        let args = argumentos(true, None, Path::new("modelo.bin"), Path::new("salida"));
         assert!(!args.contains(&"--language".to_string()));
     }
 
@@ -634,7 +758,7 @@ mod pruebas {
     fn el_motor_local_devuelve_json_y_no_un_subtitulo() {
         let doble = std::sync::Arc::new(Doble::new());
         let motor = WhisperLocal::new(&configuracion(), doble.clone())
-            .con_programa(Some(PathBuf::from("whisper-de-prueba")))
+            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")))
             // La carpeta temporal del sistema no es escribible para todos los procesos, así
             // que la prueba usa una suya dentro de `target/` en vez de suponerlo.
             .con_carpeta(carpeta_de_prueba("local-srt"));
@@ -656,16 +780,66 @@ mod pruebas {
         );
         // Y con el idioma que se pidió: sin él, un audio en español puede salir en inglés.
         let visto = doble.visto.lock().expect("sin envenenar").clone();
-        let (idioma, bytes) = visto.expect("se ejecutó");
+        let (idioma, bytes, _modelo) = visto.expect("se ejecutó");
         assert_eq!(idioma.as_deref(), Some("es"));
         assert_eq!(bytes, "audio-de-mentira".len());
+    }
+
+    #[test]
+    fn el_modelo_que_se_le_pasa_al_motor_esta_junto_al_motor() {
+        // El camino entero, que es lo que fallaba: la cadena dice el modelo, el ejecutable está
+        // en su carpeta y los pesos se buscan **junto al motor**, que es donde los deja la
+        // descarga desde que se decidió que vivan ahí.
+        let doble = std::sync::Arc::new(Doble::new());
+        let motor = WhisperLocal::new(&configuracion(), doble.clone())
+            .con_programa(Some(PathBuf::from("G:/motor/whisper-cli.exe")))
+            .con_carpeta(carpeta_de_prueba("local-modelo"));
+        motor
+            .call(&paso("whisper-local"), &peticion(false), None)
+            .expect("atendido");
+
+        let visto = doble.visto.lock().expect("sin envenenar").clone();
+        let (_, _, modelo) = visto.expect("se ejecutó");
+        // Se compara como ruta y no como texto: en Windows y en Linux los separadores se
+        // escriben distinto, y Path los compara por componentes.
+        assert_eq!(
+            PathBuf::from(&modelo),
+            PathBuf::from("G:/motor/models/ggml-base.bin"),
+            "los pesos van en la carpeta models de al lado del motor"
+        );
+    }
+
+    #[test]
+    fn el_ejecutable_de_la_configuracion_manda_sobre_el_que_se_encuentre() {
+        // Lo que el usuario eligió no puede quedar tapado por un motor que la aplicación
+        // encuentre por su cuenta, y con varios proveedores locales cada uno tiene el suyo.
+        let doble = std::sync::Arc::new(Doble::new());
+        let ejecutor: std::sync::Arc<dyn Ejecutor> = doble.clone();
+        let motor = WhisperLocal::new(
+            &configuracion_con_motor("G:/otro/whisper-cli.exe"),
+            ejecutor,
+        )
+        .con_programa(Some(PathBuf::from("G:/encontrado/whisper-cli.exe")));
+        assert!(motor.disponible());
+
+        motor
+            .call(&paso("whisper-local"), &peticion(false), None)
+            .expect("atendido: el motor es el de la configuración y el modelo lo dice la cadena");
+
+        // Y los pesos se buscan junto a **ese** motor, no junto al que se encontró por ahí.
+        let visto = doble.visto.lock().expect("sin envenenar").clone();
+        let (_, _, modelo) = visto.expect("se ejecutó");
+        assert_eq!(
+            PathBuf::from(&modelo),
+            PathBuf::from("G:/otro/models/ggml-base.bin")
+        );
     }
 
     #[test]
     fn el_ejecutable_que_se_fija_a_mano_es_el_que_se_usa() {
         let doble = std::sync::Arc::new(Doble::new());
         let motor = WhisperLocal::new(&configuracion(), doble)
-            .con_programa(Some(PathBuf::from("mi-whisper")));
+            .con_programa(Some(PathBuf::from("motor/mi-whisper")));
         assert!(motor.disponible());
     }
 
@@ -687,7 +861,7 @@ mod pruebas {
     #[test]
     fn un_proveedor_remoto_no_lo_atiende_el_motor_local() {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
-            .con_programa(Some(PathBuf::from("whisper-de-prueba")));
+            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")));
         let error = motor
             .call(&paso("otro"), &peticion(false), None)
             .expect_err("falla");
@@ -697,7 +871,7 @@ mod pruebas {
     #[test]
     fn pedirle_conversacion_al_motor_local_avisa() {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
-            .con_programa(Some(PathBuf::from("whisper-de-prueba")));
+            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")));
         let conversacion = serde_json::to_vec(&crate::adaptador::Peticion::Conversar {
             mensajes: Vec::new(),
             modelo: None,
@@ -712,7 +886,7 @@ mod pruebas {
     #[test]
     fn el_nombre_del_audio_no_puede_escaparse_de_la_carpeta() {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
-            .con_programa(Some(PathBuf::from("whisper-de-prueba")))
+            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")))
             .con_carpeta(carpeta_de_prueba("local-nombre"));
         let con_rutas = serde_json::to_vec(&crate::adaptador::Peticion::Transcribir {
             audio: b"x".to_vec(),

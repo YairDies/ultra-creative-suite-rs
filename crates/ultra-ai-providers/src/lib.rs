@@ -157,6 +157,7 @@ mod pruebas {
             location: ProviderLocation::Local {
                 runtime: LocalRuntime::Whisper,
                 weights: WeightsState::Ready,
+                program: None,
             },
             capabilities: BTreeSet::from([Capability::SpeechToText {
                 timestamps: TimestampNeed::Word,

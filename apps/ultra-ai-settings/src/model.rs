@@ -7,12 +7,30 @@
 //! La regla que atraviesa todo el módulo: **la configuración nunca lleva secretos**, solo
 //! referencias (variable de entorno o almacén del sistema). No es una convención de
 //! estilo: ese fichero se comparte, se versiona y acaba en una captura de pantalla.
+use std::path::{Path, PathBuf};
 use ultra_ai_capabilities::{DiscoveryReport, model_capabilities_from_report};
 use ultra_ai_config::{
     ApiFlavour, AppId, Capability, ChainStep, CredentialRef, FailureSet, FallbackChain, Provider,
     ProviderId, ProviderLocation, SuiteConfig, TimestampNeed, WeightsState, satisface,
 };
+
 use ultra_i18n::Language;
+
+/// Donde van los modelos para una ruta de motor concreta.
+///
+/// Es libre, y no un método de Ajustes, porque la ventana tiene que poder preguntarlo por lo que
+/// **hay escrito en el campo**, que todavía no es configuración: el usuario cambia la ruta del
+/// motor y la lista de modelos tiene que cambiar con ella, sin esperar a guardar.
+///
+/// Junto al motor cuando se sabe cuál es —es donde whisper.cpp los busca— y en los datos de la
+/// aplicación cuando todavía no se ha elegido ninguno. Si no se puede saber ni una cosa ni la
+/// otra, devuelve una ruta vacía: no existe, todo saldrá «pendiente de descarga» y el botón dirá
+/// por qué al intentarlo. Es mejor que entrar en pánico por algo que el usuario no puede
+/// arreglar desde esta ventana.
+#[must_use]
+pub fn carpeta_de_modelos_para(motor: Option<&Path>) -> PathBuf {
+    ultra_tools::ubicacion::carpeta_de_modelos(motor).unwrap_or_default()
+}
 /// Lo que puede salir mal al editar.
 #[derive(Debug, thiserror::Error)]
 pub enum ErrorDeEdicion {
@@ -199,6 +217,88 @@ impl Ajustes {
     /// Cambia el idioma de la interfaz.
     pub fn elegir_idioma(&mut self, idioma: Language) {
         self.idioma = idioma;
+    }
+
+    /// El proveedor local de Whisper, si está en la configuración.
+    ///
+    /// Se busca **por el motor** y no por su identificador: el usuario puede llamarlo como
+    /// quiera —«whisper-local», «mi-whisper»—, y atarse a un nombre haría que renombrarlo dejara
+    /// la ruta del ejecutable sin sitio donde ir. Es justo el fallo que se está arreglando: una
+    /// ruta que se escribe y se pierde.
+    #[must_use]
+    pub fn local_de_whisper(&self) -> Option<(&ProviderId, &Provider)> {
+        self.config.providers.iter().find(|(_, proveedor)| {
+            matches!(
+                proveedor.location,
+                ProviderLocation::Local {
+                    runtime: ultra_ai_config::LocalRuntime::Whisper,
+                    ..
+                }
+            )
+        })
+    }
+
+    /// La ruta del motor de Whisper, tal y como la dice la configuración.
+    #[must_use]
+    pub fn ruta_del_motor(&self) -> Option<PathBuf> {
+        self.local_de_whisper()?.1.location.programa_del_motor()
+    }
+
+    /// Donde van los modelos con la configuración tal como está ahora.
+    #[must_use]
+    pub fn carpeta_de_modelos(&self) -> PathBuf {
+        carpeta_de_modelos_para(self.ruta_del_motor().as_deref())
+    }
+
+    /// Fija la ruta del motor de Whisper.
+    ///
+    /// # Errors
+    ///
+    /// Devuelve ErrorDeEdicion::ProveedorDesconocido si no hay ningún proveedor local de
+    /// Whisper: sin él no hay dónde guardar la ruta, y callarlo haría que el botón de guardar
+    /// pareciera funcionar sin hacer nada.
+    pub fn fijar_ruta_del_motor(&mut self, ruta: Option<PathBuf>) -> Result<(), ErrorDeEdicion> {
+        let Some(id) = self.local_de_whisper().map(|(id, _)| id.clone()) else {
+            return Err(ErrorDeEdicion::ProveedorDesconocido(
+                "whisper-local".to_string(),
+            ));
+        };
+
+        let Some(proveedor) = self.config.providers.get_mut(&id) else {
+            return Err(ErrorDeEdicion::ProveedorDesconocido(id.to_string()));
+        };
+        if let ProviderLocation::Local { program, .. } = &mut proveedor.location {
+            *program = ruta;
+        }
+        Ok(())
+    }
+
+    /// Fija el modelo del motor local de Whisper.
+    ///
+    /// Va al **modelo por defecto del proveedor** y no al escalón de la cadena porque es el
+    /// desplegable de la sección de componentes el que lo elige, y esa sección habla del motor:
+    /// no de la cadena, que puede tener escalones a varios proveedores. El escalón, cuando dice
+    /// un modelo, sigue mandando sobre esto.
+    ///
+    /// Hace falta porque **el motor no adivina**: su valor por defecto es un fichero solo-inglés
+    /// que no descargamos, así que sin esto la transcripción local falla con un mensaje que no
+    /// dice que lo que falta es el modelo.
+    ///
+    /// # Errors
+    ///
+    /// Como en la ruta: sin proveedor local de Whisper no hay dónde ponerlo.
+    pub fn fijar_modelo_del_motor(&mut self, modelo: Option<String>) -> Result<(), ErrorDeEdicion> {
+        let Some(id) = self.local_de_whisper().map(|(id, _)| id.clone()) else {
+            return Err(ErrorDeEdicion::ProveedorDesconocido(
+                "whisper-local".to_string(),
+            ));
+        };
+
+        let Some(proveedor) = self.config.providers.get_mut(&id) else {
+            return Err(ErrorDeEdicion::ProveedorDesconocido(id.to_string()));
+        };
+        proveedor.default_model = modelo;
+        Ok(())
     }
 
     /// Da de alta o reemplaza un proveedor.
@@ -692,6 +792,7 @@ impl Ajustes {
             location: ProviderLocation::Local {
                 runtime,
                 weights: pesos,
+                program: None,
             },
             capabilities: capacidades.into_iter().collect(),
             credential: CredentialRef::None,

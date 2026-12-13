@@ -15,7 +15,7 @@
 //! Los tamaños son los que declara el repositorio, medidos y no estimados: se preguntaron a su
 //! API y son los bytes reales de cada fichero.
 use std::io::{Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::ffmpeg::{Error, Progreso};
 
@@ -37,9 +37,13 @@ pub struct Modelo {
 
 impl Modelo {
     /// El nombre del fichero que hay que descargar.
+    ///
+    /// La regla vive en el contrato —`ultra_ai_config::fichero_del_modelo`— y no aquí: la
+    /// aplicación descarga el fichero y el servicio lo ejecuta, así que tiene que ser **una sola**
+    /// para los dos.
     #[must_use]
     pub fn fichero(&self) -> String {
-        format!("ggml-{}.bin", self.id)
+        ultra_ai_config::fichero_del_modelo(self.id)
     }
 
     /// Su tamaño en megabytes, redondeado, para enseñarlo.
@@ -145,30 +149,26 @@ pub fn url(id: &str) -> String {
     format!("{BASE}/ggml-{id}.bin")
 }
 
-/// El fichero de un modelo dentro de la carpeta de modelos.
+/// El fichero de un modelo dentro de la carpeta que se le diga.
 ///
-/// # Errors
-///
-/// Devuelve el motivo si el sistema no dice dónde están los datos del usuario.
-pub fn ruta_en_cache(id: &str) -> Result<PathBuf, Error> {
-    let carpeta = crate::ubicacion::carpeta_de_modelos().map_err(Error::Ubicacion)?;
-    Ok(carpeta.join(format!("ggml-{id}.bin")))
+/// Quién elige esa carpeta es `crate::ubicacion::carpeta_de_modelos`, que la pone junto al
+/// motor cuando sabe cuál es. Aquí solo se compone la ruta.
+pub fn ruta_en_cache(carpeta: &Path, id: &str) -> PathBuf {
+    carpeta.join(ultra_ai_config::fichero_del_modelo(id))
 }
 
-/// Si un modelo ya está descargado.
+/// Si un modelo ya está descargado en esa carpeta.
 ///
 /// Se comprueba que el fichero esté **y que no le falte tamaño**: una descarga cortada deja un
 /// fichero que existe, y darlo por bueno haría fallar la transcripción mucho después y en otro
 /// sitio.
 #[must_use]
-pub fn esta_en_cache(id: &str) -> bool {
+pub fn esta_en_cache(carpeta: &Path, id: &str) -> bool {
     let Some(modelo) = catalogo().iter().find(|m| m.id == id) else {
         return false;
     };
-    let Ok(ruta) = ruta_en_cache(id) else {
-        return false;
-    };
-    std::fs::metadata(ruta).is_ok_and(|datos| el_tamano_sirve(datos.len(), modelo.bytes))
+    std::fs::metadata(ruta_en_cache(carpeta, id))
+        .is_ok_and(|datos| el_tamano_sirve(datos.len(), modelo.bytes))
 }
 
 /// Si un fichero del tamaño que hay en el disco sirve como el modelo declarado.
@@ -210,10 +210,8 @@ pub enum ErrorAlBorrar {
 ///
 /// Devuelve [`ErrorAlBorrar::NoExiste`] si el fichero no está, y [`ErrorAlBorrar::FalloIo`] si
 /// está pero no se pudo borrar.
-pub fn borrar(id: &str) -> Result<(), ErrorAlBorrar> {
-    let ruta = ruta_en_cache(id)
-        .map_err(|fallo| ErrorAlBorrar::FalloIo(std::io::Error::other(fallo.to_string())))?;
-    borrar_ruta(&ruta)
+pub fn borrar(carpeta: &Path, id: &str) -> Result<(), ErrorAlBorrar> {
+    borrar_ruta(&ruta_en_cache(carpeta, id))
 }
 
 /// El borrado en si, sobre una ruta.
@@ -240,12 +238,16 @@ fn borrar_ruta(ruta: &std::path::Path) -> Result<(), ErrorAlBorrar> {
 ///
 /// Devuelve el motivo ya en palabras si falla la red, el disco, o si el modelo no está en el
 /// catálogo.
-pub fn descargar(id: &str, avisar: &mut dyn FnMut(Progreso)) -> Result<PathBuf, Error> {
+pub fn descargar(
+    carpeta: &Path,
+    id: &str,
+    avisar: &mut dyn FnMut(Progreso),
+) -> Result<PathBuf, Error> {
     if !catalogo().iter().any(|m| m.id == id) {
         return Err(Error::Ubicacion(format!("no conozco el modelo {id}")));
     }
-    let destino = ruta_en_cache(id)?;
-    if esta_en_cache(id) {
+    let destino = ruta_en_cache(carpeta, id);
+    if esta_en_cache(carpeta, id) {
         avisar(Progreso::Instalado(destino.clone()));
         return Ok(destino);
     }
@@ -331,9 +333,23 @@ mod pruebas {
         }
     }
 
+    /// Una carpeta vacía y propia de la prueba.
+    ///
+    /// Se usa una carpeta temporal y **nunca la caché real**: una prueba que escribiera o
+    /// borrara modelos de quien la ejecuta sería peor que no tenerla. Y es por carpeta y no por
+    /// variable de entorno porque la variable es del proceso entero y se la cambiaría a las
+    /// demás pruebas que corren a la vez.
+    fn carpeta_de_prueba(nombre: &str) -> PathBuf {
+        let carpeta =
+            std::env::temp_dir().join(format!("ultra-modelos-{}-{nombre}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&carpeta);
+        std::fs::create_dir_all(&carpeta).expect("se puede crear la carpeta temporal");
+        carpeta
+    }
+
     #[test]
     fn un_modelo_que_no_esta_en_el_catalogo_no_cuenta_como_descargado() {
-        assert!(!esta_en_cache("inventado"));
+        assert!(!esta_en_cache(&carpeta_de_prueba("inventado"), "inventado"));
     }
 
     #[test]
@@ -401,7 +417,9 @@ mod pruebas {
     #[test]
     fn descargar_algo_que_no_esta_en_el_catalogo_falla_sin_tocar_la_red() {
         let mut avisos = 0;
-        let resultado = descargar("inventado", &mut |_| avisos += 1);
+        let resultado = descargar(&carpeta_de_prueba("no-catalogo"), "inventado", &mut |_| {
+            avisos += 1;
+        });
         assert!(resultado.is_err());
         assert_eq!(avisos, 0, "no se avisa de nada si no hay nada que hacer");
     }
@@ -413,13 +431,12 @@ mod pruebas {
         // escribiera y borrara ficheros de verdad en la caché de quien la ejecuta sería peor
         // que no tenerla, y redirigir la caché con la variable de entorno no vale: es global
         // del proceso y se la cambia a las demás pruebas que corran a la vez.
-        let candidato = catalogo().iter().find(|modelo| !esta_en_cache(modelo.id));
-        let Some(modelo) = candidato else {
-            // En un equipo con los once modelos descargados no hay nada que comprobar.
+        let carpeta = carpeta_de_prueba("no-esta");
+        let Some(modelo) = catalogo().first() else {
             return;
         };
 
-        match borrar(modelo.id) {
+        match borrar(&carpeta, modelo.id) {
             Err(ErrorAlBorrar::NoExiste) => {}
             otro => panic!("se esperaba NoExiste y salió {otro:?}"),
         }
@@ -460,7 +477,7 @@ mod pruebas {
     #[test]
     fn borrar_un_modelo_inventado_tampoco_da_ok() {
         // No está en el catálogo, así que no hay fichero: el mismo contrato, por el otro lado.
-        match borrar("inventado") {
+        match borrar(&carpeta_de_prueba("inventado-borrar"), "inventado") {
             Err(ErrorAlBorrar::NoExiste) => {}
             otro => panic!("se esperaba NoExiste y salió {otro:?}"),
         }

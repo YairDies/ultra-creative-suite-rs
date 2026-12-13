@@ -528,10 +528,20 @@ impl Component for AjustesWindow {
             // aplicación encuentre por su cuenta pediría que esta ventana dependiera del
             // descubridor del motor, y esa dependencia arrastra medio crate antiguo por un
             // solo dato; el día que el descubridor viva en un sitio ligero, se enlaza aquí.
-            ruta_motor: String::new(),
+            // La ruta que ya está guardada, a la vista **desde el principio**. Antes este campo
+            // arrancaba vacío siempre, así que lo que el usuario había elegido desaparecía al
+            // cerrar la ventana y parecía que no se había guardado nunca. Era exactamente eso.
+            ruta_motor: input
+                .0
+                .ruta_del_motor()
+                .map_or_else(String::new, |ruta| ruta.display().to_string()),
             aviso_ffmpeg: Aviso::Terminado,
             modelo_en_curso: None,
-            modelo_elegido: 0,
+            // Arranca en **el modelo que ya está descargado**, si hay alguno. Empezar siempre por
+            // el primero de la lista ofrecería bajar medio gigabyte cuando el que se puede usar
+            // es otro, y al guardar dejaría apuntado un modelo que no está. Es lo que pasaba:
+            // el Large v3 bajado y el desplegable enseñando «Base (cuantizado q5_1): pendiente».
+            modelo_elegido: Self::indice_del_modelo_que_hay(&input.0),
             modelo_confirmando: None,
             aviso_modelo: Aviso::Terminado,
             progreso: Arc::new(AtomicU32::new(0)),
@@ -731,6 +741,8 @@ impl Component for AjustesWindow {
                         // el fichero lo escribe un solo sitio. Y se llama al guardado del
                         // modelo en vez de a `self.guardar()` porque aquel pisaría el mensaje
                         // con «configuración guardada» y el usuario perdería el recuento.
+                        self.aplicar_ruta_del_motor();
+                        self.aplicar_modelo_del_motor();
                         self.mensaje = match self.ajustes.guardar(&self.ruta) {
                             Ok(()) => texto,
                             Err(motivo) => motivo,
@@ -895,7 +907,8 @@ impl Component for AjustesWindow {
                     && confirmado
                 {
                     let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                    self.mensaje = match ultra_tools::modelos::borrar(&id) {
+                    let carpeta = self.carpeta_modelos();
+                    self.mensaje = match ultra_tools::modelos::borrar(&carpeta, &id) {
                         Ok(()) => {
                             textos_con(&e.modelo_borrado, "{ $name }", &self.nombre_del_modelo(&id))
                         }
@@ -918,16 +931,20 @@ impl Component for AjustesWindow {
                 self.progreso.store(0, Ordering::Relaxed);
                 let progreso = Arc::clone(&self.progreso);
                 self.total_descarga = None;
+                // La carpeta se resuelve **aquí**, en el hilo de la ventana: el trabajo se lleva
+                // una ruta propia y no depende de que la configuración siga igual mientras baja.
+                let carpeta = self.carpeta_modelos();
                 context.spawn_background(move |_| {
-                    let resultado = ultra_tools::modelos::descargar(&id_trabajo, &mut |aviso| {
-                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
-                            && let Some(total) = total
-                            && total > 0
-                        {
-                            let porcentaje = (hechos * 100 / total) as u32;
-                            progreso.store(porcentaje.min(100), Ordering::Relaxed);
-                        }
-                    });
+                    let resultado =
+                        ultra_tools::modelos::descargar(&carpeta, &id_trabajo, &mut |aviso| {
+                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                                && let Some(total) = total
+                                && total > 0
+                            {
+                                let porcentaje = (hechos * 100 / total) as u32;
+                                progreso.store(porcentaje.min(100), Ordering::Relaxed);
+                            }
+                        });
                     let final_aviso = match resultado {
                         Ok(_) => Aviso::Terminado,
                         Err(error) => Aviso::Fallo(error.to_string()),
@@ -1592,7 +1609,7 @@ impl Component for AjustesWindow {
         // igual que en los proveedores —«No» primero, para que el foco caiga en el seguro—.
         if let Some(modelo) = ultra_tools::modelos::catalogo().get(self.modelo_elegido) {
             let nombre = modelo.nombre.to_string();
-            let en_cache = ultra_tools::modelos::esta_en_cache(modelo.id);
+            let en_cache = ultra_tools::modelos::esta_en_cache(&self.carpeta_modelos(), modelo.id);
             let esperando = self.modelo_confirmando.as_deref() == Some(modelo.id);
             if esperando {
                 piezas.push(
@@ -1882,6 +1899,62 @@ impl AjustesWindow {
         );
     }
 
+    /// El índice del primer modelo del catálogo que ya esté descargado.
+    ///
+    /// Cero —el primero de la lista— cuando no hay ninguno: es el más pequeño, el que funciona en
+    /// cualquier equipo, y proponerlo es lo razonable cuando no hay nada que reutilizar.
+    fn indice_del_modelo_que_hay(ajustes: &Ajustes) -> usize {
+        let carpeta = ajustes.carpeta_de_modelos();
+        ultra_tools::modelos::catalogo()
+            .iter()
+            .position(|modelo| ultra_tools::modelos::esta_en_cache(&carpeta, modelo.id))
+            .unwrap_or(0)
+    }
+
+    /// Pasa el modelo elegido en el desplegable a la configuración.
+    ///
+    /// El motor **no adivina** cuál usar: sin esto cae en su valor por defecto, que es un fichero
+    /// solo-inglés que no descargamos.
+    fn aplicar_modelo_del_motor(&mut self) {
+        if self.ajustes.local_de_whisper().is_none() {
+            return;
+        }
+        let Some(modelo) = ultra_tools::modelos::catalogo().get(self.modelo_elegido) else {
+            return;
+        };
+        let _ = self
+            .ajustes
+            .fijar_modelo_del_motor(Some(modelo.id.to_string()));
+    }
+
+    /// Pasa lo que hay en el campo de la ruta a la configuración.
+    ///
+    /// Se hace al guardar y no con cada tecla: escribir en el campo no es haber decidido, y
+    /// escribir el fichero a cada pulsación sería guardar cientos de veces lo mismo. Quien lo
+    /// lee mientras tanto —la lista de modelos— usa el campo, no el fichero, así que ve el
+    /// cambio igual.
+    fn aplicar_ruta_del_motor(&mut self) {
+        // Sin un motor local de Whisper no hay dónde apuntarla. Se deja estar en vez de impedir
+        // guardar: un campo que no va a ninguna parte no puede bloquear el botón que sí hace
+        // cosas.
+        if self.ajustes.local_de_whisper().is_none() {
+            return;
+        }
+
+        let ruta = self.ruta_motor.trim();
+        let ruta = (!ruta.is_empty()).then(|| PathBuf::from(ruta));
+        let _ = self.ajustes.fijar_ruta_del_motor(ruta);
+    }
+
+    /// La carpeta donde van los modelos, según lo que hay ahora en el campo de la ruta.
+    ///
+    /// Se mira **el campo** y no la configuración guardada, y es a propósito: si el usuario
+    /// cambia la ruta del motor, la lista de modelos tiene que decir la verdad de la ruta nueva
+    /// en cuanto la escribe, sin esperar a guardar. Es la misma carpeta que usará la descarga.
+    fn carpeta_modelos(&self) -> std::path::PathBuf {
+        crate::model::carpeta_de_modelos_para(Some(std::path::Path::new(&self.ruta_motor)))
+    }
+
     /// Arma el siguiente latido.
     ///
     /// Cuatro veces por segundo: lo bastante para que el porcentaje se mueva a la vista y en el
@@ -1915,7 +1988,7 @@ impl AjustesWindow {
             return String::new();
         };
         let nombre = modelo.nombre.to_string();
-        if ultra_tools::modelos::esta_en_cache(modelo.id) {
+        if ultra_tools::modelos::esta_en_cache(&self.carpeta_modelos(), modelo.id) {
             return textos_con(&e.modelo_listo, "{ $name }", &nombre);
         }
         if self.modelo_en_curso.as_deref() == Some(modelo.id) {
@@ -2348,6 +2421,11 @@ impl AjustesWindow {
     /// segundo plano y la ventana se entera por un mensaje. Hacerla aquí mismo dejaría la
     /// ventana congelada —y con ella el lector de pantalla— mientras se escribe en un canal.
     fn guardar(&mut self, context: &ComponentContext<Self>) {
+        // La ruta del motor va en el **mismo** guardado y en el mismo fichero que el resto: es un
+        // dato de la configuración como cualquier otro, y guardarla aparte serían dos escrituras
+        // y dos momentos en los que puede fallar una.
+        self.aplicar_ruta_del_motor();
+        self.aplicar_modelo_del_motor();
         match self.ajustes.guardar(&self.ruta) {
             // No se dice nada todavía: el resultado llega en milisegundos, y anunciar
             // «guardando» para corregirlo acto seguido haría que el lector leyera dos avisos

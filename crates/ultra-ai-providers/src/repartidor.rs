@@ -134,7 +134,7 @@ mod pruebas {
     impl Ejecutor for ProcesoDoble {
         fn ejecutar(
             &self,
-            _programa: &std::path::Path,
+            _motor: crate::local::Motor<'_>,
             _audio: &std::path::Path,
             _idioma: Option<&str>,
             salida: &std::path::Path,
@@ -184,6 +184,7 @@ mod pruebas {
                 location: ProviderLocation::Local {
                     runtime: LocalRuntime::Whisper,
                     weights: WeightsState::Ready,
+                    program: None,
                 },
                 capabilities: [Capability::SpeechToText {
                     timestamps: TimestampNeed::Segment,
@@ -191,7 +192,9 @@ mod pruebas {
                 .into_iter()
                 .collect(),
                 credential: CredentialRef::None,
-                default_model: None,
+                // El modelo por defecto, como en la configuración de verdad: el motor necesita
+                // que se le diga cuál usar, y si no se le dice no se inventa ninguno.
+                default_model: Some("base".to_string()),
                 timeout_seconds: 60,
                 disabled: false,
             },
@@ -252,7 +255,7 @@ mod pruebas {
         let cfg = con_los_dos();
         let repartidor = Repartidor::new(&cfg, red.clone(), proceso.clone());
         repartidor
-            .con_motor(Some(std::path::PathBuf::from("whisper-de-prueba")))
+            .con_motor(Some(std::path::PathBuf::from("motor/whisper-de-prueba")))
             .call(&paso("local"), &transcripcion(), None)
             .expect("atendido");
         assert!(

@@ -11,6 +11,13 @@ repository.workspace = true
 [dependencies]
 thiserror = "2.0.17"
 
+# Por **el nombre de los ficheros y de la carpeta de modelos**, nada más: la aplicación los
+# descarga y el servicio los ejecuta, así que los dos tienen que decir lo mismo. Si cada uno
+# construyera el nombre por su cuenta, el día que uno cambiara el otro no encontraría lo que el
+# primero bajó, y el síntoma sería «no hay modelo» con el modelo delante. El crate es serde,
+# thiserror y toml: no trae red, ni proceso, ni nada que compilar en C.
+ultra-ai-config = { workspace = true }
+
 # Descarga. Se usa el TLS del sistema (`native-tls`) por la misma razón que en el resto del
 # proyecto: el proveedor de `rustls` compila C, y aquí eso está descartado a propósito.
 reqwest = { version = "0.13.5", default-features = false, features = [

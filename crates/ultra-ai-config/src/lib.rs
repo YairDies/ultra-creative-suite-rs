@@ -26,8 +26,9 @@ pub use capability::{Capability, TimestampNeed};
 pub use disponibilidad::{Disponibilidad, disponibilidad, satisface};
 pub use fallback::{ChainStep, FailureKind, FailureSet, FallbackChain};
 pub use provider::{
-    ApiFlavour, CredentialRef, LocalRuntime, Provider, ProviderId, ProviderLocation, WeightsState,
-    default_timeout_seconds,
+    ApiFlavour, CARPETA_DE_MODELOS, CredentialRef, LocalRuntime, Provider, ProviderId,
+    ProviderLocation, WeightsState, archivo_del_modelo_del_motor, carpeta_de_modelos_del_motor,
+    carpeta_del_motor, default_timeout_seconds, fichero_del_modelo,
 };
 pub use suite::{ConfigError, ModelCapabilityMap, SuiteConfig, ValidationReport};
 pub use ubicacion::{carpeta, ruta_efectiva, ruta_por_defecto};
