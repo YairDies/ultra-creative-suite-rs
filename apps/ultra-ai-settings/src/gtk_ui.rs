@@ -173,7 +173,19 @@ fn actualizar_clave(ui: &Rc<Ui>) {
     }
 
     let existe = crate::llavero::existe(origen, &nombre);
-    let donde = match origen {
+    // El hueco del «dónde» lleva el **nombre** entre comillas angulares, no la frase del
+    // destino: los mensajes se tradujeron pidiendo ahí un sitio, y meter una frase entera los
+    // dejaba diciendo «No hay ninguna clave en Se creará la variable de entorno GROQ_API_KEY».
+    // Se midió en la máquina virtual, en el árbol de accesibilidad. El destino, que sí es una
+    // frase, va aparte y ya estaba traducido.
+    let sitio = format!("«{nombre}»");
+    let plantilla = if existe {
+        &e.clave_hay
+    } else {
+        &e.clave_no_hay
+    };
+    let hay = textos_con(plantilla, "{ $where }", &sitio);
+    let destino = match origen {
         crate::llavero::Origen::Entorno => {
             textos_con(&e.clave_destino_entorno, "{ $name }", &nombre)
         }
@@ -181,13 +193,7 @@ fn actualizar_clave(ui: &Rc<Ui>) {
             textos_con(&e.clave_destino_almacen, "{ $name }", &nombre)
         }
     };
-    let plantilla = if existe {
-        &e.clave_hay
-    } else {
-        &e.clave_no_hay
-    };
-    ui.clave_estado
-        .set_text(&textos_con(plantilla, "{ $where }", &donde));
+    ui.clave_estado.set_text(&format!("{hay} {destino}"));
     clave_visible(ui, &e, existe);
 }
 

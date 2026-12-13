@@ -2077,16 +2077,23 @@ impl AjustesWindow {
         existe: bool,
         e: &Etiquetas,
     ) -> String {
-        let donde = match origen {
-            Origen::Entorno => textos_con(&e.clave_destino_entorno, "{ $name }", nombre),
-            Origen::Almacen => textos_con(&e.clave_destino_almacen, "{ $name }", nombre),
-        };
+        // El hueco del «dónde» lleva el **nombre** entre comillas angulares, no la frase del
+        // destino: los mensajes se tradujeron pidiendo ahí un sitio, y meter una frase entera
+        // los dejaba diciendo «No hay ninguna clave en Se creará la variable de entorno
+        // GROQ_API_KEY». Se midió en la máquina virtual, en el árbol de accesibilidad. El
+        // destino, que sí es una frase, va aparte y ya estaba traducido.
+        let sitio = format!("«{nombre}»");
         let plantilla = if existe {
             &e.clave_hay
         } else {
             &e.clave_no_hay
         };
-        textos_con(plantilla, "{ $where }", &donde)
+        let hay = textos_con(plantilla, "{ $where }", &sitio);
+        let destino = match origen {
+            Origen::Entorno => textos_con(&e.clave_destino_entorno, "{ $name }", nombre),
+            Origen::Almacen => textos_con(&e.clave_destino_almacen, "{ $name }", nombre),
+        };
+        format!("{hay} {destino}")
     }
 
     /// El bloque de la clave: dónde está, y el botón para crearla o gestionarla.
