@@ -88,6 +88,30 @@ impl Prober {
         }
     }
 
+    /// GET a una direccion **completa**, con su propia cabecera de autenticacion.
+    ///
+    /// Hace falta para el listado de Google, y por dos motivos: su ruta nativa no cuelga de la
+    /// base del dialecto, y no acepta Authorization: Bearer sino x-goog-api-key. Medido el
+    /// 13 de diciembre de 2026: con la cabecera devuelve 200 y 50 modelos.
+    pub async fn get_absoluta(&self, url: &str, cabecera: (&str, &str)) -> (u16, String) {
+        match self
+            .http
+            .get(url)
+            .header(cabecera.0, cabecera.1)
+            .send()
+            .await
+        {
+            Ok(r) => {
+                let status = r.status().as_u16();
+                (status, r.text().await.unwrap_or_default())
+            }
+            Err(e) => {
+                let status = e.status().map(|s| s.as_u16()).unwrap_or(0);
+                (status, format!("error de red: {e}"))
+            }
+        }
+    }
+
     /// Sonda de vision: un PNG diminuto en el contenido del mensaje.
     pub async fn probe_vision(&self, model: &str) -> (Verdict, String) {
         let body = json!({

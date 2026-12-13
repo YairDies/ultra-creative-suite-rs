@@ -70,6 +70,61 @@ pub fn normalize_base(raw: &str) -> String {
         format!("{trimmed}/v1")
     }
 }
+/// Si la direccion es la de Google.
+///
+/// Se mira **la direccion** y no el dialecto de la configuracion, y no es un atajo: al
+/// proveedor de Google solo se le puede hablar como compatible con OpenAI —el adaptador rechaza
+/// los demas dialectos—, asi que quien lo configure bien tendra puesto «OpenAI compatible». La
+/// direccion es lo unico que funciona en el caso real, y es la misma idea que usa el adaptador
+/// para deducir la familia.
+#[must_use]
+pub fn es_google(base_url: &str) -> bool {
+    base_url
+        .to_ascii_lowercase()
+        .contains("generativelanguage.googleapis.com")
+}
+
+/// El host de una direccion, sin version, sin `/openai` y sin `/models`.
+fn host_de(base_url: &str) -> String {
+    let mut texto = base_url.trim().trim_end_matches('/').to_string();
+    // El orden importa: primero lo que va mas al final de una direccion pegada tal cual.
+    for sufijo in ["/models", "/openai", "/v1beta", "/v1"] {
+        if let Some(cortado) = texto.strip_suffix(sufijo) {
+            texto = cortado.trim_end_matches('/').to_string();
+        }
+    }
+    texto
+}
+
+/// Con que direccion se **sondean** las capacidades.
+///
+/// Es la del dialecto compatible con OpenAI, que es la que habla el adaptador. Para Google eso
+/// es `/v1beta/openai`, y ahi **no va un `/v1`**: se lo anadia la normalizacion general y todo
+/// respondia 404 —medido el 13 de diciembre de 2026—.
+#[must_use]
+pub fn base_de_sondeo(base_url: &str) -> String {
+    if es_google(base_url) {
+        return format!("{}/v1beta/openai", host_de(base_url));
+    }
+    normalize_base(base_url)
+}
+
+/// De donde se **leen** los modelos, si el proveedor no los publica en el sitio de siempre.
+///
+/// Google es el caso raro, y por eso esta aparte: su dialecto compatible con OpenAI **no tiene
+/// `/models`** —medido: 404— asi que la lista solo existe en su ruta nativa. Y es la unica que
+/// ademas dice para que sirve cada modelo y cuanto contexto tiene.
+#[must_use]
+pub fn catalogo_absoluto(base_url: &str) -> Option<String> {
+    es_google(base_url).then(|| format!("{}/v1beta/models", host_de(base_url)))
+}
+
+/// La cabecera con la que Google quiere la clave.
+///
+/// No es `Authorization: Bearer`: su ruta nativa no lo entiende. Y va en la cabecera y no en la
+/// direccion —`?key=`— porque una direccion con la clave dentro acaba en cualquier registro.
+pub const CABECERA_DE_GOOGLE: &str = "x-goog-api-key";
+
 /// Como se quiere la ejecucion.
 #[derive(Debug, Clone)]
 pub struct DiscoveryOptions {
@@ -343,7 +398,7 @@ async fn probe_model(
 /// evidencia, con la capacidad en desconocido.
 pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, DiscoveryError> {
     let started = Instant::now();
-    let base = normalize_base(&options.base_url);
+    let base = base_de_sondeo(&options.base_url);
     if base.is_empty() || base == "/v1" {
         return Err(DiscoveryError::InvalidBaseUrl(options.base_url.clone()));
     }
@@ -364,8 +419,23 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
     // ---- Fase 1: el catalogo -------------------------------------------------
     let mut catalog_models: Vec<CatalogModel> = Vec::new();
     if !options.no_catalog {
-        let (status, body) = prober.get("models").await;
-        trazar!("GET {base}/models -> {status}");
+        let (status, body) = match catalogo_absoluto(&options.base_url) {
+            // La lista de Google vive en su ruta nativa, que no cuelga de la base del dialecto
+            // y quiere la clave en su propia cabecera.
+            Some(url) => {
+                trazar!("GET {url} (nativa de Google) -> pendiente");
+                let (status, body) = prober
+                    .get_absoluta(&url, (CABECERA_DE_GOOGLE, &options.api_key))
+                    .await;
+                trazar!("GET {url} -> {status}");
+                (status, body)
+            }
+            None => {
+                let (status, body) = prober.get("models").await;
+                trazar!("GET {base}/models -> {status}");
+                (status, body)
+            }
+        };
         if !(200..300).contains(&status) {
             let (_, note) = classify(status, &body);
             warnings.push(format!("el catalogo no respondio ({note})"));
@@ -552,5 +622,63 @@ pub async fn discover_with_cancel(
         biased;
         () = cancel.cancelled() => Err(DiscoveryError::Cancelled),
         report = discover(options) => report,
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn google_se_reconoce_por_la_direccion() {
+        // Por la direccion y no por el dialecto: al proveedor de Google solo se le puede hablar
+        // como compatible con OpenAI, asi que quien lo configure bien tendra puesto eso.
+        assert!(es_google(
+            "https://generativelanguage.googleapis.com/v1beta/openai"
+        ));
+        assert!(es_google(
+            "https://GENERATIVELANGUAGE.googleapis.com/v1beta"
+        ));
+        assert!(!es_google("https://api.groq.com/openai/v1"));
+        assert!(!es_google("https://api.mistral.ai/v1"));
+    }
+
+    #[test]
+    fn la_base_de_sondeo_de_google_no_lleva_v1() {
+        // Es el fallo medido: la normalizacion general le anadia un /v1 y todo respondia 404.
+        for pegada in [
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+            "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "https://generativelanguage.googleapis.com/v1beta",
+            "https://generativelanguage.googleapis.com",
+        ] {
+            assert_eq!(
+                base_de_sondeo(pegada),
+                "https://generativelanguage.googleapis.com/v1beta/openai",
+                "con la direccion pegada como {pegada}"
+            );
+        }
+    }
+
+    #[test]
+    fn el_listado_de_google_va_a_su_ruta_nativa() {
+        assert_eq!(
+            catalogo_absoluto("https://generativelanguage.googleapis.com/v1beta/openai"),
+            Some("https://generativelanguage.googleapis.com/v1beta/models".to_string())
+        );
+    }
+
+    #[test]
+    fn los_demas_proveedores_siguen_con_la_normalizacion_de_siempre() {
+        // Lo que no puede cambiar: Groq, Mistral y los demas siguen yendo por {base}/models.
+        assert_eq!(catalogo_absoluto("https://api.groq.com/openai/v1"), None);
+        assert_eq!(
+            base_de_sondeo("https://api.groq.com/openai/v1"),
+            "https://api.groq.com/openai/v1"
+        );
+        assert_eq!(
+            base_de_sondeo("https://api.mistral.ai"),
+            "https://api.mistral.ai/v1"
+        );
     }
 }

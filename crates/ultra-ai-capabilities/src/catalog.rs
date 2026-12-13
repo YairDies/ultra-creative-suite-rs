@@ -70,6 +70,9 @@ fn parse_model(item: &Value) -> Option<CatalogModel> {
             "context_length",
             "context_window",
             "contextWindow",
+            // Google: la ventana de entrada. Es el dato que corresponde a la ventana de
+            // contexto, y sin el los modelos de Gemini salian sin ventana ninguna.
+            "inputTokenLimit",
         ],
     );
 
@@ -79,6 +82,41 @@ fn parse_model(item: &Value) -> Option<CatalogModel> {
         .and_then(|t| t.get("name"))
         .and_then(Value::as_str)
         .map(|s| s.to_ascii_lowercase());
+
+    // --- los metodos declarados, que es lo que publica Google ---
+    //
+    // La lista es una **enumeracion** de lo que el modelo sabe hacer, pero la regla de este
+    // fichero es que un campo ausente es desconocido y nunca un no, asi que solo se lee lo que
+    // **esta**: eso si es una afirmacion directa del proveedor. Medido el 13 de diciembre de
+    // 2026: en esa cuenta los 50 modelos declaran countTokens,generateContent, o sea que el
+    // campo sirve sobre todo para descartar familias, no para confirmarlas.
+    if let Some(metodos) = item
+        .get("supportedGenerationMethods")
+        .and_then(Value::as_array)
+    {
+        let lista: Vec<String> = metodos
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect();
+        let tiene = |nombre: &str| {
+            lista
+                .iter()
+                .any(|metodo| metodo.eq_ignore_ascii_case(nombre))
+        };
+
+        if tiene("embedContent") || tiene("batchEmbedContents") || tiene("embedText") {
+            model.caps.embeddings = Tri::Yes;
+        }
+        if tiene("predict") || tiene("generateImages") || tiene("generateImage") {
+            model.caps.image_generation = Tri::Yes;
+        }
+        if !lista.is_empty() {
+            model
+                .extra
+                .push(("metodos".to_string(), lista.join(", ").to_string()));
+        }
+    }
 
     // --- señales por nombre de campo ---
     if let Some(caps) = caps_obj {
@@ -210,10 +248,19 @@ fn model_id(item: &Value) -> Option<String> {
         if let Some(value) = item.get(key).and_then(Value::as_str)
             && !value.is_empty()
         {
-            return Some(value.to_string());
+            return Some(sin_prefijo_del_recurso(value));
         }
     }
     None
+}
+
+/// Quita el prefijo de recurso que usa Google: `models/gemini-2.5-flash` -> `gemini-2.5-flash`.
+///
+/// No es cosmetico: la ruta nativa nombra los modelos con ese prefijo y el dialecto compatible
+/// con OpenAI los llama sin el. Guardarlo tal cual daria un identificador que **no existe** al
+/// usarlo para conversar, y el fallo seria un 404 lejos de aqui.
+fn sin_prefijo_del_recurso(valor: &str) -> String {
+    valor.strip_prefix("models/").unwrap_or(valor).to_string()
 }
 
 fn str_at(item: &Value, keys: &[&str]) -> Option<String> {
@@ -329,6 +376,58 @@ mod pruebas {
         }));
         assert_eq!(modelo.caps.vision, Tri::Yes);
         assert_eq!(modelo.caps.image_generation, Tri::Yes);
+    }
+
+    #[test]
+    fn el_catalogo_nativo_de_google_se_lee_entero() {
+        // La forma exacta que devuelve la ruta nativa de Google, copiada de una respuesta de
+        // verdad (13 de diciembre de 2026). Es el unico listado que existe para Google: su
+        // dialecto compatible con OpenAI no tiene /models, devuelve 404.
+        let cuerpo = json!({
+            "models": [
+                {
+                    "name": "models/gemini-2.5-flash",
+                    "displayName": "Gemini 2.5 Flash",
+                    "description": "Un modelo rapido",
+                    "inputTokenLimit": 1048576,
+                    "outputTokenLimit": 65536,
+                    "supportedGenerationMethods": ["batchGenerateContent", "countTokens", "generateContent"]
+                },
+                {
+                    "name": "models/gemini-embedding-001",
+                    "inputTokenLimit": 2048,
+                    "supportedGenerationMethods": ["embedContent", "countTokens"]
+                }
+            ]
+        });
+
+        let modelos = parse_catalog(&cuerpo);
+        assert_eq!(modelos.len(), 2);
+
+        // El prefijo del recurso se quita: la ruta nativa nombra los modelos con el, y el
+        // dialecto compatible con OpenAI los llama sin el. Guardarlo daria un identificador
+        // que no existe al ir a conversar, y el fallo seria un 404 lejos de aqui.
+        assert_eq!(modelos[0].id, "gemini-2.5-flash");
+        // Y la ventana de contexto viene como inputTokenLimit, que no es ninguno de los
+        // nombres que usan los proveedores compatibles con OpenAI.
+        assert_eq!(modelos[0].context_window, Some(1_048_576));
+        assert_eq!(modelos[1].id, "gemini-embedding-001");
+        assert_eq!(modelos[1].context_window, Some(2048));
+
+        // Los metodos se guardan para poder verlos, y el que afirma embeddings se lee: una
+        // lista de metodos es una afirmacion directa del proveedor.
+        assert!(
+            modelos[1]
+                .extra
+                .iter()
+                .any(|(clave, valor)| clave == "metodos" && valor.contains("embedContent")),
+            "los metodos tienen que quedar a la vista: {:?}",
+            modelos[1].extra
+        );
+        assert_eq!(modelos[1].caps.embeddings, Tri::Yes);
+        // Generar contenido no dice nada de embeddings: eso se queda desconocido, que es lo
+        // que manda la regla del fichero: un campo ausente nunca es un no.
+        assert_eq!(modelos[0].caps.embeddings, Tri::Unknown);
     }
 
     #[test]

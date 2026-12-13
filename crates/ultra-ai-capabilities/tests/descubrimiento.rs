@@ -520,4 +520,27 @@ async fn descubre_contra_un_proveedor_real() {
         "ningun modelo tiene la vision resuelta; el proveedor rechazo todas las peticiones: {:?}",
         informe.warnings
     );
+
+    // Y se cuenta lo que se vio, para poder mirarlo a mano: una prueba que pasa sin decir que
+    // encontro deja sin saber si de verdad miro algo.
+    println!("=== direccion usada: {}", informe.base_url);
+    println!("=== modelos: {}", informe.models.len());
+    for aviso in &informe.warnings {
+        println!("=== aviso: {aviso}");
+    }
+    for modelo in informe.models.iter().take(6) {
+        let vision = match modelo.value(Capability::Vision) {
+            crate::Tri::Yes => "si",
+            crate::Tri::No => "no",
+            crate::Tri::Unknown => "?",
+        };
+        println!(
+            "=== {:<42} vision={} ventana={:?}",
+            modelo.id, vision, modelo.context_window
+        );
+    }
+    println!(
+        "=== con la vision resuelta: {resueltos} de {}",
+        informe.models.len()
+    );
 }
