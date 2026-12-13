@@ -10,6 +10,9 @@
 // ahí ni el módulo ni GTK se compilan, y el crate sigue construyéndose en Windows.
 #[cfg(target_os = "linux")]
 pub mod arbol;
+// Las variables de entorno del usuario: crearlas y quitarlas desde la ventana. Cada
+// plataforma las escribe donde el sistema las lee.
+pub mod entorno;
 pub mod i18n;
 pub mod llavero;
 pub mod model;
