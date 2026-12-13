@@ -208,7 +208,11 @@ enum Message {
     /// se está confirmando la eliminación.
     PedirQuitar(String, String),
     /// Se cerró el diálogo de confirmación, con lo que se eligiera.
-    RespuestaDeBorrado(bool),
+    /// Se cerró el diálogo de confirmación del borrado, con lo que se eligiera.
+    ///
+    /// Lleva el resultado del **diálogo** y no un booleano: el modal ya dice qué botón se pulsó,
+    /// y traducirlo a `true`/`false` sería una conversión de más que se puede equivocar.
+    BorradoCerrado(ContentDialogResult),
     /// Se pulsó «probar conexión».
     ProbarConexion,
     /// Llegó el resultado de probar: **datos, no texto**.
@@ -222,12 +226,9 @@ enum Message {
     AbrirClave,
     /// Lo que se está escribiendo en el panel de la clave.
     ClaveTexto(String),
-    /// Se confirmó la clave: se crea o se reemplaza **en el sitio que dice el formulario**.
-    ClaveCrear,
-    /// Se pidió borrar la clave.
-    ClaveBorrar,
-    /// Se cerró el panel de la clave sin tocar nada.
-    ClaveCancelar,
+    /// Se cerró el diálogo de la clave: el principal la crea o la reemplaza, el secundario la
+    /// borra, y cerrar sin más no toca nada.
+    ClaveCerrada(ContentDialogResult),
     /// La ruta del motor de Whisper escrita a mano.
     EditarRutaMotor(String),
     /// Se pulsó «Examinar» para buscar el ejecutable del motor.
@@ -361,6 +362,11 @@ struct AjustesWindow {
     /// abierto. Así el diálogo no guarda estado propio y no puede quedarse descuadrado con la
     /// lista.
     confirmando_borrado: Option<String>,
+    /// El nombre del proveedor que se está confirmando, para el título del diálogo.
+    ///
+    /// Hace falta porque el diálogo se abre desde un botón de la fila y el identificador no es
+    /// lo que se quiere leer en un título.
+    nombre_a_borrar: Option<String>,
     /// Lo que se está escribiendo en el panel de la clave, si está abierto.
     ///
     /// `Some` lo abre y `None` lo cierra, el mismo patrón que la confirmación de borrado y por
@@ -497,6 +503,7 @@ impl Component for AjustesWindow {
             },
             mensaje: String::new(),
             confirmando_borrado: None,
+            nombre_a_borrar: None,
             clave_escribiendo: None,
             probando: false,
             descubriendo: HashSet::new(),
@@ -573,15 +580,19 @@ impl Component for AjustesWindow {
             }
             Message::Editar(id) => self.cargar(&id),
             Message::PedirQuitar(id, nombre) => {
-                // Se anuncia el estado y qué se puede hacer: quien no ve la pantalla tiene que
-                // saber que la fila cambió, y que hay un «sí» y un «no».
+                // Quien no ve la pantalla tiene que saber que se abrió un diálogo y qué se
+                // pregunta: el modal se anuncia solo, pero el motivo conviene dicho.
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                self.mensaje = format!("{} {nombre}. {} / {}.", e.quitar, e.borrar_si, e.borrar_no);
-                self.confirmando_borrado = Some(id);
+                self.mensaje = format!("{} {nombre}", e.quitar);
+                self.confirmando_borrado = Some(id.clone());
+                // El diálogo se abre con `is_open`, así que el estado ya cambia la vista; el
+                // nombre se guarda para el título y el anuncio.
+                self.nombre_a_borrar = Some(nombre);
             }
-            Message::RespuestaDeBorrado(confirmado) => {
+            Message::BorradoCerrado(resultado) => {
+                self.nombre_a_borrar = None;
                 if let Some(id) = self.confirmando_borrado.take()
-                    && confirmado
+                    && resultado == ContentDialogResult::Primary
                 {
                     let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                     if let Some(id) = ultra_ai_config::ProviderId::new(id) {
@@ -797,45 +808,51 @@ impl Component for AjustesWindow {
                     *escrito = texto;
                 }
             }
-            Message::ClaveCancelar => self.clave_escribiendo = None,
-            Message::ClaveCrear => {
-                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                let Some((origen, nombre)) = self.credencial_del_formulario() else {
-                    return;
-                };
-                if nombre.is_empty() {
-                    // Sin nombre no hay dónde: crear una variable sin nombre, o una entrada que
-                    // nadie puede encontrar después, es peor que no hacer nada y decirlo.
-                    self.mensaje = e.clave_sin_nombre.clone();
-                    return;
-                }
+            Message::ClaveCerrada(resultado) => {
+                // El diálogo ya dice qué botón se pulsó: el principal crea o reemplaza, el
+                // secundario borra, y cerrar sin más no toca nada.
                 let escrita = self.clave_escribiendo.take().unwrap_or_default();
-                let clave = crate::llavero::Clave::nueva(escrita);
-                self.mensaje = match crate::llavero::guardar(origen, &nombre, &clave) {
-                    Ok(()) => {
-                        let mut aviso = e.clave_guardada.clone();
-                        // Con una variable de entorno hay que decirlo: el servicio que ya está
-                        // en marcha no la verá hasta que se reinicie, porque su entorno quedó
-                        // fijado cuando arrancó.
-                        if origen == Origen::Entorno {
-                            aviso = format!("{aviso} {}", e.clave_reinicio);
-                        }
-                        aviso
-                    }
-                    Err(motivo) => motivo,
-                };
-            }
-            Message::ClaveBorrar => {
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                let Some((origen, nombre)) = self.credencial_del_formulario() else {
-                    return;
-                };
-                self.clave_escribiendo = None;
-                self.mensaje = match crate::llavero::borrar(origen, &nombre) {
-                    Ok(()) => e.clave_borrada.clone(),
-                    Err(motivo) => motivo,
-                };
+                match resultado {
+                    ContentDialogResult::Primary => {
+                        let Some((origen, nombre)) = self.credencial_del_formulario() else {
+                            return;
+                        };
+                        if nombre.is_empty() {
+                            self.mensaje = e.clave_sin_nombre.clone();
+                            return;
+                        }
+                        let clave = crate::llavero::Clave::nueva(escrita);
+                        self.mensaje = match crate::llavero::guardar(origen, &nombre, &clave) {
+                            Ok(()) => {
+                                let mut aviso = e.clave_guardada.clone();
+                                // Con una variable de entorno hay que decirlo: el servicio que
+                                // ya está marcha no la verá hasta que se reinicie, porque su
+                                // entorno quedó fijado cuando arrancó.
+                                if origen == Origen::Entorno {
+                                    aviso = format!("{aviso} {}", e.clave_reinicio);
+                                }
+                                aviso
+                            }
+                            Err(motivo) => motivo,
+                        };
+                    }
+                    ContentDialogResult::Secondary => {
+                        let Some((origen, nombre)) = self.credencial_del_formulario() else {
+                            return;
+                        };
+                        self.mensaje = match crate::llavero::borrar(origen, &nombre) {
+                            Ok(()) => e.clave_borrada.clone(),
+                            Err(motivo) => motivo,
+                        };
+                    }
+                    // Cerrar sin más no toca nada: es lo mismo que «Cancelar». El comodín está
+                    // porque el enumerado es `non_exhaustive`: una variante nueva del toolkit
+                    // tiene que caer aquí, en no tocar nada, y no romper la compilación.
+                    _ => {}
+                }
             }
+
             Message::EditarRutaMotor(texto) => self.ruta_motor = texto.to_string(),
             Message::ExaminarMotor => {
                 if let Some(ruta) = crate::examinar::elegir_ejecutable(
@@ -1190,51 +1207,10 @@ impl Component for AjustesWindow {
             // con sus botones, para que la fila sea una unidad y no dos controles sueltos.
             let texto_fila: View =
                 texto_que_se_oye(format!("{} — {} — {estado}", fila.nombre, fila.donde)).into();
-            // Si esta fila está esperando confirmación, en su lugar van dos botones.
-            //
-            // La confirmación es **inline y no un diálogo** porque el toolkit de esta revisión
-            // no deja montar `ContentDialog` —no se convierte en `View` y `window_frame` no
-            // tiene ranura para capas—. Un botón que no hace nada es peor que uno que
-            // pregunta, así que se pregunta aquí mismo.
-            //
-            // **El orden de añadido importa y no es el que parece**: el foco cae en el último
-            // botón, así que «No» va al final. Está explicado donde se añaden, con lo que se
-            // midió.
-            let esperando = self.confirmando_borrado.as_deref() == Some(fila.id.as_str());
-            let botones: View = if esperando {
-                StackPanel::new()
-                    .orientation(Orientation::Horizontal)
-                    .spacing(8.0)
-                    .children((
-                        // **«Sí» se añade primero y «No» después, y es a propósito.**
-                        //
-                        // Medido con NVDA: en esta revisión del toolkit el foco cae en el
-                        // **último** botón añadido, no en el primero. Con «No» añadido
-                        // primero —que era lo natural de leer— el foco quedaba en «Sí,
-                        // eliminar», y un Enter por inercia borraba. Poner «No» al final
-                        // es lo único que garantiza que el foco caiga en el seguro.
-                        //
-                        // El precio: visualmente «Sí» queda a la izquierda. Se acepta y
-                        // se documenta, porque el toolkit no ofrece `TabIndex` ni
-                        // `IsDefault` —solo `IsTabStop`, que es un booleano— y no hay
-                        // forma de separar el orden visual del de tabulación.
-                        Button::new()
-                            .automation_name(format!(
-                                "confirmar eliminación del proveedor {}",
-                                fila.nombre
-                            ))
-                            .content(e.borrar_si.clone())
-                            .on_click(context.message(Message::RespuestaDeBorrado(true))),
-                        Button::new()
-                            .automation_name(format!(
-                                "cancelar eliminación del proveedor {}",
-                                fila.nombre
-                            ))
-                            .content(e.borrar_no.clone())
-                            .on_click(context.message(Message::RespuestaDeBorrado(false))),
-                    ))
-                    .into()
-            } else {
+            // La confirmación del borrado es un **diálogo modal** (ver `dialogo_de_borrado`), no
+            // dos botones que aparecen en la fila: lo pedido era un modal, y así se dice lo que
+            // va a pasar sin obligar a recorrer la lista buscando dónde han aparecido.
+            let botones: View = {
                 let mut editar = Button::new()
                     .automation_name(format!("editar el proveedor {} ({posicion})", fila.nombre))
                     .content(e.editar.clone())
@@ -1646,7 +1622,13 @@ impl Component for AjustesWindow {
                         .automation_name(if ocupado {
                             // El motivo va en el nombre: un botón apagado sin decir por qué deja
                             // al usuario pulsando sin saber qué pasa.
-                            format!("{} {nombre}. {}", e.modelo_descargar, e.modelo_descargando)
+                            // «Descargando…» a secas: la plantilla con nombre y porcentaje metería
+                            // sus huecos en el nombre accesible, y el porcentaje sería el de otro
+                            // modelo. Del que sí baja ya lo dice su propio bloque de estado.
+                            format!(
+                                "{} {nombre}. {}",
+                                e.modelo_descargar, e.modelo_descargando_generico
+                            )
                         } else {
                             format!("{} {nombre}", e.modelo_descargar)
                         })
@@ -1686,10 +1668,9 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
-        // La confirmación **no** es un diálogo: va dentro de la fila, porque el toolkit de esta
-        // revisión no deja montar `ContentDialog` —no se convierte en `View` y
-        // `window_frame` no tiene ranura para capas—. Está explicado donde se construye la
-        // fila, que es donde hay que leerlo.
+        // La confirmación del borrado de un **proveedor** es un diálogo modal y se cuelga del
+        // contenido de esta página, más abajo. La del borrado de un **modelo** sigue siendo
+        // inline: no se tocó en esta fase, y es incoherencia conocida.
 
         // ── La navegación ────────────────────────────────────────────────────
         //
@@ -1706,11 +1687,15 @@ impl Component for AjustesWindow {
         // los dígitos del **teclado numérico** y no con los de la fila de arriba, que es lo que
         // cualquiera pulsa: `AcceleratorKey` solo ofrece `NumberPad1..9` y ninguna tecla de la
         // fila numérica superior. El usuario lo reportó como «Ctrl+1 no hace nada» y tenía razón.
+        // El diálogo del borrado se cuelga **aquí** y no de la raíz: `content_dialog` es una
+        // sola ranura por contenedor y cada llamada la sobrescribe, así que dos diálogos en el
+        // mismo dueño dejarían uno fuera. `ultra-ui-win` encadena tres sobre la misma rejilla y
+        // por eso solo abre el último; aquí se reparten.
         let interior_servicio: View = StackPanel::new()
             .spacing(12.0)
             .automation_name(textos.text("settings-providers"))
             .children(piezas_servicio)
-            .into();
+            .content_dialog(self.dialogo_de_borrado(context, &e));
         let panel_servicio: View = interior_servicio;
         let interior_componentes: View = StackPanel::new()
             .spacing(12.0)
@@ -1826,15 +1811,19 @@ impl Component for AjustesWindow {
                 true
             })
         };
-        // El diálogo se monta **en el árbol** cuando hay algo que confirmar: un diálogo que
-        // existiera siempre, cerrado, sería un control de más que el lector tendría que
-        // recorrer sin motivo.
+        // Los diálogos se montan **en el árbol** y se abren con estado: cerrarlos los deja en el
+        // árbol, así que no hay un control de más que el lector recorra —están cerrados y no se
+        // alcanzan—. El de la clave, colgado de la raíz.
+        // El diálogo se arma **antes** de la llamada: `window_frame` toma prestado `context`
+        // para siempre, así que dentro de sus argumentos ya no se le puede pasar otra vez.
+        let dialogo_clave = self.dialogo_de_la_clave(context, &e);
         context.window_frame(
             textos.text("settings-title"),
             Border::new()
                 .padding(Thickness::from(0.0))
                 .on_preview_key_down(atajos)
-                .content(StackPanel::new().spacing(12.0).children(cuerpo)),
+                .content(StackPanel::new().spacing(12.0).children(cuerpo))
+                .content_dialog(dialogo_clave),
         )
     }
 }
@@ -2096,12 +2085,11 @@ impl AjustesWindow {
         format!("{hay} {destino}")
     }
 
-    /// El bloque de la clave: dónde está, y el botón para crearla o gestionarla.
+    /// El bloque de la clave: dónde está, y el botón que abre su diálogo.
     ///
-    /// **No es un `ContentDialog`**, y no por gusto: en esta revisión del toolkit un
-    /// `ContentDialog` no se convierte en `View` y `window_frame` no tiene ranura para capas, así
-    /// que el panel se abre **en su sitio**, igual que la confirmación de borrado. Lo que se pide
-    /// —escribir la clave en un campo propio y confirmar o cancelar— se cumple igual.
+    /// El campo para escribirla **no está aquí**: vive en el diálogo, que es modal. Antes se
+    /// abría en su sitio porque se creía que un `ContentDialog` no se podía montar en esta
+    /// ventana; no era cierto —ver `dialogo_de_la_clave`—.
     fn bloque_de_la_clave(&self, context: &ViewContext<Self>, e: &Etiquetas) -> View {
         let Some((origen, nombre)) = self.credencial_del_formulario() else {
             // Sin credencial no hay nada que enseñar, y un panel vacío es un nodo mudo que el
@@ -2110,72 +2098,91 @@ impl AjustesWindow {
         };
 
         let existe = !nombre.is_empty() && crate::llavero::existe(origen, &nombre);
-        let mut piezas: Vec<View> =
-            vec![texto_que_se_oye(self.texto_de_la_clave(origen, &nombre, existe, e)).into()];
+        let etiqueta = if existe {
+            e.clave_gestionar.clone()
+        } else {
+            e.clave_agregar.clone()
+        };
+        StackPanel::new()
+            .spacing(6.0)
+            .children(vec![
+                texto_que_se_oye(self.texto_de_la_clave(origen, &nombre, existe, e)).into(),
+                Button::new()
+                    .automation_name(etiqueta.clone())
+                    .content(etiqueta)
+                    .on_click(context.message(Message::AbrirClave))
+                    .into(),
+            ])
+            .into()
+    }
 
-        match self.clave_escribiendo.clone() {
-            None => {
-                let etiqueta = if existe {
-                    e.clave_gestionar.clone()
-                } else {
-                    e.clave_agregar.clone()
-                };
-                piezas.push(
-                    Button::new()
-                        .automation_name(etiqueta.clone())
-                        .content(etiqueta)
-                        .on_click(context.message(Message::AbrirClave))
-                        .into(),
-                );
-            }
-            Some(escrita) => {
-                piezas.push(
+    /// El diálogo de la clave: crearla, reemplazarla o borrarla.
+    ///
+    /// Es un `ContentDialog` de verdad. Una sesión anterior dejó escrito que en esta ventana no
+    /// se podía montar; **no era cierto**. `content_dialog` está disponible para cualquier
+    /// `View`, y lo que falla en WinUI 3 es abrirlo **sin `XamlRoot`** —lo confirma la
+    /// documentación: hay que fijarlo antes de `ShowAsync`—, y el Reactor lo pone al colgarlo de
+    /// un elemento que ya está en el árbol. Se cuelga del borde raíz, igual que `ultra-ui-win`
+    /// cuelga el suyo de una rejilla.
+    fn dialogo_de_la_clave(&self, context: &mut ViewContext<Self>, e: &Etiquetas) -> ContentDialog {
+        let (origen, nombre) = self
+            .credencial_del_formulario()
+            .unwrap_or((Origen::Entorno, String::new()));
+        let existe = !nombre.is_empty() && crate::llavero::existe(origen, &nombre);
+        let escrito = self.clave_escribiendo.clone().unwrap_or_default();
+        let aviso = self.texto_de_la_clave(origen, &nombre, existe, e);
+
+        let dialogo = ContentDialog::new()
+            .title(e.clave_dialogo_titulo.clone())
+            .content(
+                StackPanel::new().spacing(8.0).children((
+                    texto_que_se_oye(aviso),
                     PasswordBox::new()
                         .header(e.clave.clone())
                         .automation_name(e.clave.clone())
-                        .password(escrita)
+                        .password(escrito)
                         .on_password_changed(
                             context
                                 .callback(|texto: Rc<str>| Message::ClaveTexto(texto.to_string())),
-                        )
-                        .into(),
-                );
-                // **El orden importa, y no es el de leer.** Medido con NVDA: en esta revisión
-                // el foco cae en el **último** botón añadido, así que la acción segura va al
-                // final. Está explicado con lo que se midió en la confirmación de borrado, que
-                // tuvo el mismo problema y por eso pone «No» después de «Sí».
-                if existe {
-                    for (texto, mensaje) in [
-                        (&e.clave_reemplazar, Message::ClaveCrear),
-                        (&e.clave_borrar, Message::ClaveBorrar),
-                        (&e.clave_cerrar, Message::ClaveCancelar),
-                    ] {
-                        piezas.push(
-                            Button::new()
-                                .automation_name(texto.clone())
-                                .content(texto.clone())
-                                .on_click(context.message(mensaje))
-                                .into(),
-                        );
-                    }
-                } else {
-                    for (texto, mensaje) in [
-                        (&e.clave_crear, Message::ClaveCrear),
-                        (&e.cancelar, Message::ClaveCancelar),
-                    ] {
-                        piezas.push(
-                            Button::new()
-                                .automation_name(texto.clone())
-                                .content(texto.clone())
-                                .on_click(context.message(mensaje))
-                                .into(),
-                        );
-                    }
-                }
-            }
-        }
+                        ),
+                )),
+            )
+            .is_open(self.clave_escribiendo.is_some())
+            .close_button_text(if existe {
+                e.clave_cerrar.clone()
+            } else {
+                e.cancelar.clone()
+            })
+            // Cerrar es el botón por defecto: un Enter por inercia no puede guardar ni borrar.
+            .default_button(ContentDialogButton::Close)
+            .on_closed(context.callback(Message::ClaveCerrada));
 
-        StackPanel::new().spacing(6.0).children(piezas).into()
+        if existe {
+            dialogo
+                .primary_button_text(e.clave_reemplazar.clone())
+                .secondary_button_text(e.clave_borrar.clone())
+        } else {
+            dialogo.primary_button_text(e.clave_crear.clone())
+        }
+    }
+
+    /// El diálogo que confirma el borrado de un proveedor.
+    ///
+    /// Sustituye a la confirmación que iba incrustada en la fila: lo pedido era un diálogo
+    /// modal, y un modal dice lo que va a pasar sin obligar a recorrer la lista para encontrar
+    /// dos botones nuevos en medio.
+    fn dialogo_de_borrado(&self, context: &mut ViewContext<Self>, e: &Etiquetas) -> ContentDialog {
+        let nombre = self.nombre_a_borrar.clone().unwrap_or_default();
+        let pregunta = textos_con(&e.confirmar_borrado, "{ $name }", &nombre);
+        ContentDialog::new()
+            .title(e.quitar.clone())
+            .content(texto_que_se_oye(pregunta))
+            .is_open(self.confirmando_borrado.is_some())
+            .primary_button_text(e.borrar_si.clone())
+            .close_button_text(e.borrar_no.clone())
+            // El botón por defecto es no borrar: con Enter por inercia, nada se borra.
+            .default_button(ContentDialogButton::Close)
+            .on_closed(context.callback(Message::BorradoCerrado))
     }
 
     /// Da de alta lo que hay en el formulario.

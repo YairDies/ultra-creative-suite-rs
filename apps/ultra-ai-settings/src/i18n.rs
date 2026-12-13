@@ -262,6 +262,11 @@ pub struct Etiquetas {
     pub modelo_pendiente: String,
     /// Un modelo que se está descargando.
     pub modelo_descargando: String,
+    /// «Descargando…» a secas, sin nombre ni porcentaje.
+    ///
+    /// Hace falta para el nombre accesible de un botón: ahí no cabe la plantilla con sus
+    /// huecos —el lector diría «{$name}»— y el porcentaje sería el de otro modelo.
+    pub modelo_descargando_generico: String,
     /// Un modelo que ya se puede usar.
     pub modelo_listo: String,
     /// El botón de eliminar un modelo.
@@ -389,6 +394,7 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         modelo_selector: textos.text("settings-model-selector"),
         modelo_pendiente: textos.text("settings-model-pending"),
         modelo_descargando: textos.text("settings-model-downloading-name"),
+        modelo_descargando_generico: textos.text("settings-model-downloading"),
         modelo_listo: textos.text("settings-model-ready"),
         modelo_eliminar: textos.text("settings-model-delete"),
         modelo_borrado: textos.text("settings-model-deleted"),
@@ -402,7 +408,12 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
 /// quien no la ve, y para eso está el texto de la región viva.
 #[must_use]
 pub fn textos_con_porcentaje(plantilla: &str, porcentaje: u32) -> String {
-    plantilla.replace("{ $percent }", &porcentaje.to_string())
+    // Se delega en `textos_con` y no se repite el `replace`: aquí se buscaba solo la forma
+    // del catálogo —`{ $percent }`, con espacios— y el formateador deja la normalizada
+    // —`{$percent}`—, así que **no sustituía nada** y el mensaje salía en pantalla con las
+    // llaves dentro: «descargando... {$percent} %». Lo reportó el usuario con NVDA. Con la
+    // delegación hay un solo sitio que conoce las dos formas y no pueden volver a separarse.
+    textos_con(plantilla, "{ $percent }", &porcentaje.to_string())
 }
 
 /// Un mensaje con un valor dentro, ya sustituido.
