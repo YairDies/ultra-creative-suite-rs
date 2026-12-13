@@ -254,6 +254,12 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "status-mark-snapped-end",
     // El nombre de la variable de entorno dentro del mensaje.
     "settings-api-key-from-env",
+    // El destino de la clave: el nombre de la variable o el de la entrada del almacén.
+    "settings-api-key-target-env",
+    "settings-api-key-target-store",
+    // Y si hay clave o no, con ese mismo destino dentro.
+    "settings-api-key-present",
+    "settings-api-key-absent",
     // La confirmación de borrado lleva el nombre del proveedor dentro.
     "settings-remove-confirm",
     // El salto de sección anuncia el título de la sección, que lleva el número.

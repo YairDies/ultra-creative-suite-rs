@@ -220,6 +220,34 @@ pub struct Etiquetas {
     pub clave_borrar: String,
     /// El aviso de que quedó guardada.
     pub clave_guardada: String,
+    /// El aviso de que se borró.
+    pub clave_borrada: String,
+    /// El botón que abre el diálogo cuando **no** hay clave: la va a crear.
+    pub clave_agregar: String,
+    /// El mismo botón cuando **sí** hay clave: la va a reemplazar o a borrar.
+    pub clave_gestionar: String,
+    /// El botón que crea la clave en el diálogo.
+    pub clave_crear: String,
+    /// El botón que la reemplaza.
+    pub clave_reemplazar: String,
+    /// El botón que cierra el diálogo sin tocar nada cuando la clave ya existe.
+    pub clave_cerrar: String,
+    /// El título del diálogo de la clave.
+    pub clave_dialogo_titulo: String,
+    /// Dónde se va a crear: una variable de entorno, con su nombre.
+    pub clave_destino_entorno: String,
+    /// Dónde se va a guardar: el almacén del sistema, con su nombre.
+    pub clave_destino_almacen: String,
+    /// El aviso de que ya hay una clave ahí.
+    pub clave_hay: String,
+    /// El aviso de que no hay ninguna.
+    pub clave_no_hay: String,
+    /// Lo que se dice si se intenta crear la clave sin haber puesto nombre.
+    pub clave_sin_nombre: String,
+    /// El recordatorio de que el servicio hay que reiniciarlo para que vea una variable nueva.
+    pub clave_reinicio: String,
+    /// Lo que se dice cuando el proveedor no usa credencial ninguna.
+    pub clave_no_hace_falta: String,
     /// El botón de descargar un modelo.
     pub modelo_descargar: String,
     /// Un modelo que ya está.
@@ -329,6 +357,20 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         clave_guardar: textos.text("settings-api-key-save"),
         clave_borrar: textos.text("settings-api-key-forget"),
         clave_guardada: textos.text("settings-api-key-stored"),
+        clave_borrada: textos.text("settings-api-key-deleted"),
+        clave_agregar: textos.text("settings-api-key-add"),
+        clave_gestionar: textos.text("settings-api-key-manage"),
+        clave_crear: textos.text("settings-api-key-create"),
+        clave_reemplazar: textos.text("settings-api-key-replace"),
+        clave_cerrar: textos.text("settings-api-key-close"),
+        clave_dialogo_titulo: textos.text("settings-api-key-dialog-title"),
+        clave_destino_entorno: textos.text("settings-api-key-target-env"),
+        clave_destino_almacen: textos.text("settings-api-key-target-store"),
+        clave_hay: textos.text("settings-api-key-present"),
+        clave_no_hay: textos.text("settings-api-key-absent"),
+        clave_sin_nombre: textos.text("settings-api-key-needs-name"),
+        clave_reinicio: textos.text("settings-api-key-restart"),
+        clave_no_hace_falta: textos.text("settings-api-key-not-needed"),
         confirmar_borrado: textos.text("settings-remove-confirm"),
         probar: textos.text("settings-test-connection"),
         probando: textos.text("settings-testing"),

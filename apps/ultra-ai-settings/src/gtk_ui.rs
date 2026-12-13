@@ -106,8 +106,273 @@ struct Ui {
     entrada_url: gtk::Entry,
     entrada_credencial: gtk::Entry,
     tipo_credencial: gtk::DropDown,
+    /// El estado de la clave: dónde está, o que no hay ninguna.
+    ///
+    /// Es un widget guardado y no algo que se componga al vuelo porque el formulario se monta
+    /// **una sola vez** —para no borrar lo que se está escribiendo—, así que lo que cambia se
+    /// actualiza en su sitio. Sin esto, crear una clave dejaría el rótulo diciendo que no hay.
+    clave_estado: gtk::Label,
+    /// El botón que abre el diálogo de la clave: «Agregar» o «Gestionar», según haya o no.
+    clave_boton: gtk::Button,
+    /// La fila del nombre de la credencial, para poder enseñarla o esconderla según el tipo.
+    fila_credencial: gtk::Box,
     dialecto: gtk::DropDown,
     capacidades: Vec<(Capability, gtk::CheckButton)>,
+}
+
+/// El origen y el nombre de la credencial que dice el formulario, si usa alguna.
+///
+/// Es **la** fuente del nombre: de aquí salen la referencia que se guarda, el sitio donde se
+/// crea la clave, el que se prueba y el que se lee para descubrir. Con una sola función no hay
+/// dos caminos que puedan decir cosas distintas, que es exactamente lo que estaba pasando.
+fn credencial_del_formulario(ui: &Rc<Ui>) -> Option<(crate::llavero::Origen, String)> {
+    let nombre = ui.entrada_credencial.text().trim().to_string();
+    match ui.tipo_credencial.selected() {
+        0 => Some((crate::llavero::Origen::Entorno, nombre)),
+        1 => Some((crate::llavero::Origen::Almacen, nombre)),
+        _ => None,
+    }
+}
+
+/// La clave que dice el formulario, leída de donde esté.
+fn clave_del_formulario(ui: &Rc<Ui>) -> Option<crate::llavero::Clave> {
+    let (origen, nombre) = credencial_del_formulario(ui)?;
+    if nombre.is_empty() {
+        return None;
+    }
+    crate::llavero::leer(origen, &nombre).ok().flatten()
+}
+
+/// Pone al día el estado de la clave y el botón que la abre.
+///
+/// Se llama al montar, cada vez que cambian el tipo o el nombre, y después de crear o borrar la
+/// clave. El formulario se monta **una sola vez** —para no borrar lo que se está escribiendo—,
+/// así que lo que cambia se actualiza en su sitio; sin esto, crear una clave dejaría el rótulo
+/// diciendo que no hay ninguna.
+fn actualizar_clave(ui: &Rc<Ui>) {
+    let textos = i18n::textos(ui.estado.borrow().ajustes.idioma());
+    let e = etiquetas(&textos);
+    let credencial = credencial_del_formulario(ui);
+
+    // El campo del nombre solo se enseña cuando el tipo lo pide: con «ninguna» no hay dónde
+    // buscar, y una pregunta que no se usa es una pregunta de más.
+    ui.fila_credencial.set_visible(credencial.is_some());
+
+    let Some((origen, nombre)) = credencial else {
+        ui.clave_estado.set_text(&e.clave_no_hace_falta);
+        ui.clave_boton.set_visible(false);
+        return;
+    };
+
+    // Sin nombre no hay dónde buscar: se dice qué falta en vez de un «no hay ninguna clave» que
+    // el usuario no puede resolver escribiendo una clave.
+    if nombre.is_empty() {
+        ui.clave_estado.set_text(&e.clave_sin_nombre);
+        clave_visible(ui, &e, false);
+        return;
+    }
+
+    let existe = crate::llavero::existe(origen, &nombre);
+    let donde = match origen {
+        crate::llavero::Origen::Entorno => {
+            textos_con(&e.clave_destino_entorno, "{ $name }", &nombre)
+        }
+        crate::llavero::Origen::Almacen => {
+            textos_con(&e.clave_destino_almacen, "{ $name }", &nombre)
+        }
+    };
+    let plantilla = if existe {
+        &e.clave_hay
+    } else {
+        &e.clave_no_hay
+    };
+    ui.clave_estado
+        .set_text(&textos_con(plantilla, "{ $where }", &donde));
+    clave_visible(ui, &e, existe);
+}
+
+/// Deja el rótulo y el botón de la clave legibles para un lector, con el texto que toca.
+fn clave_visible(ui: &Rc<Ui>, e: &crate::i18n::Etiquetas, existe: bool) {
+    let estado = ui.clave_estado.text().to_string();
+    ui.clave_estado
+        .update_property(&[accessible::Property::Label(&estado)]);
+    let etiqueta = if existe {
+        e.clave_gestionar.clone()
+    } else {
+        e.clave_agregar.clone()
+    };
+    ui.clave_boton.set_visible(true);
+    ui.clave_boton.set_label(&etiqueta);
+    ui.clave_boton
+        .update_property(&[accessible::Property::Label(&etiqueta)]);
+}
+
+/// Pregunta la clave en una ventana modal: la crea, la reemplaza o la borra.
+///
+/// Es una gtk::Window modal y no un gtk::Dialog a propósito: el diálogo clásico está
+/// desaconsejado desde GTK 4.10 y en este proyecto los avisos son errores. Se le pone el nombre
+/// accesible del título y se marca como modal, que es lo que un lector necesita para decir que
+/// hay algo delante, y Escape lo cierra, como en cualquier diálogo.
+fn preguntar_clave(ui: &Rc<Ui>) {
+    let textos = i18n::textos(ui.estado.borrow().ajustes.idioma());
+    let e = etiquetas(&textos);
+    let Some((origen, nombre)) = credencial_del_formulario(ui) else {
+        return;
+    };
+    if nombre.is_empty() {
+        anunciar(ui, &e.clave_sin_nombre);
+        return;
+    }
+    let existe = crate::llavero::existe(origen, &nombre);
+
+    // Se dice dónde va a ir antes de pedirla: crear una variable de entorno y guardar una
+    // entrada del almacén son cosas distintas, y quien escribe tiene derecho a saber cuál es.
+    let donde = match origen {
+        crate::llavero::Origen::Entorno => {
+            textos_con(&e.clave_destino_entorno, "{ $name }", &nombre)
+        }
+        crate::llavero::Origen::Almacen => {
+            textos_con(&e.clave_destino_almacen, "{ $name }", &nombre)
+        }
+    };
+
+    let dialogo = gtk::Window::builder()
+        .title(e.clave_dialogo_titulo.clone())
+        .modal(true)
+        .resizable(false)
+        .build();
+    dialogo.set_transient_for(Some(&ui.ventana));
+    dialogo.set_hide_on_close(true);
+    dialogo.update_property(&[
+        accessible::Property::Label(&e.clave_dialogo_titulo),
+        accessible::Property::Modal(true),
+    ]);
+
+    let caja = gtk::Box::new(Orientation::Vertical, 8);
+    caja.set_margin_top(16);
+    caja.set_margin_bottom(16);
+    caja.set_margin_start(16);
+    caja.set_margin_end(16);
+
+    let rotulo_destino = gtk::Label::new(Some(&donde));
+    rotulo_destino.set_xalign(0.0);
+    rotulo_destino.set_wrap(true);
+
+    let entrada = gtk::PasswordEntry::new();
+    // El valor no se enseña en claro: la ventana flotante que GTK ofrece para mirarlo se quita,
+    // porque un campo de secreto que se puede descubrir con un botón no lo es.
+    entrada.set_show_peek_icon(false);
+    entrada.update_property(&[accessible::Property::Label(&e.clave)]);
+    rotulo_destino.set_mnemonic_widget(Some(&entrada));
+
+    // El botón de guardar solo vale con algo escrito: una clave vacía no se guarda, y decirlo
+    // antes de pulsar es mejor que un aviso después.
+    let confirmar = gtk::Button::with_label(if existe {
+        &e.clave_reemplazar
+    } else {
+        &e.clave_crear
+    });
+    confirmar.set_sensitive(false);
+    confirmar.add_css_class("suggested-action");
+    let cancelar = gtk::Button::with_label(&e.cancelar);
+
+    // La acción de guardar, en un solo sitio: la usan el botón y Enter.
+    let guardar = {
+        let ui_guardar = Rc::clone(ui);
+        let dialogo_cerrar = dialogo.clone();
+        let campo = entrada.clone();
+        let nombre = nombre.clone();
+        move || {
+            let escrita = campo.text().to_string();
+            if escrita.trim().is_empty() {
+                return;
+            }
+            let clave = crate::llavero::Clave::nueva(escrita);
+            let mensaje = match crate::llavero::guardar(origen, &nombre, &clave) {
+                Ok(()) => {
+                    let e = etiquetas(&i18n::textos(ui_guardar.estado.borrow().ajustes.idioma()));
+                    let mut aviso = e.clave_guardada.clone();
+                    // Con una variable de entorno hay que decirlo: el servicio que ya está en
+                    // marcha no la verá hasta que se reinicie, porque su entorno quedó fijado
+                    // cuando arrancó.
+                    if origen == crate::llavero::Origen::Entorno {
+                        aviso = format!("{aviso} {}", e.clave_reinicio);
+                    }
+                    aviso
+                }
+                Err(motivo) => motivo,
+            };
+            anunciar(&ui_guardar, &mensaje);
+            actualizar_clave(&ui_guardar);
+            dialogo_cerrar.close();
+        }
+    };
+
+    {
+        let guardar_boton = Rc::new(guardar);
+        let para_boton = Rc::clone(&guardar_boton);
+        confirmar.connect_clicked(move |_| para_boton());
+        // Y con Enter, que es lo que se espera al terminar de escribir una clave. Va en el
+        // campo y no en la ventana: aquí Enter no tiene otro papel, y en la ventana sí.
+        let para_enter = Rc::clone(&guardar_boton);
+        entrada.connect_activate(move |_| para_enter());
+        let confirmar_revisar = confirmar.clone();
+        entrada.connect_changed(move |campo| {
+            confirmar_revisar.set_sensitive(!campo.text().trim().is_empty());
+        });
+    }
+
+    // Borrar solo se ofrece cuando hay algo que borrar.
+    if existe {
+        let ui_borrar = Rc::clone(ui);
+        let dialogo_cerrar = dialogo.clone();
+        let borrar = gtk::Button::with_label(&e.clave_borrar);
+        let nombre_borrar = nombre.clone();
+        borrar.connect_clicked(move |_| {
+            let e = etiquetas(&i18n::textos(ui_borrar.estado.borrow().ajustes.idioma()));
+            let mensaje = match crate::llavero::borrar(origen, &nombre_borrar) {
+                Ok(()) => e.clave_borrada.clone(),
+                Err(motivo) => motivo,
+            };
+            anunciar(&ui_borrar, &mensaje);
+            actualizar_clave(&ui_borrar);
+            dialogo_cerrar.close();
+        });
+        caja.append(&borrar);
+    }
+
+    let botones = gtk::Box::new(Orientation::Horizontal, 8);
+    botones.set_halign(gtk::Align::End);
+    botones.append(&cancelar);
+    botones.append(&confirmar);
+    caja.append(&rotulo_destino);
+    caja.append(&entrada);
+    caja.append(&botones);
+    dialogo.set_child(Some(&caja));
+
+    {
+        let dialogo_cerrar = dialogo.clone();
+        cancelar.connect_clicked(move |_| dialogo_cerrar.close());
+    }
+
+    // Escape cierra. Una gtk::Window no trae el atajo: eso lo pone gtk::Dialog, que está
+    // desaconsejado. Está medido y explicado en el diálogo del idioma de ultra-captions.
+    {
+        let dialogo_escape = dialogo.clone();
+        let teclas = gtk::EventControllerKey::new();
+        teclas.connect_key_pressed(move |_, tecla, _, _| {
+            if tecla == gtk::gdk::Key::Escape {
+                dialogo_escape.close();
+                return gtk::glib::Propagation::Stop;
+            }
+            gtk::glib::Propagation::Proceed
+        });
+        dialogo.add_controller(teclas);
+    }
+
+    dialogo.present();
+    // El foco, en el campo: es lo que se viene a escribir.
+    entrada.grab_focus();
 }
 
 /// Las capacidades que se pueden marcar en el formulario.
@@ -259,6 +524,16 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         .collect();
     let dialecto = gtk::DropDown::from_strings(&dialectos);
 
+    let clave_estado = gtk::Label::new(None);
+    clave_estado.set_xalign(0.0);
+    clave_estado.set_wrap(true);
+    let clave_boton = gtk::Button::new();
+    // La fila del nombre se construye aquí y no dentro de `formulario` porque `actualizar_clave`
+    // tiene que poder enseñarla o esconderla según el tipo, y para eso hace falta una
+    // referencia que dure más que ese montaje.
+    let fila_credencial =
+        fila_con_rotulo(&etiquetas(&textos).nombre_credencial, &entrada_credencial);
+
     let capacidades: Vec<(Capability, gtk::CheckButton)> = capacidades_ofrecidas()
         .into_iter()
         .map(|capacidad| {
@@ -290,12 +565,35 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         entrada_url,
         entrada_credencial,
         tipo_credencial,
+        clave_estado,
+        clave_boton,
+        fila_credencial,
         dialecto,
         capacidades,
     });
 
     // Y ahora sí, el formulario dentro de su contenedor.
     ui.formulario.append(&formulario(&ui, &textos));
+
+    // El estado de la clave se pone al día al montar y cada vez que cambian el tipo o el
+    // nombre: es lo que hace que el rótulo y el botón digan la verdad sin reconstruir el
+    // formulario, que se monta una sola vez para no borrar lo que se está escribiendo.
+    {
+        let ui_tipo = Rc::clone(&ui);
+        ui.tipo_credencial
+            .connect_selected_notify(move |_| actualizar_clave(&ui_tipo));
+    }
+    {
+        let ui_nombre = Rc::clone(&ui);
+        ui.entrada_credencial
+            .connect_changed(move |_| actualizar_clave(&ui_nombre));
+    }
+    {
+        let ui_clave = Rc::clone(&ui);
+        ui.clave_boton
+            .connect_clicked(move |_| preguntar_clave(&ui_clave));
+    }
+    actualizar_clave(&ui);
 
     // ── Las secciones, una por página del Stack ──────────────────────────────
     //
@@ -1053,147 +1351,95 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
 
     caja.append(&fila_con_rotulo(&e.dialecto, &ui.dialecto));
     caja.append(&fila_con_rotulo(&e.tipo_credencial, &ui.tipo_credencial));
-    ui.entrada_credencial
-        .update_property(&[accessible::Property::Label(
-            "nombre de la variable o de la entrada del almacén",
-        )]);
-    caja.append(&fila_con_rotulo(
-        &e.nombre_credencial,
-        &ui.entrada_credencial,
-    ));
+    // El campo del nombre solo se enseña cuando el tipo lo pide: con «ninguna» no hay dónde
+    // buscar, y una pregunta que no se usa es una pregunta de más. Quién lo enseña es
+    // `actualizar_clave`, que es donde se sabe si el proveedor usa credencial.
+    caja.append(&ui.fila_credencial);
 
-    // ── La clave de API, con el llavero ─────────────────────────────────────
+    // ── La credencial: dónde está la clave, y cómo crearla ──────────────────
     //
-    // Se decide en cada repintado y no una sola vez: el proveedor se escribe en el campo de
-    // identificador, y su variable de entorno solo se puede saber cuando eso ya está escrito.
-    let proveedor = ui.entrada_id.text().to_string();
-    let estado = crate::llavero::estado(proveedor.trim());
-    if let Some(variable) = estado.variable.clone() {
-        // Con variable de entorno no hay campo: sobrescribirla desde aquí dejaría al servicio
-        // con una clave que quien administra el equipo no puso.
-        let aviso = textos_con(&e.clave_del_entorno, "{ $name }", &variable);
-        let etiqueta = gtk::Label::new(Some(&aviso));
-        etiqueta.set_xalign(0.0);
-        etiqueta.set_wrap(true);
-        etiqueta.update_property(&[accessible::Property::Label(&aviso)]);
-        caja.append(&etiqueta);
-    } else {
-        let clave = gtk::PasswordEntry::new();
-        // El valor no se enseña en claro: la ventana flotante que GTK ofrece para mirarlo se
-        // quita, porque un campo de secreto que se puede descubrir con un botón no lo es.
-        clave.set_show_peek_icon(false);
-        let rotulo = if proveedor.trim().is_empty() {
-            e.clave.clone()
-        } else {
-            format!("{} {}", e.clave, proveedor.trim())
-        };
-        clave.update_property(&[accessible::Property::Label(&rotulo)]);
-        caja.append(&fila_con_rotulo(&rotulo, &clave));
+    // El tipo y el nombre deciden **dónde** está la clave, y de ahí sale todo lo demás: lo que
+    // se guarda en la configuración, lo que se prueba y lo que se lee para descubrir. Ese es el
+    // arreglo: antes se guardaba con el identificador del proveedor y se leía con el nombre del
+    // campo, así que una clave escrita aquí quedaba donde el servicio no la buscaba.
+    //
+    // El campo de la clave ya no está: se crea desde su propio diálogo, para que el nombre no
+    // se pueda confundir con el valor —que es justo lo que pasaba, y lo que hacía que «probar
+    // conexión» mandara el nombre como si fuera la clave—.
+    caja.append(&ui.clave_estado);
+    caja.append(&ui.clave_boton);
 
-        let guardar_clave = gtk::Button::with_label(&e.clave_guardar);
-        nombrar_boton(&guardar_clave, &e.clave_guardar);
+    // ── Probar la conexión ──────────────────────────────────────────────────
+    //
+    // Comprueba la dirección y la clave de verdad, antes de guardar nada: es lo que evita
+    // descubrir un proveedor mal configurado en la primera transcripción. Y sale **siempre**:
+    // antes vivía dentro de la rama que se ocultaba cuando había variable de entorno, así que
+    // con la variable puesta no se podía probar.
+    //
+    // La petición va en un hilo y el resultado se recoge con un latido, porque bloquear el hilo
+    // de la interfaz congelaría la ventana y el lector no podría decir nada mientras tanto.
+    let probar = gtk::Button::with_label(&e.probar);
+    nombrar_boton(&probar, &e.probar);
+    {
         let ui_boton = Rc::clone(ui);
-        let clave_para_guardar = clave.clone();
-        guardar_clave.connect_clicked(move |_| {
-            let nombre = ui_boton.entrada_id.text().to_string();
-            let proveedor = nombre.trim();
-            let textos = etiquetas(&i18n::textos(ui_boton.estado.borrow().ajustes.idioma()));
-            let mensaje = if proveedor.is_empty() {
-                textos.clave.clone()
-            } else {
-                let valor = crate::llavero::Clave::nueva(clave_para_guardar.text().to_string());
-                match crate::llavero::guardar(proveedor, &valor) {
-                    Ok(()) => {
-                        // Se vacía al guardar: dejarlo escrito mantiene el secreto en memoria
-                        // y en pantalla sin ninguna necesidad.
-                        clave_para_guardar.set_text("");
-                        textos.clave_guardada.clone()
+        let probar_para_estado = probar.clone();
+        // Todo lo que el cierre necesita se resuelve **antes** de crearlo: el traductor es una
+        // referencia y el cierre tiene que ser `'static`, así que no puede capturarlo.
+        let e_probar = etiquetas(textos);
+        let aviso_probando = e_probar.probando.clone();
+        let plantilla_ok = e_probar.conexion_ok.clone();
+        let plantilla_error = e_probar.conexion_error.clone();
+        probar.connect_clicked(move |_| {
+            let base = ui_boton.entrada_url.text().to_string();
+            // La clave se lee **de donde está**, según el tipo y el nombre que dice el
+            // formulario: es la misma que usará el servicio, así que no puede haber desajuste
+            // entre lo que se prueba y lo que se va a usar.
+            //
+            // Antes se probaba con lo escrito en el campo de la clave, que en realidad era el
+            // **nombre** —«GROQ_API_KEY»— y se mandaba como si fuera el valor: el proveedor
+            // contestaba que no, y parecía que la variable de entorno no se leía. No era eso:
+            // se estaba mandando el nombre en lugar de la clave.
+            let clave = clave_del_formulario(&ui_boton);
+            probar_para_estado.set_sensitive(false);
+            anunciar(&ui_boton, &aviso_probando);
+            // Al hilo solo van `String` ya hechos: el traductor no se puede mover entre hilos.
+            let plantilla_error_hilo = plantilla_error.clone();
+            let plantilla_ok_hilo = plantilla_ok.clone();
+            let (aviso, receptor) = std::sync::mpsc::channel::<String>();
+            std::thread::spawn(move || {
+                let mensaje = match crate::probar::conexion(&base, clave.as_ref()) {
+                    Ok(cuantos) => {
+                        textos_con(&plantilla_ok_hilo, "{ $count }", &cuantos.to_string())
                     }
-                    Err(motivo) => motivo,
-                }
-            };
-            // Se anuncia además de escribirse: la línea es la región viva de esta ventana.
-            ui_boton.linea.set_text(&mensaje);
-            ui_boton
-                .linea
-                // `Medium` es la prioridad educada de este toolkit: no interrumpe lo que el
-                // lector esté diciendo, que es lo que pide un aviso de resultado.
-                .announce(&mensaje, gtk::AccessibleAnnouncementPriority::Medium);
-        });
-        caja.append(&guardar_clave);
-
-        // ── Probar la conexión ──────────────────────────────────────────────────
-        //
-        // Comprueba la dirección y la clave de verdad, antes de guardar nada: es lo que evita
-        // descubrir un proveedor mal configurado en la primera transcripción.
-        //
-        // La petición va en un hilo y el resultado se recoge con un latido, porque bloquear el hilo
-        // de la interfaz congelaría la ventana y el lector no podría decir nada mientras tanto.
-        let probar = gtk::Button::with_label(&e.probar);
-        nombrar_boton(&probar, &e.probar);
-        {
-            let ui_boton = Rc::clone(ui);
-            let probar_para_estado = probar.clone();
-            let clave_para_probar = clave.clone();
-            // Todo lo que el cierre necesita se resuelve **antes** de crearlo: el traductor es una
-            // referencia y el cierre tiene que ser `'static`, así que no puede capturarlo.
-            let e_probar = etiquetas(textos);
-            let aviso_probando = e_probar.probando.clone();
-            let plantilla_ok = e_probar.conexion_ok.clone();
-            let plantilla_error = e_probar.conexion_error.clone();
-            probar.connect_clicked(move |_| {
-                let base = ui_boton.entrada_url.text().to_string();
-                // La clave que se prueba es la escrita en este formulario, que es la que se está
-                // configurando; si está vacía, se prueba solo la dirección.
-                let escrita = clave_para_probar.text().to_string();
-                probar_para_estado.set_sensitive(false);
-                anunciar(&ui_boton, &aviso_probando);
-                // Al hilo solo van `String` ya hechos: el traductor no se puede mover entre hilos.
-                let plantilla_error_hilo = plantilla_error.clone();
-                let plantilla_ok_hilo = plantilla_ok.clone();
-                let (aviso, receptor) = std::sync::mpsc::channel::<String>();
-                std::thread::spawn(move || {
-                    let clave = if escrita.trim().is_empty() {
-                        None
-                    } else {
-                        Some(crate::llavero::Clave::nueva(escrita))
-                    };
-                    let mensaje = match crate::probar::conexion(&base, clave.as_ref()) {
-                        Ok(cuantos) => {
-                            textos_con(&plantilla_ok_hilo, "{ $count }", &cuantos.to_string())
-                        }
-                        Err(motivo) => textos_con(&plantilla_error_hilo, "{ $reason }", &motivo),
-                    };
-                    // Si la ventana se cerró, no hay a quién decírselo: no es un error.
-                    let _ = aviso.send(mensaje);
-                });
-                // El latido del hilo de la interfaz recoge el resultado en cuanto llega.
-                let ui_latido = Rc::clone(&ui_boton);
-                // El latido también necesita su copia: se mueve a un cierre distinto del del hilo.
-                let plantilla_error_latido = plantilla_error.clone();
-                let probar_latido = probar_para_estado.clone();
-                gtk::glib::timeout_add_local(Duration::from_millis(200), move || {
-                    match receptor.try_recv() {
-                        Ok(mensaje) => {
-                            anunciar(&ui_latido, &mensaje);
-                            probar_latido.set_sensitive(true);
-                            gtk::glib::ControlFlow::Break
-                        }
-                        Err(std::sync::mpsc::TryRecvError::Empty) => {
-                            gtk::glib::ControlFlow::Continue
-                        }
-                        // El hilo murió sin mandar nada: se dice y se vuelve a habilitar el botón.
-                        Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                            anunciar(&ui_latido, &plantilla_error_latido);
-                            probar_latido.set_sensitive(true);
-                            gtk::glib::ControlFlow::Break
-                        }
-                    }
-                });
+                    Err(motivo) => textos_con(&plantilla_error_hilo, "{ $reason }", &motivo),
+                };
+                // Si la ventana se cerró, no hay a quién decírselo: no es un error.
+                let _ = aviso.send(mensaje);
             });
-        }
-        caja.append(&probar);
+            // El latido del hilo de la interfaz recoge el resultado en cuanto llega.
+            let ui_latido = Rc::clone(&ui_boton);
+            // El latido también necesita su copia: se mueve a un cierre distinto del del hilo.
+            let plantilla_error_latido = plantilla_error.clone();
+            let probar_latido = probar_para_estado.clone();
+            gtk::glib::timeout_add_local(Duration::from_millis(200), move || {
+                match receptor.try_recv() {
+                    Ok(mensaje) => {
+                        anunciar(&ui_latido, &mensaje);
+                        probar_latido.set_sensitive(true);
+                        gtk::glib::ControlFlow::Break
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+                    // El hilo murió sin mandar nada: se dice y se vuelve a habilitar el botón.
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        anunciar(&ui_latido, &plantilla_error_latido);
+                        probar_latido.set_sensitive(true);
+                        gtk::glib::ControlFlow::Break
+                    }
+                }
+            });
+        });
     }
+    caja.append(&probar);
 
     let capacidades = gtk::Box::new(Orientation::Horizontal, 8);
     for (_, casilla) in &ui.capacidades {
@@ -1293,14 +1539,12 @@ fn aplicar_formulario(ui: &Rc<Ui>) {
 
     // La credencial es una REFERENCIA. Si el campo está vacío y el tipo no es «ninguna»,
     // se avisa en vez de guardar una referencia a nada.
-    let referencia = match ui.tipo_credencial.selected() {
-        0 => CredentialRef::EnvVar {
-            name: credencial.clone(),
-        },
-        1 => CredentialRef::Keyring {
-            entry: credencial.clone(),
-        },
-        _ => CredentialRef::None,
+    // La credencial es una REFERENCIA, y el nombre es **el mismo** que usa el diálogo de la
+    // clave para guardar: por eso lo que se escribe en el campo es exactamente lo que el
+    // servicio buscará después.
+    let referencia = match credencial_del_formulario(ui) {
+        Some((origen, nombre)) => crate::llavero::a_referencia(origen, &nombre),
+        None => CredentialRef::None,
     };
 
     if !matches!(referencia, CredentialRef::None) && credencial.trim().is_empty() {
@@ -1370,7 +1614,7 @@ fn lanzar_descubrimiento(ui: &Rc<Ui>, id: &ProviderId, base: &str) {
         return;
     }
     let e = etiquetas(&i18n::textos(ui.estado.borrow().ajustes.idioma()));
-    let Some(clave) = clave_para_descubrir(id) else {
+    let Some(clave) = clave_para_descubrir(ui.estado.borrow().ajustes.config(), id) else {
         ui.estado.borrow_mut().descubriendo.remove(id);
         anunciar(ui, &e.descubrimiento_sin_clave);
         return;
@@ -1445,16 +1689,21 @@ fn pedir_recarga(ui: &Rc<Ui>) {
 }
 
 /// De dónde sale la clave con la que descubrir, en GTK.
-fn clave_para_descubrir(id: &ProviderId) -> Option<String> {
-    if let Ok(Some(clave)) = crate::llavero::leer(id.as_str())
-        && !clave.esta_vacia()
-    {
-        return Some(clave.exponer().to_string());
+fn clave_para_descubrir(config: &ultra_ai_config::SuiteConfig, id: &ProviderId) -> Option<String> {
+    // De donde diga la **configuración**, que es el mismo sitio donde el diálogo de la clave
+    // guarda: así descubrir, probar y usar no pueden discrepar. Antes se miraba el almacén por
+    // el identificador del proveedor y una variable derivada de él, y ninguna de las dos era el
+    // nombre que el usuario había escrito.
+    let proveedor = config.providers.get(id)?;
+    let (origen, nombre) = crate::llavero::de_referencia(&proveedor.credential)?;
+    if nombre.is_empty() {
+        return None;
     }
-    let variable = crate::llavero::variable_de(id.as_str());
-    std::env::var(&variable)
+    crate::llavero::leer(origen, &nombre)
         .ok()
-        .filter(|valor| !valor.trim().is_empty())
+        .flatten()
+        .filter(|clave| !clave.esta_vacia())
+        .map(|clave| clave.exponer().to_string())
 }
 
 /// Aplica el reporte, lo persiste y lo cuenta.
@@ -1561,6 +1810,9 @@ fn cargar_en_formulario(ui: &Rc<Ui>, id: &str) {
     for (capacidad, casilla) in &ui.capacidades {
         casilla.set_active(proveedor.capabilities.contains(capacidad));
     }
+    // Y el estado de la clave, que depende del tipo y del nombre que se acaban de poner: sin
+    // esto, editar un proveedor cuyo tipo es «ninguna» dejaría la fila del nombre a la vista.
+    actualizar_clave(ui);
 }
 
 /// Aplica una acción y repinta.

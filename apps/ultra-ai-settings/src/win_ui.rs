@@ -38,8 +38,32 @@ use windows_reactor::*;
 use crate::i18n::{
     self, Etiquetas, etiquetas, no_disponible, textos_con, textos_con_porcentaje, textos_con_ruta,
 };
+use crate::llavero::Origen;
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
+
+/// El origen y el nombre de la credencial que dice un formulario, si usa alguna.
+///
+/// Es **la** fuente del nombre: de aquí salen la referencia que se guarda, el sitio donde se
+/// crea la clave, el que se prueba y el que se lee para descubrir. Con una sola función no hay
+/// dos caminos que puedan decir cosas distintas, que es exactamente lo que estaba pasando.
+///
+/// Es libre y no un método para poder probarla sin abrir una ventana: dónde acaba la clave es
+/// lo que estaba mal, así que tiene que haber una prueba que lo fije.
+fn credencial_de(formulario: &Formulario) -> Option<(Origen, String)> {
+    let nombre = formulario.credencial.trim().to_string();
+    match formulario.tipo {
+        0 => Some((Origen::Entorno, nombre)),
+        1 => Some((Origen::Almacen, nombre)),
+        _ => None,
+    }
+}
+
+/// El número del tipo de credencial que quiere decir «ninguna».
+///
+/// Es la posición en `Etiquetas::tipos` y no un enumerado, porque el desplegable devuelve un
+/// índice: con un nombre, el código se lee sin contar posiciones.
+const SIN_CREDENCIAL: usize = 2;
 
 /// Texto informativo que se puede **oír**.
 ///
@@ -194,10 +218,16 @@ enum Message {
     RespuestaDePrueba(ResultadoDePrueba),
     /// Se eligió otra sección en el sidebar.
     CambiarSeccion(String),
-    /// La clave de API escrita en el formulario.
-    EditClave(String),
-    /// Se pulsó guardar la clave en el llavero.
-    GuardarClave,
+    /// Se pulsó «Agregar clave» o «Gestionar clave»: se abre el panel de la clave.
+    AbrirClave,
+    /// Lo que se está escribiendo en el panel de la clave.
+    ClaveTexto(String),
+    /// Se confirmó la clave: se crea o se reemplaza **en el sitio que dice el formulario**.
+    ClaveCrear,
+    /// Se pidió borrar la clave.
+    ClaveBorrar,
+    /// Se cerró el panel de la clave sin tocar nada.
+    ClaveCancelar,
     /// La ruta del motor de Whisper escrita a mano.
     EditarRutaMotor(String),
     /// Se pulsó «Examinar» para buscar el ejecutable del motor.
@@ -279,8 +309,6 @@ struct Formulario {
     nombre: String,
     url: String,
     credencial: String,
-    /// La clave de API que se está escribiendo, antes de guardarla.
-    clave: String,
     tipo: usize,
     dialecto: usize,
     capacidades: Vec<bool>,
@@ -297,7 +325,6 @@ impl Formulario {
         self.nombre.clear();
         self.url.clear();
         self.credencial.clear();
-        self.clave.clear();
         // Los desplegables y las casillas vuelven a su estado de la primera vez: dejarlos
         // como estaban haría que el proveedor siguiente naciera con lo que se eligió para el
         // anterior, que es una forma silenciosa de heredar datos.
@@ -334,6 +361,11 @@ struct AjustesWindow {
     /// abierto. Así el diálogo no guarda estado propio y no puede quedarse descuadrado con la
     /// lista.
     confirmando_borrado: Option<String>,
+    /// Lo que se está escribiendo en el panel de la clave, si está abierto.
+    ///
+    /// `Some` lo abre y `None` lo cierra, el mismo patrón que la confirmación de borrado y por
+    /// el mismo motivo: el estado vive aquí y el panel no guarda nada propio.
+    clave_escribiendo: Option<String>,
     /// Si hay una comprobación de conexión en curso.
     ///
     /// Sirve para deshabilitar el botón mientras dura: dos peticiones seguidas por impaciencia
@@ -459,13 +491,13 @@ impl Component for AjustesWindow {
                 nombre: String::new(),
                 url: String::new(),
                 credencial: String::new(),
-                clave: String::new(),
                 tipo: 0,
                 dialecto: 0,
                 capacidades: vec![false; capacidades_ofrecidas().len()],
             },
             mensaje: String::new(),
             confirmando_borrado: None,
+            clave_escribiendo: None,
             probando: false,
             descubriendo: HashSet::new(),
             eligiendo_modelo: false,
@@ -700,18 +732,19 @@ impl Component for AjustesWindow {
                 }
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 let base = self.formulario.url.clone();
-                // La clave que se va a probar es la que se está escribiendo, y si no hay, la
-                // que esté guardada para ese proveedor: probar con la que hay es lo útil.
-                let escrita = self.formulario.clave.clone();
+                // La clave se lee **de donde está**, según el tipo y el nombre que dice el
+                // formulario: es la misma que usará el servicio, así que no puede haber
+                // desajuste entre lo que se prueba y lo que se va a usar.
+                //
+                // Antes se probaba con lo escrito en el campo de la clave, que en realidad era
+                // el **nombre** —«GROQ_API_KEY»— y se mandaba como si fuera el valor: el
+                // proveedor contestaba que no, y parecía que la variable de entorno no se
+                // leía. No era eso: se estaba mandando el nombre en lugar de la clave.
+                let clave = self.clave_del_formulario();
                 self.probando = true;
                 self.resultado_prueba = e.probando.clone();
                 self.mensaje = e.probando.clone();
                 context.spawn_background(move |_| {
-                    let clave = if escrita.trim().is_empty() {
-                        None
-                    } else {
-                        Some(crate::llavero::Clave::nueva(escrita))
-                    };
                     // El hilo devuelve **datos**: el traductor no cruza de hilo.
                     let resultado = match crate::probar::conexion(&base, clave.as_ref()) {
                         Ok(cuantos) => ResultadoDePrueba::Bien(cuantos),
@@ -758,28 +791,50 @@ impl Component for AjustesWindow {
                 // callaría por creerse ya anunciado.
                 self.seccion_anunciada = None;
             }
-            Message::EditClave(texto) => self.formulario.clave = texto,
-            Message::GuardarClave => {
-                let proveedor = self.formulario.id.trim();
-                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                if proveedor.is_empty() {
-                    // Sin identificador no hay cuenta donde guardar: se dice en vez de guardarlo
-                    // en una entrada sin nombre que nadie encontraría después.
-                    self.mensaje = e.ffmpeg_no_encontrado.clone();
-                } else if self.formulario.clave.trim().is_empty() {
-                    self.mensaje = e.clave_borrar.clone();
-                } else {
-                    let clave = crate::llavero::Clave::nueva(self.formulario.clave.trim());
-                    match crate::llavero::guardar(proveedor, &clave) {
-                        Ok(()) => {
-                            self.mensaje = e.clave_guardada.clone();
-                            // Se vacía el campo en cuanto se guarda: dejarlo escrito mantiene
-                            // la clave en memoria y en pantalla sin necesidad.
-                            self.formulario.clave.clear();
-                        }
-                        Err(motivo) => self.mensaje = motivo,
-                    }
+            Message::AbrirClave => self.clave_escribiendo = Some(String::new()),
+            Message::ClaveTexto(texto) => {
+                if let Some(escrito) = &mut self.clave_escribiendo {
+                    *escrito = texto;
                 }
+            }
+            Message::ClaveCancelar => self.clave_escribiendo = None,
+            Message::ClaveCrear => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let Some((origen, nombre)) = self.credencial_del_formulario() else {
+                    return;
+                };
+                if nombre.is_empty() {
+                    // Sin nombre no hay dónde: crear una variable sin nombre, o una entrada que
+                    // nadie puede encontrar después, es peor que no hacer nada y decirlo.
+                    self.mensaje = e.clave_sin_nombre.clone();
+                    return;
+                }
+                let escrita = self.clave_escribiendo.take().unwrap_or_default();
+                let clave = crate::llavero::Clave::nueva(escrita);
+                self.mensaje = match crate::llavero::guardar(origen, &nombre, &clave) {
+                    Ok(()) => {
+                        let mut aviso = e.clave_guardada.clone();
+                        // Con una variable de entorno hay que decirlo: el servicio que ya está
+                        // en marcha no la verá hasta que se reinicie, porque su entorno quedó
+                        // fijado cuando arrancó.
+                        if origen == Origen::Entorno {
+                            aviso = format!("{aviso} {}", e.clave_reinicio);
+                        }
+                        aviso
+                    }
+                    Err(motivo) => motivo,
+                };
+            }
+            Message::ClaveBorrar => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let Some((origen, nombre)) = self.credencial_del_formulario() else {
+                    return;
+                };
+                self.clave_escribiendo = None;
+                self.mensaje = match crate::llavero::borrar(origen, &nombre) {
+                    Ok(()) => e.clave_borrada.clone(),
+                    Err(motivo) => motivo,
+                };
             }
             Message::EditarRutaMotor(texto) => self.ruta_motor = texto.to_string(),
             Message::ExaminarMotor => {
@@ -986,62 +1041,35 @@ impl Component for AjustesWindow {
                         .on_text_changed(
                             context.callback(|texto: Rc<str>| Message::EditUrl(texto.to_string())),
                         ),
-                    ComboBox::new()
-                        .automation_name(e.tipo_credencial.clone())
-                        .items_source(e.tipos.to_vec())
-                        .selected_index(Some(self.formulario.tipo))
-                        .on_selection_changed(context.callback(Message::CambiarTipo)),
-                    TextBox::new()
-                        .header(e.nombre_credencial.clone())
-                        .automation_name(e.nombre_credencial.clone())
-                        .text(self.formulario.credencial.clone())
-                        .on_text_changed(
-                            context.callback(|texto: Rc<str>| {
-                                Message::EditCredencial(texto.to_string())
-                            }),
-                        ),
-                    // La clave de API.
+                    // ── La credencial: el tipo, el nombre y la clave ────────────────
                     //
-                    // Va en un `PasswordBox` y no en una caja de texto: el valor no se enseña
-                    // en claro ni un instante, ni siquiera al escribirlo.
-                    //
-                    // Y si la variable de entorno existe, se dice y no se deja editar:
-                    // sobrescribirla desde aquí dejaría al servicio con una clave que quien
-                    // administra el equipo no puso.
+                    // El tipo decide qué se pide: con una variable de entorno o una entrada del
+                    // almacén, el **nombre** de esa variable o de esa entrada; con «ninguna»,
+                    // nada. El campo de la clave ya no está aquí: se crea desde su propio
+                    // panel, y así el nombre no se puede confundir con el valor.
                     {
-                        let estado = crate::llavero::estado(self.formulario.id.trim());
-                        let mut piezas_clave: Vec<View> = Vec::new();
-                        if let Some(variable) = estado.variable.clone() {
-                            piezas_clave.push(
-                                texto_que_se_oye(textos_con(
-                                    &e.clave_del_entorno,
-                                    "{ $name }",
-                                    &variable,
-                                ))
+                        let mut piezas: Vec<View> = vec![
+                            ComboBox::new()
+                                .automation_name(e.tipo_credencial.clone())
+                                .items_source(e.tipos.to_vec())
+                                .selected_index(Some(self.formulario.tipo))
+                                .on_selection_changed(context.callback(Message::CambiarTipo))
                                 .into(),
-                            );
-                        } else {
-                            piezas_clave.push(
-                                PasswordBox::new()
-                                    .header(e.clave.clone())
-                                    .automation_name(e.clave.clone())
-                                    .password(self.formulario.clave.clone())
-                                    .on_password_changed(context.callback(|texto: Rc<str>| {
-                                        Message::EditClave(texto.to_string())
+                        ];
+                        if self.formulario.tipo != SIN_CREDENCIAL {
+                            piezas.push(
+                                TextBox::new()
+                                    .header(e.nombre_credencial.clone())
+                                    .automation_name(e.nombre_credencial.clone())
+                                    .text(self.formulario.credencial.clone())
+                                    .on_text_changed(context.callback(|texto: Rc<str>| {
+                                        Message::EditCredencial(texto.to_string())
                                     }))
                                     .into(),
                             );
-                            piezas_clave.push(
-                                Button::new()
-                                    .automation_name(e.clave_guardar.clone())
-                                    .content(e.clave_guardar.clone())
-                                    .on_click(context.message(Message::GuardarClave))
-                                    .into(),
-                            );
+                            piezas.push(self.bloque_de_la_clave(context, &e));
                         }
-                        // Un panel para las piezas de la clave: el campo y su botón, o solo el
-                        // aviso. Reactor quiere un `View` y no una lista.
-                        StackPanel::new().spacing(6.0).children(piezas_clave)
+                        StackPanel::new().spacing(6.0).children(piezas)
                     },
                     // El botón de probar la conexión, con su resultado debajo.
                     // Las piezas de la prueba se recogen en una lista para poder **omitir el
@@ -2027,6 +2055,122 @@ impl AjustesWindow {
             && (!pide_credencial || !self.formulario.credencial.trim().is_empty())
     }
 
+    /// El origen y el nombre de la credencial que dice el formulario, si usa alguna.
+    fn credencial_del_formulario(&self) -> Option<(Origen, String)> {
+        credencial_de(&self.formulario)
+    }
+
+    /// La clave que dice el formulario, leída de donde esté.
+    fn clave_del_formulario(&self) -> Option<crate::llavero::Clave> {
+        let (origen, nombre) = self.credencial_del_formulario()?;
+        if nombre.is_empty() {
+            return None;
+        }
+        crate::llavero::leer(origen, &nombre).ok().flatten()
+    }
+
+    /// La frase que dice dónde está la clave, o que no hay ninguna.
+    fn texto_de_la_clave(
+        &self,
+        origen: Origen,
+        nombre: &str,
+        existe: bool,
+        e: &Etiquetas,
+    ) -> String {
+        let donde = match origen {
+            Origen::Entorno => textos_con(&e.clave_destino_entorno, "{ $name }", nombre),
+            Origen::Almacen => textos_con(&e.clave_destino_almacen, "{ $name }", nombre),
+        };
+        let plantilla = if existe {
+            &e.clave_hay
+        } else {
+            &e.clave_no_hay
+        };
+        textos_con(plantilla, "{ $where }", &donde)
+    }
+
+    /// El bloque de la clave: dónde está, y el botón para crearla o gestionarla.
+    ///
+    /// **No es un `ContentDialog`**, y no por gusto: en esta revisión del toolkit un
+    /// `ContentDialog` no se convierte en `View` y `window_frame` no tiene ranura para capas, así
+    /// que el panel se abre **en su sitio**, igual que la confirmación de borrado. Lo que se pide
+    /// —escribir la clave en un campo propio y confirmar o cancelar— se cumple igual.
+    fn bloque_de_la_clave(&self, context: &ViewContext<Self>, e: &Etiquetas) -> View {
+        let Some((origen, nombre)) = self.credencial_del_formulario() else {
+            // Sin credencial no hay nada que enseñar, y un panel vacío es un nodo mudo que el
+            // lector recorre sin decir nada.
+            return texto_que_se_oye(e.clave_no_hace_falta.clone()).into();
+        };
+
+        let existe = !nombre.is_empty() && crate::llavero::existe(origen, &nombre);
+        let mut piezas: Vec<View> =
+            vec![texto_que_se_oye(self.texto_de_la_clave(origen, &nombre, existe, e)).into()];
+
+        match self.clave_escribiendo.clone() {
+            None => {
+                let etiqueta = if existe {
+                    e.clave_gestionar.clone()
+                } else {
+                    e.clave_agregar.clone()
+                };
+                piezas.push(
+                    Button::new()
+                        .automation_name(etiqueta.clone())
+                        .content(etiqueta)
+                        .on_click(context.message(Message::AbrirClave))
+                        .into(),
+                );
+            }
+            Some(escrita) => {
+                piezas.push(
+                    PasswordBox::new()
+                        .header(e.clave.clone())
+                        .automation_name(e.clave.clone())
+                        .password(escrita)
+                        .on_password_changed(
+                            context
+                                .callback(|texto: Rc<str>| Message::ClaveTexto(texto.to_string())),
+                        )
+                        .into(),
+                );
+                // **El orden importa, y no es el de leer.** Medido con NVDA: en esta revisión
+                // el foco cae en el **último** botón añadido, así que la acción segura va al
+                // final. Está explicado con lo que se midió en la confirmación de borrado, que
+                // tuvo el mismo problema y por eso pone «No» después de «Sí».
+                if existe {
+                    for (texto, mensaje) in [
+                        (&e.clave_reemplazar, Message::ClaveCrear),
+                        (&e.clave_borrar, Message::ClaveBorrar),
+                        (&e.clave_cerrar, Message::ClaveCancelar),
+                    ] {
+                        piezas.push(
+                            Button::new()
+                                .automation_name(texto.clone())
+                                .content(texto.clone())
+                                .on_click(context.message(mensaje))
+                                .into(),
+                        );
+                    }
+                } else {
+                    for (texto, mensaje) in [
+                        (&e.clave_crear, Message::ClaveCrear),
+                        (&e.cancelar, Message::ClaveCancelar),
+                    ] {
+                        piezas.push(
+                            Button::new()
+                                .automation_name(texto.clone())
+                                .content(texto.clone())
+                                .on_click(context.message(mensaje))
+                                .into(),
+                        );
+                    }
+                }
+            }
+        }
+
+        StackPanel::new().spacing(6.0).children(piezas).into()
+    }
+
     /// Da de alta lo que hay en el formulario.
     ///
     /// El alta **nunca se bloquea** esperando al descubrimiento: el proveedor queda guardado
@@ -2034,14 +2178,12 @@ impl AjustesWindow {
     /// Si falla —401, red, tiempo agotado—, el proveedor sigue dado de alta y lo que se cuenta
     /// es el motivo.
     fn dar_de_alta(&mut self, context: &ComponentContext<Self>) {
-        let referencia = match self.formulario.tipo {
-            0 => CredentialRef::EnvVar {
-                name: self.formulario.credencial.clone(),
-            },
-            1 => CredentialRef::Keyring {
-                entry: self.formulario.credencial.clone(),
-            },
-            _ => CredentialRef::None,
+        // La credencial es una REFERENCIA, y el nombre es **el mismo** que usa el panel de la
+        // clave para guardar: por eso lo que se escribe en el campo es exactamente lo que el
+        // servicio buscará después.
+        let referencia = match self.credencial_del_formulario() {
+            Some((origen, nombre)) => crate::llavero::a_referencia(origen, &nombre),
+            None => CredentialRef::None,
         };
 
         // La credencial es una REFERENCIA: si el tipo la pide y el campo está vacío, se
@@ -2154,19 +2296,20 @@ impl AjustesWindow {
     /// la variable de entorno que el proyecto deriva del identificador, porque un proveedor
     /// configurado con ella tiene credencial aunque no haya nada en el llavero.
     fn clave_para_descubrir(&self, id: &ProviderId) -> Option<String> {
-        let escrita = self.formulario.clave.trim();
-        if !escrita.is_empty() {
-            return Some(escrita.to_string());
+        // De donde diga la **configuración**, que es el mismo sitio donde el panel de la clave
+        // guarda: así descubrir, probar y usar no pueden discrepar. Antes se miraba el almacén
+        // por el identificador del proveedor y una variable derivada de él, y ninguna de las
+        // dos era el nombre que el usuario había escrito.
+        let proveedor = self.ajustes.config().providers.get(id)?;
+        let (origen, nombre) = crate::llavero::de_referencia(&proveedor.credential)?;
+        if nombre.is_empty() {
+            return None;
         }
-        if let Ok(Some(clave)) = crate::llavero::leer(id.as_str())
-            && !clave.esta_vacia()
-        {
-            return Some(clave.exponer().to_string());
-        }
-        let variable = crate::llavero::variable_de(id.as_str());
-        std::env::var(&variable)
+        crate::llavero::leer(origen, &nombre)
             .ok()
-            .filter(|valor| !valor.trim().is_empty())
+            .flatten()
+            .filter(|clave| !clave.esta_vacia())
+            .map(|clave| clave.exponer().to_string())
     }
 
     /// Guarda la configuración, y pide al servicio que la recargue.
@@ -2231,7 +2374,6 @@ mod pruebas {
             nombre: "Groq".to_string(),
             url: "https://api.groq.com/openai/v1".to_string(),
             credencial: "GROQ_API_KEY".to_string(),
-            clave: "secreta".to_string(),
             tipo: 1,
             dialecto: 2,
             capacidades: vec![true; capacidades_ofrecidas().len()],
@@ -2247,7 +2389,6 @@ mod pruebas {
         assert!(formulario.nombre.is_empty());
         assert!(formulario.url.is_empty());
         assert!(formulario.credencial.is_empty());
-        assert!(formulario.clave.is_empty());
         // Los desplegables y las casillas vuelven a su estado de la primera vez: si no, el
         // proveedor siguiente nacería con lo que se eligió para el anterior.
         assert_eq!(formulario.tipo, 0);
@@ -2259,14 +2400,39 @@ mod pruebas {
     }
 
     #[test]
-    fn una_alteracion_de_la_clave_no_deja_restos() {
-        // La clave es lo único que no puede quedarse por ahí: se escribe para un proveedor y
-        // se va con él.
+    fn el_tipo_de_credencial_decide_donde_esta_la_clave() {
+        // Es la pieza que estaba mal: guardar y leer tienen que hablar del **mismo** sitio, y
+        // el sitio lo dice el tipo con el nombre que el usuario escribió.
         let mut formulario = formulario_lleno();
-        formulario.limpiar();
-        assert!(
-            formulario.clave.is_empty(),
-            "la clave tiene que irse con el proveedor"
+
+        formulario.tipo = 0;
+        assert_eq!(
+            credencial_de(&formulario),
+            Some((Origen::Entorno, "GROQ_API_KEY".to_string()))
+        );
+
+        formulario.tipo = 1;
+        assert_eq!(
+            credencial_de(&formulario),
+            Some((Origen::Almacen, "GROQ_API_KEY".to_string()))
+        );
+
+        // Con «ninguna» no hay dónde, y eso no es un error: es un proveedor local.
+        formulario.tipo = SIN_CREDENCIAL;
+        assert_eq!(credencial_de(&formulario), None);
+    }
+
+    #[test]
+    fn el_nombre_de_la_credencial_se_recorta() {
+        // Los espacios de fuera no son parte del nombre: si se colaran, la variable creada se
+        // llamaría distinto que la que busca el servicio.
+        let mut formulario = formulario_lleno();
+        formulario.tipo = 0;
+        formulario.credencial = "  GROQ_API_KEY  ".to_string();
+
+        assert_eq!(
+            credencial_de(&formulario),
+            Some((Origen::Entorno, "GROQ_API_KEY".to_string()))
         );
     }
 
@@ -2289,7 +2455,7 @@ mod pruebas {
 
         assert_eq!(formulario.id, "groq");
         assert_eq!(formulario.url, "https://api.groq.com/openai/v1");
-        assert_eq!(formulario.clave, "secreta");
+        assert_eq!(formulario.credencial, "GROQ_API_KEY");
         assert_eq!(formulario.tipo, 1);
     }
 }
