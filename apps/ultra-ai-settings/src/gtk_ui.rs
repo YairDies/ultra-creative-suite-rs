@@ -445,7 +445,7 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
 
     // El modelo del que ya hay pesos se calcula **antes** de montar el estado: dentro del propio
     // literal no se puede preguntar a quien todavía no existe.
-    let modelo_inicial = indice_del_modelo_que_hay(&ajustes);
+    let modelo_inicial = ajustes.indice_del_modelo_inicial();
 
     let estado = Rc::new(RefCell::new(Estado {
         ajustes,
@@ -2289,18 +2289,6 @@ fn carpeta_modelos(ui: &Rc<Ui>) -> std::path::PathBuf {
         .map(|entrada| entrada.text().to_string())
         .unwrap_or_default();
     crate::model::carpeta_de_modelos_para(Some(std::path::Path::new(texto.trim())))
-}
-
-/// El índice del primer modelo del catálogo que ya esté descargado.
-///
-/// Cero —el primero de la lista— cuando no hay ninguno: es el más pequeño, el que funciona en
-/// cualquier equipo, y proponerlo es lo razonable cuando no hay nada que reutilizar.
-fn indice_del_modelo_que_hay(ajustes: &Ajustes) -> usize {
-    let carpeta = ajustes.carpeta_de_modelos();
-    ultra_tools::modelos::catalogo()
-        .iter()
-        .position(|modelo| ultra_tools::modelos::esta_en_cache(&carpeta, modelo.id))
-        .unwrap_or(0)
 }
 
 /// Pasa el modelo elegido en el desplegable a la configuración, antes de escribirla.

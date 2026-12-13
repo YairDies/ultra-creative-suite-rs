@@ -250,6 +250,50 @@ impl Ajustes {
         carpeta_de_modelos_para(self.ruta_del_motor().as_deref())
     }
 
+    /// El modelo que dice el motor local, si dice alguno.
+    #[must_use]
+    pub fn modelo_del_motor(&self) -> Option<&str> {
+        self.local_de_whisper()?.1.default_model.as_deref()
+    }
+
+    /// El índice del modelo que debe salir elegido al abrir la ventana.
+    ///
+    /// En este orden, y el orden importa porque se aprendió midiendo:
+    ///
+    /// 1. **El que dice la configuración y está descargado**: es lo que el usuario eligió y lo
+    ///    que se puede usar ya.
+    /// 2. **El primero que esté descargado**: aprovechar lo que hay antes de ofrecer una
+    ///    descarga de medio gigabyte.
+    /// 3. **El que dice la configuración**, aunque falte: es su elección, y la lista dirá que
+    ///    está pendiente de descarga.
+    /// 4. El primero del catálogo: el más pequeño, el que funciona en cualquier equipo.
+    ///
+    /// Sin el paso 1 y el 2, abrir la ventana con el motor sin ruta y guardar dejaba apuntado
+    /// **el primero de la lista** —que no está descargado— y el motor local no arrancaba. Pasó de
+    /// verdad en la primera prueba con el motor real.
+    #[must_use]
+    pub fn indice_del_modelo_inicial(&self) -> usize {
+        let catalogo = ultra_tools::modelos::catalogo();
+        let carpeta = self.carpeta_de_modelos();
+        let descargado = |id: &str| ultra_tools::modelos::esta_en_cache(&carpeta, id);
+        let posicion = |id: &str, solo_descargados: bool| {
+            catalogo
+                .iter()
+                .position(|modelo| modelo.id == id && (!solo_descargados || descargado(modelo.id)))
+        };
+
+        match self.modelo_del_motor() {
+            Some(id) => posicion(id, true)
+                .or_else(|| catalogo.iter().position(|modelo| descargado(modelo.id)))
+                .or_else(|| posicion(id, false))
+                .unwrap_or(0),
+            None => catalogo
+                .iter()
+                .position(|modelo| descargado(modelo.id))
+                .unwrap_or(0),
+        }
+    }
+
     /// Fija la ruta del motor de Whisper.
     ///
     /// # Errors

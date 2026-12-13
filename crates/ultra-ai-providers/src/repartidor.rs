@@ -252,10 +252,21 @@ mod pruebas {
         let proceso = Arc::new(ProcesoDoble {
             visto: Mutex::new(0),
         });
+        // El motor de mentira necesita **su modelo**: el proveedor comprueba que los pesos estén
+        // antes de arrancar nada, y sin el fichero no se llega ni al doble. Va dentro de target,
+        // para no escribir en el repositorio ni en el disco de nadie.
+        let raiz = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join("pruebas-repartidor");
+        let motor = raiz.join("whisper-cli.exe");
+        let modelo = raiz.join("models").join("ggml-base.bin");
+        std::fs::create_dir_all(modelo.parent().expect("tiene carpeta")).expect("se crea");
+        std::fs::write(&modelo, b"pesos de mentira").expect("se escribe");
+
         let cfg = con_los_dos();
         let repartidor = Repartidor::new(&cfg, red.clone(), proceso.clone());
         repartidor
-            .con_motor(Some(std::path::PathBuf::from("motor/whisper-de-prueba")))
+            .con_motor(Some(motor))
             .call(&paso("local"), &transcripcion(), None)
             .expect("atendido");
         assert!(

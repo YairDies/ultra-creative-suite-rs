@@ -446,6 +446,19 @@ impl Backend for WhisperLocal {
             ));
         };
 
+        // Que los pesos **estén** se mira antes de arrancar nada, y después de entender la
+        // petición: el motor, con un fichero que no existe, tarda lo suyo en morir y su error no
+        // dice qué falta ni dónde se esperaba. Así el usuario sabe qué descargar, que es lo único
+        // accionable. Antes de esto, porque «yo solo transcribo» es un problema más de fondo.
+        if !modelo.is_file() {
+            return Err(fallo(format!(
+                "falta el modelo {}: se esperaba en {} — descárgalo desde los ajustes, en \
+                 componentes locales",
+                modelo_id,
+                modelo.display()
+            )));
+        }
+
         // Carpeta propia por llamada: dos transcripciones a la vez no deben pisarse, y se
         // borra pase lo que pase.
         let marca = std::time::SystemTime::now()
@@ -591,6 +604,22 @@ mod pruebas {
             .join(nombre);
         std::fs::create_dir_all(&base).expect("se puede crear");
         base
+    }
+
+    /// Un motor de mentira, con su modelo **en su sitio**.
+    ///
+    /// Devuelve la ruta del ejecutable. El fichero del modelo se crea de verdad porque el
+    /// proveedor comprueba que los pesos estén antes de arrancar el motor: sin él no se llega ni
+    /// al doble. Todo dentro de target, para no escribir en el repositorio ni en el disco de
+    /// nadie, y con un nombre por prueba porque las pruebas corren a la vez.
+    fn motor_de_mentira(nombre: &str) -> PathBuf {
+        let raiz = carpeta_de_prueba(nombre);
+        let motor = raiz.join("whisper-cli.exe");
+        let modelo = ultra_ai_config::archivo_del_modelo_del_motor(&motor, "base")
+            .expect("el motor tiene carpeta");
+        std::fs::create_dir_all(modelo.parent().expect("tiene carpeta")).expect("se crea");
+        std::fs::write(&modelo, b"pesos de mentira").expect("se escribe");
+        motor
     }
 
     fn id(valor: &str) -> ProviderId {
@@ -758,7 +787,7 @@ mod pruebas {
     fn el_motor_local_devuelve_json_y_no_un_subtitulo() {
         let doble = std::sync::Arc::new(Doble::new());
         let motor = WhisperLocal::new(&configuracion(), doble.clone())
-            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")))
+            .con_programa(Some(motor_de_mentira("local-srt-motor")))
             // La carpeta temporal del sistema no es escribible para todos los procesos, así
             // que la prueba usa una suya dentro de `target/` en vez de suponerlo.
             .con_carpeta(carpeta_de_prueba("local-srt"));
@@ -786,25 +815,51 @@ mod pruebas {
     }
 
     #[test]
+    fn si_falta_el_modelo_se_dice_donde_se_esperaba() {
+        // Un fichero que no está hacía que el motor tardara en morir y contestara con un error
+        // suyo que no dice qué falta. El usuario necesita saber **qué** descargar y **dónde**.
+        // La carpeta se crea, pero **el fichero del modelo no**: es el caso que se quiere medir.
+        let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
+            .con_programa(Some(
+                carpeta_de_prueba("local-sin-modelo").join("whisper-cli.exe"),
+            ))
+            .con_carpeta(carpeta_de_prueba("local-sin-modelo-trabajo"));
+        let error = motor
+            .call(&paso("whisper-local"), &peticion(false), None)
+            .expect_err("el modelo no está");
+
+        assert!(error.detail.contains("falta el modelo"), "{}", error.detail);
+        assert!(error.detail.contains("base"), "dice cuál: {}", error.detail);
+        // Y la ruta, que es lo que permite comprobar que está en el sitio equivocado.
+        assert!(
+            error.detail.contains("models"),
+            "dice dónde: {}",
+            error.detail
+        );
+    }
+
+    #[test]
     fn el_modelo_que_se_le_pasa_al_motor_esta_junto_al_motor() {
         // El camino entero, que es lo que fallaba: la cadena dice el modelo, el ejecutable está
         // en su carpeta y los pesos se buscan **junto al motor**, que es donde los deja la
         // descarga desde que se decidió que vivan ahí.
         let doble = std::sync::Arc::new(Doble::new());
+        let motor_ejecutable = motor_de_mentira("local-modelo-motor");
+        let esperado = ultra_ai_config::archivo_del_modelo_del_motor(&motor_ejecutable, "base")
+            .expect("el motor tiene carpeta");
+
         let motor = WhisperLocal::new(&configuracion(), doble.clone())
-            .con_programa(Some(PathBuf::from("G:/motor/whisper-cli.exe")))
-            .con_carpeta(carpeta_de_prueba("local-modelo"));
+            .con_programa(Some(motor_ejecutable))
+            .con_carpeta(carpeta_de_prueba("local-modelo-trabajo"));
         motor
             .call(&paso("whisper-local"), &peticion(false), None)
             .expect("atendido");
 
         let visto = doble.visto.lock().expect("sin envenenar").clone();
         let (_, _, modelo) = visto.expect("se ejecutó");
-        // Se compara como ruta y no como texto: en Windows y en Linux los separadores se
-        // escriben distinto, y Path los compara por componentes.
         assert_eq!(
             PathBuf::from(&modelo),
-            PathBuf::from("G:/motor/models/ggml-base.bin"),
+            esperado,
             "los pesos van en la carpeta models de al lado del motor"
         );
     }
@@ -814,12 +869,19 @@ mod pruebas {
         // Lo que el usuario eligió no puede quedar tapado por un motor que la aplicación
         // encuentre por su cuenta, y con varios proveedores locales cada uno tiene el suyo.
         let doble = std::sync::Arc::new(Doble::new());
+        // Dos motores de verdad, cada uno con su carpeta y su modelo: el que dice la
+        // configuración y el que se habría encontrado por ahí.
+        let configurado = motor_de_mentira("motor-configurado");
+        let encontrado = motor_de_mentira("motor-encontrado");
+        let esperado = ultra_ai_config::archivo_del_modelo_del_motor(&configurado, "base")
+            .expect("el motor tiene carpeta");
+
         let ejecutor: std::sync::Arc<dyn Ejecutor> = doble.clone();
         let motor = WhisperLocal::new(
-            &configuracion_con_motor("G:/otro/whisper-cli.exe"),
+            &configuracion_con_motor(&configurado.display().to_string()),
             ejecutor,
         )
-        .con_programa(Some(PathBuf::from("G:/encontrado/whisper-cli.exe")));
+        .con_programa(Some(encontrado));
         assert!(motor.disponible());
 
         motor
@@ -829,10 +891,7 @@ mod pruebas {
         // Y los pesos se buscan junto a **ese** motor, no junto al que se encontró por ahí.
         let visto = doble.visto.lock().expect("sin envenenar").clone();
         let (_, _, modelo) = visto.expect("se ejecutó");
-        assert_eq!(
-            PathBuf::from(&modelo),
-            PathBuf::from("G:/otro/models/ggml-base.bin")
-        );
+        assert_eq!(PathBuf::from(&modelo), esperado);
     }
 
     #[test]
@@ -861,7 +920,7 @@ mod pruebas {
     #[test]
     fn un_proveedor_remoto_no_lo_atiende_el_motor_local() {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
-            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")));
+            .con_programa(Some(motor_de_mentira("local-remoto-motor")));
         let error = motor
             .call(&paso("otro"), &peticion(false), None)
             .expect_err("falla");
@@ -871,7 +930,7 @@ mod pruebas {
     #[test]
     fn pedirle_conversacion_al_motor_local_avisa() {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
-            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")));
+            .con_programa(Some(motor_de_mentira("local-conversacion-motor")));
         let conversacion = serde_json::to_vec(&crate::adaptador::Peticion::Conversar {
             mensajes: Vec::new(),
             modelo: None,
@@ -886,8 +945,8 @@ mod pruebas {
     #[test]
     fn el_nombre_del_audio_no_puede_escaparse_de_la_carpeta() {
         let motor = WhisperLocal::new(&configuracion(), std::sync::Arc::new(Doble::new()))
-            .con_programa(Some(PathBuf::from("motor/whisper-de-prueba")))
-            .con_carpeta(carpeta_de_prueba("local-nombre"));
+            .con_programa(Some(motor_de_mentira("local-nombre-motor")))
+            .con_carpeta(carpeta_de_prueba("local-nombre-trabajo"));
         let con_rutas = serde_json::to_vec(&crate::adaptador::Peticion::Transcribir {
             audio: b"x".to_vec(),
             nombre: "../../etc/passwd".to_string(),

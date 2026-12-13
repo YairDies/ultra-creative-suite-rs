@@ -541,7 +541,7 @@ impl Component for AjustesWindow {
             // el primero de la lista ofrecería bajar medio gigabyte cuando el que se puede usar
             // es otro, y al guardar dejaría apuntado un modelo que no está. Es lo que pasaba:
             // el Large v3 bajado y el desplegable enseñando «Base (cuantizado q5_1): pendiente».
-            modelo_elegido: Self::indice_del_modelo_que_hay(&input.0),
+            modelo_elegido: input.0.indice_del_modelo_inicial(),
             modelo_confirmando: None,
             aviso_modelo: Aviso::Terminado,
             progreso: Arc::new(AtomicU32::new(0)),
@@ -1897,18 +1897,6 @@ impl AjustesWindow {
             "{ $section }",
             titulo,
         );
-    }
-
-    /// El índice del primer modelo del catálogo que ya esté descargado.
-    ///
-    /// Cero —el primero de la lista— cuando no hay ninguno: es el más pequeño, el que funciona en
-    /// cualquier equipo, y proponerlo es lo razonable cuando no hay nada que reutilizar.
-    fn indice_del_modelo_que_hay(ajustes: &Ajustes) -> usize {
-        let carpeta = ajustes.carpeta_de_modelos();
-        ultra_tools::modelos::catalogo()
-            .iter()
-            .position(|modelo| ultra_tools::modelos::esta_en_cache(&carpeta, modelo.id))
-            .unwrap_or(0)
     }
 
     /// Pasa el modelo elegido en el desplegable a la configuración.
