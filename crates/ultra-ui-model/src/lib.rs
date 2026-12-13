@@ -64,6 +64,17 @@ pub struct Row {
     pub words: usize,
     /// Si la línea está desplegada.
     pub expanded: bool,
+    /// El nombre accesible del botón que despliega las palabras: «Mostrar palabras (8)».
+    ///
+    /// Se compone **aquí**, con el traductor, y no en cada interfaz. Lo estaba en las dos, con un
+    /// replace sobre el texto ya formateado, y ese replace no encontraba nada: Fluent normaliza
+    /// los huecos al formatear —de { $count } sale {$count}— así que el lector anunciaba
+    /// «Mostrar palabras ({$count} palabras)», con el nombre de la variable dentro. Es el mismo
+    /// fallo que tuvo el porcentaje de las descargas, y la conclusión es la misma: **no se
+    /// sustituye a mano lo que sabe sustituir el traductor**.
+    ///
+    /// Vacío cuando la línea no tiene palabras: entonces no hay botón.
+    pub words_button: String,
     /// Las palabras con sus tiempos, si está desplegada y las tiene.
     ///
     /// Vacío cuando está plegada: así la interfaz no puede enseñar por error las palabras de
@@ -195,12 +206,6 @@ pub struct Texts {
     /// hace al pulsarlo, y un botón que siempre dice «Mostrar palabras» cuando ya están
     /// mostradas es una pregunta sin respuesta.
     pub hide_words: String,
-    /// Cuántas palabras tiene una fila, para el nombre del botón: «Mostrar palabras (8)».
-    ///
-    /// Lleva el número porque el botón es lo único que dice, antes de pulsarlo, que esa línea
-    /// **tiene** palabras: una fila sin ellas no lleva botón y no hay forma de saberlo de otro
-    /// modo.
-    pub words_count: String,
     pub language: String,
     /// El idioma **actual**, escrito en su idioma: «Español», «Deutsch». Es lo que enseña
     /// el selector, y no el idioma al que cambiaría.
@@ -302,11 +307,17 @@ impl Document {
             .enumerate()
             .map(|(indice, caption)| {
                 let expanded = self.expanded.contains(&indice) && caption.has_words();
+                let words = caption.words.len();
                 Row {
                     visible: self.row_visible(caption),
                     label: self.row_label(indice, total, caption),
-                    words: caption.words.len(),
+                    words,
                     expanded,
+                    words_button: if words > 0 {
+                        self.nombre_del_boton_de_palabras(words, expanded)
+                    } else {
+                        String::new()
+                    },
                     word_lines: if expanded {
                         self.word_lines(caption)
                     } else {
@@ -322,6 +333,20 @@ impl Document {
     /// Es la parte común de las dos caras, y por eso está aparte: la fila y el nombre accesible
     /// dicen el mismo tiempo y el mismo texto, y escribir el formato dos veces es la forma de
     /// que un día digan cosas distintas.
+    /// El nombre accesible del botón que enseña o esconde las palabras de una línea.
+    ///
+    /// El recuento lo sustituye **el traductor**: el mensaje tiene un hueco y rellenarlo a mano
+    /// con un replace es exactamente lo que fallaba. Ver Row::words_button.
+    fn nombre_del_boton_de_palabras(&self, palabras: usize, ocultando: bool) -> String {
+        let accion = self.text(if ocultando {
+            "words-hide"
+        } else {
+            "words-show"
+        });
+        let cuenta = self.translator.plural("words-count", palabras, &[]);
+        format!("{accion} ({cuenta})")
+    }
+
     fn row_visible(&self, caption: &CaptionEntry) -> String {
         let texto = if caption.text.trim().is_empty() {
             self.text("list-empty-line")
@@ -1004,7 +1029,6 @@ impl Document {
             frame_description: self.text("frame-description"),
             show_words: self.text("words-show"),
             hide_words: self.text("words-hide"),
-            words_count: self.text("words-count"),
             // El nombre del formato es su nombre propio —«SRT», «VTT», «ASS»— y no se
             // traduce: es lo que pone en la web del formato y lo que el usuario busca.
             formats: Formato::TODOS

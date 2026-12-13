@@ -757,12 +757,12 @@ impl Component for CaptionsWindow {
                     };
                     piezas.push(
                         Button::new()
-                            .automation_name(format!(
-                                "{texto} ({})",
-                                texts
-                                    .words_count
-                                    .replace("{ $count }", &row.words.to_string())
-                            ))
+                            // El nombre accesible lo trae la fila **ya compuesto**: el recuento lo
+                            // sustituye el traductor, que es el único que sabe hacerlo. Componerlo
+                            // aquí con un replace fue el fallo: Fluent normaliza los huecos, así
+                            // que buscar la forma con espacios no encontraba nada y el lector
+                            // anunciaba el nombre de la variable en vez del número.
+                            .automation_name(row.words_button.clone())
                             .on_click(context.message(Message::ToggleWords(index)))
                             .content(texto.clone())
                             .into(),

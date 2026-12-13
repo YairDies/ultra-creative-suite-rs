@@ -1898,13 +1898,11 @@ fn set_rows(
             alternar.add_css_class("flat");
             // El nombre accesible lleva cuántas palabras, que es lo único que dice, antes
             // de pulsarlo, que esa línea **tiene** palabras.
-            alternar.update_property(&[accessible::Property::Label(&format!(
-                "{} ({})",
-                alternar.label().unwrap_or_default(),
-                texts
-                    .words_count
-                    .replace("{ $count }", &row.words.to_string())
-            ))]);
+            // El nombre lo trae la fila **ya compuesto**: el recuento lo sustituye el traductor,
+            // que es el único que sabe hacerlo. Componerlo aquí con un replace fue el fallo:
+            // Fluent normaliza los huecos, así que buscar la forma con espacios no encontraba
+            // nada y el lector anunciaba el nombre de la variable en vez del número.
+            alternar.update_property(&[accessible::Property::Label(&row.words_button)]);
             {
                 let al_desplegar = Rc::clone(al_desplegar);
                 alternar.connect_clicked(move |_| al_desplegar(indice));

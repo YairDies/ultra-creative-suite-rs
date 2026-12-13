@@ -539,6 +539,63 @@ fn una_linea_sin_palabras_no_ofrece_desplegarse() {
 
     assert_eq!(document.rows()[0].words, 0);
     assert!(!document.rows()[0].expanded);
+    // Y sin botón no hay nombre que anunciar: vacío, no una plantilla sin rellenar.
+    assert!(document.rows()[0].words_button.is_empty());
+}
+
+/// El nombre accesible del botón de las palabras lleva el número, no el nombre del hueco.
+///
+/// Es el fallo que cazó el usuario con NVDA: el nombre se componía en **cada interfaz** con un
+/// replace sobre el texto ya formateado, y Fluent normaliza los huecos —de la forma con espacios
+/// sale la forma pegada—, así que el replace no encontraba nada y el lector anunciaba «Mostrar
+/// palabras ({$count} palabras)». La sustitución la hace el traductor, y el nombre se compone una
+/// sola vez, en el modelo, para que las dos interfaces no puedan separarse.
+#[test]
+fn el_boton_de_las_palabras_lleva_el_recuento_sustituido() {
+    let mut document = con_palabras();
+    document.adopt_transcription(vec![
+        ultra_core::CaptionEntry::new(Duration::ZERO, Duration::from_millis(1_100), "En vivo")
+            .con_palabras(vec![
+                ultra_core::CaptionWord::new(Duration::ZERO, Duration::from_millis(300), "En"),
+                ultra_core::CaptionWord::new(
+                    Duration::from_millis(300),
+                    Duration::from_millis(1_100),
+                    "vivo",
+                ),
+            ]),
+    ]);
+
+    let fila = document.rows()[0].clone();
+    assert!(
+        fila.words_button.contains('2'),
+        "tiene que decir cuántas: {}",
+        fila.words_button
+    );
+    assert!(
+        !fila.words_button.contains("count"),
+        "el hueco tiene que estar sustituido, no su nombre: {}",
+        fila.words_button
+    );
+    assert!(
+        fila.words_button.starts_with(&document.texts().show_words),
+        "y empieza por lo que hace el botón: {}",
+        fila.words_button
+    );
+
+    // Al desplegarla dice lo otro, porque el botón dice lo que hace al pulsarlo... y sigue
+    // llevando el número, que es lo que se acaba de pedir.
+    document.toggle_words(0);
+    let abierta = document.rows()[0].clone();
+    assert!(abierta.expanded);
+    assert!(
+        abierta
+            .words_button
+            .starts_with(&document.texts().hide_words),
+        "desplegada dice que la esconde: {}",
+        abierta.words_button
+    );
+    assert!(abierta.words_button.contains('2'));
+    assert!(!abierta.words_button.contains("count"));
 }
 
 #[test]
