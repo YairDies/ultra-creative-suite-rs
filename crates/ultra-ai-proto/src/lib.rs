@@ -9,8 +9,18 @@
 //! → estado, cuerpo), así que las rutas de abajo se leen como rutas de verdad y el
 //! mismo enrutado podría servirse por HTTP sin cambiar el contrato.
 use serde::{Deserialize, Serialize};
+
+pub mod base64;
+
 /// Versión del contrato. Se sube cuando un mensaje cambia de forma.
-pub const CONTRACT_VERSION: u32 = 1;
+///
+/// **La 2 cambió la forma de los bytes.** Los tres campos `body` —el del sobre, el de la
+/// petición de inferencia y el de la respuesta— viajaban antes como un array de números, y ahora
+/// viajan en base64 (ver el módulo `base64`): era el motivo de que un audio de 40 MiB produjera
+/// un sobre de 1,85 GB. Un lado viejo y otro nuevo **no se entienden**, y por eso la versión se
+/// publica en `/v1/health` y el cliente la comprueba antes de mandar nada, en vez de fallar con
+/// un «no se entiende» que no dice qué pasa.
+pub const CONTRACT_VERSION: u32 = 2;
 /// El identificador de la ventana de configuración.
 ///
 /// Vive en el contrato y no en cada lado por una razón: el servicio abre el canal con este
@@ -50,7 +60,7 @@ pub struct Envelope {
     /// Ruta, de las de [`rutas`].
     pub path: String,
     /// Cuerpo, ya serializado por quien manda.
-    #[serde(default)]
+    #[serde(default, with = "base64::en_base64")]
     pub body: Vec<u8>,
 }
 
@@ -84,6 +94,7 @@ pub struct InferenceRequest {
     /// Capacidad pedida, por su nombre estable.
     pub capability: String,
     /// El cuerpo de la petición, ya serializado por quien la manda.
+    #[serde(with = "base64::en_base64")]
     pub body: Vec<u8>,
     /// Si el cliente quiere saber qué proveedor se usó.
     #[serde(default)]
@@ -130,6 +141,7 @@ pub fn idioma_de_la_tarea(lengua: Option<&str>) -> Result<Option<String>, String
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InferenceResponse {
     /// El resultado.
+    #[serde(with = "base64::en_base64")]
     pub body: Vec<u8>,
     /// Qué proveedor atendió al final, para poder explicarlo.
     pub served_by: String,
@@ -138,6 +150,15 @@ pub struct InferenceResponse {
     /// Los proveedores que se descartaron y por qué, en orden.
     #[serde(default)]
     pub failures: Vec<String>,
+    /// La revisión de la configuración con la que se atendió.
+    ///
+    /// Está **en la estructura** y no solo en el JSON porque este mensaje se construía a mano en
+    /// el servicio con un `json!` y se leía con la estructura: dos formas de escribir lo mismo, y
+    /// la del servicio se quedó sin la codificación nueva de los bytes. El cliente recibía un
+    /// array de números donde esperaba una cadena y contestaba «respuesta ilegible». Mientras el
+    /// mensaje se escriba desde aquí, no pueden discrepar.
+    #[serde(default)]
+    pub revision: u64,
 }
 /// Por qué no se pudo atender.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
@@ -175,7 +196,7 @@ mod pruebas {
         // raras; el prefijo deja claro que hay contrato y que se versiona.
         assert!(rutas::RESOLVER.starts_with("/v1/"));
         assert!(rutas::INFERIR.starts_with("/v1/"));
-        assert_eq!(CONTRACT_VERSION, 1);
+        assert_eq!(CONTRACT_VERSION, 2);
     }
     #[test]
     fn el_error_de_cadena_agotada_dice_cuantos_intentos_y_por_que() {
@@ -306,7 +327,7 @@ mod pruebas_del_idioma {
         let json = serde_json::json!({
             "app": "ultra-captions",
             "capability": "speech-to-text+word",
-            "body": [],
+            "body": "",
         });
         let peticion: InferenceRequest = serde_json::from_value(json).expect("se lee");
         assert_eq!(peticion.language, None);
@@ -317,7 +338,7 @@ mod pruebas_del_idioma {
         let json = serde_json::json!({
             "app": "ultra-captions",
             "capability": "speech-to-text+word",
-            "body": [],
+            "body": "",
             "language": "es",
         });
         let peticion: InferenceRequest = serde_json::from_value(json).expect("se lee");

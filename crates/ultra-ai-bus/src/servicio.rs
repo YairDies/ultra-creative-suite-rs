@@ -21,6 +21,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use sysinfo::{ProcessesToUpdate, System};
+use ultra_ai_proto::{Envelope, rutas};
 
 /// El nombre del ejecutable del servicio, tal como lo ve el sistema.
 ///
@@ -127,6 +128,104 @@ pub fn asegurar() -> Result<Arranque, String> {
         "se lanzó {} pero no apareció en cinco segundos",
         ruta.display()
     ))
+}
+
+/// Releva el servicio que está corriendo por el que va con esta aplicación.
+///
+/// Se usa cuando el que corre habla **otra versión del contrato**. Un servicio así no puede
+/// atender a esta aplicación —la versión 2 cambió la forma de los bytes— y dejarlo donde está
+/// obligaría al usuario a buscar y matar un proceso cuyo nombre no conoce, que es justo lo que
+/// no se puede pedir. La aplicación ya es dueña de su ciclo de vida: lo arranca si no está, así
+/// que también puede cambiarlo.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no se pudo terminar el viejo o si el nuevo no apareció.
+pub fn relevar() -> Result<Arranque, String> {
+    // **Antes de matar nada** se comprueba que el reemplazo esté donde tiene que estar. Sin esta
+    // guarda, un proceso que no pueda arrancar el servicio —el binario de pruebas de un crate no
+    // tiene el servicio al lado— mataría el que está sirviendo y dejaría al usuario peor que
+    // antes: sin servicio y sin poder tenerlo. Se midió: pasó al ejecutar la suite.
+    let ruta = ruta_del_servicio()?;
+    if !ruta.exists() {
+        return Err(format!(
+            "no está {}: no se puede reemplazar el servicio que corre",
+            ruta.display()
+        ));
+    }
+
+    if esta_corriendo() {
+        matar()?;
+    }
+    asegurar()
+}
+
+/// La versión del contrato que dice hablar el servicio que atiende a este cliente.
+///
+/// El servicio la publica en `/v1/health` y **hay que preguntarla antes de mandar nada**: un
+/// servicio de otra versión no entiende la petición y contestaría «el sobre no se entiende», un
+/// mensaje que no dice ni qué pasa ni qué hacer.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no contesta, si contesta con error, o si no lo dice.
+pub fn version_del_contrato(cliente: &mut crate::native::Client) -> Result<u32, String> {
+    let respuesta = cliente
+        .request(&Envelope::get(rutas::SALUD))
+        .map_err(|error| format!("el servicio no contestó: {error}"))?;
+
+    if respuesta.method != "200" {
+        return Err(format!(
+            "el servicio contestó {} a la consulta de salud",
+            respuesta.method
+        ));
+    }
+
+    let salud: serde_json::Value = serde_json::from_slice(&respuesta.body)
+        .map_err(|error| format!("la salud del servicio no se entiende: {error}"))?;
+
+    salud
+        .get("version_del_contrato")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|valor| u32::try_from(valor).ok())
+        .ok_or_else(|| "el servicio no dice qué versión del contrato habla".to_string())
+}
+
+/// Termina el servicio que corre, y **espera a que se vaya de verdad**.
+///
+/// La espera no es un adorno: `asegurar` pregunta si está corriendo antes de lanzar nada, así que
+/// volver antes de que muera dejaría al usuario sin servicio y con la impresión de que el
+/// reinicio no hizo nada.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no se pudo terminar o si sigue en marcha después.
+fn matar() -> Result<(), String> {
+    let nombre = nombre_del_servicio();
+    let Ok(mut sistema) = System::new() else {
+        return Err("no se pudo consultar la lista de procesos".to_string());
+    };
+    sistema.refresh_processes(ProcessesToUpdate::All, true);
+
+    let mut terminados = 0;
+    for proceso in sistema.processes_by_exact_name(std::ffi::OsStr::new(nombre)) {
+        if proceso.kill() {
+            terminados += 1;
+        }
+    }
+    if terminados == 0 {
+        return Err(format!("no se pudo terminar {nombre}"));
+    }
+
+    let limite = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < limite {
+        if !esta_corriendo() {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+
+    Err(format!("{nombre} sigue en marcha diez segundos después"))
 }
 
 /// Abre la ventana de configuración del servicio, lanzándola desde aquí.

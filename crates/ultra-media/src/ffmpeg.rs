@@ -231,6 +231,122 @@ pub fn extract_frame(path: impl AsRef<Path>, at: Duration) -> Result<Vec<u8>, Me
     Ok(salida.stdout)
 }
 
+/// El audio de un medio, ya comprimido, listo para mandarlo a transcribir.
+pub struct AudioParaTranscribir {
+    /// Los bytes del audio comprimido.
+    pub bytes: Vec<u8>,
+    /// El nombre con el que se presenta, **con su extensión**: el motor local escribe el fichero
+    /// con este nombre y deduce el formato de ella, y los servicios lo usan para lo mismo.
+    pub nombre: String,
+}
+
+impl std::fmt::Debug for AudioParaTranscribir {
+    /// Enseña el tamaño y no los bytes.
+    ///
+    /// Es a propósito y por la misma razón que una clave se redacta en otro sitio de la suite: un
+    /// `{:?}` despistado en un registro con veinte megas de audio dentro deja el registro
+    /// inservible justo cuando más falta hace leerlo.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "AudioParaTranscribir {{ {} bytes, nombre: {:?} }}",
+            self.bytes.len(),
+            self.nombre
+        )
+    }
+}
+
+/// Extrae el audio de un medio, comprimido y a la frecuencia que quieren los motores.
+///
+/// # Por qué no se manda el fichero tal cual
+///
+/// Porque no cabe, y no es una opinión. La API de transcripción de Groq acepta **25 MB** (100 MB
+/// en su plan de desarrollo) y su propia documentación dice que ella reduce a **16 kHz mono**
+/// antes de transcribir, así que hacerlo aquí no pierde nada de lo que el motor va a usar.
+/// Medido con el fichero que destapó el problema: un MP4 de 40,7 MiB acababa siendo un sobre de
+/// 1,85 GB, y el transporte acepta 64 MiB.
+///
+/// # Por qué mp3 a 32 kbps y no wav
+///
+/// Porque son 4 KB por segundo: casi dos horas de audio en los 25 MB que el servicio admite,
+/// mientras que el mismo audio en wav ocuparía ocho veces más. El mp3 lo entienden los tres
+/// motores que hay configurados —los servicios por su API y `whisper.cpp` porque lo decodifica
+/// él mismo—. Si el FFmpeg de este equipo no trajera codificador de mp3, se recurre al wav, que
+/// ocupa más pero funciona en cualquier parte.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no hay FFmpeg, si el medio no tiene audio, o si la
+/// conversión falla.
+pub fn audio_para_transcribir(path: impl AsRef<Path>) -> Result<AudioParaTranscribir, MediaError> {
+    let path = path.as_ref();
+
+    // La primera receta es la buena; la segunda está **solo** por si este FFmpeg se construyó
+    // sin codificador de mp3, que es raro pero posible. El motivo que se devuelve es el de la
+    // primera: es la que describe el formato de verdad, y con el de la segunda el usuario
+    // leería un error que no tiene que ver con lo que se intentó.
+    let mut primer_motivo = None;
+
+    match extraer_audio(path, &["-c:a", "libmp3lame", "-b:a", "32k", "-f", "mp3"]) {
+        Ok(bytes) if !bytes.is_empty() => {
+            return Ok(AudioParaTranscribir {
+                bytes,
+                nombre: "audio.mp3".to_string(),
+            });
+        }
+        Ok(_) => {}
+        Err(motivo) => primer_motivo = Some(motivo),
+    }
+
+    match extraer_audio(path, &["-c:a", "pcm_s16le", "-f", "wav"]) {
+        Ok(bytes) if !bytes.is_empty() => {
+            return Ok(AudioParaTranscribir {
+                bytes,
+                nombre: "audio.wav".to_string(),
+            });
+        }
+        Ok(_) => {}
+        Err(motivo) => {
+            if primer_motivo.is_none() {
+                primer_motivo = Some(motivo);
+            }
+        }
+    }
+
+    Err(primer_motivo.unwrap_or_else(|| {
+        MediaError::DecodeFailed("FFmpeg no devolvió audio del medio".to_string())
+    }))
+}
+
+/// Convierte el audio de un medio con los argumentos de códec que se le pasen.
+fn extraer_audio(path: &Path, argumentos: &[&str]) -> Result<Vec<u8>, MediaError> {
+    let salida = Command::new(ffmpeg_path())
+        .arg("-hide_banner")
+        .args(["-v", "error"])
+        .arg("-i")
+        .arg(path)
+        // Sin vídeo: no se envía ni un fotograma. Y a 16 kHz mono, que es lo que los motores
+        // quieren de verdad; remuestrear aquí no pierde nada y ahorra mandar lo que se va a tirar.
+        .arg("-vn")
+        .args(["-ac", "1", "-ar", "16000"])
+        .args(argumentos)
+        .arg("-")
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| match error.kind() {
+            io::ErrorKind::NotFound => MediaError::FfmpegNotFound,
+            _ => MediaError::Io(error),
+        })?;
+
+    if !salida.status.success() {
+        return Err(MediaError::DecodeFailed(
+            String::from_utf8_lossy(&salida.stderr).trim().to_string(),
+        ));
+    }
+
+    Ok(salida.stdout)
+}
+
 /// Vacía el error estándar de FFmpeg en un hilo aparte.
 ///
 /// Si no se leyera, el proceso se quedaría bloqueado al llenarse la tubería y la

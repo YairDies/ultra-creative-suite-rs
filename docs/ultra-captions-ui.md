@@ -514,9 +514,16 @@ idioma sin motivo. Lo que se traduce es lo que se **oye**.
 en WinUI con `spawn_background`. Antes de empezar se anuncia «Describiendo el fotograma…», porque
 sin eso la ventana parece no responder a la pulsación.
 
-**La imagen se codifica en base64 a mano**, veinte líneas en `ultra-ai-bus`. Traer una crate para
-eso habría que justificarla en el candado, y el candado afecta al paquete de Flatpak: no vale la
-pena por algo que cabe en una función y se prueba sola.
+**La imagen se codifica en base64 a mano**, en `ultra_ai_proto::base64`. Traer una crate para eso
+habría que justificarla en el candado, y el candado afecta al paquete de Flatpak: no vale la pena
+por algo que cabe en una función y se prueba sola.
+
+> **Aquella función se escribió para las imágenes y acabó sirviendo para todo.** El 13 de diciembre
+> de 2026 se descubrió que los tres `body` del camino —el del sobre, el de la petición de inferencia
+> y el de la respuesta— escribían los bytes como un array de números, no en base64, y que cada nivel
+> volvía a multiplicarlos: el audio de una transcripción salía por 45. El codificador se movió aquí,
+> a `ultra-ai-proto`, porque lo necesitan **los dos lados** —quien escribe y quien lee— y las tres
+> capas lo usan ya. Ver el comentario del módulo para las cuentas.
 
 Probado lo que puede fallar en silencio: que `choices[0].message.content` se lea, que un cuerpo
 que ya sea el texto también valga, y que una respuesta vacía **sea un error** en vez de una cadena

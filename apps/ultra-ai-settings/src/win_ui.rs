@@ -427,6 +427,18 @@ struct AjustesWindow {
     progreso: Arc<AtomicU32>,
     /// El total de la descarga en curso, si el servidor lo dijo.
     total_descarga: Option<u64>,
+    /// El temporizador del latido que está armado ahora mismo.
+    ///
+    /// **Se guarda, y no se descarta.** El reactor avisa en su propia declaración:
+    /// `#[must_use = "dropping the timer cancels message delivery"]`, y su `Drop` cancela el
+    /// temporizador de verdad. Con `let _ = context.set_timeout(...)` el latido se cancelaba
+    /// antes de dispararse, así que ningún `Latido` llegaba nunca: el hilo de descarga escribía
+    /// el porcentaje en el atómico y **nadie lo leía**, y la barra y el texto se quedaban en
+    /// «0 %» durante una descarga de tres gigabytes que iba avanzando. Es el mismo patrón que
+    /// usa `ultra-ui-win` con su `ticker`, que es el que funciona.
+    ///
+    /// Guardar el nuevo descarta el anterior, que ya se disparó: es justo lo que se quiere.
+    latido: Option<ComponentTimer>,
     /// Referencias al **primer control enfocable** de cada sección, para llevar el foco ahí
     /// cuando el usuario salta con Ctrl+1/2/3.
     ///
@@ -524,6 +536,7 @@ impl Component for AjustesWindow {
             aviso_modelo: Aviso::Terminado,
             progreso: Arc::new(AtomicU32::new(0)),
             total_descarga: None,
+            latido: None,
             refs_primer_control: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
             refs_primer_control_componentes: [ElementRef::new(), ElementRef::new()],
             seccion_anunciada: None,
@@ -949,11 +962,12 @@ impl Component for AjustesWindow {
                     // se quedaba en cero y el texto no decía ningún porcentaje hasta el final.
                     // El aviso se reconstruye desde el atómico, que es lo único que el hilo de
                     // descarga escribe.
-                    self.aviso_modelo = if porcentaje >= 100 {
-                        Aviso::Descomprimiendo
-                    } else {
-                        Aviso::Avance(porcentaje as u64, Some(100))
-                    };
+                    // Se queda en `Avance` también al llegar al 100 %: **un modelo no se
+                    // descomprime** —el fichero se escribe tal cual y solo se renombra—, y decirlo
+                    // sería mentir. Además `Descomprimiendo` no tiene porcentaje, así que el texto
+                    // volvería a «0 %» justo al terminar de bajar los gigabytes. El final de verdad
+                    // lo trae `AvisoModelo(…, Terminado)`, que es quien suelta el modelo en curso.
+                    self.aviso_modelo = Aviso::Avance(porcentaje.min(100) as u64, Some(100));
                     let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                     self.mensaje = self.estado_modelo_texto(&e, self.modelo_elegido);
                     self.latir(context);
@@ -1877,7 +1891,9 @@ impl AjustesWindow {
     /// El temporizador entrega el mensaje en el hilo de la ventana, así que aquí no hay nada
     /// que cruce de hilo: el hilo de descarga solo ha escrito un número.
     fn latir(&mut self, context: &ComponentContext<Self>) {
-        let _ = context.set_timeout(Duration::from_millis(250), Message::Latido);
+        // El temporizador **se guarda**: descartarlo lo cancela (su `Drop` llama a `cancel`),
+        // y el latido no llegaría nunca. Ver el campo `latido`.
+        self.latido = Some(context.set_timeout(Duration::from_millis(250), Message::Latido));
     }
 
     /// El nombre en pantalla de un modelo, por su identificador.

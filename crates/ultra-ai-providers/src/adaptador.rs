@@ -57,6 +57,11 @@ pub enum Peticion {
     /// Transcribir un audio.
     Transcribir {
         /// Los bytes del audio.
+        ///
+        /// Viajan en **base64**, no como un array de números: `serde_json` escribe un vector de
+        /// bytes byte a byte —hasta cuatro caracteres por byte— y esta petición va envuelta en
+        /// otras dos, así que el audio salía multiplicado por 45. Ver `ultra_ai_proto::base64`.
+        #[serde(with = "ultra_ai_proto::base64::en_base64")]
         audio: Vec<u8>,
         /// Nombre del fichero, que algunos servicios usan para deducir el formato.
         nombre: String,

@@ -73,6 +73,107 @@ pub trait Ejecutor: Send + Sync {
 /// El nombre, sin extensión, del fichero que se le pide al motor.
 const NOMBRE_SALIDA: &str = "salida";
 
+/// Los nombres con los que se busca FFmpeg, según la plataforma.
+#[must_use]
+pub fn nombres_de_ffmpeg() -> &'static [&'static str] {
+    if cfg!(windows) {
+        &["ffmpeg.exe"]
+    } else {
+        &["ffmpeg"]
+    }
+}
+
+/// FFmpeg, si hay uno que responda.
+///
+/// Se comprueba **ejecutándolo**: en un PATH puede haber un nombre que no lleve a nada, y dar
+/// por hecho que está cuando no lo está convertiría el fallo en un «no se pudo preparar el
+/// audio» sin decir que lo que falta es FFmpeg.
+fn hay_ffmpeg() -> Option<PathBuf> {
+    let mut sitios = Vec::new();
+    if let Ok(ejecutable) = std::env::current_exe()
+        && let Some(carpeta) = ejecutable.parent()
+    {
+        sitios.extend(
+            nombres_de_ffmpeg()
+                .iter()
+                .map(|nombre| carpeta.join(nombre)),
+        );
+        for nombre in nombres_de_ffmpeg() {
+            sitios.push(carpeta.join("bin").join(nombre));
+        }
+    }
+    sitios.extend(nombres_de_ffmpeg().iter().map(PathBuf::from));
+
+    sitios.into_iter().find(|ruta| {
+        Command::new(ruta)
+            .arg("-version")
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|estado| estado.success())
+    })
+}
+
+/// Deja el audio en el formato que **este** motor sabe leer, y devuelve de dónde leerlo.
+///
+/// # Por qué esto vive aquí y no en quien manda el audio
+///
+/// Porque es un detalle de este motor. Whisper en C++ **no decodifica audio**: lee WAV de 16
+/// bits y 16 kHz, y con cualquier otra cosa falla con «must be 16 kHz» o no lo entiende
+/// directamente. Su propio README recomienda convertir con FFmpeg antes, y para leer más
+/// formatos hay que compilarlo con WHISPER_COMMON_FFMPEG, que **no viene por defecto**.
+///
+/// Lo que llega aquí es mp3, y a propósito: la capa de medios comprime para no reventar el
+/// límite de 25 MB de los servicios ni el de 64 MiB del transporte. Convertirlo es cosa de
+/// quien conoce su motor, no de quien manda los bytes: si mañana entra otro motor local que lea
+/// mp3 nativamente, solo cambia esto.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no hay con qué convertir y lo que llegó no es un WAV, o
+/// si FFmpeg no pudo con el audio.
+fn en_el_formato_del_motor(carpeta: &Path, ruta_audio: &Path) -> Result<PathBuf, String> {
+    let Some(ffmpeg) = hay_ffmpeg() else {
+        // Sin FFmpeg queda una carta: si lo que llegó ya es un WAV, se intenta tal cual. No se
+        // promete que sirva —podría no estar a 16 kHz— pero es mejor intentarlo que rendirse
+        // sin más; y si no es un WAV no hay ninguna posibilidad, así que se dice por qué.
+        if ruta_audio
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("wav"))
+        {
+            return Ok(ruta_audio.to_path_buf());
+        }
+        return Err(
+            "este motor solo lee WAV y no hay FFmpeg para convertir el audio: instálalo o dale \
+             un WAV"
+                .to_string(),
+        );
+    };
+
+    let destino = carpeta.join("audio-para-el-motor.wav");
+    let salida = Command::new(&ffmpeg)
+        .arg("-hide_banner")
+        .args(["-v", "error"])
+        .arg("-i")
+        .arg(ruta_audio)
+        // Exactamente lo que pide el motor: sin vídeo, un canal, 16 kHz y PCM de 16 bits.
+        .args(["-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le"])
+        .arg(&destino)
+        .arg("-y")
+        .output()
+        .map_err(|error| format!("no se pudo ejecutar FFmpeg: {error}"))?;
+
+    if !salida.status.success() {
+        return Err(format!(
+            "FFmpeg no pudo preparar el audio para el motor: {}",
+            String::from_utf8_lossy(&salida.stderr).trim()
+        ));
+    }
+
+    Ok(destino)
+}
+
 /// Los argumentos con los que se invoca al motor.
 ///
 /// # Por qué JSON y no SRT
@@ -133,8 +234,15 @@ impl Ejecutor for Proceso {
         idioma: Option<&str>,
         salida: &Path,
     ) -> Result<(), String> {
+        // **Antes de arrancar el motor**, el audio se deja en el formato que el motor sabe leer.
+        // Va aquí y no en el camino de la transcripción a propósito: quien lanza el proceso es
+        // quien sabe cómo hay que darle el audio, y así el doble de las pruebas —que no lanza
+        // ningún proceso y no tiene por qué tener FFmpeg— no se ve afectado. Ver
+        // en_el_formato_del_motor.
+        let audio = en_el_formato_del_motor(salida, audio)?;
+
         let mut orden = Command::new(programa);
-        orden.arg(audio);
+        orden.arg(&audio);
         // Se piden siempre las marcas por palabra, y no lo que haya pedido el cliente: una sola
         // invocación sirve para las dos cosas, y el `.srt` de una palabra por línea se agrupa
         // después cuando hacen falta líneas. Pedir menos obligaría a transcribir dos veces.
@@ -447,6 +555,61 @@ mod pruebas {
             por_palabra,
         })
         .expect("serializa")
+    }
+
+    /// Lee del WAV lo que el motor exige: canales, frecuencia y bits por muestra.
+    ///
+    /// Se leen los campos de la cabecera a mano —son desplazamientos fijos del formato RIFF— y
+    /// no con una biblioteca: lo que se comprueba es justo eso, que el fichero **dice** ser
+    /// mono, 16 kHz y 16 bits.
+    fn wav_declarado(datos: &[u8]) -> Option<(u16, u32, u16)> {
+        if datos.len() < 36 || &datos[0..4] != b"RIFF" || &datos[8..12] != b"WAVE" {
+            return None;
+        }
+        let canales = u16::from_le_bytes([datos[22], datos[23]]);
+        let frecuencia = u32::from_le_bytes([datos[24], datos[25], datos[26], datos[27]]);
+        let bits = u16::from_le_bytes([datos[34], datos[35]]);
+        Some((canales, frecuencia, bits))
+    }
+
+    #[test]
+    fn el_audio_se_convierte_al_wav_que_el_motor_exige() {
+        // Es el fallo que casi se comete: la capa de medios comprime el audio a mp3 para que quepa
+        // en el sobre y en el límite de 25 MB de los servicios, y Whisper en C++ **no decodifica
+        // mp3**: lee WAV de 16 bits a 16 kHz y con lo demás falla. Se comprobó en su README y en
+        // su discusión #1399, no se supuso.
+        let Some(ffmpeg) = hay_ffmpeg() else {
+            eprintln!("sin FFmpeg: se salta");
+            return;
+        };
+
+        let carpeta = carpeta_de_prueba("formato-del-motor");
+        let mp3 = carpeta.join("entrada.mp3");
+        // Un mp3 de verdad, hecho con el mismo FFmpeg que después lo va a convertir: un fichero de
+        // mentira no serviría, porque lo que se comprueba es una conversión de verdad.
+        let generado = Command::new(&ffmpeg)
+            .args(["-hide_banner", "-v", "error", "-f", "lavfi"])
+            .args(["-i", "anoisesrc=duration=1:color=white:sample_rate=44100"])
+            .args(["-ac", "2", "-c:a", "libmp3lame"])
+            .arg(&mp3)
+            .arg("-y")
+            .status()
+            .expect("FFmpeg arranca");
+        if !generado.success() {
+            eprintln!("este FFmpeg no puede generar mp3: se salta");
+            return;
+        }
+
+        let preparado = en_el_formato_del_motor(&carpeta, &mp3).expect("se convierte");
+        assert_ne!(preparado, mp3, "no puede devolver el mp3 tal cual");
+        let datos = std::fs::read(&preparado).expect("el fichero existe");
+        assert_eq!(
+            wav_declarado(&datos),
+            Some((1, 16_000, 16)),
+            "el motor exige mono, 16 kHz y 16 bits"
+        );
+
+        let _ = std::fs::remove_dir_all(&carpeta);
     }
 
     #[test]

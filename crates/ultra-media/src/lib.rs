@@ -28,7 +28,8 @@ mod playback;
 
 pub use error::MediaError;
 pub use ffmpeg::{
-    Ffmpeg, decode_pcm, extract_frame, ffmpeg_path, ffprobe_path, is_available, probe,
+    AudioParaTranscribir, Ffmpeg, audio_para_transcribir, decode_pcm, extract_frame, ffmpeg_path,
+    ffprobe_path, is_available, probe,
 };
 pub use info::{AudioFormat, MediaInfo, PcmFormat, parse_ffprobe_json};
 pub use pcm::PcmAccumulator;

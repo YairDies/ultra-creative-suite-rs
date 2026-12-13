@@ -1315,16 +1315,24 @@ fn bisiesto(anio: i64) -> bool {
 }
 
 /// Transcribe un medio por el servicio central, que es el camino nuevo.
+///
+/// El medio **no se manda tal cual**: se extrae su audio, comprimido y a 16 kHz mono. Mandar el
+/// fichero entero no funcionaba nunca, y por dos motivos a la vez: los servicios de transcripción
+/// no aceptan más de 25 MB, y el sobre del transporte multiplicaba cada byte por 45 hasta
+/// reventar el límite de 64 MiB. Ver `ultra_media::audio_para_transcribir`.
 fn transcribir_por_el_servicio(
     path: &std::path::Path,
     idioma: Option<&str>,
 ) -> Result<Vec<CaptionEntry>, String> {
-    let audio =
-        std::fs::read(path).map_err(|error| format!("no se pudo leer el audio: {error}"))?;
-    let nombre = path
-        .file_name()
-        .map_or_else(|| "audio".to_string(), |n| n.to_string_lossy().into_owned());
-    ultra_ai_bus::inferencia::transcribir("ultra-captions", &audio, &nombre, idioma, true)
+    let audio = ultra_media::audio_para_transcribir(path)
+        .map_err(|error| format!("no se pudo preparar el audio para transcribir: {error}"))?;
+    ultra_ai_bus::inferencia::transcribir(
+        "ultra-captions",
+        &audio.bytes,
+        &audio.nombre,
+        idioma,
+        true,
+    )
 }
 
 /// Transcribe un medio, por el servicio y —mientras dure— por el camino antiguo.

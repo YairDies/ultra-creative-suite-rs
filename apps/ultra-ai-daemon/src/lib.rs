@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use ultra_ai_bus::BusError;
 use ultra_ai_bus::native::{Connection, Server};
 use ultra_ai_config::{Capability, SuiteConfig};
-use ultra_ai_proto::{Envelope, InferenceRequest, rutas};
+use ultra_ai_proto::{Envelope, InferenceRequest, InferenceResponse, rutas};
 use ultra_ai_providers::{ProviderError, prepare, provider_needs_credential};
 use ultra_ai_router::{Backend, RouteError};
 use ultra_ai_secrets::resolve;
@@ -385,16 +385,22 @@ fn inferir(state: &ServiceState, sobre: &Envelope) -> Envelope {
     );
 
     match recorrido {
+        // La respuesta se arma con **la estructura del contrato** y no con un `json!` a mano.
+        // Se hacía a mano, y esa copia se quedó sin el cambio de codificación de los bytes: el
+        // cliente leía un array de números donde esperaba base64 y decía «respuesta ilegible»,
+        // con la transcripción hecha y pagada. Con la estructura, la forma del mensaje se escribe
+        // en un sitio solo.
         Ok(salida) => responder(
             200,
-            &serde_json::json!({
+            &InferenceResponse {
                 // La revisión con la que se atendió, para que el cliente sepa si su copia
                 // quedó vieja sin volver a preguntar.
-                "revision": runtime.revision,
-                "served_by": salida.provider,
-                "attempts": salida.attempts,
-                "body": salida.body,
-            }),
+                revision: runtime.revision,
+                served_by: salida.provider,
+                attempts: salida.attempts,
+                body: salida.body,
+                failures: Vec::new(),
+            },
         ),
         Err(RouteError::NoRoute { capability }) => responder(
             404,

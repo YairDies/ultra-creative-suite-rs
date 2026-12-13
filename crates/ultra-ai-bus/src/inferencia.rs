@@ -162,10 +162,14 @@ pub fn idioma_de_la_etiqueta(etiqueta: &str) -> Result<Option<String>, String> {
 }
 
 /// El cuerpo que viaja al servicio: la petición del adaptador, serializada.
+///
+/// El audio va en **base64** y no como bytes sueltos: `serde_json` escribiría un array con un
+/// número por byte, y esta petición va envuelta en otras dos, así que el audio acabaría
+/// multiplicado por 45. Ver `ultra_ai_proto::base64` para las cuentas completas.
 fn cuerpo_de_peticion(audio: &[u8], nombre: &str, por_palabra: bool) -> Result<Vec<u8>, String> {
     let peticion = serde_json::json!({
         "operacion": "transcribir",
-        "audio": audio,
+        "audio": ultra_ai_proto::base64::codificar(audio),
         "nombre": nombre,
         // El campo sigue en el encargo porque es su forma; se manda vacío porque el idioma
         // de la tarea va en el contrato y el adaptador prefiere ese.
@@ -243,7 +247,7 @@ pub fn describir(
 /// convierte al formato de cada proveedor. Se codifica aquí y no en el adaptador porque es el
 /// cliente quien tiene los bytes.
 fn cuerpo_de_descripcion(imagen: &[u8], pregunta: &str) -> Result<Vec<u8>, String> {
-    let base64 = base64_estandar(imagen);
+    let base64 = ultra_ai_proto::base64::codificar(imagen);
     let peticion = serde_json::json!({
         "operacion": "conversar",
         "mensajes": [
@@ -264,38 +268,6 @@ fn cuerpo_de_descripcion(imagen: &[u8], pregunta: &str) -> Result<Vec<u8>, Strin
         "modelo": null,
     });
     serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))
-}
-
-/// Codifica en base64 estándar, con relleno.
-///
-/// Se escribe aquí y no se trae una crate: son veinte líneas y una dependencia nueva en el
-/// candado hay que justificarla, y más cuando el candado afecta al paquete de Flatpak.
-fn base64_estandar(datos: &[u8]) -> String {
-    const ALFABETO: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-    let mut salida = String::with_capacity(datos.len().div_ceil(3) * 4);
-    for trozo in datos.chunks(3) {
-        let b = [
-            trozo[0],
-            *trozo.get(1).unwrap_or(&0),
-            *trozo.get(2).unwrap_or(&0),
-        ];
-        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
-
-        salida.push(ALFABETO[(n >> 18) as usize & 63] as char);
-        salida.push(ALFABETO[(n >> 12) as usize & 63] as char);
-        salida.push(if trozo.len() > 1 {
-            ALFABETO[(n >> 6) as usize & 63] as char
-        } else {
-            '='
-        });
-        salida.push(if trozo.len() > 2 {
-            ALFABETO[n as usize & 63] as char
-        } else {
-            '='
-        });
-    }
-    salida
 }
 
 /// Saca la descripción del cuerpo que devolvió el servicio.
@@ -410,17 +382,108 @@ fn intentos_del_servicio(valor: &serde_json::Value) -> Vec<String> {
         .unwrap_or_default()
 }
 /// Se conecta al canal de la aplicación, esperando un poco a que el servicio lo abra.
+///
+/// Antes de devolver el cliente se comprueba que el servicio hable **la misma versión del
+/// contrato**, y si no, se releva una vez por el que va con esta aplicación.
 fn conectar(app: &str) -> Result<Client, String> {
     let id = AppId::new(app).ok_or("el identificador de la aplicación no vale")?;
     let canal = crate::ChannelName::for_app(&id);
+    let plazo = std::time::Duration::from_secs(30);
     let _ = crate::servicio::asegurar();
-    crate::servicio::esperar_cliente(&canal, std::time::Duration::from_secs(30))
-        .map_err(|error| format!("sin servicio: {error}"))
+
+    let mut cliente = crate::servicio::esperar_cliente(&canal, plazo)
+        .map_err(|error| format!("sin servicio: {error}"))?;
+
+    // Solo se releva cuando se **sabe** que el servicio habla otra versión. Si no se pudo
+    // preguntar, se sigue adelante con él: matar un servicio que a lo mejor está bien porque una
+    // consulta de salud no llegó sería peor que el problema que se intenta arreglar, y si de
+    // verdad no entiende la petición, el error lo dirá con sus palabras.
+    let Version::Distinta(desajuste) = la_version(&mut cliente) else {
+        return Ok(cliente);
+    };
+
+    // Un servicio de otra versión no puede atender esta petición: se cambia por el que va con
+    // esta aplicación y se comprueba otra vez. **Una sola vez**: si después de relevarlo sigue
+    // sin coincidir, el problema no se arregla reiniciando —sería un servicio mal construido— y
+    // matarlo en cada intento sería mucho peor que decir lo que pasa.
+    crate::servicio::relevar()
+        .map_err(|fallo| format!("{desajuste}. Y no se pudo relevar: {fallo}"))?;
+    let mut cliente = crate::servicio::esperar_cliente(&canal, plazo)
+        .map_err(|error| format!("{desajuste}. Y tras relevarlo, sin servicio: {error}"))?;
+
+    if let Version::Distinta(sigue) = la_version(&mut cliente) {
+        return Err(format!("{sigue} (y ya se relevó una vez)"));
+    }
+    Ok(cliente)
+}
+
+/// Lo que se sabe de la versión del contrato que habla el servicio que atiende.
+enum Version {
+    /// Habla la misma que esta aplicación: se puede hablar con él.
+    Coincide,
+    /// Habla otra: no entiende estas peticiones. Lleva el motivo ya en palabras.
+    Distinta(String),
+    /// No se pudo preguntar. **No es lo mismo que «habla otra»**, y por eso se distinguen.
+    NoSeSabe,
+}
+
+/// Pregunta la versión del contrato al servicio que atiende.
+fn la_version(cliente: &mut Client) -> Version {
+    let Ok(suya) = crate::servicio::version_del_contrato(cliente) else {
+        return Version::NoSeSabe;
+    };
+    if suya == ultra_ai_proto::CONTRACT_VERSION {
+        return Version::Coincide;
+    }
+
+    Version::Distinta(format!(
+        "el servicio que está corriendo habla la versión {suya} del contrato y esta aplicación \
+         habla la {}: un servicio de otra versión no entiende estas peticiones y hay que \
+         reemplazarlo por el que va con la aplicación",
+        ultra_ai_proto::CONTRACT_VERSION
+    ))
 }
 
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn el_sobre_de_una_transcripcion_no_multiplica_el_audio() {
+        // Es la prueba que fija el fallo que dejaba la ventana en «Transcribiendo…» para
+        // siempre. Con el audio escrito como un array de números, cada nivel de JSON lo volvía a
+        // multiplicar por 3,57 y el total era **45 veces** el audio: medido con el fichero que lo
+        // destapó, 40,7 MiB de MP4 daban un sobre de 1,85 GB contra un límite de 64 MiB, así que
+        // la petición no podía funcionar nunca.
+        //
+        // Ahora el factor de cada nivel es el de base64 (4/3), y los tres juntos 2,37. Se
+        // comprueba nivel a nivel y con un margen estrecho: si alguien vuelve a escribir un
+        // `Vec<u8>` sin el atributo, esto falla aquí y no en la ventana de alguien.
+        let audio = vec![0xAB_u8; 4 * 1024 * 1024];
+        let cuerpo = cuerpo_de_peticion(&audio, "audio.mp3", true).expect("se prepara");
+        let peticion = InferenceRequest {
+            app: "ultra-captions".to_string(),
+            capability: capacidad(true).slug(),
+            body: cuerpo.clone(),
+            explain: true,
+            language: Some("es".to_string()),
+        };
+        let serializada = serde_json::to_vec(&peticion).expect("se serializa");
+        let sobre = serde_json::to_vec(&Envelope::post(rutas::INFERIR, serializada.clone()))
+            .expect("se serializa");
+
+        for (nombre, bytes, tope) in [
+            ("el encargo del adaptador", cuerpo.len(), 1.4),
+            ("la petición de inferencia", serializada.len(), 2.0),
+            ("el sobre del transporte", sobre.len(), 2.8),
+        ] {
+            assert!(
+                (bytes as f64) < audio.len() as f64 * tope,
+                "{nombre} mide {bytes} bytes para {} de audio: se está multiplicando otra vez",
+                audio.len()
+            );
+        }
+    }
 
     #[test]
     fn la_capacidad_lleva_el_matiz_que_corresponde() {

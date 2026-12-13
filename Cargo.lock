@@ -3265,6 +3265,7 @@ dependencies = [
  "thiserror 2.0.21",
  "ultra-ai-bus",
  "ultra-ai-config",
+ "ultra-ai-proto",
  "ultra-ai-router",
  "ultra-ai-secrets",
  "ultra-core",

@@ -13,6 +13,12 @@ thiserror = "2.0.17"
 ultra-ai-config = { workspace = true }
 ultra-ai-router = { workspace = true }
 ultra-ai-secrets = { workspace = true }
+# El contrato, y **solo por cómo se escriben los bytes**: el audio viaja dentro de la petición
+# del adaptador, y esa petición viaja dentro del cuerpo del contrato. La regla de codificación
+# tiene que ser **una sola** para los dos lados —el que escribe y el que lee—, y una copia en cada
+# sitio es justo lo que hace que un día dejen de entenderse. El crate no trae nada más que la
+# regla: es serde y thiserror, sin red y sin transporte.
+ultra-ai-proto = { workspace = true }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 # El mismo reqwest y el mismo TLS que el resto del proyecto: `native-tls` y no `rustls`,

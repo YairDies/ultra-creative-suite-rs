@@ -63,7 +63,7 @@ pub fn catalogo() -> &'static [Modelo] {
         m(
             "base-q5_1",
             "Base (cuantizado q5_1)",
-            59_721_011,
+            59_707_625,
             "Como el Base pero ocupando menos de la mitad.",
         ),
         m(
@@ -93,7 +93,7 @@ pub fn catalogo() -> &'static [Modelo] {
         m(
             "medium-q5_0",
             "Medium (cuantizado q5_0)",
-            539_084_641,
+            539_212_467,
             "La calidad del Medium con un tercio del tamaño.",
         ),
         m(
@@ -111,7 +111,7 @@ pub fn catalogo() -> &'static [Modelo] {
         m(
             "medium",
             "Medium",
-            1_533_774_781,
+            1_533_763_059,
             "Buena calidad en varios idiomas; pide un equipo con holgura.",
         ),
         m(
@@ -123,7 +123,7 @@ pub fn catalogo() -> &'static [Modelo] {
         m(
             "large-v3",
             "Large v3",
-            3_094_623_691,
+            3_095_033_483,
             "La mayor calidad; el más lento y el que más disco pide.",
         ),
     ];
@@ -157,9 +157,9 @@ pub fn ruta_en_cache(id: &str) -> Result<PathBuf, Error> {
 
 /// Si un modelo ya está descargado.
 ///
-/// Se comprueba que el fichero esté **y tenga el tamaño que debe**: una descarga cortada deja
-/// un fichero que existe, y darlo por bueno haría fallar la transcripción mucho después y en
-/// otro sitio.
+/// Se comprueba que el fichero esté **y que no le falte tamaño**: una descarga cortada deja un
+/// fichero que existe, y darlo por bueno haría fallar la transcripción mucho después y en otro
+/// sitio.
 #[must_use]
 pub fn esta_en_cache(id: &str) -> bool {
     let Some(modelo) = catalogo().iter().find(|m| m.id == id) else {
@@ -168,7 +168,20 @@ pub fn esta_en_cache(id: &str) -> bool {
     let Ok(ruta) = ruta_en_cache(id) else {
         return false;
     };
-    std::fs::metadata(ruta).is_ok_and(|datos| datos.len() == modelo.bytes)
+    std::fs::metadata(ruta).is_ok_and(|datos| el_tamano_sirve(datos.len(), modelo.bytes))
+}
+
+/// Si un fichero del tamaño que hay en el disco sirve como el modelo declarado.
+///
+/// Se acepta **igual o mayor**, no solo igual, y eso no es laxitud: el número del catálogo es el
+/// tamaño que tenía el fichero el día que se apuntó, y los de arriba se vuelven a generar de vez
+/// en cuando. Medido el 13 de diciembre de 2026 contra el servidor: **cuatro de los nueve**
+/// habían cambiado (el Large v3, 409 792 bytes más), así que exigir la igualdad exacta convertía
+/// un modelo perfectamente descargado en «pendiente» y el usuario volvía a bajarse tres
+/// gigabytes que ya tenía. Lo que sí hay que rechazar es un fichero **más pequeño**, que es la
+/// forma que tiene una descarga cortada.
+fn el_tamano_sirve(en_el_disco: u64, declarado: u64) -> bool {
+    en_el_disco >= declarado
 }
 
 /// Por qué no se pudo borrar un modelo.
@@ -321,6 +334,68 @@ mod pruebas {
     #[test]
     fn un_modelo_que_no_esta_en_el_catalogo_no_cuenta_como_descargado() {
         assert!(!esta_en_cache("inventado"));
+    }
+
+    #[test]
+    fn un_fichero_mas_grande_sigue_valiendo_y_uno_mas_pequeno_no() {
+        // Los ficheros de arriba se regeneran y el tamaño apuntado se queda viejo. Medido el
+        // 13 de diciembre de 2026: el Large v3 que el usuario tenía descargado entero medía
+        // 409 792 bytes más que lo apuntado en el catálogo, así que la igualdad exacta lo daba
+        // por pendiente y le hacía bajar otros tres gigabytes. Lo que no puede valer nunca es
+        // un fichero más pequeño: así es como se ve una descarga cortada.
+        assert!(el_tamano_sirve(1000, 1000), "igual vale");
+        assert!(el_tamano_sirve(1001, 1000), "más grande vale");
+        assert!(!el_tamano_sirve(999, 1000), "más pequeño está a medias");
+        assert!(!el_tamano_sirve(0, 1000), "vacío no vale");
+    }
+
+    /// Comprueba que el servidor sigue sirviendo **al menos** lo que dice el catálogo.
+    ///
+    /// Va `#[ignore]` porque sale a internet: nueve peticiones `HEAD`, sin clave y sin gastar
+    /// cuota, pero de red al fin y al cabo.
+    ///
+    /// Vigila un fallo concreto y **ya visto**: la caché rechaza un fichero más pequeño que lo
+    /// apuntado, así que si arriba encogen uno por debajo de ese número, una descarga recién
+    /// hecha se quedaría «pendiente» para siempre y el usuario volvería a bajársela. Es
+    /// exactamente lo que pasó con el Large v3. Que **crezca** no rompe nada —`el_tamano_sirve`
+    /// lo acepta—, pero se imprime, para poder refrescar el número del catálogo de una vez.
+    #[test]
+    #[ignore = "sale a internet; se ejecuta a mano"]
+    fn el_servidor_sigue_sirviendo_lo_que_dice_el_catalogo() {
+        let cliente = reqwest::blocking::Client::builder()
+            .user_agent(concat!("ultra-suite/", env!("CARGO_PKG_VERSION")))
+            .build()
+            .expect("se puede crear el cliente");
+        let mut desfasados = 0;
+        for modelo in catalogo() {
+            let respuesta = cliente
+                .head(url(modelo.id))
+                .send()
+                .expect("el servidor contesta al HEAD");
+            assert!(
+                respuesta.status().is_success(),
+                "{}: contestó {}",
+                modelo.id,
+                respuesta.status()
+            );
+            let largo = respuesta
+                .content_length()
+                .expect("el servidor tiene que decir cuánto mide");
+            assert!(
+                largo >= modelo.bytes,
+                "{}: el servidor sirve {largo} bytes y el catálogo dice {}: actualiza el catálogo",
+                modelo.id,
+                modelo.bytes
+            );
+            if largo != modelo.bytes {
+                desfasados += 1;
+                println!(
+                    "{}: el servidor sirve {largo} y el catálogo dice {}",
+                    modelo.id, modelo.bytes
+                );
+            }
+        }
+        println!("modelos con el tamaño desfasado: {desfasados}");
     }
 
     #[test]
