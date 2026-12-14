@@ -295,6 +295,73 @@ pub struct DiscoveryReport {
     /// Cuanto tardo, en milisegundos.
     pub elapsed_ms: u128,
 }
+/// Clasifica un modelo **por su nombre**, sin una sola peticion.
+///
+/// # Por que esto vale para Google y no en general
+///
+/// La regla de este crate es que quien confirma una capacidad es el proveedor. Pero Google **no
+/// declara** para que sirve cada modelo: su campo de metodos solo dice generateContent y
+/// countTokens, igual para los cincuenta. La unica forma de saberlo por API seria **sondear cada
+/// uno**, y sondear cuesta: cientos de peticiones para clasificar algo que el nombre ya dice, y
+/// con un cupo gratuito estrecho eso es peor que no saberlo.
+///
+/// Asi que para Google se clasifica por convencion de nombres, que es estable y no gasta nada:
+///
+/// * `-tts` en el nombre -> voz.
+/// * `transcribe` -> transcripcion (con `-live` es la variante en tiempo real).
+/// * `image` o `nano-banana` -> generacion de imagen, **no** vision.
+/// * el resto de modelos de la familia Gemini -> vision, que es lo que son: multimodales.
+///
+/// Y la eleccion final es del usuario: esto es una **sugerencia** para poblar la lista, no una
+/// puerta. Si alguien quiere usar un modelo de chat para otra cosa, la aplicacion se lo permite.
+fn clasificar_por_nombre(report: &mut ModelCapabilities) {
+    let id = report.id.to_ascii_lowercase();
+    // Se parte en palabras: asi `-tts` cuenta y `ttsx` no.
+    let trozos: Vec<&str> = id
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|t| !t.is_empty())
+        .collect();
+    let tiene = |palabra: &str| trozos.contains(&palabra);
+
+    let de_voz = tiene("tts");
+    let de_transcripcion = tiene("transcribe");
+    let de_imagen = tiene("image") || id.contains("nano-banana");
+
+    for (capacidad, nota) in [
+        (
+            Capability::TextToSpeech,
+            de_voz.then_some("el nombre lleva -tts"),
+        ),
+        (
+            Capability::SpeechToText,
+            de_transcripcion.then_some(if tiene("live") {
+                "el nombre lleva transcribe, variante en tiempo real"
+            } else {
+                "el nombre lleva transcribe"
+            }),
+        ),
+        (
+            Capability::SpeechToTextWords,
+            de_transcripcion.then_some("la transcripcion de Google devuelve marcas por palabra"),
+        ),
+        (
+            Capability::ImageGeneration,
+            de_imagen.then_some("el nombre lleva image o nano-banana"),
+        ),
+        (
+            // Vision para la familia Gemini que no es de audio ni de imagen: son multimodales.
+            Capability::Vision,
+            (!de_voz && !de_transcripcion && !de_imagen && id.starts_with("gemini"))
+                .then_some("modelo Gemini estandar: multimodal"),
+        ),
+    ] {
+        let (Some(nota), Some(estado)) = (nota, report.caps.get_mut(&capacidad)) else {
+            continue;
+        };
+        estado.from_catalog(Tri::Yes, nota);
+    }
+}
+
 /// Decide si una capacidad necesita sonda.
 fn needs_probe(report: &ModelCapabilities, capability: Capability, probe_all: bool) -> bool {
     let Some(state) = report.caps.get(&capability) else {
@@ -496,6 +563,12 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
         }
     }
 
+    // Google no se sondea. Ni una peticion por modelo: su lista es lo unico que hay, y el nombre
+    // dice para que sirve cada uno. Sondear cuarenta modelos de chat es cientos de peticiones
+    // para clasificar algo que ya esta escrito en el identificador, y con un cupo gratuito eso
+    // convierte un descubrimiento de segundos en una espera de minutos que parece un cuelgue.
+    let solo_el_nombre = es_google(&options.base_url);
+
     let wanted: Vec<Capability> = if options.capabilities.is_empty() {
         ALL_CAPABILITIES.to_vec()
     } else {
@@ -507,7 +580,7 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
         .map(ModelCapabilities::from_catalog)
         .collect();
     // ---- Fase 2: los sondeos -------------------------------------------------
-    if options.probe || options.probe_all {
+    if !solo_el_nombre && (options.probe || options.probe_all) {
         // Las familias de endpoints se comprueban UNA vez por proveedor: si
         // /audio/speech no existe, ninguna capacidad TTS puede existir, y eso ahorra
         // una peticion por modelo.
@@ -604,6 +677,18 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
 
         for (indice, report) in results {
             reports[indice] = report;
+        }
+    }
+
+    // ---- Fase 3: lo que dicen los nombres, sin red ---------------------------
+    //
+    // Solo para Google: en los proveedores que **declaran** sus capacidades, sondear lo que no
+    // dijeron sigue teniendo sentido. Aqui no hay nada que sondear, y lo que el nombre afirma es
+    // una sugerencia para poblar la lista; la eleccion de que modelo va en cada habilidad es del
+    // usuario y la aplicacion no la valida.
+    if solo_el_nombre {
+        for report in &mut reports {
+            clasificar_por_nombre(report);
         }
     }
 
