@@ -20,6 +20,82 @@ use ultra_ai_config::{
 use ultra_ai_providers::adaptador::{AdaptadorOpenAi, Http, Peticion};
 use ultra_ai_router::Backend;
 
+/// Transcribe un audio de verdad por la API de interacciones de Google.
+///
+/// Necesita dos cosas del entorno: la clave y un audio. El audio se pasa por variable y no vive
+/// en el repositorio, como en las demas pruebas que hablan con un proveedor.
+#[test]
+#[ignore = "sale a internet y gasta cupo; se ejecuta a mano con la clave puesta"]
+fn google_transcribe_audio_de_verdad() {
+    let Ok(clave) = std::env::var("ULTRA_AI_GOOGLE_KEY") else {
+        eprintln!("sin ULTRA_AI_GOOGLE_KEY: se salta");
+        return;
+    };
+    let Ok(ruta) = std::env::var("ULTRA_AI_GOOGLE_AUDIO") else {
+        eprintln!("sin ULTRA_AI_GOOGLE_AUDIO: se salta");
+        return;
+    };
+    let audio = std::fs::read(&ruta).expect("el audio se puede leer");
+    let nombre = std::path::Path::new(&ruta).file_name().map_or_else(
+        || "audio.mp3".to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+
+    let mut config = SuiteConfig::default();
+    let proveedor = ProviderId::new("google").expect("identificador valido");
+    config.providers.insert(
+        proveedor.clone(),
+        Provider {
+            display_name: "Google".to_string(),
+            location: ProviderLocation::RemoteApi {
+                base_url: "https://generativelanguage.googleapis.com/v1beta".to_string(),
+                flavour: ApiFlavour::Google,
+            },
+            capabilities: Default::default(),
+            credential: CredentialRef::EnvVar {
+                name: "ULTRA_AI_GOOGLE_KEY".to_string(),
+            },
+            // El que se comprobo que transcribe: con el otro, en modo literal, esta cuenta no
+            // devolvio nada.
+            default_model: Some("gemini-3.5-transcribe".to_string()),
+            timeout_seconds: 300,
+            disabled: false,
+        },
+    );
+
+    let adaptador = AdaptadorOpenAi::new(&config, Arc::new(Http));
+    let paso = ChainStep {
+        provider: proveedor,
+        model: None,
+        on: FailureSet::default(),
+    };
+    let peticion = serde_json::to_vec(&Peticion::Transcribir {
+        audio,
+        nombre,
+        idioma: None,
+        modelo: None,
+        por_palabra: true,
+    })
+    .expect("serializa");
+
+    assert!(!clave.is_empty(), "ULTRA_AI_GOOGLE_KEY esta vacia");
+    match adaptador.call(&paso, &peticion, Some("es")) {
+        Ok(cuerpo) => {
+            let texto = String::from_utf8(cuerpo).expect("es texto");
+            println!("=== respuesta: {}", &texto[..texto.len().min(400)]);
+            let json: serde_json::Value = serde_json::from_str(&texto).expect("es JSON");
+            let palabras = json["words"].as_array().map_or(0, Vec::len);
+            println!("=== palabras con tiempo: {palabras}");
+            assert!(
+                !json["text"].as_str().unwrap_or("").trim().is_empty(),
+                "sin texto"
+            );
+            assert!(palabras > 0, "sin marcas por palabra");
+        }
+        Err(error) => panic!("la transcripcion fallo: {}", error.detail),
+    }
+}
+
 #[test]
 #[ignore = "sale a internet y gasta cupo; se ejecuta a mano con la clave puesta"]
 fn google_sintetiza_voz_de_verdad() {

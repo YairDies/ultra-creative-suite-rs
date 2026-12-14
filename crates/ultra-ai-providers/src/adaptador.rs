@@ -446,10 +446,22 @@ impl AdaptadorOpenAi {
             detail: detalle,
         };
 
+        // La transcripcion va aparte porque no es una peticion sino dos: se sube el audio y
+        // despues se pide la transcripcion de lo subido. Su API es otra, no un campo distinto.
+        if let Peticion::Transcribir {
+            audio,
+            nombre,
+            por_palabra,
+            ..
+        } = pedido
+        {
+            return self.transcribir_google(paso, proveedor, base_url, audio, nombre, *por_palabra);
+        }
+
         let Peticion::Sintetizar { texto, voz, modelo } = pedido else {
             return Err(fallo(
-                "por el dialecto nativo de Google solo esta implementada la sintesis de voz; \
-                 para transcribir o conversar, configura el proveedor como compatible con OpenAI"
+                "por el dialecto nativo de Google estan implementadas la sintesis de voz y la \
+                 transcripcion; para conversar, configura el proveedor como compatible con OpenAI"
                     .to_string(),
             ));
         };
@@ -526,6 +538,135 @@ impl AdaptadorOpenAi {
             kind: FailureKind::Unhealthy,
             detail: detalle,
         })
+    }
+
+    /// Transcribe por la API de interacciones de Google: subir el audio y pedirlo.
+    ///
+    /// # Lo que se midio antes de escribirlo
+    ///
+    /// * Su metodo de generacion de contenido **no transcribe**: con `gemini-transcribe-1`
+    ///   devuelve 200, procesa el audio y no emite ni un caracter.
+    /// * La superficie buena es la de interacciones, que necesita el fichero **subido**: acepta
+    ///   un uri, no los bytes.
+    /// * Con `gemini-transcribe-1` en modo literal esta cuenta no produjo salida ninguna; con
+    ///   `gemini-3.5-transcribe` si. Por eso el modelo lo elige quien configura, y esta escrito
+    ///   aqui: no es una preferencia, es lo que se comprobo.
+    fn transcribir_google(
+        &self,
+        paso: &ChainStep,
+        proveedor: &Provider,
+        base_url: &str,
+        audio: &[u8],
+        nombre: &str,
+        por_palabra: bool,
+    ) -> BackendResult {
+        let fallo = |detalle: String| BackendError {
+            provider: paso.provider.to_string(),
+            kind: FailureKind::Unhealthy,
+            detail: detalle,
+        };
+
+        let modelo = paso
+            .model
+            .clone()
+            .or_else(|| proveedor.default_model.clone())
+            .ok_or_else(|| fallo("no hay modelo de transcripcion configurado".to_string()))?;
+        let clave = self.clave(paso, &proveedor.credential)?;
+        let espera = Duration::from_secs(u64::from(proveedor.timeout_seconds));
+
+        // ---- Paso 1: subir el audio ------------------------------------------
+        let subida = Solicitud {
+            url: format!("{}/upload/v1beta/files", origen_de_google(base_url)),
+            clave: clave.clone(),
+            autenticacion: Autenticacion::ClaveDeGoogle,
+            cuerpo: Cuerpo::Multipart {
+                campos: Vec::new(),
+                fichero: ("file".to_string(), nombre.to_string(), audio.to_vec()),
+            },
+            espera,
+        };
+        let respuesta = self.enviar_con_espera(paso, &subida)?;
+        revisar_estado(paso, &respuesta)?;
+
+        let json: serde_json::Value = serde_json::from_str(&respuesta.cuerpo)
+            .map_err(|error| fallo(format!("la subida no se entiende: {error}")))?;
+        let Some(uri) = json
+            .pointer("/file/uri")
+            .and_then(serde_json::Value::as_str)
+        else {
+            return Err(fallo(format!(
+                "la subida no devolvio el uri del fichero: {}",
+                recortar(&respuesta.cuerpo)
+            )));
+        };
+        // El tipo que quedo guardado **lo dice la subida**, y hay que usar ese y no el que
+        // suponemos: Google rechaza la peticion si no coinciden —«audio/mp3 no coincide con el
+        // tipo del padre, audio/mpeg»— y el nombre que elige cada uno para el mismo formato no
+        // es el mismo. Se midio.
+        let tipo = json
+            .pointer("/file/mimeType")
+            .and_then(serde_json::Value::as_str)
+            .map_or_else(|| tipo_del_audio(nombre).to_string(), str::to_string);
+
+        // ---- Paso 2: pedir la transcripcion ----------------------------------
+        //
+        // El modo literal es el que devuelve la transcripcion tal cual se dijo, y es **requisito**
+        // para las marcas por palabra. Con el modo inteligente se lee mejor y se pierden los
+        // tiempos.
+        let mut transcripcion = serde_json::json!({ "mode": { "type": "verbatim" } });
+        if por_palabra {
+            transcripcion["timestamp_granularities"] = serde_json::json!(["word"]);
+        }
+        let cuerpo = serde_json::json!({
+            "model": modelo,
+            "input": [{ "type": "audio", "uri": uri, "mime_type": tipo }],
+            "generation_config": { "transcription_config": transcripcion },
+        });
+
+        let peticion = Solicitud {
+            url: format!("{}/interactions", base_nativa_de_google(base_url)),
+            clave,
+            autenticacion: Autenticacion::ClaveDeGoogle,
+            cuerpo: Cuerpo::Json(cuerpo),
+            espera,
+        };
+        let respuesta = self.enviar_con_espera(paso, &peticion)?;
+        revisar_estado(paso, &respuesta)?;
+
+        transcripcion_de_google(&respuesta.cuerpo).map_err(fallo)
+    }
+
+    /// Envia una peticion a Google, esperando y repitiendo cuando la cuota lo pide.
+    ///
+    /// Un «demasiadas peticiones» no dice que la peticion este mal, dice que hay que esperar. Una
+    /// cuota **por dia**, en cambio, no se agota en nueve segundos: esa se devuelve tal cual para
+    /// que la cadena decida, sin gastar el dia llamando.
+    fn enviar_con_espera(
+        &self,
+        paso: &ChainStep,
+        solicitud: &Solicitud,
+    ) -> Result<Respuesta, BackendError> {
+        let mut intento = 1;
+        loop {
+            let respuesta = self
+                .transporte
+                .enviar(solicitud)
+                .map_err(|detalle| BackendError {
+                    provider: paso.provider.to_string(),
+                    kind: FailureKind::Network,
+                    detail: detalle,
+                })?;
+
+            let pasajero = respuesta.estado == 503
+                || (respuesta.estado == 429 && !cuota_diaria(&respuesta.cuerpo));
+            if !pasajero || intento >= INTENTOS_DE_GOOGLE {
+                return Ok(respuesta);
+            }
+            std::thread::sleep(Duration::from_secs(
+                ESPERA_ENTRE_INTENTOS * u64::from(intento),
+            ));
+            intento += 1;
+        }
     }
 
     /// Un mensaje en el dialecto de OpenAI, con los matices de su familia.
@@ -797,6 +938,37 @@ fn base_nativa_de_google(base_url: &str) -> String {
     format!("{texto}/v1beta")
 }
 
+/// El origen de Google, sin version ni camino: lo que va antes del primer `/v1beta`.
+///
+/// La subida de ficheros **no** cuelga de la base del dialecto: vive en el mismo host pero con
+/// `/upload` delante. Medido: `.../upload/v1beta/files` contesta 200 y la base de siempre no.
+fn origen_de_google(base_url: &str) -> String {
+    let texto = base_url.trim().trim_end_matches('/');
+    // Se corta por la primera barra despues del host: «https://host» mas lo que sea.
+    match texto.find("://") {
+        Some(desde) => match texto[desde + 3..].find('/') {
+            Some(corte) => texto[..desde + 3 + corte].to_string(),
+            None => texto.to_string(),
+        },
+        None => texto.to_string(),
+    }
+}
+
+/// El tipo MIME del audio que se sube, por la extension del nombre.
+///
+/// Google lo necesita en la peticion, y el nombre es lo unico que se sabe: el contenido ya viene
+/// convertido por la capa de medios. Lo que no se reconoce se manda como mp3, que es lo que esa
+/// capa produce de verdad.
+fn tipo_del_audio(nombre: &str) -> &'static str {
+    match nombre.rsplit('.').next().map(str::to_ascii_lowercase) {
+        Some(extension) if extension == "wav" => "audio/wav",
+        Some(extension) if extension == "flac" => "audio/flac",
+        Some(extension) if extension == "ogg" => "audio/ogg",
+        Some(extension) if extension == "mp4" || extension == "m4a" => "audio/mp4",
+        _ => "audio/mp3",
+    }
+}
+
 /// Saca el audio de una respuesta nativa de Google.
 ///
 /// Viene dentro de las partes del candidato, en base64 y con su tipo MIME. Se busca la primera
@@ -831,6 +1003,98 @@ fn audio_de_google(cuerpo: &str) -> Result<Vec<u8>, String> {
     }
 
     Err(format!("la respuesta no trae audio: {}", recortar(cuerpo)))
+}
+
+/// Convierte la respuesta nativa de Google en la forma que el daemon ya sabe leer.
+///
+/// La forma es la de OpenAI en modo detallado —`text` y `words` con tiempos absolutos—, que es
+/// la que traduce `ultra_ai_bus::respuesta`. Traducir aqui y no alli tiene una razon: quien
+/// conoce el dialecto es el adaptador, y el contrato de la respuesta es **uno solo** para todos
+/// los proveedores.
+///
+/// Los tiempos vienen como `"2.400s"`: segundos con la letra detras. Se aceptan tambien sin
+/// letra, porque no vale la pena romperse por un sufijo.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si la respuesta no se entiende o no trae transcripcion.
+fn transcripcion_de_google(cuerpo: &str) -> Result<Vec<u8>, String> {
+    let json: serde_json::Value = serde_json::from_str(cuerpo)
+        .map_err(|error| format!("la respuesta de Google no es JSON: {error}"))?;
+
+    let pasos = json
+        .get("steps")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(|| format!("la respuesta no trae pasos: {}", recortar(cuerpo)))?;
+
+    // El paso del modelo es el que trae la transcripcion; el de la entrada devuelve lo que se
+    // le mando. Se busca por tipo y no por posicion: su orden no esta garantizado.
+    let mut texto = String::new();
+    let mut palabras: Vec<serde_json::Value> = Vec::new();
+
+    for paso in pasos {
+        if paso.get("type").and_then(serde_json::Value::as_str) != Some("model_output") {
+            continue;
+        }
+        let Some(contenidos) = paso.get("content").and_then(serde_json::Value::as_array) else {
+            continue;
+        };
+        for contenido in contenidos {
+            if let Some(t) = contenido.get("text").and_then(serde_json::Value::as_str)
+                && texto.is_empty()
+            {
+                texto = t.to_string();
+            }
+            let Some(anotaciones) = contenido
+                .get("annotations")
+                .and_then(serde_json::Value::as_array)
+            else {
+                continue;
+            };
+            for anotacion in anotaciones {
+                if anotacion.get("type").and_then(serde_json::Value::as_str) != Some("word_info") {
+                    continue;
+                }
+                let Some(palabra) = anotacion.get("text").and_then(serde_json::Value::as_str)
+                else {
+                    continue;
+                };
+                let (Some(desde), Some(hasta)) = (
+                    anotacion.get("start_offset").and_then(segundos_de_google),
+                    anotacion.get("end_offset").and_then(segundos_de_google),
+                ) else {
+                    continue;
+                };
+                palabras.push(serde_json::json!({
+                    "word": palabra,
+                    "start": desde,
+                    "end": hasta,
+                }));
+            }
+        }
+    }
+
+    if texto.trim().is_empty() && palabras.is_empty() {
+        return Err(format!(
+            "la respuesta no trae transcripcion: {}",
+            recortar(cuerpo)
+        ));
+    }
+
+    serde_json::to_vec(&serde_json::json!({
+        "text": texto,
+        "words": palabras,
+    }))
+    .map_err(|error| format!("no se pudo preparar la transcripcion: {error}"))
+}
+
+/// Un tiempo de Google —`"2.400s"`— en segundos.
+///
+/// Se acepta con la letra detras y sin ella: no vale la pena romperse por un sufijo, y una
+/// version futura que lo quite no tiene por que dejar sin transcripcion.
+fn segundos_de_google(valor: &serde_json::Value) -> Option<f64> {
+    let texto = valor.as_str()?;
+    texto.strip_suffix('s').unwrap_or(texto).trim().parse().ok()
 }
 
 /// Convierte un estado que no es de los buenos en el fallo que le toca.
@@ -1482,6 +1746,83 @@ mod pruebas {
         .expect("serializa")
     }
 
+    /// La respuesta nativa de una transcripcion, copiada de una de verdad.
+    ///
+    /// Recortada a dos palabras para que quepa, pero con la forma exacta: los pasos, el paso del
+    /// modelo, el contenido de texto y las anotaciones de palabra con sus tiempos.
+    const TRANSCRIPCION_DE_GOOGLE: &str = r#"{
+        "status": "completed",
+        "steps": [
+            {"type": "user_input", "content": [{"type": "audio", "uri": "https://…/files/abc"}]},
+            {"type": "model_output", "content": [{
+                "type": "text",
+                "text": "Y en mi sueño",
+                "annotations": [
+                    {"type": "word_info", "text": "Y", "start_offset": "2.400s", "end_offset": "2.500s", "start_index": 0, "end_index": 1},
+                    {"type": "word_info", "text": "en", "start_offset": "2.500s", "end_offset": "2.600s", "start_index": 2, "end_index": 4},
+                    {"type": "word_info", "text": "mi", "start_offset": "2.600s", "end_offset": "2.800s", "start_index": 5, "end_index": 7},
+                    {"type": "word_info", "text": "sueño", "start_offset": "2.800s", "end_offset": "3.500s", "start_index": 8, "end_index": 14}
+                ]
+            }]}
+        ]
+    }"#;
+
+    #[test]
+    fn la_transcripcion_de_google_se_traduce_a_la_forma_que_el_daemon_lee() {
+        // El adaptador traduce; el contrato de la respuesta es uno solo para todos los
+        // proveedores, y quien conoce el dialecto es el adaptador.
+        let traducida = transcripcion_de_google(TRANSCRIPCION_DE_GOOGLE).expect("se traduce");
+        let json: serde_json::Value = serde_json::from_slice(&traducida).expect("es JSON");
+
+        assert_eq!(json["text"], "Y en mi sueño");
+        let palabras = json["words"].as_array().expect("hay palabras");
+        assert_eq!(palabras.len(), 4);
+        assert_eq!(palabras[0]["word"], "Y");
+        // Los tiempos vienen con la letra detras y se quedan en segundos, que es lo que espera
+        // el analizador del daemon.
+        assert_eq!(palabras[0]["start"], 2.4);
+        assert_eq!(palabras[3]["word"], "sueño");
+        assert_eq!(palabras[3]["end"], 3.5);
+    }
+
+    #[test]
+    fn una_respuesta_de_google_sin_transcripcion_lo_dice() {
+        // El caso real que se midio: 200, el audio procesado y ni un caracter de salida. Decir
+        // «no trae transcripcion» es lo unico accionable.
+        let vacia = r#"{"status":"completed","steps":[{"type":"user_input","content":[]}]}"#;
+        let error = transcripcion_de_google(vacia).expect_err("no hay nada");
+        assert!(error.contains("no trae transcripcion"), "{error}");
+
+        let sin_pasos = transcripcion_de_google(r#"{"status":"completed"}"#).expect_err("no hay");
+        assert!(sin_pasos.contains("no trae pasos"), "{sin_pasos}");
+    }
+
+    #[test]
+    fn el_origen_de_google_se_queda_con_el_host() {
+        // La subida de ficheros no cuelga de la base del dialecto: vive en el mismo host con
+        // /upload delante.
+        for pegada in [
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+            "https://generativelanguage.googleapis.com/v1beta",
+            "https://generativelanguage.googleapis.com/upload/v1beta/files",
+        ] {
+            assert_eq!(
+                origen_de_google(pegada),
+                "https://generativelanguage.googleapis.com",
+                "pegando {pegada}"
+            );
+        }
+    }
+
+    #[test]
+    fn el_tipo_del_audio_sale_del_nombre() {
+        assert_eq!(tipo_del_audio("audio.mp3"), "audio/mp3");
+        assert_eq!(tipo_del_audio("audio.wav"), "audio/wav");
+        assert_eq!(tipo_del_audio("charla.MP3"), "audio/mp3");
+        // Lo que no se reconoce va como mp3, que es lo que produce la capa de medios.
+        assert_eq!(tipo_del_audio("audio.bin"), "audio/mp3");
+    }
+
     #[test]
     fn google_sintetiza_por_su_metodo_nativo() {
         // La razon de todo esto, medida: su ruta compatible con OpenAI responde 404 en
@@ -1553,20 +1894,23 @@ mod pruebas {
     }
 
     #[test]
-    fn google_no_finge_la_transcripcion_ni_la_conversacion() {
-        // Su transcripcion usa otra superficie, y decirlo es mejor que mandar una peticion que
-        // se sabe que va a fallar para luego culpar al proveedor.
+    fn google_no_finge_la_conversacion() {
+        // Conversar por la ruta nativa no esta hecho, y decirlo es mejor que mandar una peticion
+        // que se sabe que va a fallar para luego culpar al proveedor.
         let doble = Arc::new(Doble::new(200, "{}"));
         let cfg = configuracion_google("google", "https://generativelanguage.googleapis.com");
         let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
 
+        let conversacion = serde_json::to_vec(&Peticion::Conversar {
+            mensajes: Vec::new(),
+            modelo: None,
+        })
+        .expect("serializa");
         let error = adaptador
-            .call(&paso("google"), &transcripcion(), None)
+            .call(&paso("google"), &conversacion, None)
             .expect_err("no esta implementada");
         assert!(
-            error
-                .detail
-                .contains("solo esta implementada la sintesis de voz"),
+            error.detail.contains("para conversar"),
             "dice que falta: {}",
             error.detail
         );

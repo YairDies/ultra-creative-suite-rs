@@ -452,10 +452,28 @@ pub async fn probe_capability(
     //
     // Se mira el metodo y no se da por hecho nada mas: si el modelo de verdad no sintetiza, la
     // respuesta no trae audio y la sonda dice que no.
-    if capability == Capability::TextToSpeech
-        && let Some(base_nativa) = base_nativa_de_google(&prober.base)
-    {
-        return prober.probe_tts_google(&base_nativa, model).await;
+    if let Some(base_nativa) = base_nativa_de_google(&prober.base) {
+        if capability == Capability::TextToSpeech {
+            return prober.probe_tts_google(&base_nativa, model).await;
+        }
+        // Las demas familias no se pueden comprobar con las sondas del dialecto de OpenAI: sus
+        // rutas de audio responden 404 en Google. Sondearlas diria **que no**, que es falso, y
+        // colapsar desconocido en no es justo el error que este crate existe para impedir. Se
+        // dejan en desconocido con el motivo, hasta que tengan su sonda nativa.
+        if matches!(
+            capability,
+            Capability::SpeechToText
+                | Capability::SpeechToTextWords
+                | Capability::Embeddings
+                | Capability::ImageGeneration
+        ) {
+            return (
+                Verdict::Unknown,
+                "Google necesita su superficie nativa para comprobarlo; esta sonda usa la de \
+                 OpenAI y daria un no falso"
+                    .to_string(),
+            );
+        }
     }
 
     match capability {
