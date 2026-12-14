@@ -1380,7 +1380,7 @@ fn file_name(path: &std::path::Path) -> String {
 /// que su lector de pantalla ya sabe leer, y el que respeta sus marcadores.
 fn pick_file(filter_name: &str) -> Option<PathBuf> {
     rfd::FileDialog::new()
-        .add_filter(filter_name, &EXTENSIONES_DE_SUBTITULOS)
+        .add_filter(filter_name, &extensiones_de_subtitulos())
         .pick_file()
 }
 
@@ -1392,11 +1392,19 @@ fn save_file(filter_name: &str, extension: &str, suggested: &str) -> Option<Path
         .save_file()
 }
 
-/// Las extensiones que el diálogo de importar ofrece hoy.
+/// Las extensiones que el diálogo de importar ofrece.
 ///
-/// Es la misma lista que la del exportar salvo la del formato por defecto, y vive aquí
-/// por el mismo motivo: para que añadir un formato sea tocar un sitio.
-const EXTENSIONES_DE_SUBTITULOS: [&str; 1] = ["srt"];
+/// Sale del catálogo de formatos del núcleo y **no** de una lista escrita aquí: antes era
+/// \`["srt"]\`, así que el selector solo dejaba elegir SubRip y los otros tres formatos que el
+/// núcleo sabe leer no se podían ni seleccionar. Añadir un formato tiene que ser tocar el
+/// catálogo, y solo el catálogo: la interfaz de Linux ya lo hacía así y esta se había quedado
+/// atrás, que es justo el desajuste que se ve como «este formato no se puede abrir».
+fn extensiones_de_subtitulos() -> Vec<&'static str> {
+    Formato::TODOS
+        .iter()
+        .map(|formato| formato.extension())
+        .collect()
+}
 
 /// Pide un medio para abrir, con las extensiones que sabe leer la aplicación.
 fn pick_media(filter_name: &str) -> Option<PathBuf> {
