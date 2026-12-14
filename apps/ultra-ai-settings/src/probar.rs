@@ -46,9 +46,22 @@ pub fn conexion(base_url: &str, clave: Option<&Clave>) -> Result<usize, String> 
         .build()
         .map_err(|error| format!("no se pudo preparar la conexión: {error}"))?;
 
+    // Google no acepta la cabecera del portador en su ruta nativa: pide la suya, y con la otra
+    // contesta 401 «credenciales de autenticacion no validas». Medido el 14 de diciembre de 2026.
+    // Es la misma distincion que hace el adaptador, y por eso se mira **la direccion**: al
+    // proveedor de Google solo se le puede hablar como compatible con OpenAI, asi que quien lo
+    // configure bien tendra ese dialecto puesto.
+    let es_google = base_url
+        .to_ascii_lowercase()
+        .contains("generativelanguage.googleapis.com");
+
     let mut peticion = cliente.get(&destino);
     if let Some(clave) = clave.filter(|clave| !clave.esta_vacia()) {
-        peticion = peticion.bearer_auth(clave.exponer());
+        peticion = if es_google {
+            peticion.header("x-goog-api-key", clave.exponer())
+        } else {
+            peticion.bearer_auth(clave.exponer())
+        };
     }
 
     let respuesta = peticion
@@ -65,6 +78,14 @@ pub fn conexion(base_url: &str, clave: Option<&Clave>) -> Result<usize, String> 
 
     // Se cuentan los modelos en vez de decir «correcta» a secas: un listado vacío es una
     // respuesta correcta y un proveedor inservible, y eso hay que poder verlo.
+    //
+    // Y se cuentan **por el nombre con el que cada dialecto los llama**: la respuesta de Google
+    // no trae la clave «id» por ninguna parte —sus modelos se llaman «name» y llevan el prefijo
+    // del recurso— asi que contarlos como los de OpenAI daria cero y pareceria que el proveedor
+    // no tiene ninguno.
+    if es_google {
+        return Ok(cuerpo.matches("\"name\"").count());
+    }
     Ok(cuerpo.matches("\"id\"").count())
 }
 
