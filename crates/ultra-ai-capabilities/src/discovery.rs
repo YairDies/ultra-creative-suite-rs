@@ -512,12 +512,19 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
         // /audio/speech no existe, ninguna capacidad TTS puede existir, y eso ahorra
         // una peticion por modelo.
         let mut disabled: Vec<Capability> = Vec::new();
+        // Google no sigue las convenciones de OpenAI ni en las rutas ni en el metodo: medido, un
+        // GET a su /embeddings da 404 mientras el POST da 200, asi que esta comprobacion daria
+        // por ausente una familia que si existe. Se salta entera y lo decide la sonda.
+        let comprobar_familias = !es_google(&options.base_url);
         for capability in [
             Capability::TextToSpeech,
             Capability::SpeechToText,
             Capability::Embeddings,
             Capability::ImageGeneration,
         ] {
+            if !comprobar_familias {
+                break;
+            }
             if !wanted.contains(&capability) {
                 continue;
             }

@@ -494,9 +494,26 @@ async fn descubre_contra_un_proveedor_real() {
         capacidades.push(Capability::SpeechToText);
         capacidades.push(Capability::SpeechToTextWords);
     }
+    // Con ULTRA_AI_CAPS se eligen a mano, separadas por comas: sirve para mirar una familia
+    // concreta sin lanzar el sondeo entero contra los cincuenta modelos de un proveedor.
+    if let Ok(lista) = std::env::var("ULTRA_AI_CAPS") {
+        capacidades = lista
+            .split(',')
+            .filter_map(|nombre| capability_by_name(nombre.trim()))
+            .collect();
+        assert!(
+            !capacidades.is_empty(),
+            "ULTRA_AI_CAPS no nombraba ninguna capacidad conocida: {lista}"
+        );
+    }
+    // Y con ULTRA_AI_MODELS se acota la lista de modelos (coincidencia por subcadena).
+    let filtro: Option<Vec<String>> = std::env::var("ULTRA_AI_MODELS")
+        .ok()
+        .map(|lista| lista.split(',').map(|s| s.trim().to_string()).collect());
 
     let mut opciones = DiscoveryOptions::for_provider(base, clave);
-    opciones.capabilities = capacidades;
+    opciones.capabilities = capacidades.clone();
+    opciones.models_filter = filtro;
 
     let informe = discover(opciones)
         .await
@@ -510,16 +527,20 @@ async fn descubre_contra_un_proveedor_real() {
     // Al menos uno de los modelos tiene que tener la vision resuelta, aunque sea con un no:
     // si todos quedaran desconocidos, el proveedor estaria rechazando todas las peticiones
     // (credencial, saldo o cuota) y eso hay que verlo, no dejarlo pasar.
+    // La comprobacion de que el proveedor contesta solo vale para lo que se le pregunto: con
+    // ULTRA_AI_CAPS se puede pedir una familia suelta, y entonces la vision ni se sondea.
     let resueltos = informe
         .models
         .iter()
         .filter(|modelo| !modelo.value(Capability::Vision).is_unknown())
         .count();
-    assert!(
-        resueltos > 0,
-        "ningun modelo tiene la vision resuelta; el proveedor rechazo todas las peticiones: {:?}",
-        informe.warnings
-    );
+    if capacidades.contains(&Capability::Vision) {
+        assert!(
+            resueltos > 0,
+            "ningun modelo tiene la vision resuelta; el proveedor rechazo todas las peticiones: {:?}",
+            informe.warnings
+        );
+    }
 
     // Y se cuenta lo que se vio, para poder mirarlo a mano: una prueba que pasa sin decir que
     // encontro deja sin saber si de verdad miro algo.
@@ -528,15 +549,23 @@ async fn descubre_contra_un_proveedor_real() {
     for aviso in &informe.warnings {
         println!("=== aviso: {aviso}");
     }
-    for modelo in informe.models.iter().take(6) {
-        let vision = match modelo.value(Capability::Vision) {
-            crate::Tri::Yes => "si",
-            crate::Tri::No => "no",
-            crate::Tri::Unknown => "?",
-        };
+    for modelo in informe.models.iter().take(8) {
+        let resumen: Vec<String> = capacidades
+            .iter()
+            .map(|c| {
+                let signo = match modelo.value(*c) {
+                    Tri::Yes => "si",
+                    Tri::No => "no",
+                    Tri::Unknown => "?",
+                };
+                format!("{}={signo}", c.label())
+            })
+            .collect();
         println!(
-            "=== {:<42} vision={} ventana={:?}",
-            modelo.id, vision, modelo.context_window
+            "=== {:<40} {} ventana={:?}",
+            modelo.id,
+            resumen.join(" "),
+            modelo.context_window
         );
     }
     println!(
