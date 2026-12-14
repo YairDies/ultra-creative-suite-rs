@@ -205,6 +205,8 @@ pub struct Solicitud {
     pub url: String,
     /// La clave, aparte para no acabar dentro de la dirección ni del cuerpo.
     pub clave: String,
+    /// Cómo se presenta la clave.
+    pub autenticacion: Autenticacion,
     /// Qué se manda.
     pub cuerpo: Cuerpo,
     /// Cuánto se espera.
@@ -226,6 +228,19 @@ impl std::fmt::Debug for Cuerpo {
             Self::Json(valor) => f.debug_tuple("Json").field(valor).finish(),
         }
     }
+}
+
+/// Cómo se presenta la clave en la petición.
+///
+/// No es un detalle de estilo: la ruta nativa de Google **no acepta** el portador, y mandar la
+/// cabecera equivocada no da un error que se pueda adivinar por el mensaje. Se decide aquí, en un
+/// solo sitio, para que no pueda haber dos peticiones del mismo proveedor con cabeceras distintas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Autenticacion {
+    /// La cabecera del portador: lo que hablan OpenAI y los que lo imitan.
+    Portador,
+    /// La cabecera propia de la API nativa de Google.
+    ClaveDeGoogle,
 }
 
 /// El cuerpo de una petición.
@@ -278,7 +293,11 @@ impl Transporte for Http {
             .build()
             .map_err(|error| format!("no se pudo preparar la conexión: {error}"))?;
 
-        let mut peticion = cliente.post(&solicitud.url).bearer_auth(&solicitud.clave);
+        let mut peticion = cliente.post(&solicitud.url);
+        peticion = match solicitud.autenticacion {
+            Autenticacion::Portador => peticion.bearer_auth(&solicitud.clave),
+            Autenticacion::ClaveDeGoogle => peticion.header("x-goog-api-key", &solicitud.clave),
+        };
 
         peticion = match &solicitud.cuerpo {
             Cuerpo::Json(valor) => peticion.json(valor),
@@ -356,7 +375,10 @@ impl AdaptadorOpenAi {
     }
 
     /// El proveedor de un escalón, si existe y es remoto compatible.
-    fn buscar(&self, paso: &ChainStep) -> Result<(&Provider, &str, Familia), BackendError> {
+    fn buscar(
+        &self,
+        paso: &ChainStep,
+    ) -> Result<(&Provider, &str, ApiFlavour, Familia), BackendError> {
         let fallo = |detalle: &str| BackendError {
             provider: paso.provider.to_string(),
             kind: FailureKind::Unhealthy,
@@ -369,10 +391,18 @@ impl AdaptadorOpenAi {
         let ProviderLocation::RemoteApi { base_url, flavour } = &proveedor.location else {
             return Err(fallo("este adaptador solo atiende proveedores remotos"));
         };
-        if *flavour != ApiFlavour::OpenAiCompatible {
-            return Err(fallo("este adaptador solo habla el dialecto de OpenAI"));
+        if !matches!(*flavour, ApiFlavour::OpenAiCompatible | ApiFlavour::Google) {
+            return Err(fallo(
+                "este adaptador habla el dialecto de OpenAI y el nativo de Google; el de \
+                 Anthropic todavía no",
+            ));
         }
-        Ok((proveedor, base_url.as_str(), Familia::deducir(base_url)))
+        Ok((
+            proveedor,
+            base_url.as_str(),
+            *flavour,
+            Familia::deducir(base_url),
+        ))
     }
 
     /// La clave, o un fallo de credencial que no conmuta.
@@ -394,6 +424,110 @@ impl AdaptadorOpenAi {
     }
 }
 impl AdaptadorOpenAi {
+    /// Atiende una peticion por la API **nativa** de Google.
+    ///
+    /// Existe por un hecho medido y no por gusto: la ruta compatible con OpenAI de Google **no
+    /// tiene las rutas de audio** —sus /audio/speech y /audio/transcriptions responden 404— asi
+    /// que la voz solo se puede pedir por aqui, con el metodo nativo de generacion de contenido.
+    ///
+    /// De momento solo la sintesis. La transcripcion de Google usa otra superficie distinta y no
+    /// esta implementada; decirlo con un motivo es mejor que mandar una peticion que se sabe que
+    /// no va a funcionar.
+    fn call_google(
+        &self,
+        paso: &ChainStep,
+        proveedor: &Provider,
+        base_url: &str,
+        pedido: &Peticion,
+    ) -> BackendResult {
+        let fallo = |detalle: String| BackendError {
+            provider: paso.provider.to_string(),
+            kind: FailureKind::Unhealthy,
+            detail: detalle,
+        };
+
+        let Peticion::Sintetizar { texto, voz, modelo } = pedido else {
+            return Err(fallo(
+                "por el dialecto nativo de Google solo esta implementada la sintesis de voz; \
+                 para transcribir o conversar, configura el proveedor como compatible con OpenAI"
+                    .to_string(),
+            ));
+        };
+
+        let elegido = modelo
+            .clone()
+            .or_else(|| paso.model.clone())
+            .or_else(|| proveedor.default_model.clone())
+            .ok_or_else(|| fallo("no hay modelo de voz configurado".to_string()))?;
+
+        let clave = self.clave(paso, &proveedor.credential)?;
+        let espera = Duration::from_secs(u64::from(proveedor.timeout_seconds));
+
+        // La forma nativa: el texto como una parte, y se pide la respuesta en audio. La voz va en
+        // su sitio propio, que no se parece al campo plano que usa el dialecto de OpenAI.
+        let cuerpo = serde_json::json!({
+            "contents": [{ "parts": [{ "text": texto }] }],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {
+                        "prebuiltVoiceConfig": {
+                            "voiceName": voz.clone().unwrap_or_else(|| VOZ_DE_GOOGLE.to_string()),
+                        }
+                    }
+                }
+            }
+        });
+
+        let solicitud = Solicitud {
+            url: format!(
+                "{}/models/{elegido}:generateContent",
+                base_nativa_de_google(base_url)
+            ),
+            clave,
+            autenticacion: Autenticacion::ClaveDeGoogle,
+            cuerpo: Cuerpo::Json(cuerpo),
+            espera,
+        };
+
+        // La cuota gratuita es estrecha: un «demasiadas peticiones» no dice que la peticion este
+        // mal, dice que hay que esperar. Se espera y se repite, con la espera creciendo, y solo
+        // entonces se cuenta como fallo.
+        let mut intento = 1;
+        let respuesta = loop {
+            let respuesta = self
+                .transporte
+                .enviar(&solicitud)
+                .map_err(|detalle| BackendError {
+                    provider: paso.provider.to_string(),
+                    kind: FailureKind::Network,
+                    detail: detalle,
+                })?;
+
+            // Un 503 es el servidor que no puede ahora, y un 429 de cuota **por minuto** se
+            // resuelve esperando. Un 429 de cuota diaria no: se devuelve tal cual para que la
+            // cadena decida, y no se gasta el dia llamando.
+            let pasajero = respuesta.estado == 503
+                || (respuesta.estado == 429 && !cuota_diaria(&respuesta.cuerpo));
+            if !pasajero || intento >= INTENTOS_DE_GOOGLE {
+                break respuesta;
+            }
+            std::thread::sleep(Duration::from_secs(
+                ESPERA_ENTRE_INTENTOS * u64::from(intento),
+            ));
+            intento += 1;
+        };
+
+        revisar_estado(paso, &respuesta)?;
+
+        // El audio no viene como cuerpo binario sino dentro del JSON, en base64: hay que sacarlo.
+        audio_de_google(&respuesta.cuerpo).map_err(|detalle| BackendError {
+            provider: paso.provider.to_string(),
+            kind: FailureKind::Unhealthy,
+            detail: detalle,
+        })
+    }
+
     /// Un mensaje en el dialecto de OpenAI, con los matices de su familia.
     /// Añade la instrucción de idioma a la conversación, si la tarea pidió uno.
     ///
@@ -472,12 +606,20 @@ impl Backend for AdaptadorOpenAi {
         peticion: &[u8],
         idioma_pedido: Option<&str>,
     ) -> BackendResult {
-        let (proveedor, base_url, familia) = self.buscar(paso)?;
+        let (proveedor, base_url, dialecto, familia) = self.buscar(paso)?;
         let pedido: Peticion = serde_json::from_slice(peticion).map_err(|error| BackendError {
             provider: paso.provider.to_string(),
             kind: FailureKind::Unhealthy,
             detail: format!("la petición no se entiende: {error}"),
         })?;
+        // Google no habla las rutas de OpenAI, ni en la direccion ni en la cabecera: su voz va
+        // por el metodo nativo de generacion de contenido, con la clave en su propia cabecera.
+        // Se atiende aparte, con el mismo proveedor, la misma credencial y la misma
+        // clasificacion de errores.
+        if dialecto == ApiFlavour::Google {
+            return self.call_google(paso, proveedor, base_url, &pedido);
+        }
+
         let clave = self.clave(paso, &proveedor.credential)?;
         let espera = Duration::from_secs(u64::from(proveedor.timeout_seconds));
         let raiz = base_url.trim_end_matches('/');
@@ -520,6 +662,7 @@ impl Backend for AdaptadorOpenAi {
                 Solicitud {
                     url: format!("{raiz}/audio/transcriptions"),
                     clave,
+                    autenticacion: Autenticacion::Portador,
                     cuerpo: Cuerpo::Multipart {
                         campos,
                         fichero: ("file".to_string(), nombre.clone(), audio.clone()),
@@ -560,6 +703,7 @@ impl Backend for AdaptadorOpenAi {
                 Solicitud {
                     url: format!("{raiz}/chat/completions"),
                     clave,
+                    autenticacion: Autenticacion::Portador,
                     cuerpo: Cuerpo::Json(cuerpo),
                     espera,
                 }
@@ -592,6 +736,7 @@ impl Backend for AdaptadorOpenAi {
                 Solicitud {
                     url: format!("{raiz}/audio/speech"),
                     clave,
+                    autenticacion: Autenticacion::Portador,
                     cuerpo: Cuerpo::Json(cuerpo),
                     espera,
                 }
@@ -607,39 +752,113 @@ impl Backend for AdaptadorOpenAi {
                 detail: detalle,
             })?;
 
-        if respuesta.estado == 429 {
-            return Err(BackendError {
-                provider: paso.provider.to_string(),
-                kind: FailureKind::RateLimited,
-                detail: recortar(&respuesta.cuerpo),
-            });
-        }
-        // Se distingue del resto porque no se arregla reintentando: la clave no va a
-        // aparecer sola. La cadena sí pasa al siguiente, que puede tener otra.
-        if respuesta.estado == 401 || respuesta.estado == 403 {
-            return Err(BackendError {
-                provider: paso.provider.to_string(),
-                kind: FailureKind::Authentication,
-                detail: recortar(&respuesta.cuerpo),
-            });
-        }
-        if respuesta.estado >= 500 {
-            return Err(BackendError {
-                provider: paso.provider.to_string(),
-                kind: FailureKind::ServerError,
-                detail: recortar(&respuesta.cuerpo),
-            });
-        }
-        if !(200..300).contains(&respuesta.estado) {
-            return Err(BackendError {
-                provider: paso.provider.to_string(),
-                kind: FailureKind::Unhealthy,
-                detail: recortar(&respuesta.cuerpo),
-            });
-        }
-
+        revisar_estado(paso, &respuesta)?;
         Ok(respuesta.cuerpo.into_bytes())
     }
+}
+
+/// La voz con la que se sintetiza si nadie dice otra, en el dialecto nativo de Google.
+///
+/// Es una de las voces preconstruidas de Google. No se traduce el nombre del dialecto de OpenAI
+/// ("alloy" y compañía) porque son catalogos distintos: mandar "alloy" a Google daria un error de
+/// voz desconocida, y adivinar la equivalencia seria inventarse un mapa que nadie ha publicado.
+const VOZ_DE_GOOGLE: &str = "Kore";
+
+/// Si un «demasiadas peticiones» es una cuota que se agota **por día**.
+///
+/// Es la diferencia entre esperar y no esperar, y por eso se mira: una cuota por minuto se
+/// resuelve aguantando unos segundos, pero una diaria no se agota en nueve segundos, asi que
+/// reintentar solo gasta tiempo y cuota. El mensaje de Google nombra la cuota que se agoto.
+fn cuota_diaria(cuerpo: &str) -> bool {
+    let minusculas = cuerpo.to_ascii_lowercase();
+    minusculas.contains("perday") || minusculas.contains("per day") || minusculas.contains("daily")
+}
+
+/// Cuántas veces se intenta una síntesis cuando Google dice «demasiadas peticiones».
+///
+/// La cuota gratuita es estrecha y un 429 no significa que la peticion este mal: significa que
+/// hay que esperar. Rendirse a la primera convierte una espera en un fallo.
+const INTENTOS_DE_GOOGLE: u32 = 3;
+
+/// Cuánto se espera entre intentos, multiplicado por el numero de intento: 3 s, luego 6 s.
+const ESPERA_ENTRE_INTENTOS: u64 = 3;
+
+/// La direccion nativa de Google, a partir de lo que se haya escrito en los ajustes.
+///
+/// Se admite lo que la gente pega: la base nativa, la compatible con OpenAI o el host a secas.
+/// Todas acaban en la misma, que es donde vive el metodo nativo de generacion de contenido.
+fn base_nativa_de_google(base_url: &str) -> String {
+    let mut texto = base_url.trim().trim_end_matches('/').to_string();
+    for sufijo in ["/openai", "/models", "/v1beta", "/v1"] {
+        if let Some(cortado) = texto.strip_suffix(sufijo) {
+            texto = cortado.trim_end_matches('/').to_string();
+        }
+    }
+    format!("{texto}/v1beta")
+}
+
+/// Saca el audio de una respuesta nativa de Google.
+///
+/// Viene dentro de las partes del candidato, en base64 y con su tipo MIME. Se busca la primera
+/// parte que traiga audio en vez de mirar la posicion cero: el modelo puede devolver tambien
+/// texto, y quedarse con el indice fijo seria elegir mal justo cuando el texto va delante.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si la respuesta no se entiende o no trae audio.
+fn audio_de_google(cuerpo: &str) -> Result<Vec<u8>, String> {
+    let json: serde_json::Value = serde_json::from_str(cuerpo)
+        .map_err(|error| format!("la respuesta de Google no es JSON: {error}"))?;
+
+    let Some(partes) = json
+        .pointer("/candidates/0/content/parts")
+        .and_then(serde_json::Value::as_array)
+    else {
+        // Sin partes no hay audio, y el motivo importa: puede ser un filtro de seguridad o un
+        // final distinto del esperado. Se devuelve el cuerpo recortado para poder verlo.
+        return Err(format!("la respuesta no trae partes: {}", recortar(cuerpo)));
+    };
+
+    for parte in partes {
+        let Some(datos) = parte
+            .pointer("/inlineData/data")
+            .and_then(serde_json::Value::as_str)
+        else {
+            continue;
+        };
+        return ultra_ai_proto::base64::decodificar(datos)
+            .map_err(|error| format!("el audio de la respuesta no se pudo decodificar: {error}"));
+    }
+
+    Err(format!("la respuesta no trae audio: {}", recortar(cuerpo)))
+}
+
+/// Convierte un estado que no es de los buenos en el fallo que le toca.
+///
+/// Esta en un sitio y no copiado en cada dialecto: si un dia un estado pasa a significar otra
+/// cosa, tiene que cambiar para todos a la vez.
+fn revisar_estado(paso: &ChainStep, respuesta: &Respuesta) -> Result<(), BackendError> {
+    let fallo = |kind: FailureKind| BackendError {
+        provider: paso.provider.to_string(),
+        kind,
+        detail: recortar(&respuesta.cuerpo),
+    };
+
+    if respuesta.estado == 429 {
+        return Err(fallo(FailureKind::RateLimited));
+    }
+    // Se distingue del resto porque no se arregla reintentando: la clave no va a aparecer sola.
+    // La cadena si pasa al siguiente, que puede tener otra.
+    if respuesta.estado == 401 || respuesta.estado == 403 {
+        return Err(fallo(FailureKind::Authentication));
+    }
+    if respuesta.estado >= 500 {
+        return Err(fallo(FailureKind::ServerError));
+    }
+    if !(200..300).contains(&respuesta.estado) {
+        return Err(fallo(FailureKind::Unhealthy));
+    }
+    Ok(())
 }
 
 /// Un cuerpo de error, recortado, para que no acabe una respuesta entera en un registro.
@@ -1238,6 +1457,227 @@ mod pruebas {
         assert_eq!(cuerpo["voice"], "alloy", "la voz de por defecto");
         assert_eq!(cuerpo["model"], "modelo-de-prueba", "el del proveedor");
         assert_eq!(cuerpo["response_format"], "mp3");
+    }
+
+    /// Una configuración con el proveedor en el dialecto **nativo** de Google.
+    fn configuracion_google(proveedor: &str, base_url: &str) -> SuiteConfig {
+        let mut cfg = configuracion(proveedor, base_url, &[]);
+        if let Some(p) = cfg.providers.get_mut(&id(proveedor)) {
+            p.location = ProviderLocation::RemoteApi {
+                base_url: base_url.to_string(),
+                flavour: ApiFlavour::Google,
+            };
+            p.default_model = Some("gemini-3.8-flash-tts".to_string());
+        }
+        cfg
+    }
+
+    /// Una petición de síntesis, ya serializada.
+    fn pedir_voz(texto: &str, voz: Option<&str>) -> Vec<u8> {
+        serde_json::to_vec(&Peticion::Sintetizar {
+            texto: texto.to_string(),
+            voz: voz.map(str::to_string),
+            modelo: None,
+        })
+        .expect("serializa")
+    }
+
+    #[test]
+    fn google_sintetiza_por_su_metodo_nativo() {
+        // La razon de todo esto, medida: su ruta compatible con OpenAI responde 404 en
+        // /audio/speech, asi que la voz solo se puede pedir por el metodo nativo de generacion.
+        let respuesta = r#"{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"aG9sYQ=="}}]}}]}"#;
+        let doble = Arc::new(Doble::new(200, respuesta));
+        let cfg = configuracion_google(
+            "google",
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+        );
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+
+        let audio = adaptador
+            .call(
+                &paso("google"),
+                &pedir_voz("Hola, mundo.", None),
+                Some("es"),
+            )
+            .expect("atendido");
+
+        // El audio vuelve decodificado, no el JSON: el daemon espera bytes de audio.
+        assert_eq!(audio, b"hola");
+
+        let visto = enviado(&doble);
+        // La direccion nativa, aunque en los ajustes se pegara la compatible con OpenAI.
+        assert_eq!(
+            visto.url,
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent"
+        );
+        // Y la clave en su cabecera, que es la unica que acepta.
+        assert_eq!(visto.autenticacion, Autenticacion::ClaveDeGoogle);
+
+        let Cuerpo::Json(cuerpo) = &visto.cuerpo else {
+            panic!("la sintesis va en JSON");
+        };
+        assert_eq!(cuerpo["contents"][0]["parts"][0]["text"], "Hola, mundo.");
+        assert_eq!(cuerpo["generationConfig"]["responseModalities"][0], "AUDIO");
+        assert_eq!(
+            cuerpo["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"],
+            "Kore",
+            "la voz de por defecto"
+        );
+    }
+
+    #[test]
+    fn google_usa_la_voz_que_se_le_pide() {
+        let respuesta =
+            r#"{"candidates":[{"content":{"parts":[{"inlineData":{"data":"aG9sYQ=="}}]}}]}"#;
+        let doble = Arc::new(Doble::new(200, respuesta));
+        let cfg = configuracion_google("google", "https://generativelanguage.googleapis.com");
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+
+        adaptador
+            .call(&paso("google"), &pedir_voz("Hola.", Some("Puck")), None)
+            .expect("atendido");
+
+        let Cuerpo::Json(cuerpo) = &enviado(&doble).cuerpo else {
+            panic!("la sintesis va en JSON");
+        };
+        assert_eq!(
+            cuerpo["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"],
+            "Puck"
+        );
+        // Y el host a secas tambien acaba en la direccion buena.
+        assert_eq!(
+            enviado(&doble).url,
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent"
+        );
+    }
+
+    #[test]
+    fn google_no_finge_la_transcripcion_ni_la_conversacion() {
+        // Su transcripcion usa otra superficie, y decirlo es mejor que mandar una peticion que
+        // se sabe que va a fallar para luego culpar al proveedor.
+        let doble = Arc::new(Doble::new(200, "{}"));
+        let cfg = configuracion_google("google", "https://generativelanguage.googleapis.com");
+        let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
+
+        let error = adaptador
+            .call(&paso("google"), &transcripcion(), None)
+            .expect_err("no esta implementada");
+        assert!(
+            error
+                .detail
+                .contains("solo esta implementada la sintesis de voz"),
+            "dice que falta: {}",
+            error.detail
+        );
+        assert!(
+            error.detail.contains("compatible con OpenAI"),
+            "y como salir del paso: {}",
+            error.detail
+        );
+    }
+
+    #[test]
+    fn una_respuesta_de_google_sin_audio_lo_dice() {
+        // El modelo puede contestar texto o quedarse sin partes: no es audio, y decir «no trae
+        // audio» es lo unico accionable.
+        let error = audio_de_google(r#"{"candidates":[{"content":{"parts":[{"text":"hola"}]}}]}"#)
+            .expect_err("no hay audio");
+        assert!(error.contains("no trae audio"), "{error}");
+
+        let sin_partes = audio_de_google(r#"{"candidates":[{"finishReason":"SAFETY"}]}"#)
+            .expect_err("no hay partes");
+        assert!(sin_partes.contains("no trae partes"), "{sin_partes}");
+    }
+
+    /// Un transporte que contesta una cosa distinta en cada intento.
+    struct PorIntentos {
+        respuestas: Vec<Respuesta>,
+        veces: Mutex<u32>,
+    }
+
+    impl Transporte for PorIntentos {
+        fn enviar(&self, _solicitud: &Solicitud) -> Result<Respuesta, String> {
+            let mut veces = self.veces.lock().expect("sin envenenar");
+            let indice = usize::try_from(*veces)
+                .unwrap_or(0)
+                .min(self.respuestas.len().saturating_sub(1));
+            *veces += 1;
+            Ok(self.respuestas[indice].clone())
+        }
+    }
+
+    #[test]
+    fn un_429_de_google_se_reintenta_antes_de_darse_por_vencido() {
+        // La cuota gratuita es estrecha: un «demasiadas peticiones» no dice que la peticion este
+        // mal, dice que hay que esperar. Rendirse a la primera convierte una espera en un fallo.
+        //
+        // La prueba tarda lo que duran las esperas —unos nueve segundos— y se acepta: es la
+        // unica forma de comprobar que de verdad se espera y se repite.
+        let audio =
+            r#"{"candidates":[{"content":{"parts":[{"inlineData":{"data":"aG9sYQ=="}}]}}]}"#;
+        let transporte = Arc::new(PorIntentos {
+            respuestas: vec![
+                Respuesta {
+                    estado: 429,
+                    cuerpo: "demasiadas peticiones".to_string(),
+                },
+                Respuesta {
+                    estado: 429,
+                    cuerpo: "demasiadas peticiones".to_string(),
+                },
+                Respuesta {
+                    estado: 200,
+                    cuerpo: audio.to_string(),
+                },
+            ],
+            veces: Mutex::new(0),
+        });
+        let cfg = configuracion_google("google", "https://generativelanguage.googleapis.com");
+        let adaptador = AdaptadorOpenAi::new(&cfg, transporte.clone());
+
+        let salida = adaptador
+            .call(&paso("google"), &pedir_voz("Hola.", None), None)
+            .expect("tras esperar, atiende");
+
+        assert_eq!(salida, b"hola", "el audio del intento bueno");
+        assert_eq!(
+            *transporte.veces.lock().expect("sin envenenar"),
+            3,
+            "se reintento dos veces antes de rendirse"
+        );
+    }
+
+    #[test]
+    fn un_429_que_no_cede_acaba_siendo_un_fallo_de_cuota() {
+        // Y cuando se agotan los intentos se dice que es cuota, no que el proveedor este roto: es
+        // lo que permite a la cadena decidir si pasa al siguiente o si hay que esperar.
+        let transporte = Arc::new(Doble::new(429, "demasiadas peticiones"));
+        let cfg = configuracion_google("google", "https://generativelanguage.googleapis.com");
+        // Los tres intentos con la misma respuesta, con sus esperas: unos nueve segundos.
+        let adaptador = AdaptadorOpenAi::new(&cfg, transporte.clone());
+
+        let error = adaptador
+            .call(&paso("google"), &pedir_voz("Hola.", None), None)
+            .expect_err("la cuota no cede");
+        assert_eq!(error.kind, FailureKind::RateLimited);
+    }
+
+    #[test]
+    fn la_direccion_de_google_llega_igual_desde_cualquier_forma_de_pegarla() {
+        for pegada in [
+            "https://generativelanguage.googleapis.com",
+            "https://generativelanguage.googleapis.com/",
+            "https://generativelanguage.googleapis.com/v1beta",
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+            "https://generativelanguage.googleapis.com/v1beta/models",
+        ] {
+            assert_eq!(
+                base_nativa_de_google(pegada),
+                "https://generativelanguage.googleapis.com/v1beta",
+                "pegando {pegada}"
+            );
+        }
     }
 
     #[test]

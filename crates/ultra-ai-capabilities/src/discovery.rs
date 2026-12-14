@@ -561,7 +561,15 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
             }
         }
 
-        let concurrency = options.concurrency.max(1);
+        // Google se sondea **de uno en uno**, y no es prudencia excesiva: su cupo gratuito se
+        // mide en peticiones por minuto y es estrecho. Sondeando cuatro a la vez, los 429
+        // llegan antes que las respuestas y una capacidad que si existe acaba en desconocido
+        // por haberla pedido demasiado deprisa. Cuesta mas tiempo y da la respuesta buena.
+        let concurrency = if es_google(&options.base_url) {
+            1
+        } else {
+            options.concurrency.max(1)
+        };
         let planned: Vec<(usize, Vec<Capability>)> = reports
             .iter()
             .enumerate()

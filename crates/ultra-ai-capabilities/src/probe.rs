@@ -14,6 +14,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
+use crate::discovery::CABECERA_DE_GOOGLE;
 use crate::types::{Capability, Verdict, classify};
 
 /// PNG 1x1 transparente, base64. Minimo coste en tokens de imagen.
@@ -110,6 +111,83 @@ impl Prober {
                 (status, format!("error de red: {e}"))
             }
         }
+    }
+
+    /// POST a una direccion **completa**, con su propia cabecera de autenticacion.
+    ///
+    /// Hace falta para la voz de Google: su metodo nativo cuelga de una direccion distinta de la
+    /// base del dialecto y quiere la clave en su cabecera.
+    pub async fn post_absoluta(
+        &self,
+        url: &str,
+        cabecera: (&str, &str),
+        body: &Value,
+    ) -> (u16, String) {
+        match self
+            .http
+            .post(url)
+            .header(cabecera.0, cabecera.1)
+            .json(body)
+            .send()
+            .await
+        {
+            Ok(r) => {
+                let status = r.status().as_u16();
+                (
+                    status,
+                    r.text().await.unwrap_or_default().replace('\n', " "),
+                )
+            }
+            Err(e) => {
+                let status = e.status().map(|s| s.as_u16()).unwrap_or(0);
+                (status, format!("error de red: {e}"))
+            }
+        }
+    }
+
+    /// Sonda de voz por el metodo **nativo** de Google.
+    ///
+    /// Es una sintesis de verdad con el texto mas corto posible, y se da por buena solo si la
+    /// respuesta trae audio: un 200 con texto no es voz, y aqui es donde se ve la diferencia
+    /// entre «el modelo contesta» y «el modelo sintetiza».
+    ///
+    /// El texto se pide en un idioma que el modelo entienda sin dudas y sin gastar: una sola
+    /// palabra. La comprobacion no depende del contenido del audio, solo de que venga.
+    pub async fn probe_tts_google(&self, base_nativa: &str, modelo: &str) -> (Verdict, String) {
+        let url = format!(
+            "{}/models/{modelo}:generateContent",
+            base_nativa.trim_end_matches('/')
+        );
+        let body = json!({
+            "contents": [{ "parts": [{ "text": "Hola." }] }],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": "Kore" } }
+                }
+            }
+        });
+
+        let (estado, texto) = self
+            .post_absoluta(&url, (CABECERA_DE_GOOGLE, &self.key), &body)
+            .await;
+
+        if estado == 200 && texto.contains("inlineData") {
+            return (
+                Verdict::Yes,
+                "sintetizo audio por el metodo nativo de Google".to_string(),
+            );
+        }
+        if estado == 200 {
+            // Un 200 sin audio no es voz: el modelo acepto la peticion pero no sintetizo nada.
+            return (
+                Verdict::No,
+                "el metodo nativo contesto 200 pero sin audio en la respuesta".to_string(),
+            );
+        }
+        // Los rechazos que hablan de la modalidad cuentan como un no; la cuota o la credencial
+        // dejan la capacidad en desconocido, que es lo honesto.
+        classify(estado, &texto)
     }
 
     /// Sonda de vision: un PNG diminuto en el contenido del mensaje.
@@ -343,12 +421,43 @@ fn tiny_wav() -> Vec<u8> {
     wav
 }
 
+/// La direccion nativa de Google, si esta base es la suya.
+///
+/// Devuelve `None` para cualquier otro proveedor: nada de esto cambia lo que se hace con los
+/// que hablan el dialecto de OpenAI.
+fn base_nativa_de_google(base: &str) -> Option<String> {
+    let minusculas = base.to_ascii_lowercase();
+    if !minusculas.contains("generativelanguage.googleapis.com") {
+        return None;
+    }
+    // La base del sondeo ya viene normalizada: se le quita la cola para quedarse con la nativa.
+    let mut texto = base.trim_end_matches('/').to_string();
+    for sufijo in ["/openai", "/v1beta", "/v1"] {
+        if let Some(cortado) = texto.strip_suffix(sufijo) {
+            texto = cortado.trim_end_matches('/').to_string();
+        }
+    }
+    Some(format!("{texto}/v1beta"))
+}
+
 /// Ejecuta la sonda de una capacidad concreta contra un modelo.
 pub async fn probe_capability(
     prober: &Prober,
     model: &str,
     capability: Capability,
 ) -> (Verdict, String) {
+    // La voz de Google no se puede comprobar como la de los demas, y no es una suposicion: su
+    // ruta /audio/speech responde 404 —medido— asi que la sonda del dialecto daria un no que no
+    // es verdad. Se comprueba por su metodo nativo, que es el que de verdad se va a usar.
+    //
+    // Se mira el metodo y no se da por hecho nada mas: si el modelo de verdad no sintetiza, la
+    // respuesta no trae audio y la sonda dice que no.
+    if capability == Capability::TextToSpeech
+        && let Some(base_nativa) = base_nativa_de_google(&prober.base)
+    {
+        return prober.probe_tts_google(&base_nativa, model).await;
+    }
+
     match capability {
         Capability::Vision => prober.probe_vision(model).await,
         Capability::ToolCalling => prober.probe_tools(model).await,
