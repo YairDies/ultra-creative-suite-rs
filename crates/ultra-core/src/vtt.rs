@@ -15,11 +15,19 @@
 //!   documento, pero se le añade un espacio para que el bloque no acabe en blanco.
 //! * La separación entre bloques es una línea en blanco, y no dos: con dos, el segundo bloque
 //!   empieza con una línea vacía que el analizador lee como parte del texto.
+//!
+//! # Las marcas por palabra son sellos dentro del texto
+//!
+//! El formato las pone así: `<00:00:01.000>Hola <00:00:01.500>mundo`. El sello va **delante** de
+//! la palabra que abre y no se enseña —es una etiqueta, no texto—, así que al leerlo sale el mismo
+//! texto y las mismas palabras. El espacio de separación se queda donde lo pone la convención del
+//! modelo, al final de la palabra anterior, y solo se escribe uno cuando no está ya.
 
 use std::fmt::Write as _;
 use std::time::Duration;
 
-use crate::CaptionEntry;
+use crate::subtitulos::{juntar_palabras, separador_necesario};
+use crate::{CaptionEntry, CaptionWord};
 
 /// La cabecera obligatoria del formato.
 const CABECERA: &str = "WEBVTT";
@@ -89,12 +97,109 @@ pub fn parse(entrada: &str) -> Vec<CaptionEntry> {
 }
 
 /// Guarda la entrada en curso, si la hay, y vacía el acumulador de texto.
+///
+/// Es donde se separan los sellos de palabra del texto: el `text` de la línea queda sin ellos
+/// —son sintaxis, no contenido— y las palabras salen con sus intervalos.
 fn cerrar(actual: &mut Option<CaptionEntry>, buffer: &mut String, salida: &mut Vec<CaptionEntry>) {
     if let Some(mut entrada) = actual.take() {
-        entrada.text = buffer.trim().to_string();
+        let texto = buffer.trim().to_string();
+        let (limpio, palabras) = separar_sellos(&texto, entrada.start, entrada.end);
+        entrada.text = limpio;
+        entrada.words = palabras;
         salida.push(entrada);
     }
     buffer.clear();
+}
+
+/// Separa los sellos de palabra del texto de un bloque.
+///
+/// Devuelve el texto sin los sellos y las palabras con sus intervalos. Un bloque sin ningún sello
+/// vuelve tal cual y sin palabras, que es el caso normal de un `.vtt` corriente.
+///
+/// Un sello **abre** la palabra que viene detrás y cierra la anterior: la primera empieza en su
+/// sello, cada una acaba donde empieza la siguiente, y la última acaba donde acaba el bloque. El
+/// texto que aparezca antes del primer sello se queda como una palabra que empieza con el bloque,
+/// que es lo único que se puede decir de él: el fichero no le dio un instante propio.
+///
+/// Lo que **no** se toca son las demás etiquetas del formato —`<v Ana>`, `<i>`, `<c.clase>`—,
+/// que no son instantes: se quedan en el texto, como se quedaban antes de entender los sellos.
+fn separar_sellos(texto: &str, inicio: Duration, fin: Duration) -> (String, Vec<CaptionWord>) {
+    let mut tramos: Vec<(Duration, String)> = Vec::new();
+    let mut abierto: Option<(Duration, String)> = None;
+    let mut hay_sello = false;
+    let mut resto = texto;
+
+    loop {
+        let Some(apertura) = resto.find('<') else {
+            anotar(&mut abierto, resto, inicio);
+            break;
+        };
+
+        let (antes, desde) = resto.split_at(apertura);
+        anotar(&mut abierto, antes, inicio);
+
+        let Some(cierre) = desde.find('>') else {
+            // Un `<` sin cerrar es texto, como cualquier otro carácter.
+            anotar(&mut abierto, desde, inicio);
+            break;
+        };
+
+        let contenido = desde[1..cierre].trim();
+        if let Some(sello) = analizar_sello(contenido) {
+            hay_sello = true;
+            cerrar_tramo(&mut abierto, &mut tramos);
+            abierto = Some((sello, String::new()));
+        } else {
+            anotar(&mut abierto, &desde[..=cierre], inicio);
+        }
+
+        resto = &desde[cierre + 1..];
+    }
+
+    cerrar_tramo(&mut abierto, &mut tramos);
+
+    // Sin sellos no hay palabras: el texto vuelve entero y no se inventa ninguna.
+    if !hay_sello {
+        let unico = tramos.into_iter().next().map(|(_, texto)| texto);
+        return (unico.unwrap_or_default(), Vec::new());
+    }
+
+    let palabras: Vec<CaptionWord> = tramos
+        .iter()
+        .enumerate()
+        .map(|(indice, (principio, texto))| {
+            let final_ = tramos.get(indice + 1).map_or(fin, |siguiente| siguiente.0);
+            CaptionWord::new(*principio, final_, texto.clone())
+        })
+        .collect();
+
+    // El texto de la línea se vuelve a juntar con la convención del modelo: así un fichero
+    // escrito sin el espacio —`Hola<00:00:01.000>mundo`— se lee con él, y el texto de cada
+    // palabra sigue volviendo igual por su lado.
+    let limpio = juntar_palabras(palabras.iter().map(|palabra| palabra.text.as_str()))
+        .trim()
+        .to_string();
+
+    (limpio, palabras)
+}
+
+/// Añade un trozo de texto a la palabra en curso, abriéndola si no lo está.
+fn anotar(abierto: &mut Option<(Duration, String)>, trozo: &str, inicio: Duration) {
+    if trozo.is_empty() {
+        return;
+    }
+
+    match abierto {
+        Some((_, texto)) => texto.push_str(trozo),
+        None => *abierto = Some((inicio, trozo.to_string())),
+    }
+}
+
+/// Cierra la palabra en curso, si la hay.
+fn cerrar_tramo(abierto: &mut Option<(Duration, String)>, tramos: &mut Vec<(Duration, String)>) {
+    if let Some(tramo) = abierto.take() {
+        tramos.push(tramo);
+    }
 }
 
 /// Extrae el intervalo de una línea de tiempos, si lo es.
@@ -169,7 +274,7 @@ pub fn write(captions: &[CaptionEntry]) -> String {
     salida.push_str("\n\n");
 
     for caption in captions {
-        let texto = texto_de_la_linea(&caption.text);
+        let texto = texto_del_bloque(caption);
         let _ = writeln!(
             salida,
             "{} --> {}\n{texto}\n",
@@ -181,16 +286,45 @@ pub fn write(captions: &[CaptionEntry]) -> String {
     salida
 }
 
-/// Prepara el texto de una línea para que no rompa el bloque.
+/// El texto del bloque: el de la línea o, si trae palabras, el de las palabras con su sello.
 ///
-/// Dos cosas: una línea vacía se escribe como un espacio, porque un bloque acabado en blanco se
-/// lee como bloque cerrado; y `-->` se sustituye por una flecha de verdad, porque dentro del
-/// bloque la secuencia se confunde con un tiempo. Las dos son pérdidas de información que el
-/// formato impone, y es mejor una flecha distinta que un fichero que no carga.
-fn texto_de_la_linea(texto: &str) -> String {
-    let texto = texto.trim();
+/// Cuando la línea trae palabras son **ellas** las que se escriben, porque son lo que el formato
+/// guarda y lo que hace que la ida y vuelta devuelva las mismas palabras y el mismo texto. El
+/// `text` de la línea, entonces, se reconstruye al leerlas.
+fn texto_del_bloque(caption: &CaptionEntry) -> String {
+    let texto = if caption.has_words() {
+        texto_con_sellos(caption)
+    } else {
+        caption.text.trim().to_string()
+    };
+
+    // Dos reglas del formato, no del texto: un bloque vacío se lee como bloque cerrado y la
+    // línea desaparecería, y `-->` dentro del bloque se confunde con una línea de tiempos.
     if texto.is_empty() {
         return " ".to_string();
     }
     texto.replace("-->", "→")
+}
+
+/// El texto con un sello por palabra: `<00:00:01.000>Hola <00:00:01.500>mundo`.
+///
+/// El sello va **delante** de la palabra que abre, y el espacio de separación se queda donde la
+/// convención del modelo lo pone: al final de la palabra anterior, antes del sello siguiente. Si
+/// ya está ahí no se añade otro, para que el texto de la palabra vuelva igual al leerlo.
+fn texto_con_sellos(caption: &CaptionEntry) -> String {
+    let mut salida = String::new();
+
+    for palabra in &caption.words {
+        if separador_necesario(&salida, &palabra.text) {
+            salida.push(' ');
+        }
+        let _ = write!(
+            salida,
+            "<{}>{}",
+            format_timestamp(palabra.start),
+            palabra.text
+        );
+    }
+
+    salida
 }

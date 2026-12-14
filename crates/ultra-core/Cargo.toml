@@ -9,6 +9,17 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+# Estas dos son las únicas dependencias del crate, y son para el formato JSON interno.
+#
+# Un JSON guarda texto arbitrario —comillas, acentos, emoji, barras invertidas— y escribirlo a
+# mano es donde más caro se paga un fallo: un carácter mal escapado no estropea una línea,
+# estropea el fichero entero, y no se nota hasta que alguien lo abre. SubRip, WebVTT y ASS son
+# formatos de línea y texto plano, y el crate los escribe sin ninguna dependencia.
+#
+# Las versiones son las que ya usa el resto del workspace: no entra ninguna crate nueva en el
+# candado.
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

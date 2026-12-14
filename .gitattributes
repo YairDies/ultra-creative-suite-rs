@@ -25,3 +25,8 @@
 # Cargo.lock sí es texto y sí interesa versionarlo: es una aplicación, no una
 # biblioteca, así que la compilación tiene que ser reproducible.
 Cargo.lock text eol=lf
+
+# Los `.srt` de prueba van en `CRLF`, que es lo que el formato SubRip espera y lo que
+# escribe el programa: una prueba comprueba que la vuelta da el mismo fichero, byte a byte.
+# El resto de los ficheros de prueba —`.vtt`, `.ass` y `.json`— guarda `LF`, como los demás.
+crates/ultra-core/tests/fixtures/*.srt text eol=crlf

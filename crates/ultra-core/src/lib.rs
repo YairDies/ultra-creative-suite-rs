@@ -14,6 +14,10 @@
 mod agrupar;
 mod ass;
 mod caption;
+// `json` es el único módulo de formato que necesita dependencias —`serde` y `serde_json`—,
+// porque es el único que guarda texto arbitrario y lo tiene que escapar bien. El porqué, entero,
+// está en su cabecera.
+mod json;
 // `srt` sigue siendo el módulo de siempre, y `subtitulos` lo usa para el formato por
 // defecto: no se duplica el analizador ni se mueve su prueba de paridad con el original.
 pub(crate) mod srt;
@@ -23,4 +27,4 @@ mod vtt;
 pub use agrupar::en_lineas;
 pub use caption::{CaptionEntry, CaptionWord, format_hhmmss, format_mmss_ff};
 pub use srt::{export, format_timestamp, import, parse, write};
-pub use subtitulos::{Formato, exportar, importar};
+pub use subtitulos::{ErrorFormato, Formato, detectar_formato, exportar, importar};
