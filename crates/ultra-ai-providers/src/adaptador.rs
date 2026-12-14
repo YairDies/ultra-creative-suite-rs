@@ -439,6 +439,7 @@ impl AdaptadorOpenAi {
         proveedor: &Provider,
         base_url: &str,
         pedido: &Peticion,
+        idioma_pedido: Option<&str>,
     ) -> BackendResult {
         let fallo = |detalle: String| BackendError {
             provider: paso.provider.to_string(),
@@ -458,10 +459,23 @@ impl AdaptadorOpenAi {
             return self.transcribir_google(paso, proveedor, base_url, audio, nombre, *por_palabra);
         }
 
+        // Conversar —que es lo que hace la descripcion de un fotograma— tambien tiene su forma:
+        // partes de texto e imagen en el metodo nativo de generacion de contenido.
+        if let Peticion::Conversar { mensajes, modelo } = pedido {
+            return self.conversar_google(
+                paso,
+                proveedor,
+                base_url,
+                mensajes,
+                modelo,
+                idioma_pedido,
+            );
+        }
+
         let Peticion::Sintetizar { texto, voz, modelo } = pedido else {
             return Err(fallo(
-                "por el dialecto nativo de Google estan implementadas la sintesis de voz y la \
-                 transcripcion; para conversar, configura el proveedor como compatible con OpenAI"
+                "el dialecto nativo de Google atiende la sintesis de voz, la transcripcion y la \
+                 conversacion"
                     .to_string(),
             ));
         };
@@ -538,6 +552,86 @@ impl AdaptadorOpenAi {
             kind: FailureKind::Unhealthy,
             detail: detalle,
         })
+    }
+
+    /// Conversa por el metodo nativo: partes de texto e imagen, y el idioma en las instrucciones.
+    ///
+    /// La descripcion de un fotograma va por aqui. El idioma importa: sin el, el modelo contesta
+    /// en el que le apetezca —casi siempre ingles— y quien lo oye no entiende su propia
+    /// descripcion. Va en las **instrucciones del sistema**, que es el sitio que Google reserva
+    /// para lo que no es el turno del usuario, y la frase es la misma que usa el dialecto de
+    /// OpenAI: no se traduce, porque los modelos leen el codigo ISO sin problema.
+    fn conversar_google(
+        &self,
+        paso: &ChainStep,
+        proveedor: &Provider,
+        base_url: &str,
+        mensajes: &[Mensaje],
+        modelo: &Option<String>,
+        idioma: Option<&str>,
+    ) -> BackendResult {
+        let fallo = |detalle: String| BackendError {
+            provider: paso.provider.to_string(),
+            kind: FailureKind::Unhealthy,
+            detail: detalle,
+        };
+
+        let elegido = modelo
+            .clone()
+            .or_else(|| paso.model.clone())
+            .or_else(|| proveedor.default_model.clone())
+            .ok_or_else(|| fallo("no hay modelo de conversacion configurado".to_string()))?;
+
+        // Las instrucciones de sistema se juntan aparte: Google las quiere en su propio campo, no
+        // como un turno mas, y ahi es donde va la frase del idioma.
+        let mut sistema: Vec<String> = Vec::new();
+        let mut turnos: Vec<serde_json::Value> = Vec::new();
+
+        for mensaje in mensajes {
+            let texto = match &mensaje.contenido {
+                Contenido::Texto(t) => vec![serde_json::json!({ "text": t })],
+                Contenido::Partes(partes) => partes.iter().map(parte_de_google).collect(),
+            };
+
+            if mensaje.rol == Rol::System || mensaje.rol == Rol::Developer {
+                for p in texto {
+                    if let Some(t) = p.get("text").and_then(serde_json::Value::as_str) {
+                        sistema.push(t.to_string());
+                    }
+                }
+                continue;
+            }
+
+            turnos.push(serde_json::json!({
+                "role": if mensaje.rol == Rol::Assistant { "model" } else { "user" },
+                "parts": texto,
+            }));
+        }
+
+        if let Some(idioma) = idioma.map(str::trim).filter(|l| !l.is_empty()) {
+            sistema.push(format!("Responde en {idioma}."));
+        }
+
+        let mut cuerpo = serde_json::json!({ "contents": turnos });
+        if !sistema.is_empty() {
+            cuerpo["systemInstruction"] =
+                serde_json::json!({ "parts": [{ "text": sistema.join(" ") }] });
+        }
+
+        let solicitud = Solicitud {
+            url: format!(
+                "{}/models/{elegido}:generateContent",
+                base_nativa_de_google(base_url)
+            ),
+            clave: self.clave(paso, &proveedor.credential)?,
+            autenticacion: Autenticacion::ClaveDeGoogle,
+            cuerpo: Cuerpo::Json(cuerpo),
+            espera: Duration::from_secs(u64::from(proveedor.timeout_seconds)),
+        };
+
+        let respuesta = self.enviar_con_espera(paso, &solicitud)?;
+        revisar_estado(paso, &respuesta)?;
+        texto_de_google(&respuesta.cuerpo).map_err(fallo)
     }
 
     /// Transcribe por la API de interacciones de Google: subir el audio y pedirlo.
@@ -761,7 +855,7 @@ impl Backend for AdaptadorOpenAi {
         // Se atiende aparte, con el mismo proveedor, la misma credencial y la misma
         // clasificacion de errores.
         if dialecto == ApiFlavour::Google {
-            return self.call_google(paso, proveedor, base_url, &pedido);
+            return self.call_google(paso, proveedor, base_url, &pedido, idioma_pedido);
         }
 
         let clave = self.clave(paso, &proveedor.credential)?;
@@ -939,6 +1033,59 @@ fn base_nativa_de_google(base_url: &str) -> String {
         }
     }
     format!("{texto}/v1beta")
+}
+
+/// Una parte de un mensaje, en la forma nativa de Google.
+///
+/// La imagen llega como una direccion `data:image/png;base64,…`, que es lo que arma el cliente
+/// del servicio. Google la quiere **partida**: el tipo por un lado y los datos por otro. Y si
+/// algun dia llega una direccion de verdad —`https://…`— se manda como fichero remoto, que
+/// tambien lo entiende.
+fn parte_de_google(parte: &Parte) -> serde_json::Value {
+    match parte {
+        Parte::Texto { texto } => serde_json::json!({ "text": texto }),
+        Parte::Imagen { url } => match url.strip_prefix("data:") {
+            Some(resto) => {
+                let (tipo, datos) = resto.split_once(";base64,").unwrap_or((resto, ""));
+                serde_json::json!({
+                    "inlineData": { "mimeType": tipo, "data": datos }
+                })
+            }
+            None => serde_json::json!({ "fileData": { "fileUri": url } }),
+        },
+    }
+}
+
+/// El texto de una respuesta de conversacion nativa de Google.
+///
+/// Junta las partes de texto del primer candidato. Se recorren todas y no se mira solo la
+/// primera: el modelo puede repartir la respuesta, y quedarse con el primer trozo daria una
+/// descripcion cortada.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si la respuesta no se entiende o no trae texto.
+fn texto_de_google(cuerpo: &str) -> Result<Vec<u8>, String> {
+    let json: serde_json::Value = serde_json::from_str(cuerpo)
+        .map_err(|error| format!("la respuesta de Google no es JSON: {error}"))?;
+
+    let Some(partes) = json
+        .pointer("/candidates/0/content/parts")
+        .and_then(serde_json::Value::as_array)
+    else {
+        return Err(format!("la respuesta no trae partes: {}", recortar(cuerpo)));
+    };
+
+    let texto: String = partes
+        .iter()
+        .filter_map(|parte| parte.get("text").and_then(serde_json::Value::as_str))
+        .collect::<Vec<_>>()
+        .join("");
+
+    if texto.trim().is_empty() {
+        return Err(format!("la respuesta no trae texto: {}", recortar(cuerpo)));
+    }
+    Ok(texto.into_bytes())
 }
 
 /// El origen de Google, sin version ni camino: lo que va antes del primer `/v1beta`.
@@ -1897,31 +2044,69 @@ mod pruebas {
     }
 
     #[test]
-    fn google_no_finge_la_conversacion() {
-        // Conversar por la ruta nativa no esta hecho, y decirlo es mejor que mandar una peticion
-        // que se sabe que va a fallar para luego culpar al proveedor.
-        let doble = Arc::new(Doble::new(200, "{}"));
+    fn google_conversa_con_la_imagen_y_el_idioma_de_la_tarea() {
+        // Es lo que hace «describir el fotograma»: la imagen va partida en tipo y datos, y el
+        // idioma de la interfaz va en las instrucciones, que es el sitio que Google reserva para
+        // lo que no es el turno del usuario. Sin el, la descripcion sale en ingles.
+        let respuesta = r#"{"candidates":[{"content":{"parts":[{"text":"Un fotograma."}]}}]}"#;
+        let doble = Arc::new(Doble::new(200, respuesta));
         let cfg = configuracion_google("google", "https://generativelanguage.googleapis.com");
         let adaptador = AdaptadorOpenAi::new(&cfg, doble.clone());
 
-        let conversacion = serde_json::to_vec(&Peticion::Conversar {
-            mensajes: Vec::new(),
+        let peticion = serde_json::to_vec(&Peticion::Conversar {
+            mensajes: vec![Mensaje {
+                rol: Rol::User,
+                contenido: Contenido::Partes(vec![
+                    Parte::Texto {
+                        texto: "Describe el fotograma.".to_string(),
+                    },
+                    Parte::Imagen {
+                        url: "data:image/png;base64,aG9sYQ==".to_string(),
+                    },
+                ]),
+            }],
             modelo: None,
         })
         .expect("serializa");
-        let error = adaptador
-            .call(&paso("google"), &conversacion, None)
-            .expect_err("no esta implementada");
-        assert!(
-            error.detail.contains("para conversar"),
-            "dice que falta: {}",
-            error.detail
+
+        let salida = adaptador
+            .call(&paso("google"), &peticion, Some("es"))
+            .expect("atendido");
+        assert_eq!(salida, b"Un fotograma.");
+
+        let visto = enviado(&doble);
+        assert_eq!(visto.autenticacion, Autenticacion::ClaveDeGoogle);
+        let Cuerpo::Json(cuerpo) = &visto.cuerpo else {
+            panic!("la conversacion va en JSON");
+        };
+        // La imagen, partida como Google la quiere.
+        assert_eq!(
+            cuerpo["contents"][0]["parts"][1]["inlineData"]["mimeType"],
+            "image/png"
         );
-        assert!(
-            error.detail.contains("compatible con OpenAI"),
-            "y como salir del paso: {}",
-            error.detail
+        assert_eq!(
+            cuerpo["contents"][0]["parts"][1]["inlineData"]["data"],
+            "aG9sYQ=="
         );
+        // Y el idioma, en las instrucciones del sistema.
+        assert_eq!(
+            cuerpo["systemInstruction"]["parts"][0]["text"],
+            "Responde en es."
+        );
+    }
+
+    #[test]
+    fn una_respuesta_de_google_sin_texto_lo_dice() {
+        // El modelo puede quedarse sin partes —un filtro de seguridad, por ejemplo—: decir que
+        // falta el texto es lo unico accionable, y no devolver una descripcion vacia que la
+        // interfaz anunciaria como «Fotograma en 00:00:05: » y nada mas.
+        let error = texto_de_google(r#"{"candidates":[{"finishReason":"SAFETY"}]}"#)
+            .expect_err("no hay partes");
+        assert!(error.contains("no trae partes"), "{error}");
+
+        let vacio = texto_de_google(r#"{"candidates":[{"content":{"parts":[{"text":"  "}]}}]}"#)
+            .expect_err("no hay texto");
+        assert!(vacio.contains("no trae texto"), "{vacio}");
     }
 
     #[test]
