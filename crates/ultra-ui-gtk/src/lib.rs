@@ -1499,7 +1499,7 @@ fn guardar_como(ui: &Shared, widgets: &Widgets, parent: &ApplicationWindow, form
         match written {
             Ok(()) => {
                 let count = ui.document.captions().len();
-                ui.document.announce_export(count, &name);
+                ui.document.announce_export(count, &name, formato);
             }
             Err(error) => {
                 let detail = error.to_string();

@@ -37,6 +37,8 @@ status-exported = { $count ->
    *[other] Экспортировано { $count_text } строк в { $file }.
 }
 
+status-exported-without-words = Метки уровня слова не сохраняются в формате { $format }.
+
 error-whisper-not-found = Whisper не найден. Установите его командой: pip install openai-whisper (нужны Python и ffmpeg).
 error-whisper-start = Не удалось запустить процесс Whisper.
 error-whisper-no-output = Whisper завершился, но файл .srt не создан.

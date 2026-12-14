@@ -37,6 +37,8 @@ status-exported = { $count ->
    *[other] Exportovaných { $count_text } riadkov do súboru { $file }.
 }
 
+status-exported-without-words = Značky na úrovni slov sa neukladajú vo formáte { $format }.
+
 error-whisper-not-found = Whisper sa nenašiel. Nainštalujte ho: pip install openai-whisper (vyžaduje Python + ffmpeg).
 error-whisper-start = Proces Whisper sa nepodarilo spustiť.
 error-whisper-no-output = Whisper skončil, ale nevytvoril žiadny súbor .srt.

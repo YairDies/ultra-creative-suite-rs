@@ -32,6 +32,8 @@ status-exported = { $count ->
    *[other] { $count_text } regels geëxporteerd naar { $file }.
 }
 
+status-exported-without-words = Markeringen op woordniveau worden niet opgeslagen in de { $format }-indeling.
+
 error-whisper-not-found = Whisper niet gevonden. Installeer het met: pip install openai-whisper (vereist Python + ffmpeg).
 error-whisper-start = Kan het Whisper-proces niet starten.
 error-whisper-no-output = Whisper is klaar, maar heeft geen .srt-bestand gemaakt.

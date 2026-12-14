@@ -27,4 +27,6 @@ mod vtt;
 pub use agrupar::en_lineas;
 pub use caption::{CaptionEntry, CaptionWord, format_hhmmss, format_mmss_ff};
 pub use srt::{export, format_timestamp, import, parse, write};
-pub use subtitulos::{ErrorFormato, Formato, detectar_formato, exportar, importar};
+pub use subtitulos::{
+    ErrorFormato, Formato, detectar_formato, exportacion_pierde_palabras, exportar, importar,
+};

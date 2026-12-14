@@ -195,6 +195,8 @@ status-line-count = { $count ->
     [few] { $count_text } linije titla
    *[other] { $count_text } linija titla
 }
+
+status-exported-without-words = Oznake po rečima se ne čuvaju u formatu { $format }.
 error-missing-key = Udaljeni pružalac zahteva API ključ.
 error-settings = Nije moguće sačuvati podešavanja: { $error }
 error-no-media = Nijedan medijski fajl nije otvoren.

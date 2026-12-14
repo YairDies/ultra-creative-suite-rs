@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] ສົ່ງອອກ { $count_text } ແຖວໄປຍັງ { $file }.
 }
 
+status-exported-without-words = ເຄື່ອງຫມາຍລະດັບຄໍາບໍ່ໄດ້ຖືກບັນທຶກໄວ້ໃນຮູບແບບ { $format }.
+
 error-whisper-not-found = ບໍ່ພົບ Whisper. ຕິດຕັ້ງດ້ວຍ: pip install openai-whisper (ຕ້ອງການ Python ແລະ ffmpeg).
 error-whisper-start = ບໍ່ສາມາດເລີ່ມຂະບວນການ Whisper ໄດ້.
 error-whisper-no-output = Whisper ຈົບແລ້ວ ແຕ່ບໍ່ໄດ້ສ້າງໄຟລ໌ .srt.

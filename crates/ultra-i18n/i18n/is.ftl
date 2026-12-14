@@ -32,6 +32,8 @@ status-exported = { $count ->
    *[other] { $count_text } línur fluttar út í { $file }.
 }
 
+status-exported-without-words = Merki á orðstigi eru ekki vistuð á { $format } sniði.
+
 error-whisper-not-found = Whisper fannst ekki. Settu það upp með: pip install openai-whisper (þarf Python + ffmpeg).
 error-whisper-start = Ekki tókst að ræsa Whisper-ferlið.
 error-whisper-no-output = Whisper kláraðist en bjó ekki til .srt-skrá.

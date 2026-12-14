@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $count_text } სტრიქონი ექსპორტირდა { $file }-ში.
 }
 
+status-exported-without-words = სიტყვების დონის ნიშნები არ არის შენახული { $format } ფორმატში.
+
 error-whisper-not-found = Whisper ვერ მოიძებნა. დააინსტალირეთ ასე: pip install openai-whisper (საჭიროა Python და ffmpeg).
 error-whisper-start = Whisper-ის პროცესი ვერ დაიწყო.
 error-whisper-no-output = Whisper დასრულდა, მაგრამ .srt ფაილი არ შექმნილა.

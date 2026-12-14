@@ -37,6 +37,8 @@ status-exported = { $count ->
    *[other] Izvezeno { $count_text } redova u { $file }.
 }
 
+status-exported-without-words = Oznake na nivou riječi nisu pohranjene u formatu { $format }.
+
 error-whisper-not-found = Whisper nije pronađen. Instaliraj ga sa: pip install openai-whisper (potrebni su Python + ffmpeg).
 error-whisper-start = Proces Whispera se nije mogao pokrenuti.
 error-whisper-no-output = Whisper je završio, ali nije napravio .srt datoteku.

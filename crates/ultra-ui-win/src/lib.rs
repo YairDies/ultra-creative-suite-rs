@@ -1203,7 +1203,7 @@ impl CaptionsWindow {
         let name = file_name(&path);
         let count = self.document.captions().len();
         match self.document.export(&path, formato) {
-            Ok(()) => self.document.announce_export(count, &name),
+            Ok(()) => self.document.announce_export(count, &name, formato),
             Err(error) => {
                 let detail = error.to_string();
                 self.document.announce_failure("error-settings", &detail);

@@ -43,6 +43,8 @@ status-exported = { $count ->
    *[other] { $count_text } linja esportata f' { $file }.
 }
 
+status-exported-without-words = Marki fil-livell tal-kelma ma jiġux salvati fil-format { $format }.
+
 error-whisper-not-found = Whisper ma nstabx. Installah b': pip install openai-whisper (jeħtieġ Python u ffmpeg).
 error-whisper-start = Ma setax jinbeda l-proċess ta' Whisper.
 error-whisper-no-output = Whisper spiċċa, iżda ma nħoloqx fajl .srt.

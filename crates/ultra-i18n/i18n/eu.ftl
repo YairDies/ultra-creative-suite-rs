@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $count_text } lerro esportatu dira { $file } fitxategira.
 }
 
+status-exported-without-words = Hitz-mailako markak ez dira { $format } formatuan gordetzen.
+
 error-whisper-not-found = Ez da Whisper aurkitu. Instalatu honela: pip install openai-whisper (Python eta ffmpeg behar dira).
 error-whisper-start = Ezin izan da Whisper prozesua abiarazi.
 error-whisper-no-output = Whisper amaitu da, baina ez du .srt fitxategirik sortu.

@@ -226,6 +226,25 @@ pub fn detectar_formato(texto: &str, extension: Option<&str>) -> Option<Formato>
     Formato::detectar_formato(texto, extension)
 }
 
+/// Si exportar estas líneas a este formato **pierde** las marcas por palabra.
+///
+/// # Por qué vive aquí y no en cada interfaz
+///
+/// Es una propiedad del formato y del documento, no de la ventana: con dos interfaces —hay dos—
+/// la condición se escribe una vez y no puede divergir. Si algún día se añadiera otro formato que
+/// descarta las palabras, se toca este sitio y las dos se enteran.
+///
+/// El SubRip es el único que las pierde: el formato es un índice, un intervalo y un texto, y no
+/// tiene dónde escribir de quién es cada palabra. Los otros tres sí las guardan, cada uno a su
+/// manera.
+///
+/// Es **la condición exacta**: un documento sin palabras no pierde nada al escribirse como
+/// SubRip, y avisar entonces sería ruido que enseña a ignorar el aviso.
+#[must_use]
+pub fn exportacion_pierde_palabras(captions: &[CaptionEntry], formato: Formato) -> bool {
+    matches!(formato, Formato::Srt) && captions.iter().any(|linea| !linea.words.is_empty())
+}
+
 /// Si una línea es el índice numérico de una entrada de SubRip.
 fn es_indice(linea: &str) -> bool {
     !linea.is_empty() && linea.bytes().all(|byte| byte.is_ascii_digit())

@@ -37,6 +37,8 @@ status-exported = { $count ->
    *[other] Wyeksportowano { $count_text } wierszy do { $file }.
 }
 
+status-exported-without-words = Znaki na poziomie słowa nie są zapisywane w formacie { $format }.
+
 error-whisper-not-found = Nie znaleziono Whispera. Zainstaluj go: pip install openai-whisper (wymaga Pythona + ffmpeg).
 error-whisper-start = Nie udało się uruchomić procesu Whispera.
 error-whisper-no-output = Whisper zakończył pracę, ale nie utworzył pliku .srt.

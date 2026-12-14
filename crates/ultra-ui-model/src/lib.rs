@@ -670,11 +670,35 @@ impl Document {
         self.live.publish(message, Priority::Polite);
     }
 
-    /// Anuncia que un `.srt` se escribió.
-    pub fn announce_export(&mut self, count: usize, file_name: &str) {
-        let message =
+    /// Anuncia que los subtítulos se escribieron, con el aviso cuando el formato pierde algo.
+    ///
+    /// # Por qué se combina en un solo mensaje
+    ///
+    /// La región viva solo conserva el **último** mensaje amable, así que dos anuncios seguidos
+    /// harían que el primero se descartara y quien escucha oiría solo uno: o el éxito, o el
+    /// aviso. Van juntos, en un solo mensaje, y así se oyen los dos.
+    ///
+    /// # La condición no está aquí
+    ///
+    /// Si el formato pierde las marcas por palabra lo decide el núcleo, que es quien conoce los
+    /// formatos: con dos interfaces, la condición escrita en cada una se separaría. Y el aviso
+    /// **no** se da cuando no hay nada que perder —un documento sin palabras o un formato que
+    /// las guarda—: un aviso que sale siempre enseña a ignorarlo.
+    pub fn announce_export(&mut self, count: usize, file_name: &str, formato: Formato) {
+        let exito =
             self.translator
                 .plural("status-exported", count, &[("file", Arg::Text(file_name))]);
+
+        let message = if ultra_core::exportacion_pierde_palabras(&self.captions, formato) {
+            let aviso = self.translator.format(
+                "status-exported-without-words",
+                &[("format", Arg::Text(formato.nombre()))],
+            );
+            format!("{exito} {aviso}")
+        } else {
+            exito
+        };
+
         self.live.publish(message, Priority::Polite);
     }
 

@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $file } कडे { $count_text } ओळ निर्यात केली.
 }
 
+status-exported-without-words = शब्द पातळेचे चिन्न { $format } स्वरूपांत जतनाय घेतिल्ले नात.
+
 error-whisper-not-found = Whisper मेळ्ळो ना. हाच्यान इन्स्टॉल करात: pip install openai-whisper (Python आनी ffmpeg जाय).
 error-whisper-start = Whisper प्रक्रिया सुरू करूंक जाली ना.
 error-whisper-no-output = Whisper पुराय जालो, पूण .srt फायल तयार जाली ना.

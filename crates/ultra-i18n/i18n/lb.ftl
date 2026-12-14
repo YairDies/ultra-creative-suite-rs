@@ -32,6 +32,8 @@ status-exported = { $count ->
    *[other] { $count_text } Zeilen exportéiert op { $file }.
 }
 
+status-exported-without-words = Word-Niveau Marken ginn net am { $format } Format gespäichert.
+
 error-whisper-not-found = Whisper gouf net fonnt. Installéier et mat: pip install openai-whisper (brauch Python + ffmpeg).
 error-whisper-start = De Whisper-Prozess konnt net gestart ginn.
 error-whisper-no-output = Whisper ass fäerdeg, huet awer keng .srt-Datei erstallt.

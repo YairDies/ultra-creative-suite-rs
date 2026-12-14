@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $file } కి { $count_text } పంక్తి ఎగుమతి అయింది.
 }
 
+status-exported-without-words = పద-స్థాయి గుర్తులు { $format } ఆకృతిలో సేవ్ చేయబడవు.
+
 error-whisper-not-found = Whisper కనుగొనబడలేదు. దీనితో ఇన్స్టాల్ చేయండి: pip install openai-whisper (Python మరియు ffmpeg అవసరం).
 error-whisper-start = Whisper ప్రక్రియను ప్రారంభించలేకపోయాము.
 error-whisper-no-output = Whisper పూర్తయింది, కానీ .srt ఫైల్ సృష్టించబడలేదు.

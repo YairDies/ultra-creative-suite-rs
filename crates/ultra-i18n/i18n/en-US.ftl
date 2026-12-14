@@ -195,6 +195,8 @@ status-line-count = { $count ->
     [one] { $count_text } caption line
    *[other] { $count_text } caption lines
 }
+
+status-exported-without-words = Word-level marks are not saved in the { $format } format.
 error-missing-key = A remote provider needs an API key.
 error-settings = Could not save the settings: { $error }
 error-no-media = No media file is open.

@@ -32,6 +32,8 @@ status-exported = { $count ->
    *[other] { $count_text } linjer eksportert til { $file }.
 }
 
+status-exported-without-words = Merker på ordnivå lagres ikke i { $format }-formatet.
+
 error-whisper-not-found = Fant ikke Whisper. Installer det med: pip install openai-whisper (krever Python + ffmpeg).
 error-whisper-start = Kunne ikke starte Whisper-prosessen.
 error-whisper-no-output = Whisper ble ferdig, men laget ingen .srt-fil.

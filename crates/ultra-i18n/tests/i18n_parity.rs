@@ -233,6 +233,10 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "media-duration",
     "media-info",
     "status-exported",
+    // La exportacion que pierde las palabras lleva el formato dentro: se pide **despues** del
+    // mensaje de exito y se combina con el, para que el aviso no sea un segundo anuncio que la
+    // region viva descartaria.
+    "status-exported-without-words",
     "status-imported",
     "status-loaded",
     "status-mark-end",

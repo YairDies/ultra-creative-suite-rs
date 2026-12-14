@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $file } файлына { $count_text } юл экспортланды.
 }
 
+status-exported-without-words = Сүз дәрәҗәсендәге билгеләр { $format } форматында сакланмый.
+
 error-whisper-not-found = Whisper табылмады. Аны болай урнаштырыгыз: pip install openai-whisper (Python һәм ffmpeg кирәк).
 error-whisper-start = Whisper процессы эшли башламады.
 error-whisper-no-output = Whisper тәмамланды, ләкин .srt файлы ясалмады.

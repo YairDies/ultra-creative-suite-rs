@@ -51,6 +51,8 @@ status-exported = { $count ->
    *[other] { $count_text } llinell wedi'i hallforio i { $file }.
 }
 
+status-exported-without-words = Nid yw marciau lefel gair yn cael eu cadw yn y fformat { $format }.
+
 error-whisper-not-found = Ni chanfuwyd Whisper. Gosodwch ef gyda: pip install openai-whisper (mae angen Python a ffmpeg).
 error-whisper-start = Nid oedd modd cychwyn proses Whisper.
 error-whisper-no-output = Gorffennodd Whisper, ond ni chrëwyd ffeil .srt.

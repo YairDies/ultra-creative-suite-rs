@@ -34,6 +34,8 @@ status-exported = { $count ->
    *[other] { $count_text } sor exportálva ide: { $file }.
 }
 
+status-exported-without-words = A szószintű jelölések nem { $format } formátumban kerülnek mentésre.
+
 error-whisper-not-found = A Whisper nem található. Telepítse így: pip install openai-whisper (Python és ffmpeg szükséges).
 error-whisper-start = A Whisper folyamatot nem sikerült elindítani.
 error-whisper-no-output = A Whisper befejeződött, de nem készített .srt fájlt.

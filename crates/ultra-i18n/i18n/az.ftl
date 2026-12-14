@@ -34,6 +34,8 @@ status-exported = { $count ->
    *[other] { $file } faylına { $count_text } sətir ixrac edildi.
 }
 
+status-exported-without-words = Söz səviyyəli işarələr { $format } formatında saxlanmır.
+
 error-whisper-not-found = Whisper tapılmadı. Bununla quraşdırın: pip install openai-whisper (Python və ffmpeg tələb olunur).
 error-whisper-start = Whisper prosesini başlatmaq mümkün olmadı.
 error-whisper-no-output = Whisper bitdi, lakin heç bir .srt faylı yaratmadı.

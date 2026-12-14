@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $file } માં { $count_text } લીટી નિકાસ કરી.
 }
 
+status-exported-without-words = શબ્દ-સ્તરના ગુણ { $format } ફોર્મેટમાં સાચવવામાં આવતા નથી.
+
 error-whisper-not-found = Whisper મળ્યું નથી. આનાથી ઇન્સ્ટોલ કરો: pip install openai-whisper (Python અને ffmpeg જરૂરી).
 error-whisper-start = Whisper પ્રક્રિયા શરૂ કરી શકાઈ નથી.
 error-whisper-no-output = Whisper પૂર્ણ થયું, પણ કોઈ .srt ફાઇલ બની નથી.

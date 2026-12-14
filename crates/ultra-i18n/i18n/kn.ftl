@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $file } ಗೆ { $count_text } ಸಾಲು ರಫ್ತು ಮಾಡಲಾಗಿದೆ.
 }
 
+status-exported-without-words = ಪದ-ಮಟ್ಟದ ಗುರುತುಗಳನ್ನು { $format } ಸ್ವರೂಪದಲ್ಲಿ ಉಳಿಸಲಾಗಿಲ್ಲ.
+
 error-whisper-not-found = Whisper ಸಿಗಲಿಲ್ಲ. ಇದರಿಂದ ಸ್ಥಾಪಿಸಿ: pip install openai-whisper (Python ಮತ್ತು ffmpeg ಬೇಕು).
 error-whisper-start = Whisper ಪ್ರಕ್ರಿಯೆ ಆರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.
 error-whisper-no-output = Whisper ಮುಗಿಯಿತು, ಆದರೆ .srt ಫೈಲ್ ಸೃಷ್ಟಿಯಾಗಲಿಲ್ಲ.

@@ -6,7 +6,9 @@
 
 use std::time::Duration;
 
-use ultra_core::{CaptionEntry, CaptionWord, ErrorFormato, Formato, detectar_formato};
+use ultra_core::{
+    CaptionEntry, CaptionWord, ErrorFormato, Formato, detectar_formato, exportacion_pierde_palabras,
+};
 
 fn ms(valor: u64) -> Duration {
     Duration::from_millis(valor)
@@ -243,6 +245,37 @@ fn lineas_con_palabras() -> Vec<CaptionEntry> {
         ]),
         linea(1_000, 2_500, "Sin palabras"),
     ]
+}
+
+#[test]
+fn solo_el_srt_pierde_las_palabras_al_exportar() {
+    // La condición vive en el núcleo y se prueba sin ventana: así las dos interfaces no pueden
+    // divergir, y el día que se añada otro formato que las pierda se toca un solo sitio.
+    let con_palabras = lineas_con_palabras();
+    let sin_palabras = vec![
+        linea(0, 900, "Hola mundo"),
+        linea(1_000, 2_500, "Sin palabras"),
+    ];
+    let vacio: Vec<CaptionEntry> = Vec::new();
+
+    // SubRip con palabras: es el único caso que pierde algo, y el que merece el aviso.
+    assert!(exportacion_pierde_palabras(&con_palabras, Formato::Srt));
+
+    // SubRip sin palabras: no hay nada que perder, así que avisar sería ruido. Es la mitad de
+    // la condición, y la que se olvida.
+    assert!(!exportacion_pierde_palabras(&sin_palabras, Formato::Srt));
+
+    // Los otros tres formatos sí las guardan, con palabras o sin ellas.
+    for formato in [Formato::Vtt, Formato::Ass, Formato::Json] {
+        assert!(
+            !exportacion_pierde_palabras(&con_palabras, formato),
+            "{} guarda las palabras y no debe avisar",
+            formato.nombre()
+        );
+    }
+
+    // Un documento vacío no pierde nada, aunque el formato sea el que pierde.
+    assert!(!exportacion_pierde_palabras(&vacio, Formato::Srt));
 }
 
 #[test]

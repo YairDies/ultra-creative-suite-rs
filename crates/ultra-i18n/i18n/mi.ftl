@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] Kua kaweakea { $count_text } rārangi ki { $file }.
 }
 
+status-exported-without-words = Kaore nga tohu taumata-kupu e tiakina ki te whakatakotoranga { $format }.
+
 error-whisper-not-found = Kāore i kitea a Whisper. Whakaurua mā: pip install openai-whisper (me whai Python + ffmpeg).
 error-whisper-start = Kāore i taea te tīmata te tukanga Whisper.
 error-whisper-no-output = Kua mutu a Whisper, engari kāore i hanga he kōnae .srt.

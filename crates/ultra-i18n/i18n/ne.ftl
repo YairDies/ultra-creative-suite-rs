@@ -33,6 +33,8 @@ status-exported = { $count ->
    *[other] { $file } मा { $count_text } लाइन निर्यात गरियो।
 }
 
+status-exported-without-words = शब्द-स्तर अंकहरू { $format } ढाँचामा बचत गरिएका छैनन्।
+
 error-whisper-not-found = Whisper भेटिएन। यसरी स्थापना गर्नुहोस्: pip install openai-whisper (Python र ffmpeg चाहिन्छ)।
 error-whisper-start = Whisper प्रक्रिया सुरु गर्न सकिएन।
 error-whisper-no-output = Whisper सकियो, तर .srt फाइल बनेन।

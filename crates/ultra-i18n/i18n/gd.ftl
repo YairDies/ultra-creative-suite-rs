@@ -43,6 +43,8 @@ status-exported = { $count ->
    *[other] Chaidh { $count_text } loidhne a thoirt a-mach gu { $file }.
 }
 
+status-exported-without-words = Chan eil comharran ìre facal air an sàbhaladh san fhòrmat { $format }.
+
 error-whisper-not-found = Cha deach Whisper a lorg. Stàlaich e le: pip install openai-whisper (feumaidh tu Python + ffmpeg).
 error-whisper-start = Cha b' urrainn dhuinn pròiseas Whisper a thòiseachadh.
 error-whisper-no-output = Chrìochnaich Whisper, ach cha deach faidhle .srt a chruthachadh.
