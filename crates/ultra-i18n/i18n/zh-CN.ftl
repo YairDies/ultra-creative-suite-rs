@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = 字级标记不以 { $format } 格式保存。
 
+
+
 error-whisper-not-found = 未找到 Whisper。请用以下命令安装：pip install openai-whisper（需要 Python + ffmpeg）。
 error-whisper-start = 无法启动 Whisper 进程。
 error-whisper-no-output = Whisper 已结束，但没有生成 .srt 文件。

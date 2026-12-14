@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = வார்த்தை நிலை மதிப்பெண்கள் { $format } வடிவத்தில் சேமிக்கப்படவில்லை.
 
+
+
 error-whisper-not-found = Whisper கிடைக்கவில்லை. இதன்மூலம் நிறுவவும்: pip install openai-whisper (Python மற்றும் ffmpeg தேவை).
 error-whisper-start = Whisper செயல்முறையைத் தொடங்க முடியவில்லை.
 error-whisper-no-output = Whisper முடிந்தது, ஆனால் .srt கோப்பு உருவாக்கப்படவில்லை.

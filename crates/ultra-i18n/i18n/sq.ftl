@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Shenjat e nivelit të fjalës nuk ruhen në formatin { $format }.
 
+
+
 error-whisper-not-found = Whisper nuk u gjet. Instaloje me: pip install openai-whisper (kërkon Python + ffmpeg).
 error-whisper-start = Procesi i Whisper nuk mund të nisej.
 error-whisper-no-output = Whisper përfundoi, por nuk krijoi asnjë skedar .srt.

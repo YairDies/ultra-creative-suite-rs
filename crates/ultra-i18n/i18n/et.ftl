@@ -36,6 +36,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Sõnataseme märke ei salvestata vormingus { $format }.
 
+
+
 error-whisper-not-found = Whisperit ei leitud. Paigalda see käsuga: pip install openai-whisper (vajab Pythonit ja ffmpegi).
 error-whisper-start = Whisperi protsessi ei õnnestunud käivitada.
 error-whisper-no-output = Whisper lõpetas, aga ei loonud .srt-faili.

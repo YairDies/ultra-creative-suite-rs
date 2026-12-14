@@ -39,6 +39,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Značky na úrovni slov se neukládají ve formátu { $format }.
 
+
+
 error-whisper-not-found = Whisper nebyl nalezen. Nainstalujte ho: pip install openai-whisper (vyžaduje Python + ffmpeg).
 error-whisper-start = Proces Whisper se nepodařilo spustit.
 error-whisper-no-output = Whisper skončil, ale nevytvořil žádný soubor .srt.

@@ -40,6 +40,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Žodžių lygio ženklai neišsaugomi { $format } formatu.
 
+
+
 error-whisper-not-found = Whisper nerastas. Įdiekite jį: pip install openai-whisper (reikia Python ir ffmpeg).
 error-whisper-start = Nepavyko paleisti Whisper proceso.
 error-whisper-no-output = Whisper baigė darbą, bet nesukūrė .srt failo.

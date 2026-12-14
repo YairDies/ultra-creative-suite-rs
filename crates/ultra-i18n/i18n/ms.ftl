@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Tanda peringkat perkataan tidak disimpan dalam format { $format }.
 
+
+
 error-whisper-not-found = Whisper tidak ditemui. Pasang dengan: pip install openai-whisper (memerlukan Python + ffmpeg).
 error-whisper-start = Tidak dapat memulakan proses Whisper.
 error-whisper-no-output = Whisper selesai tetapi tidak menghasilkan fail .srt.

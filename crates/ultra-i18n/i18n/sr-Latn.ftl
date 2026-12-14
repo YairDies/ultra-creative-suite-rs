@@ -39,6 +39,8 @@ status-exported = { $count ->
    *[other] Izvezeno { $count_text } linija u { $file }.
   }
 
+status-exported-without-words = Oznake po rečima se ne čuvaju u formatu { $format }.
+
 # ── Greške ───────────────────────────────────────────────────────────────────
 error-whisper-not-found = Whisper nije pronađen. Instaliraj ga komandom: pip install openai-whisper (potrebni su Python i ffmpeg).
 error-whisper-start = Whisper nije mogao da se pokrene.
@@ -196,7 +198,7 @@ status-line-count = { $count ->
    *[other] { $count_text } linija titla
 }
 
-status-exported-without-words = Oznake po rečima se ne čuvaju u formatu { $format }.
+
 error-missing-key = Udaljeni pružalac zahteva API ključ.
 error-settings = Nije moguće sačuvati podešavanja: { $error }
 error-no-media = Nijedan medijski fajl nije otvoren.

@@ -40,6 +40,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Marcajele la nivel de cuvânt nu sunt salvate în formatul { $format }.
 
+
+
 error-whisper-not-found = Whisper nu a fost găsit. Instalează-l cu: pip install openai-whisper (necesită Python + ffmpeg).
 error-whisper-start = Procesul Whisper nu a putut fi pornit.
 error-whisper-no-output = Whisper s-a terminat, dar nu a creat niciun fișier .srt.

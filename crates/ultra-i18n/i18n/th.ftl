@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = เครื่องหมายระดับคำจะไม่ถูกบันทึกในรูปแบบ { $format }
 
+
+
 error-whisper-not-found = ไม่พบ Whisper ติดตั้งด้วยคำสั่ง: pip install openai-whisper (ต้องมี Python + ffmpeg)
 error-whisper-start = เริ่มกระบวนการ Whisper ไม่ได้
 error-whisper-no-output = Whisper ทำงานเสร็จแต่ไม่ได้สร้างไฟล์ .srt

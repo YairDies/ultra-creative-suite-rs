@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = ୱାର୍ଡ ସ୍ତରୀୟ ଚିହ୍ନଗୁଡିକ { $format } ଫର୍ମାଟରେ ସଞ୍ଚୟ ହୋଇନାହିଁ |
 
+
+
 error-whisper-not-found = Whisper ମିଳିଲା ନାହିଁ। ଏହିପରି ସ୍ଥାପନ କରନ୍ତୁ: pip install openai-whisper (Python ଏବଂ ffmpeg ଆବଶ୍ୟକ)।
 error-whisper-start = Whisper ପ୍ରକ୍ରିୟା ଆରମ୍ଭ କରିବାକୁ ସମ୍ଭବ ହେଲା ନାହିଁ।
 error-whisper-no-output = Whisper ଶେଷ ହେଲା, କିନ୍ତୁ .srt ଫାଇଲ ତିଆରି ହେଲା ନାହିଁ।

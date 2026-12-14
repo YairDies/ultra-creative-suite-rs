@@ -36,6 +36,8 @@ status-exported = { $count ->
 
 status-exported-without-words = I contrassegni a livello di parola non vengono salvati nel formato { $format }.
 
+
+
 error-whisper-not-found = Whisper non trovato. Installalo con: pip install openai-whisper (richiede Python + ffmpeg).
 error-whisper-start = Impossibile avviare il processo Whisper.
 error-whisper-no-output = Whisper è terminato ma non ha prodotto alcun file .srt.

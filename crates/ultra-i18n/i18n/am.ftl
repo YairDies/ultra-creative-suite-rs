@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = የቃል ደረጃ ምልክቶች በ{ $format } ቅርጸት አይቀመጡም።
 
+
+
 error-whisper-not-found = Whisper አልተገኘም። በዚህ ይጫኑት: pip install openai-whisper (Python እና ffmpeg ያስፈልጋሉ)።
 error-whisper-start = የWhisper ሂደት ሊጀመር አልቻለም።
 error-whisper-no-output = Whisper ተጠናቅቋል፣ ግን ምንም .srt ፋይል አልተፈጠረም።

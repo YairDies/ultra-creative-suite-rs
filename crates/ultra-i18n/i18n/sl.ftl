@@ -44,6 +44,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Besedne oznake se ne shranijo v formatu { $format }.
 
+
+
 error-whisper-not-found = Whisperja ni bilo mogoče najti. Namesti ga z: pip install openai-whisper (potrebuješ Python + ffmpeg).
 error-whisper-start = Postopka Whisper ni bilo mogoče zagnati.
 error-whisper-no-output = Whisper se je končal, a ni ustvaril datoteke .srt.

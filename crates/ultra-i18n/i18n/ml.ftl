@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = വേഡ്-ലെവൽ മാർക്കുകൾ { $format } ഫോർമാറ്റിൽ സംരക്ഷിക്കപ്പെടുന്നില്ല.
 
+
+
 error-whisper-not-found = Whisper കണ്ടെത്തിയില്ല. ഇതിലൂടെ ഇൻസ്റ്റാൾ ചെയ്യുക: pip install openai-whisper (Python-ഉം ffmpeg-ഉം ആവശ്യം).
 error-whisper-start = Whisper പ്രോസസ്സ് ആരംഭിക്കാനായില്ല.
 error-whisper-no-output = Whisper അവസാനിച്ചു, പക്ഷേ .srt ഫയൽ ഉണ്ടാക്കിയില്ല.

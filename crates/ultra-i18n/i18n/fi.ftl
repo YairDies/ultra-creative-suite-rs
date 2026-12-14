@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Sanatason merkkejä ei tallenneta { $format }-muodossa.
 
+
+
 error-whisper-not-found = Whisperiä ei löytynyt. Asenna se: pip install openai-whisper (vaatii Pythonin ja ffmpegin).
 error-whisper-start = Whisper-prosessia ei voitu käynnistää.
 error-whisper-no-output = Whisper päättyi, mutta ei luonut .srt-tiedostoa.

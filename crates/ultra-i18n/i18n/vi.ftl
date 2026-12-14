@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Dấu cấp độ từ không được lưu ở định dạng { $format }.
 
+
+
 error-whisper-not-found = Không tìm thấy Whisper. Cài bằng: pip install openai-whisper (cần Python + ffmpeg).
 error-whisper-start = Không khởi động được tiến trình Whisper.
 error-whisper-no-output = Whisper đã kết thúc nhưng không tạo tệp .srt nào.

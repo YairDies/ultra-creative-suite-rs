@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = শব্দ-স্তৰৰ চিহ্নসমূহ { $format } বিন্যাসত সংৰক্ষণ কৰা নহয়।
 
+
+
 error-whisper-not-found = Whisper পোৱা নগ'ল। এইদৰে ইনষ্টল কৰক: pip install openai-whisper (Python আৰু ffmpeg লাগে)।
 error-whisper-start = Whisper প্ৰক্ৰিয়া আৰম্ভ কৰিব পৰা নগ'ল।
 error-whisper-no-output = Whisper শেষ হ'ল, কিন্তু কোনো .srt ফাইল নহ'ল।

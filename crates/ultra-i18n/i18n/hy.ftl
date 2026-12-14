@@ -36,6 +36,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Բառի մակարդակի նշանները չեն պահպանվում { $format } ձևաչափով:
 
+
+
 error-whisper-not-found = Whisper-ը չի գտնվել։ Տեղադրեք այսպես՝ pip install openai-whisper (անհրաժեշտ են Python և ffmpeg)։
 error-whisper-start = Whisper-ի գործընթացը չհաջողվեց սկսել։
 error-whisper-no-output = Whisper-ն ավարտվեց, բայց .srt ֆայլ չստեղծվեց։

@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Τα σημάδια σε επίπεδο λέξης δεν αποθηκεύονται στη μορφή { $format }.
 
+
+
 error-whisper-not-found = Το Whisper δεν βρέθηκε. Εγκατάστησέ το με: pip install openai-whisper (απαιτεί Python + ffmpeg).
 error-whisper-start = Δεν ήταν δυνατή η εκκίνηση της διεργασίας Whisper.
 error-whisper-no-output = Το Whisper τελείωσε αλλά δεν δημιούργησε αρχείο .srt.

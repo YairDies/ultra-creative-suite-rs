@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = សញ្ញាកម្រិតពាក្យមិនត្រូវបានរក្សាទុកក្នុងទម្រង់ { $format } ទេ។
 
+
+
 error-whisper-not-found = រកមិនឃើញ Whisper។ ដំឡើងដោយ: pip install openai-whisper (ត្រូវការ Python និង ffmpeg)។
 error-whisper-start = មិនអាចចាប់ផ្តើមដំណើរការ Whisper បានទេ។
 error-whisper-no-output = Whisper បានបញ្ចប់ ប៉ុន្តែមិនបានបង្កើតឯកសារ .srt ទេ។

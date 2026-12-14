@@ -36,6 +36,8 @@ status-exported = { $count ->
    *[other] Exported { $count_text } lines to { $file }.
   }
 
+status-exported-without-words = Word-level marks are not saved in the { $format } format.
+
 # ── Errores ──────────────────────────────────────────────────────────────────
 error-whisper-not-found = Whisper not found. Install it with: pip install openai-whisper (requires Python + ffmpeg).
 error-whisper-start = Failed to start Whisper process.
@@ -196,7 +198,7 @@ status-line-count = { $count ->
    *[other] { $count_text } caption lines
 }
 
-status-exported-without-words = Word-level marks are not saved in the { $format } format.
+
 error-missing-key = A remote provider needs an API key.
 error-settings = Could not save the settings: { $error }
 error-no-media = No media file is open.

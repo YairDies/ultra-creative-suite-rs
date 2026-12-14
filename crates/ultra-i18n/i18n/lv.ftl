@@ -40,6 +40,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Vārda līmeņa atzīmes netiek saglabātas formātā { $format }.
 
+
+
 error-whisper-not-found = Whisper nav atrasts. Instalē to ar: pip install openai-whisper (nepieciešams Python un ffmpeg).
 error-whisper-start = Neizdevās palaist Whisper procesu.
 error-whisper-no-output = Whisper pabeidza darbu, bet neizveidoja .srt failu.

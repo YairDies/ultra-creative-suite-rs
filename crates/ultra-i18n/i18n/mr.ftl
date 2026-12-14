@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = शब्द-स्तरीय गुण { $format } फॉरमॅटमध्ये सेव्ह केलेले नाहीत.
 
+
+
 error-whisper-not-found = Whisper सापडले नाही. याप्रमाणे स्थापित करा: pip install openai-whisper (Python आणि ffmpeg आवश्यक).
 error-whisper-start = Whisper प्रक्रिया सुरू करता आली नाही.
 error-whisper-no-output = Whisper संपले, पण .srt फाइल तयार झाली नाही.

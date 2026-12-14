@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Mærker på ordniveau gemmes ikke i { $format }-formatet.
 
+
+
 error-whisper-not-found = Whisper blev ikke fundet. Installer det med: pip install openai-whisper (kræver Python + ffmpeg).
 error-whisper-start = Whisper-processen kunne ikke startes.
 error-whisper-no-output = Whisper blev færdig, men lavede ingen .srt-fil.

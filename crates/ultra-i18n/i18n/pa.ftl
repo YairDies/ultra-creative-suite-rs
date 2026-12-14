@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = ਸ਼ਬਦ-ਪੱਧਰ ਦੇ ਚਿੰਨ੍ਹ { $format } ਫਾਰਮੈਟ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤੇ ਗਏ ਹਨ।
 
+
+
 error-whisper-not-found = Whisper ਨਹੀਂ ਮਿਲਿਆ। ਇਸ ਤਰ੍ਹਾਂ ਸਥਾਪਿਤ ਕਰੋ: pip install openai-whisper (Python ਅਤੇ ffmpeg ਲੋੜੀਂਦੇ ਹਨ)।
 error-whisper-start = Whisper ਪ੍ਰਕਿਰਿਆ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕੀ।
 error-whisper-no-output = Whisper ਖਤਮ ਹੋਇਆ, ਪਰ .srt ਫਾਈਲ ਨਹੀਂ ਬਣੀ।

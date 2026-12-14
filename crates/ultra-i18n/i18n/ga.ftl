@@ -47,6 +47,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Ní shábháiltear marcanna ar leibhéal na bhfocal san fhormáid { $format }.
 
+
+
 error-whisper-not-found = Níor aimsíodh Whisper. Suiteáil é le: pip install openai-whisper (teastaíonn Python + ffmpeg).
 error-whisper-start = Níorbh fhéidir próiseas Whisper a thosú.
 error-whisper-no-output = Chríochnaigh Whisper ach níor chruthaigh sé aon chomhad .srt.

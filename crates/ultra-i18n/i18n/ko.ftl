@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = 단어 수준 표시는 { $format } 형식으로 저장되지 않습니다.
 
+
+
 error-whisper-not-found = Whisper를 찾을 수 없습니다. 다음 명령으로 설치하세요: pip install openai-whisper (Python과 ffmpeg 필요).
 error-whisper-start = Whisper 프로세스를 시작하지 못했습니다.
 error-whisper-no-output = Whisper가 끝났지만 .srt 파일을 만들지 않았습니다.

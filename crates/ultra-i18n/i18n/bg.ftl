@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Знаците на ниво дума не се записват във формат { $format }.
 
+
+
 error-whisper-not-found = Whisper не е намерен. Инсталирайте го с: pip install openai-whisper (нужни са Python + ffmpeg).
 error-whisper-start = Процесът на Whisper не можа да бъде стартиран.
 error-whisper-no-output = Whisper приключи, но не създаде файл .srt.

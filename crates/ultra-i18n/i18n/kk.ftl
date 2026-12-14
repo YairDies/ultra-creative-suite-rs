@@ -35,6 +35,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Сөз деңгейіндегі белгілер { $format } пішімінде сақталмайды.
 
+
+
 error-whisper-not-found = Whisper табылмады. Оны былай орнатыңыз: pip install openai-whisper (Python және ffmpeg қажет).
 error-whisper-start = Whisper процесін бастау мүмкін болмады.
 error-whisper-no-output = Whisper аяқталды, бірақ .srt файлы жасалмады.

@@ -36,6 +36,8 @@ status-exported = { $count ->
    *[other] Se exportaron { $count_text } líneas a { $file }.
   }
 
+status-exported-without-words = Las marcas por palabra no se guardan en el formato { $format }.
+
 # ── Errores ──────────────────────────────────────────────────────────────────
 error-whisper-not-found = No se encontró Whisper. Instálalo con: pip install openai-whisper (requiere Python y ffmpeg).
 error-whisper-start = No se pudo iniciar el proceso de Whisper.
@@ -192,7 +194,7 @@ status-line-count = { $count ->
    *[other] { $count_text } líneas de subtítulo
 }
 
-status-exported-without-words = Las marcas por palabra no se guardan en el formato { $format }.
+
 error-missing-key = Un proveedor remoto necesita una clave de API.
 error-settings = No se pudieron guardar los ajustes: { $error }
 error-no-media = No hay ningún archivo de medios abierto.

@@ -34,6 +34,8 @@ status-exported = { $count ->
 
 status-exported-without-words = Alama za kiwango cha neno hazijahifadhiwa katika umbizo la { $format }.
 
+
+
 error-whisper-not-found = Whisper haipatikani. Isakinishe kwa: pip install openai-whisper (inahitaji Python + ffmpeg).
 error-whisper-start = Haikuwezekana kuanzisha mchakato wa Whisper.
 error-whisper-no-output = Whisper imekamilika, lakini haikuunda faili ya .srt.
