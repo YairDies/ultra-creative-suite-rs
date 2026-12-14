@@ -160,6 +160,77 @@ pub fn relevar() -> Result<Arranque, String> {
     asegurar()
 }
 
+/// Lo que un servicio dice de si mismo en su salud.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SaludRemota {
+    /// La version del contrato que habla.
+    pub version: u32,
+    /// Cuando se compilo su ejecutable, en segundos desde 1970. Cero es «no lo dice».
+    pub compilado: u64,
+}
+
+/// Cuando se compilo un ejecutable, por la fecha de su fichero.
+///
+/// # Por que la fecha del fichero y no una constante de compilacion
+///
+/// Una constante exigiria un guion de construccion y quedaria dentro del binario: dos
+/// compilaciones del mismo codigo darian la misma seña, y lo que hay que detectar es justo eso,
+/// que **este** binario es mas nuevo que el que corre. La fecha del fichero cambia en cada
+/// compilacion, no necesita nada mas y funciona igual en las dos plataformas.
+///
+/// Cero es «no se pudo saber», y quien lo mire tiene que tratarlo como que no se sabe: matar un
+/// servicio por no haber podido leer una fecha seria peor que dejarlo trabajar.
+#[must_use]
+pub fn compilado_el(ruta: &std::path::Path) -> u64 {
+    std::fs::metadata(ruta)
+        .and_then(|datos| datos.modified())
+        .ok()
+        .and_then(|cuando| cuando.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |transcurrido| transcurrido.as_secs())
+}
+
+/// Cuando se compilo **este** ejecutable, que es el que quiere mandar.
+#[must_use]
+pub fn marca_de_compilacion() -> u64 {
+    std::env::current_exe().map_or(0, |propia| compilado_el(&propia))
+}
+
+/// Lo que dice el servicio que atiende: su contrato y su fecha de compilacion.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no contesta, si contesta con error, o si la salud no se
+/// entiende.
+pub fn salud_del_servicio(cliente: &mut crate::native::Client) -> Result<SaludRemota, String> {
+    let respuesta = cliente
+        .request(&Envelope::get(rutas::SALUD))
+        .map_err(|error| format!("el servicio no contestó: {error}"))?;
+
+    if respuesta.method != "200" {
+        return Err(format!(
+            "el servicio contestó {} a la consulta de salud",
+            respuesta.method
+        ));
+    }
+
+    let salud: serde_json::Value = serde_json::from_slice(&respuesta.body)
+        .map_err(|error| format!("la salud del servicio no se entiende: {error}"))?;
+
+    let version = salud
+        .get("version_del_contrato")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|valor| u32::try_from(valor).ok())
+        .ok_or_else(|| "el servicio no dice qué versión del contrato habla".to_string())?;
+
+    Ok(SaludRemota {
+        version,
+        compilado: salud
+            .get("compilado")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or(0),
+    })
+}
+
 /// La versión del contrato que dice hablar el servicio que atiende a este cliente.
 ///
 /// El servicio la publica en `/v1/health` y **hay que preguntarla antes de mandar nada**: un
@@ -310,6 +381,25 @@ pub fn esperar_cliente(
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn la_marca_de_compilacion_sale_de_la_fecha_del_fichero() {
+        // Se prueba sobre un fichero temporal, no sobre el ejecutable de las pruebas: lo que hay
+        // que fijar es la **regla**, no el valor que tenga hoy el binario que corre.
+        let carpeta = std::env::temp_dir().join(format!("ultra-marca-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&carpeta);
+        let fichero = carpeta.join("ejemplo.bin");
+        std::fs::write(&fichero, b"x").expect("se escribe");
+
+        let marca = compilado_el(&fichero);
+        assert!(marca > 1_700_000_000, "deberia parecer una fecha: {marca}");
+
+        // Y lo que no se puede leer dice «no lo se», que es cero: quien lo mire no puede matar un
+        // servicio por no haber podido leer una fecha.
+        assert_eq!(compilado_el(&carpeta.join("no-existe")), 0);
+
+        let _ = std::fs::remove_dir_all(&carpeta);
+    }
 
     #[test]
     fn el_nombre_lleva_extension_solo_donde_la_tiene() {

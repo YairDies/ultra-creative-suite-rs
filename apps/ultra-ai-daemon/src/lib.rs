@@ -125,6 +125,12 @@ struct Salud {
     estado: &'static str,
     revision: u64,
     version_del_contrato: u32,
+    /// Cuando se compilo este servicio, en segundos desde 1970.
+    ///
+    /// Va en la salud para que las aplicaciones puedan saber si el servicio que corre es **mas
+    /// viejo** que ellas y relevarlo: recompilar no cambia el proceso que ya esta en marcha, y
+    /// hasta ahora eso obligaba a matarlo a mano sin que nada lo dijera.
+    compilado: u64,
     cadenas: usize,
     aplicaciones: usize,
     proveedores: Vec<SaludProveedor>,
@@ -251,6 +257,7 @@ fn salud(runtime: &Runtime) -> Salud {
         estado: "ok",
         revision: runtime.revision(),
         version_del_contrato: ultra_ai_proto::CONTRACT_VERSION,
+        compilado: ultra_ai_bus::servicio::marca_de_compilacion(),
         cadenas: runtime.config.chains.len(),
         aplicaciones: runtime.config.apps.len(),
         proveedores,

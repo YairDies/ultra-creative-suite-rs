@@ -398,20 +398,30 @@ fn conectar(app: &str) -> Result<Client, String> {
     // preguntar, se sigue adelante con él: matar un servicio que a lo mejor está bien porque una
     // consulta de salud no llegó sería peor que el problema que se intenta arreglar, y si de
     // verdad no entiende la petición, el error lo dirá con sus palabras.
-    let Version::Distinta(desajuste) = la_version(&mut cliente) else {
+    let Version::Distinta(desajuste, rompe_el_contrato) = la_version(&mut cliente) else {
         return Ok(cliente);
     };
 
-    // Un servicio de otra versión no puede atender esta petición: se cambia por el que va con
-    // esta aplicación y se comprueba otra vez. **Una sola vez**: si después de relevarlo sigue
-    // sin coincidir, el problema no se arregla reiniciando —sería un servicio mal construido— y
-    // matarlo en cada intento sería mucho peor que decir lo que pasa.
-    crate::servicio::relevar()
-        .map_err(|fallo| format!("{desajuste}. Y no se pudo relevar: {fallo}"))?;
+    // Se cambia por el servicio que va con esta aplicación y se comprueba otra vez. **Una sola
+    // vez**: si después de relevarlo sigue sin coincidir, el problema no se arregla reiniciando
+    // —sería un servicio mal construido— y matarlo en cada intento sería mucho peor que decir lo
+    // que pasa.
+    if let Err(fallo) = crate::servicio::relevar() {
+        // Que no se pueda relevar solo es un problema **si el contrato no cuadra**: entonces este
+        // servicio no entiende la petición y no hay nada que hacer. Si lo único viejo es la
+        // compilación, se sigue con él: negarse a trabajar con un servicio que responde bien
+        // sería peor que el problema que se intenta evitar. Es el caso de los binarios de prueba,
+        // que no tienen ningún servicio al lado.
+        if !rompe_el_contrato {
+            return Ok(cliente);
+        }
+        return Err(format!("{desajuste}. Y no se pudo relevar: {fallo}"));
+    }
+
     let mut cliente = crate::servicio::esperar_cliente(&canal, plazo)
         .map_err(|error| format!("{desajuste}. Y tras relevarlo, sin servicio: {error}"))?;
 
-    if let Version::Distinta(sigue) = la_version(&mut cliente) {
+    if let Version::Distinta(sigue, _) = la_version(&mut cliente) {
         return Err(format!("{sigue} (y ya se relevó una vez)"));
     }
     Ok(cliente)
@@ -421,27 +431,55 @@ fn conectar(app: &str) -> Result<Client, String> {
 enum Version {
     /// Habla la misma que esta aplicación: se puede hablar con él.
     Coincide,
-    /// Habla otra: no entiende estas peticiones. Lleva el motivo ya en palabras.
-    Distinta(String),
+    /// Hay que cambiarlo. Lleva el motivo ya en palabras y si eso **rompe el contrato**: una
+    /// compilación vieja se puede tolerar; una versión del contrato distinta, no.
+    Distinta(String, bool),
     /// No se pudo preguntar. **No es lo mismo que «habla otra»**, y por eso se distinguen.
     NoSeSabe,
 }
 
 /// Pregunta la versión del contrato al servicio que atiende.
 fn la_version(cliente: &mut Client) -> Version {
-    let Ok(suya) = crate::servicio::version_del_contrato(cliente) else {
+    let Ok(salud) = crate::servicio::salud_del_servicio(cliente) else {
         return Version::NoSeSabe;
     };
-    if suya == ultra_ai_proto::CONTRACT_VERSION {
-        return Version::Coincide;
+
+    if salud.version != ultra_ai_proto::CONTRACT_VERSION {
+        return Version::Distinta(
+            format!(
+                "el servicio que está corriendo habla la versión {} del contrato y esta aplicación \
+             habla la {}: un servicio de otra versión no entiende estas peticiones y hay que \
+             reemplazarlo por el que va con la aplicación",
+                salud.version,
+                ultra_ai_proto::CONTRACT_VERSION
+            ),
+            true,
+        );
     }
 
-    Version::Distinta(format!(
-        "el servicio que está corriendo habla la versión {suya} del contrato y esta aplicación \
-         habla la {}: un servicio de otra versión no entiende estas peticiones y hay que \
-         reemplazarlo por el que va con la aplicación",
-        ultra_ai_proto::CONTRACT_VERSION
-    ))
+    // La segunda señal: la compilación. Un servicio del mismo contrato pero compilado **antes**
+    // que esta aplicación no tiene lo que se acaba de arreglar, y hasta ahora había que matarlo a
+    // mano sin que nada lo dijera: recompilar no cambia el que corre, porque el servicio
+    // sobrevive a las aplicaciones que lo lanzaron. Medido el 14 de diciembre de 2026, con la
+    // descripción de Google funcionando en el binario nuevo y fallando en el que seguía en pie.
+    //
+    // Cero es «no lo dice» y no se toca nada: no se mata un servicio por no haber podido leer una
+    // fecha.
+    let mia = crate::servicio::marca_de_compilacion();
+    if salud.compilado > 0 && mia > 0 && salud.compilado < mia {
+        return Version::Distinta(
+            format!(
+                "el servicio que está corriendo es de una compilación anterior a esta aplicación \
+                 ({}, frente a {}): se reemplaza por el que va con ella para que tenga lo último",
+                salud.compilado, mia
+            ),
+            // Una compilación vieja **no** rompe el contrato: si no se puede relevar, se trabaja
+            // con ella.
+            false,
+        );
+    }
+
+    Version::Coincide
 }
 
 #[cfg(test)]
