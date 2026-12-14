@@ -3196,6 +3196,7 @@ dependencies = [
  "tokio",
  "tokio-util",
  "ultra-ai-config",
+ "ultra-ai-proto",
 ]
 
 [[package]]

@@ -14,6 +14,10 @@ repository.workspace = true
 # depende de este crate, y por eso quien solo quiera leer la configuracion no arrastra
 # reqwest. No trae dependencias nuevas: es un crate de tipos y serde.
 ultra-ai-config = { workspace = true }
+# El contrato, **solo por la regla de base64**: la voz de Google vuelve codificada y hay que
+# decodificarla para subirla otra vez. Es la misma regla que usan el sobre y el adaptador, y una
+# copia aqui seria la tercera: el dia que una cambie, dejan de entenderse.
+ultra-ai-proto = { workspace = true }
 
 # El mismo reqwest que el resto del proyecto, y el mismo TLS: native-tls y no
 # rustls, por lo que explica crates/ultra-ai/Cargo.toml -- usa el almacen de

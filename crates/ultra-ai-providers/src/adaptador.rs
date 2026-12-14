@@ -548,9 +548,12 @@ impl AdaptadorOpenAi {
     ///   devuelve 200, procesa el audio y no emite ni un caracter.
     /// * La superficie buena es la de interacciones, que necesita el fichero **subido**: acepta
     ///   un uri, no los bytes.
-    /// * Con `gemini-transcribe-1` en modo literal esta cuenta no produjo salida ninguna; con
-    ///   `gemini-3.5-transcribe` si. Por eso el modelo lo elige quien configura, y esta escrito
-    ///   aqui: no es una preferencia, es lo que se comprobo.
+    /// * **Devuelve 200 sin transcripcion de vez en cuando**, y con los dos modelos: es una
+    ///   intermitencia conocida de esta API, no algo que se pueda arreglar desde aqui. Se
+    ///   comprobo con el mismo audio y la misma peticion: unas veces vuelven las palabras y
+    ///   otras cero tokens de salida. Por eso el adaptador **no** reintenta aqui —no hay nada
+    ///   que corregir en la peticion— y la sonda de descubrimiento lo cuenta como desconocido
+    ///   en vez de como un no.
     fn transcribir_google(
         &self,
         paso: &ChainStep,
