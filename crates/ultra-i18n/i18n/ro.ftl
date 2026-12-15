@@ -42,7 +42,7 @@ status-exported-without-words = Marcajele la nivel de cuvânt nu sunt salvate î
 
 
 
-error-whisper-not-found = Whisper nu a fost găsit. Instalează-l cu: pip install openai-whisper (necesită Python + ffmpeg).
+error-whisper-not-found = Motorul Whisper nu a fost găsit. Poate fi descărcat din fereastra de setări, în Componente locale; aceasta este whisper.cpp, nu versiunea Python. Pagina proiectului: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Procesul Whisper nu a putut fi pornit.
 error-whisper-no-output = Whisper s-a terminat, dar nu a creat niciun fișier .srt.
 error-open-media = Fișierul nu a putut fi deschis: { $error }
@@ -231,7 +231,8 @@ settings-ffmpeg-unpacking = Se dezarhivează...
 settings-whisper-engine = Motor Whisper
 settings-whisper-path = Calea către executabil
 settings-whisper-browse = Răsfoiește...
-settings-whisper-help = Motorul nu este inclus. Instalează whisper.cpp din pachetul distribuției tale sau de pe pagina sa de versiuni, apoi alege executabilul aici.
+settings-whisper-help = Motorul nu este inclus. Descărcați-l cu butonul de mai jos sau instalați whisper.cpp manual de la https://github.com/ggml-org/whisper.cpp, apoi alegeți executabilul aici.
+settings-whisper-download = Verificați sau descărcați whisper.cpp
 settings-models = Modele GGML
 settings-model-download = Descarcă
 settings-model-cached = În memoria cache

@@ -47,7 +47,7 @@ status-exported-without-words = Marki fil-livell tal-kelma ma jiġux salvati fil
 
 
 
-error-whisper-not-found = Whisper ma nstabx. Installah b': pip install openai-whisper (jeħtieġ Python u ffmpeg).
+error-whisper-not-found = Magna Whisper ma nstabitx. Jista 'jitniżżel mit-tieqa tas-settings, f'Komponenti Lokali; din hija whisper.cpp, mhux il-verżjoni Python. Paġna tal-proġett: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Ma setax jinbeda l-proċess ta' Whisper.
 error-whisper-no-output = Whisper spiċċa, iżda ma nħoloqx fajl .srt.
 error-open-media = Ma setax jinfetaħ il-fajl: { $error }
@@ -237,7 +237,8 @@ settings-ffmpeg-unpacking = Qed jinħall...
 settings-whisper-engine = Magna Whisper
 settings-whisper-path = Mogħdija lejn l-eżegwibbli
 settings-whisper-browse = Fittex...
-settings-whisper-help = Il-magna mhijiex inkluża. Installa whisper.cpp mill-pakkett tad-distribuzzjoni tiegħek jew mill-paġna tal-ħarġiet tiegħu, imbagħad agħżel l-eżegwibbli hawn.
+settings-whisper-help = Il-magna mhix inkluża. Niżżelha bil-buttuna hawn taħt, jew installa whisper.cpp bl-idejn minn https://github.com/ggml-org/whisper.cpp, imbagħad agħżel l-eżekutibbli hawn.
+settings-whisper-download = Iċċekkja jew tniżżel whisper.cpp
 settings-models = Mudelli GGML
 settings-model-download = Niżżel
 settings-model-cached = Fil-cache

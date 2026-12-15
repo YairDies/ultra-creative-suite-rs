@@ -124,6 +124,13 @@ struct Ui {
     /// mano, y la carpeta de modelos depende de lo que haya escrito: preguntárselo a la
     /// configuración guardada daría la ruta vieja hasta que se guarde.
     motor_ruta: std::cell::RefCell<Option<gtk::Entry>>,
+    /// De dónde viene el proveedor que se está editando, si se está editando uno.
+    ///
+    /// Es lo que distingue un motor local de una API remota al probar la conexión: un local no
+    /// tiene dirección que pedir, sino un ejecutable y unos pesos que comprobar. Sin esto, editar
+    /// el Whisper local y pulsar «probar» contestaba «no hay dirección configurada», que es verdad
+    /// y no sirve de nada.
+    ubicacion_editada: std::rc::Rc<std::cell::RefCell<Option<ultra_ai_config::ProviderLocation>>>,
 }
 
 /// El origen y el nombre de la credencial que dice el formulario, si usa alguna.
@@ -191,6 +198,15 @@ fn actualizar_clave(ui: &Rc<Ui>) {
         &e.clave_no_hay
     };
     let hay = textos_con(plantilla, "{ $where }", &sitio);
+    // Si la variable está y su origen es el entorno hay una mitad que no se ve: **esta** ventana
+    // la lee porque hereda el entorno del usuario, y el servicio, que resuelve el suyo, puede no
+    // verla. Se avisa aquí —es el sitio donde se lee dónde está la clave— con el mismo mensaje
+    // que ya se dice al crearla, en vez de inventar otro.
+    let aviso_reinicio = if existe && origen == crate::llavero::Origen::Entorno {
+        format!(" {}", e.clave_reinicio)
+    } else {
+        String::new()
+    };
     let destino = match origen {
         crate::llavero::Origen::Entorno => {
             textos_con(&e.clave_destino_entorno, "{ $name }", &nombre)
@@ -199,7 +215,8 @@ fn actualizar_clave(ui: &Rc<Ui>) {
             textos_con(&e.clave_destino_almacen, "{ $name }", &nombre)
         }
     };
-    ui.clave_estado.set_text(&format!("{hay} {destino}"));
+    ui.clave_estado
+        .set_text(&format!("{hay} {destino}{aviso_reinicio}"));
     clave_visible(ui, &e, existe);
 }
 
@@ -590,6 +607,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         dialecto,
         capacidades,
         motor_ruta: std::cell::RefCell::new(None),
+        ubicacion_editada: std::rc::Rc::new(std::cell::RefCell::new(None)),
     });
 
     // Y ahora sí, el formulario dentro de su contenedor.
@@ -1409,8 +1427,15 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
         let aviso_probando = e_probar.probando.clone();
         let plantilla_ok = e_probar.conexion_ok.clone();
         let plantilla_error = e_probar.conexion_error.clone();
+        // La frase «está instalado en <ruta>», que ya existe y está traducida en los 74 idiomas:
+        // es la que dice **dónde** quedó el motor cuando el proveedor es local.
+        let plantilla_instalado = e_probar.ffmpeg_instalado.clone();
         probar.connect_clicked(move |_| {
             let base = ui_boton.entrada_url.text().to_string();
+            // De dónde viene el proveedor que se está probando: un motor local no tiene
+            // dirección, y exigirle una era el fallo que contestaba «no hay dirección
+            // configurada».
+            let ubicacion = ui_boton.ubicacion_editada.borrow().clone();
             // La clave se lee **de donde está**, según el tipo y el nombre que dice el
             // formulario: es la misma que usará el servicio, así que no puede haber desajuste
             // entre lo que se prueba y lo que se va a usar.
@@ -1425,14 +1450,37 @@ fn formulario(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
             // Al hilo solo van `String` ya hechos: el traductor no se puede mover entre hilos.
             let plantilla_error_hilo = plantilla_error.clone();
             let plantilla_ok_hilo = plantilla_ok.clone();
+            let plantilla_instalado_hilo = plantilla_instalado.clone();
             let (aviso, receptor) = std::sync::mpsc::channel::<String>();
             std::thread::spawn(move || {
-                let mensaje = match crate::probar::conexion(&base, clave.as_ref()) {
-                    Ok(cuantos) => {
-                        textos_con(&plantilla_ok_hilo, "{ $count }", &cuantos.to_string())
-                    }
-                    Err(motivo) => textos_con(&plantilla_error_hilo, "{ $reason }", &motivo),
-                };
+                let mensaje =
+                    match crate::probar::comprobacion(ubicacion.as_ref(), &base, clave.as_ref()) {
+                        Ok(crate::probar::Comprobado::Remoto { modelos }) => {
+                            textos_con(&plantilla_ok_hilo, "{ $count }", &modelos.to_string())
+                        }
+                        Ok(crate::probar::Comprobado::Local { programa, modelos }) => {
+                            // Un motor local contesta dos cosas: cuántos modelos tiene y dónde
+                            // está. La segunda se dice con el mensaje que ya existe para «esto
+                            // está instalado aquí»; la ruta es el dato con el que se arregla el
+                            // problema si algo no cuadra.
+                            let ok =
+                                textos_con(&plantilla_ok_hilo, "{ $count }", &modelos.to_string());
+                            let donde = textos_con(
+                                &plantilla_instalado_hilo,
+                                "{ $path }",
+                                &programa.display().to_string(),
+                            );
+                            // Con punto entre las dos frases: el mensaje del recuento no lo
+                            // lleva, y pegado con un espacio se oiría «…: 1 Instalado en…».
+                            let separador = if ok.ends_with(['.', '!', '?']) {
+                                " "
+                            } else {
+                                ". "
+                            };
+                            format!("{ok}{separador}{donde}")
+                        }
+                        Err(motivo) => textos_con(&plantilla_error_hilo, "{ $reason }", &motivo),
+                    };
                 // Si la ventana se cerró, no hay a quién decírselo: no es un error.
                 let _ = aviso.send(mensaje);
             });
@@ -1605,6 +1653,10 @@ fn aplicar_formulario(ui: &Rc<Ui>) {
             for (_, casilla) in &ui.capacidades {
                 casilla.set_active(false);
             }
+            // Y se olvida de dónde venía el proveedor que se estaba editando: lo que se dé de
+            // alta ahora nace como API remota, que es lo que es este formulario. Sin esto, la
+            // prueba del siguiente proveedor miraría el motor del anterior.
+            *ui.ubicacion_editada.borrow_mut() = None;
 
             anunciar(ui, &anuncio);
             repintar(ui);
@@ -1813,8 +1865,17 @@ fn cargar_en_formulario(ui: &Rc<Ui>, id: &str) {
         ultra_ai_config::ProviderLocation::RemoteApi { base_url, .. } => {
             ui.entrada_url.set_text(base_url);
         }
-        _ => ui.entrada_url.set_text(""),
+        // Una GPU remota también tiene dirección —el extremo del servicio—, y enseñarla es lo que
+        // permite probarla. Antes se quedaba vacía como todo lo que no fuera una API.
+        ultra_ai_config::ProviderLocation::RemoteGpu { endpoint, .. } => {
+            ui.entrada_url.set_text(endpoint);
+        }
+        // Un motor local no tiene dirección: lo que se comprueba de él está en el disco.
+        ultra_ai_config::ProviderLocation::Local { .. } => ui.entrada_url.set_text(""),
     }
+    // Y se recuerda de dónde viene: es lo que hace que «probar conexión» sepa que este proveedor
+    // no se prueba con una petición sino mirando el motor.
+    *ui.ubicacion_editada.borrow_mut() = Some(proveedor.location.clone());
     match &proveedor.credential {
         CredentialRef::EnvVar { name } => {
             ui.tipo_credencial.set_selected(0);
@@ -2087,6 +2148,117 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
         });
     }
 
+    // ── La descarga del motor, con el mismo patrón que FFmpeg ──────────────
+    //
+    // El motor de whisper.cpp no se pide instalado: se baja de sus versiones y se queda en
+    // nuestra carpeta de herramientas, sin tocar el PATH ni pedir permisos. Es lo que hace la
+    // sección de FFmpeg, y aquí se cuenta igual: estado, botón y barra.
+    let estado_motor = gtk::Label::new(Some(&texto_de_whisper(&e)));
+    estado_motor.set_xalign(0.0);
+    estado_motor.set_wrap(true);
+    estado_motor.update_property(&[accessible::Property::Label(&e.motor)]);
+    caja.append(&estado_motor);
+
+    let barra_motor = gtk::ProgressBar::new();
+    barra_motor.set_show_text(true);
+    barra_motor.set_visible(false);
+    barra_motor.update_property(&[accessible::Property::Label(&e.ffmpeg_progreso)]);
+    caja.append(&barra_motor);
+
+    let descargar_motor = gtk::Button::with_label(&e.motor_descargar);
+    nombrar_boton(&descargar_motor, &e.motor_descargar);
+    caja.append(&descargar_motor);
+    {
+        let estado = estado_motor.clone();
+        let barra = barra_motor.clone();
+        let boton_para_el_clic = descargar_motor.clone();
+        let e = e.clone();
+        let ui_motor = Rc::clone(ui);
+        descargar_motor.connect_clicked(move |_| {
+            // Si ya está, no hay nada que bajar: se dice dónde quedó y, si no había motor
+            // elegido, se deja elegido.
+            if ultra_tools::whisper_cpp::esta_instalado() {
+                if let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado() {
+                    elegir_motor_instalado(&ui_motor, &ruta);
+                }
+                let texto = texto_de_whisper(&e);
+                estado.set_text(&texto);
+                estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                repintar(&ui_motor);
+                return;
+            }
+            boton_para_el_clic.set_sensitive(false);
+            barra.set_visible(true);
+            barra.set_fraction(0.0);
+            barra.set_text(Some(&textos_con_porcentaje(&e.ffmpeg_progreso, 0)));
+
+            let porcentaje = Arc::new(AtomicU32::new(0));
+            let terminado = Arc::new(AtomicBool::new(false));
+            let fallo = Arc::new(Mutex::new(None::<String>));
+            {
+                let porcentaje = Arc::clone(&porcentaje);
+                let terminado = Arc::clone(&terminado);
+                let fallo = Arc::clone(&fallo);
+                std::thread::spawn(move || {
+                    let resultado = ultra_tools::whisper_cpp::instalar(&mut |aviso| {
+                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                            && let Some(total) = total
+                            && total > 0
+                        {
+                            let valor = (hechos * 100 / total).min(100) as u32;
+                            porcentaje.store(valor, Ordering::Relaxed);
+                        }
+                    });
+                    if let Err(error) = resultado
+                        && let Ok(mut hueco) = fallo.lock()
+                    {
+                        *hueco = Some(error.to_string());
+                    }
+                    terminado.store(true, Ordering::Relaxed);
+                });
+            }
+
+            {
+                let estado = estado.clone();
+                let barra = barra.clone();
+                let boton = boton_para_el_clic.clone();
+                let e = e.clone();
+                let porcentaje = Arc::clone(&porcentaje);
+                let terminado = Arc::clone(&terminado);
+                let fallo = Arc::clone(&fallo);
+                let ui_latido = Rc::clone(&ui_motor);
+                gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
+                    let valor = porcentaje.load(Ordering::Relaxed);
+                    barra.set_fraction(f64::from(valor) / 100.0);
+                    let texto = textos_con_porcentaje(&e.ffmpeg_progreso, valor);
+                    barra.set_text(Some(&texto));
+                    estado.set_text(&texto);
+                    estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                    if terminado.load(Ordering::Relaxed) {
+                        let motivo = fallo.lock().ok().and_then(|hueco| hueco.clone());
+                        match motivo {
+                            Some(motivo) => estado.set_text(&motivo),
+                            None => {
+                                // Se deja elegido el motor recién instalado: sin esto está
+                                // descargado y nadie lo usa, porque el servicio no busca en la
+                                // carpeta de datos de la aplicación.
+                                if let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado() {
+                                    elegir_motor_instalado(&ui_latido, &ruta);
+                                }
+                                estado.set_text(&texto_de_whisper(&e));
+                            }
+                        }
+                        barra.set_visible(false);
+                        boton.set_sensitive(true);
+                        repintar(&ui_latido);
+                        return gtk::glib::ControlFlow::Break;
+                    }
+                    gtk::glib::ControlFlow::Continue
+                });
+            }
+        });
+    }
+
     // ── Sección 2: los modelos ──────────────────────────────────────────────
     let seccion_modelos = texto_que_se_oye(&e.seccion_modelos);
     seccion_modelos.add_css_class("heading");
@@ -2176,6 +2348,8 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                             textos_con(&e.modelo_no_borrado, "{ $reason }", &fallo.to_string())
                         }
                     };
+                    // Lo que ya no está en el disco deja de ofrecerse en el acto.
+                    let _ = ui_si.estado.borrow_mut().ajustes.sembrar_modelos_locales();
                     repintar(&ui_si);
                     anunciar(&ui_si, &aviso);
                 });
@@ -2256,6 +2430,13 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                                         &nombre_borrado(&id_latido),
                                     ),
                                 );
+                                // El modelo recién descargado ya se puede usar: la sección 3
+                                // tiene que ofrecerlo sin esperar a reabrir la ventana.
+                                let _ = ui_latido
+                                    .estado
+                                    .borrow_mut()
+                                    .ajustes
+                                    .sembrar_modelos_locales();
                                 repintar(&ui_latido);
                                 return gtk::glib::ControlFlow::Break;
                             }
@@ -2358,6 +2539,41 @@ fn nombre_borrado(id: &str) -> String {
         .map_or_else(|| id.to_string(), |modelo| modelo.nombre.to_string())
 }
 /// Lo que se dice de FFmpeg: la ruta si está, y si no que no está.
+/// Lo que se dice del motor de whisper.cpp: dónde quedó, o que no está.
+fn texto_de_whisper(e: &crate::i18n::Etiquetas) -> String {
+    if ultra_tools::whisper_cpp::esta_instalado()
+        && let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado()
+    {
+        return textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+    }
+    e.ffmpeg_no_encontrado.clone()
+}
+
+/// Deja elegido el motor que se acaba de instalar, si no había ninguno.
+///
+/// Sin esto el motor queda en la carpeta de herramientas y **nadie lo usa**: el servicio lo busca
+/// junto a la aplicación y en el PATH, no en los datos de la aplicación.
+///
+/// Y al elegir motor cambia la carpeta de modelos —los pesos cuelgan de él—, así que lo que ya
+/// estuviera descargado se muda antes: dejar los modelos atrás convertiría uno bajado hace un
+/// minuto en «pendiente de descarga», y se volverían a bajar gigabytes que ya están.
+fn elegir_motor_instalado(ui: &Rc<Ui>, ruta: &std::path::Path) {
+    let Some(campo) = ui.motor_ruta.borrow().clone() else {
+        return;
+    };
+    if !campo.text().trim().is_empty() {
+        return;
+    }
+    let antes = carpeta_modelos(ui);
+    campo.set_text(&ruta.display().to_string());
+    let despues = carpeta_modelos(ui);
+    if antes != despues {
+        let _ = ultra_tools::modelos::adoptar(&antes, &despues);
+    }
+    aplicar_ruta_del_motor(ui);
+    aplicar_modelo_del_motor(ui);
+}
+
 fn texto_de_ffmpeg(e: &crate::i18n::Etiquetas) -> String {
     if ultra_tools::ffmpeg::esta_instalado()
         && let Ok(ruta) = ultra_tools::ffmpeg::ffmpeg_instalado()

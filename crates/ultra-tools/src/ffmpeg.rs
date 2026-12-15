@@ -140,7 +140,10 @@ pub fn esta_instalado() -> bool {
 ///
 /// No basta con que exista: en Linux un fichero descargado puede llegar sin permiso de
 /// ejecución, y entonces el fallo aparece mucho después y en otro sitio.
-fn ejecutable(ruta: &Path) -> bool {
+///
+/// Es `pub(crate)` porque la descarga de whisper.cpp hace la misma comprobación sobre su motor:
+/// una regla, un sitio.
+pub(crate) fn ejecutable(ruta: &Path) -> bool {
     let Ok(datos) = std::fs::metadata(ruta) else {
         return false;
     };
@@ -282,7 +285,10 @@ fn colocar(descomprimido: &Path, binarios: &Path) -> Result<PathBuf, Error> {
 }
 
 /// Busca un fichero por nombre a cualquier profundidad.
-fn buscar(carpeta: &Path, nombre: &str) -> Option<PathBuf> {
+///
+/// Es `pub(crate)` porque whisper.cpp se busca igual: sus paquetes también meten el ejecutable
+/// dentro de una carpeta con el nombre de la versión.
+pub(crate) fn buscar(carpeta: &Path, nombre: &str) -> Option<PathBuf> {
     let entradas = std::fs::read_dir(carpeta).ok()?;
     let mut subcarpetas = Vec::new();
     for entrada in entradas.flatten() {

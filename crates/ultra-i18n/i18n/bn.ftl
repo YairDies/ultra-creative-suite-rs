@@ -36,7 +36,7 @@ status-exported-without-words = শব্দ-স্তরের চিহ্ন�
 
 
 
-error-whisper-not-found = Whisper পাওয়া যায়নি। এটি এভাবে ইনস্টল করুন: pip install openai-whisper (Python ও ffmpeg দরকার)।
+error-whisper-not-found = হুইস্পার ইঞ্জিন পাওয়া যায়নি। এটি স্থানীয় উপাদানগুলিতে সেটিংস উইন্ডো থেকে ডাউনলোড করা যেতে পারে; এটি whisper.cpp, পাইথন সংস্করণ নয়। প্রকল্প পৃষ্ঠা: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper প্রক্রিয়া শুরু করা যায়নি।
 error-whisper-no-output = Whisper শেষ হয়েছে, কিন্তু কোনো .srt ফাইল তৈরি হয়নি।
 error-open-media = ফাইল খোলা যায়নি: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = আনজিপ হচ্ছে...
 settings-whisper-engine = Whisper ইঞ্জিন
 settings-whisper-path = এক্সিকিউটেবলের পথ
 settings-whisper-browse = ব্রাউজ করুন...
-settings-whisper-help = ইঞ্জিনটি অন্তর্ভুক্ত নয়। whisper.cpp আপনার ডিস্ট্রিবিউশনের প্যাকেজ থেকে বা এর রিলিজ পৃষ্ঠা থেকে ইনস্টল করুন, তারপর এখানে এক্সিকিউটেবলটি বেছে নিন।
+settings-whisper-help = ইঞ্জিন অন্তর্ভুক্ত করা হয় না. নীচের বোতামটি দিয়ে এটি ডাউনলোড করুন, অথবা https://github.com/ggml-org/whisper.cpp থেকে হাতে whisper.cpp ইনস্টল করুন, তারপর এখানে এক্সিকিউটেবল বেছে নিন।
+settings-whisper-download = whisper.cpp চেক করুন বা ডাউনলোড করুন
 settings-models = GGML মডেল
 settings-model-download = ডাউনলোড করুন
 settings-model-cached = ক্যাশে আছে

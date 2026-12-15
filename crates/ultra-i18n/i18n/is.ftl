@@ -36,7 +36,7 @@ status-exported-without-words = Merki á orðstigi eru ekki vistuð á { $format
 
 
 
-error-whisper-not-found = Whisper fannst ekki. Settu það upp með: pip install openai-whisper (þarf Python + ffmpeg).
+error-whisper-not-found = Whisper vél fannst ekki. Það er hægt að hlaða því niður úr stillingaglugganum, í staðbundnum hlutum; þetta er whisper.cpp, ekki Python útgáfan. Verkefnasíða: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Ekki tókst að ræsa Whisper-ferlið.
 error-whisper-no-output = Whisper kláraðist en bjó ekki til .srt-skrá.
 error-open-media = Ekki tókst að opna skrána: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Afþjappa...
 settings-whisper-engine = Whisper-vél
 settings-whisper-path = Slóð að keyrsluskránni
 settings-whisper-browse = Velja...
-settings-whisper-help = Vélin fylgir ekki. Settu whisper.cpp upp úr pakka dreifingarinnar þinnar eða af útgáfusíðu þess, og veldu keyrsluskrána hér.
+settings-whisper-help = Vélin fylgir ekki. Sæktu það með hnappinum hér að neðan, eða settu upp whisper.cpp með höndunum frá https://github.com/ggml-org/whisper.cpp, veldu síðan keyrsluna hér.
+settings-whisper-download = Athugaðu eða halaðu niður whisper.cpp
 settings-models = GGML-líkön
 settings-model-download = Sækja
 settings-model-cached = Í skyndiminni

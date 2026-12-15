@@ -171,6 +171,59 @@ pub fn esta_en_cache(carpeta: &Path, id: &str) -> bool {
         .is_ok_and(|datos| el_tamano_sirve(datos.len(), modelo.bytes))
 }
 
+/// Los modelos del catálogo que están **descargados** en esa carpeta.
+///
+/// Es la respuesta a «¿qué puede hacer este motor ahora mismo?» sin preguntarle a nadie: los
+/// ficheros que hay en su carpeta son exactamente los pesos que va a encontrar cuando se le pida
+/// transcribir. Lo usan la comprobación de un proveedor local y la siembra de sus capacidades.
+#[must_use]
+pub fn descargados(carpeta: &Path) -> Vec<&'static str> {
+    catalogo()
+        .iter()
+        .map(|modelo| modelo.id)
+        .filter(|id| esta_en_cache(carpeta, id))
+        .collect()
+}
+
+/// Se lleva a la carpeta del motor los modelos que ya estuvieran en otra.
+///
+/// Es el caso del que descarga los pesos **antes** de tener motor: van a la carpeta de datos de la
+/// aplicación y, en cuanto se elige un motor, sus pesos se buscan junto a él. Sin esto, el modelo
+/// que se acaba de bajar aparece como «pendiente de descarga» —y se vuelve a bajar— solo porque
+/// cambió la carpeta: es el fallo que ya costó tres gigabytes una vez (ver ubicacion.rs).
+///
+/// No se pisa nada: lo que ya esté en el destino se queda. Devuelve los identificadores que se
+/// movieron, y un modelo que no se pueda mover se queda donde estaba —no se pierde— en vez de
+/// impedir que se muevan los demás.
+///
+/// # Errors
+///
+/// Devuelve el error del disco si no se puede crear la carpeta de destino.
+pub fn adoptar(origen: &Path, destino: &Path) -> Result<Vec<&'static str>, std::io::Error> {
+    if origen == destino {
+        return Ok(Vec::new());
+    }
+    let mut movidos = Vec::new();
+    for id in descargados(origen) {
+        let desde = ruta_en_cache(origen, id);
+        let hacia = ruta_en_cache(destino, id);
+        if hacia.exists() {
+            continue;
+        }
+        if let Some(carpeta) = hacia.parent() {
+            std::fs::create_dir_all(carpeta)?;
+        }
+        // Renombrar es lo barato y lo único que no deja una copia ocupando lo mismo dos veces.
+        // Entre discos distintos no vale, y entonces se copia y se borra el original.
+        let movido = std::fs::rename(&desde, &hacia).is_ok()
+            || (std::fs::copy(&desde, &hacia).is_ok() && std::fs::remove_file(&desde).is_ok());
+        if movido {
+            movidos.push(id);
+        }
+    }
+    Ok(movidos)
+}
+
 /// Si un fichero del tamaño que hay en el disco sirve como el modelo declarado.
 ///
 /// Se acepta **igual o mayor**, no solo igual, y eso no es laxitud: el número del catálogo es el

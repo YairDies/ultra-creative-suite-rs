@@ -37,7 +37,7 @@ status-exported-without-words = So'z darajasidagi belgilar { $format } formatida
 
 
 
-error-whisper-not-found = Whisper topilmadi. Uni quyidagicha o'rnating: pip install openai-whisper (Python va ffmpeg kerak).
+error-whisper-not-found = Shivirlash mexanizmi topilmadi. Uni sozlash oynasidan Lokal komponentlar bo'limidan yuklab olish mumkin; bu Python versiyasi emas, whisper.cpp. Loyiha sahifasi: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper jarayonini boshlab bo'lmadi.
 error-whisper-no-output = Whisper tugadi, lekin .srt fayli yaratilmadi.
 error-open-media = Faylni ochib bo'lmadi: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Ochilmoqda...
 settings-whisper-engine = Whisper dvigateli
 settings-whisper-path = Bajariladigan faylga yo'l
 settings-whisper-browse = Ko'rib chiqish...
-settings-whisper-help = Dvigatel qo'shilmagan. whisper.cpp'ni tarqatishingiz paketidan yoki uning chiqarilishlar sahifasidan o'rnatib, keyin bajariladigan faylni shu yerda tanlang.
+settings-whisper-help = Dvigatel kiritilgan emas. Uni quyidagi tugma bilan yuklab oling yoki https://github.com/ggml-org/whisper.cpp-dan whisper.cpp-ni qo'lda o'rnating, so'ngra bu yerda bajariladigan faylni tanlang.
+settings-whisper-download = whisper.cpp ni tekshiring yoki yuklab oling
 settings-models = GGML modellari
 settings-model-download = Yuklab olish
 settings-model-cached = Keshda

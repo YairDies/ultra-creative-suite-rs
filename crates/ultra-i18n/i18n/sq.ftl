@@ -36,7 +36,7 @@ status-exported-without-words = Shenjat e nivelit të fjalës nuk ruhen në form
 
 
 
-error-whisper-not-found = Whisper nuk u gjet. Instaloje me: pip install openai-whisper (kërkon Python + ffmpeg).
+error-whisper-not-found = Motori i pëshpëritjes nuk u gjet. Mund të shkarkohet nga dritarja e cilësimeve, në Local Components; ky është whisper.cpp, jo versioni Python. Faqja e projektit: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Procesi i Whisper nuk mund të nisej.
 error-whisper-no-output = Whisper përfundoi, por nuk krijoi asnjë skedar .srt.
 error-open-media = Skedari nuk mund të hapej: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Po zbërthehet...
 settings-whisper-engine = Motori Whisper
 settings-whisper-path = Rruga drejt ekzekutuesit
 settings-whisper-browse = Shfleto...
-settings-whisper-help = Motori nuk përfshihet. Instalo whisper.cpp nga paketa e shpërndarjes tënde ose nga faqja e lëshimeve, dhe zgjidh ekzekutuesin këtu.
+settings-whisper-help = Motori nuk është i përfshirë. Shkarkoni atë me butonin më poshtë, ose instaloni whisper.cpp me dorë nga https://github.com/ggml-org/whisper.cpp, më pas zgjidhni ekzekutuesin këtu.
+settings-whisper-download = Kontrolloni ose shkarkoni whisper.cpp
 settings-models = Modelet GGML
 settings-model-download = Shkarko
 settings-model-cached = Në memorje

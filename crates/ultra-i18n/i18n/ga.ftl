@@ -49,7 +49,7 @@ status-exported-without-words = Ní shábháiltear marcanna ar leibhéal na bhfo
 
 
 
-error-whisper-not-found = Níor aimsíodh Whisper. Suiteáil é le: pip install openai-whisper (teastaíonn Python + ffmpeg).
+error-whisper-not-found = Inneall cogar gan aimsiú. Is féidir é a íoslódáil ón bhfuinneog socruithe, i gcomhpháirteanna áitiúla; is é seo whisper.cpp, ní leagan Python. Leathanach an tionscadail: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Níorbh fhéidir próiseas Whisper a thosú.
 error-whisper-no-output = Chríochnaigh Whisper ach níor chruthaigh sé aon chomhad .srt.
 error-open-media = Níorbh fhéidir an comhad a oscailt: { $error }
@@ -240,7 +240,8 @@ settings-ffmpeg-unpacking = Á dhíphacáil...
 settings-whisper-engine = Inneall Whisper
 settings-whisper-path = Conair chuig an inrite
 settings-whisper-browse = Brabhsáil...
-settings-whisper-help = Níl an t-inneall san áireamh. Suiteáil whisper.cpp ó phacáiste do dháileacháin nó óna leathanach eisiúintí, agus roghnaigh an t-inrite anseo.
+settings-whisper-help = Níl an t-inneall san áireamh. Íoslódáil é leis an gcnaipe thíos, nó suiteáil whisper.cpp de láimh ó https://github.com/ggml-org/whisper.cpp, ansin roghnaigh an inrite anseo.
+settings-whisper-download = Seiceáil nó íoslódáil whisper.cpp
 settings-models = Samhlacha GGML
 settings-model-download = Íoslódáil
 settings-model-cached = Sa taisce

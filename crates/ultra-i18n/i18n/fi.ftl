@@ -36,7 +36,7 @@ status-exported-without-words = Sanatason merkkejä ei tallenneta { $format }-mu
 
 
 
-error-whisper-not-found = Whisperiä ei löytynyt. Asenna se: pip install openai-whisper (vaatii Pythonin ja ffmpegin).
+error-whisper-not-found = Whisper-moottoria ei löydy. Se voidaan ladata asetusikkunasta Paikalliset komponentit; tämä on whisper.cpp, ei Python-versio. Projektin sivu: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper-prosessia ei voitu käynnistää.
 error-whisper-no-output = Whisper päättyi, mutta ei luonut .srt-tiedostoa.
 error-open-media = Tiedostoa ei voitu avata: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Puretaan...
 settings-whisper-engine = Whisper-moottori
 settings-whisper-path = Polku suoritettavaan tiedostoon
 settings-whisper-browse = Selaa...
-settings-whisper-help = Moottori ei sisälly. Asenna whisper.cpp jakelusi paketista tai sen julkaisusivulta ja valitse suoritettava tiedosto täältä.
+settings-whisper-help = Moottori ei sisälly hintaan. Lataa se alla olevalla painikkeella tai asenna whisper.cpp käsin osoitteesta https://github.com/ggml-org/whisper.cpp ja valitse suoritettava tiedosto tästä.
+settings-whisper-download = Tarkista tai lataa whisper.cpp
 settings-models = GGML-mallit
 settings-model-download = Lataa
 settings-model-cached = Välimuistissa

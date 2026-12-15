@@ -36,7 +36,7 @@ status-exported-without-words = Merker på ordnivå lagres ikke i { $format }-fo
 
 
 
-error-whisper-not-found = Fant ikke Whisper. Installer det med: pip install openai-whisper (krever Python + ffmpeg).
+error-whisper-not-found = Whisper-motoren ble ikke funnet. Den kan lastes ned fra innstillingsvinduet, i Lokale komponenter; dette er whisper.cpp, ikke Python-versjonen. Prosjektside: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Kunne ikke starte Whisper-prosessen.
 error-whisper-no-output = Whisper ble ferdig, men laget ingen .srt-fil.
 error-open-media = Kunne ikke åpne filen: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Pakker ut...
 settings-whisper-engine = Whisper-motor
 settings-whisper-path = Sti til den kjørbare filen
 settings-whisper-browse = Bla gjennom...
-settings-whisper-help = Motoren er ikke inkludert. Installer whisper.cpp fra pakken til distribusjonen din eller fra utgivelsessiden, og velg den kjørbare filen her.
+settings-whisper-help = Motoren er ikke inkludert. Last den ned med knappen nedenfor, eller installer whisper.cpp for hånd fra https://github.com/ggml-org/whisper.cpp, og velg deretter den kjørbare filen her.
+settings-whisper-download = Sjekk eller last ned whisper.cpp
 settings-models = GGML-modeller
 settings-model-download = Last ned
 settings-model-cached = I hurtiglageret

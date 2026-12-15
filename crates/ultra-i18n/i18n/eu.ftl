@@ -37,7 +37,7 @@ status-exported-without-words = Hitz-mailako markak ez dira { $format } formatua
 
 
 
-error-whisper-not-found = Ez da Whisper aurkitu. Instalatu honela: pip install openai-whisper (Python eta ffmpeg behar dira).
+error-whisper-not-found = Ez da aurkitu Whisper motorra. Ezarpenen leihotik deskargatu daiteke, Tokiko osagaietan; hau whisper.cpp da, ez Python bertsioa. Proiektuaren orria: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Ezin izan da Whisper prozesua abiarazi.
 error-whisper-no-output = Whisper amaitu da, baina ez du .srt fitxategirik sortu.
 error-open-media = Ezin izan da fitxategia ireki: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Erauzten...
 settings-whisper-engine = Whisper motorra
 settings-whisper-path = Exekutagarriaren bidea
 settings-whisper-browse = Arakatu...
-settings-whisper-help = Motorra ez dago barne. Instalatu whisper.cpp zure banaketaren paketetik edo haren bertsio-orritik, eta aukeratu exekutagarria hemen.
+settings-whisper-help = Motorra ez dago barne. Deskargatu beheko botoiarekin, edo instalatu whisper.cpp eskuz https://github.com/ggml-org/whisper.cpp-tik, gero aukeratu hemen exekutagarria.
+settings-whisper-download = Egiaztatu edo deskargatu whisper.cpp
 settings-models = GGML modeloak
 settings-model-download = Deskargatu
 settings-model-cached = Cachean

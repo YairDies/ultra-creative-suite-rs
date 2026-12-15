@@ -171,17 +171,21 @@ impl Ajustes {
     /// Abre la configuración que ya existe.
     #[must_use]
     pub fn nuevo(config: SuiteConfig, idioma: Language) -> Self {
-        // La habilidad de arranque se elige **mirando la configuración**, y no con un valor
-        // fijo: abrir la sección en una habilidad que no tiene nada obliga a cambiar de
-        // desplegable antes de poder hacer nada.
-        let cadenas = EstadoCadenas {
-            habilidad: primera_habilidad(&config),
-        };
-        Self {
+        let mut ajustes = Self {
             config,
             idioma,
-            cadenas,
-        }
+            cadenas: EstadoCadenas::default(),
+        };
+        // Los modelos de un motor local se dan por sabidos **al abrir**, leyéndolos del disco: son
+        // los que hay, no los que se descubrieron, y sin esto la sección 3 sale vacía y el motor
+        // local no se puede poner en ninguna cadena.
+        let _ = ajustes.sembrar_modelos_locales();
+        // La habilidad de arranque se elige **mirando la configuración**, y no con un valor fijo:
+        // abrir la sección en una habilidad que no tiene nada obliga a cambiar de desplegable
+        // antes de poder hacer nada. Y se elige **después** de sembrar, porque la siembra cambia
+        // qué habilidades tienen algo que enseñar.
+        ajustes.cadenas.habilidad = primera_habilidad(&ajustes.config);
+        ajustes
     }
 
     /// Abre una configuración vacía.
@@ -314,6 +318,9 @@ impl Ajustes {
         if let ProviderLocation::Local { program, .. } = &mut proveedor.location {
             *program = ruta;
         }
+        // La carpeta de modelos cuelga del ejecutable: al cambiarlo cambia qué modelos hay a la
+        // vista, y la sección 3 tiene que decir la verdad del motor nuevo.
+        let _ = self.sembrar_modelos_locales();
         Ok(())
     }
 
@@ -358,6 +365,10 @@ impl Ajustes {
         let id = ProviderId::new(id)
             .ok_or_else(|| ErrorDeEdicion::IdentificadorInvalido(id.to_string()))?;
         self.config.providers.insert(id.clone(), proveedor);
+        // Al dar de alta o reemplazar un proveedor local hay que dejar sus modelos sembrados:
+        // puede ser la primera vez que este motor aparece, y la sección 3 solo enseña lo que hay
+        // en model_capabilities.
+        let _ = self.sembrar_modelos_locales();
         Ok(id)
     }
 
@@ -396,6 +407,86 @@ impl Ajustes {
         // podría estar enseñando una habilidad que ya no está en su propio desplegable.
         self.ajustar_habilidad_activa();
         true
+    }
+
+    /// Siembra en `model_capabilities` los modelos que cada proveedor local tiene **descargados**.
+    ///
+    /// # Por qué hace falta
+    ///
+    /// La sección 3 saca su lista de `config.model_capabilities`, y eso solo lo escribía el
+    /// descubrimiento, que pregunta por la red. Un proveedor local **no tiene red a la que
+    /// preguntar**, así que nunca escribía nada: la habilidad no salía en el desplegable y el
+    /// motor local no se podía añadir a ninguna cadena. No era un fallo de pintado, era que nadie
+    /// lo alimentaba.
+    ///
+    /// Lo que sí se puede saber de él está en el disco: los modelos del catálogo que están en la
+    /// carpeta de modelos de su motor, que son exactamente los que va a encontrar cuando se le
+    /// pida transcribir. Ni uno más —ofrecer un modelo sin descargar sería ofrecer algo que falla
+    /// al usarlo, y la sección 3 tiene que enseñar solo lo que de verdad se puede usar—.
+    ///
+    /// La capacidad es **voz con marcas por palabra**, que es lo que da whisper.cpp; `satisface`
+    /// deja que ese mismo modelo sirva para pedir líneas o nada, que es la regla de siempre.
+    ///
+    /// Se llama al abrir, al guardar un proveedor, al cambiar la ruta del motor y al terminar de
+    /// descargar o borrar un modelo: los cuatro momentos en los que puede haber cambiado lo que
+    /// hay en la carpeta.
+    ///
+    /// Devuelve si cambió algo, para que quien llama sepa si merece la pena volver a guardar.
+    #[must_use]
+    pub fn sembrar_modelos_locales(&mut self) -> bool {
+        let locales: Vec<(ProviderId, Option<PathBuf>)> = self
+            .config
+            .providers
+            .iter()
+            .filter(|(_, proveedor)| {
+                matches!(
+                    proveedor.location,
+                    ProviderLocation::Local {
+                        runtime: ultra_ai_config::LocalRuntime::Whisper,
+                        ..
+                    }
+                )
+            })
+            .map(|(id, proveedor)| (id.clone(), proveedor.location.programa_del_motor()))
+            .collect();
+
+        let mut cambio = false;
+        for (id, motor) in locales {
+            // La misma carpeta que usa la descarga y que va a mirar el motor: la que cuelga de su
+            // ejecutable, y la de datos de la aplicación cuando todavía no hay motor.
+            let carpeta = carpeta_de_modelos_para(motor.as_deref());
+            let descargados = ultra_tools::modelos::descargados(&carpeta);
+            if descargados.is_empty() {
+                // Nada que ofrecer: se quita la entrada en vez de dejar una vacía. Es lo mismo
+                // que hace un descubrimiento que no confirmó nada, y evita que la sección 3
+                // ofrezca un modelo que ya no está en el disco.
+                cambio |= self.config.model_capabilities.remove(&id).is_some();
+                continue;
+            }
+            let mapa: std::collections::BTreeMap<String, std::collections::BTreeSet<Capability>> =
+                descargados
+                    .iter()
+                    .map(|modelo| {
+                        let capacidad = Capability::SpeechToText {
+                            timestamps: TimestampNeed::Word,
+                        };
+                        (
+                            (*modelo).to_string(),
+                            std::collections::BTreeSet::from([capacidad]),
+                        )
+                    })
+                    .collect();
+            if self.config.model_capabilities.get(&id) != Some(&mapa) {
+                self.config.model_capabilities.insert(id, mapa);
+                cambio = true;
+            }
+        }
+        if cambio {
+            // Lo que acaba de aparecer cambia qué habilidades se pueden ofrecer: si la que estaba
+            // elegida ya no está en el desplegable, se pasa a la primera que sí.
+            self.ajustar_habilidad_activa();
+        }
+        cambio
     }
 
     /// Deja la habilidad activa en una que exista, si la que había dejó de tener sentido.
@@ -881,18 +972,53 @@ mod pruebas {
                 ),
             )
             .expect("se da de alta");
+        // Al local se le da un motor que **no existe** a propósito: sus modelos se siembran del
+        // disco, y un fixture sin ruta miraría la carpeta de datos de quien ejecuta las pruebas.
+        let mut local = Ajustes::proveedor_local(
+            "Whisper local",
+            ultra_ai_config::LocalRuntime::Whisper,
+            WeightsState::Ready,
+            vec![stt()],
+        );
+        if let ProviderLocation::Local { program, .. } = &mut local.location {
+            *program = Some(motor_que_no_esta());
+        }
         ajustes
-            .guardar_proveedor(
-                "local",
-                Ajustes::proveedor_local(
-                    "Whisper local",
-                    ultra_ai_config::LocalRuntime::Whisper,
-                    WeightsState::Ready,
-                    vec![stt()],
-                ),
-            )
+            .guardar_proveedor("local", local)
             .expect("se da de alta");
         ajustes
+    }
+
+    /// La ruta de un motor que no existe, para que la siembra mire una carpeta propia.
+    ///
+    /// Los modelos de un proveedor local se siembran **desde el disco**, así que un fixture sin
+    /// motor miraría la carpeta de datos de quien ejecuta las pruebas: con un Whisper descargado
+    /// allí, la prueba diría una cosa en su equipo y otra en la integración continua.
+    fn motor_que_no_esta() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/pruebas-modelos-locales/whisper-cli")
+    }
+
+    /// Un motor de mentira con un modelo de mentira del tamaño que el catálogo declara.
+    ///
+    /// El fichero se crea **disperso** con `set_len`: lo que se mira es el tamaño, que es lo que
+    /// decide si un modelo está descargado, y llenar 57 MB de ceros en cada pasada no aporta nada.
+    fn motor_con_modelo(nombre: &str) -> PathBuf {
+        let base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/pruebas-modelos-locales")
+            .join(nombre);
+        let _ = std::fs::remove_dir_all(&base);
+        let motor = base.join(if cfg!(windows) {
+            "whisper-cli.exe"
+        } else {
+            "whisper-cli"
+        });
+        std::fs::create_dir_all(base.join("models")).expect("se puede crear");
+        std::fs::write(&motor, b"motor de mentira").expect("se puede escribir");
+        let fichero = std::fs::File::create(base.join("models").join("ggml-base-q5_1.bin"))
+            .expect("se puede crear");
+        fichero.set_len(59_707_625).expect("se puede dar tamaño");
+        motor
     }
 
     #[test]
@@ -1348,6 +1474,95 @@ mod pruebas {
                 .all(|(proveedor, _)| proveedor == &id("groq")),
             "solo los del proveedor del que consta algo"
         );
+    }
+
+    // ── El proveedor local, que no tiene descubrimiento ─────────────────────
+
+    #[test]
+    fn un_proveedor_local_aporta_los_modelos_que_tiene_descargados() {
+        // Es el punto entero: sin descubrimiento no había nada en model_capabilities, así que la
+        // habilidad no salía y el motor local no se podía poner en ninguna cadena.
+        let motor = motor_con_modelo("siembra");
+        let mut ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let mut proveedor = Ajustes::proveedor_local(
+            "Whisper local",
+            ultra_ai_config::LocalRuntime::Whisper,
+            WeightsState::Ready,
+            vec![stt()],
+        );
+        if let ProviderLocation::Local { program, .. } = &mut proveedor.location {
+            *program = Some(motor.clone());
+        }
+        ajustes
+            .guardar_proveedor("local", proveedor)
+            .expect("se da de alta");
+
+        // El modelo descargado se ofrece para las tres formas de transcribir: da marcas por
+        // palabra, y quien puede más puede menos.
+        for habilidad in [palabra(), linea(), sin_matiz()] {
+            assert!(
+                ajustes
+                    .modelos_para_habilidad(&habilidad)
+                    .contains(&(id("local"), "base-q5_1".to_string())),
+                "no se ofrece para {habilidad:?}"
+            );
+        }
+        assert!(ajustes.habilidades_disponibles().contains(&palabra()));
+        let _ = std::fs::remove_dir_all(motor.parent().expect("tiene carpeta"));
+    }
+
+    #[test]
+    fn un_proveedor_local_sin_modelos_descargados_no_ofrece_ninguno() {
+        // La sección 3 tiene que enseñar solo lo que de verdad se puede usar: un modelo que no
+        // está en el disco es un modelo que falla al transcribir.
+        let mut ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let mut proveedor = Ajustes::proveedor_local(
+            "Whisper local",
+            ultra_ai_config::LocalRuntime::Whisper,
+            WeightsState::Ready,
+            vec![stt()],
+        );
+        if let ProviderLocation::Local { program, .. } = &mut proveedor.location {
+            *program = Some(motor_que_no_esta());
+        }
+        ajustes
+            .guardar_proveedor("local", proveedor)
+            .expect("se da de alta");
+
+        assert!(ajustes.modelos_para_habilidad(&palabra()).is_empty());
+        assert!(
+            !ajustes
+                .config()
+                .model_capabilities
+                .contains_key(&id("local")),
+            "no se deja una entrada vacía"
+        );
+    }
+
+    #[test]
+    fn al_borrar_el_modelo_deja_de_ofrecerse() {
+        // Y se mantiene al día: el fichero que ya no está no puede seguir en la lista.
+        let motor = motor_con_modelo("siembra-borrada");
+        let mut ajustes = Ajustes::en_blanco(Language::from_locale("es").expect("hay español"));
+        let mut proveedor = Ajustes::proveedor_local(
+            "Whisper local",
+            ultra_ai_config::LocalRuntime::Whisper,
+            WeightsState::Ready,
+            vec![stt()],
+        );
+        if let ProviderLocation::Local { program, .. } = &mut proveedor.location {
+            *program = Some(motor.clone());
+        }
+        ajustes
+            .guardar_proveedor("local", proveedor)
+            .expect("se da de alta");
+        assert!(!ajustes.modelos_para_habilidad(&palabra()).is_empty());
+
+        let carpeta = motor.parent().expect("tiene carpeta").join("models");
+        std::fs::remove_file(carpeta.join("ggml-base-q5_1.bin")).expect("se puede borrar");
+        assert!(ajustes.sembrar_modelos_locales(), "cambió, y lo dice");
+        assert!(ajustes.modelos_para_habilidad(&palabra()).is_empty());
+        let _ = std::fs::remove_dir_all(motor.parent().expect("tiene carpeta"));
     }
 
     #[test]

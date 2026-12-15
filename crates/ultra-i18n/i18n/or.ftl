@@ -37,7 +37,7 @@ status-exported-without-words = ୱାର୍ଡ ସ୍ତରୀୟ ଚିହ୍�
 
 
 
-error-whisper-not-found = Whisper ମିଳିଲା ନାହିଁ। ଏହିପରି ସ୍ଥାପନ କରନ୍ତୁ: pip install openai-whisper (Python ଏବଂ ffmpeg ଆବଶ୍ୟକ)।
+error-whisper-not-found = ଫୁସ୍ ଇଞ୍ଜିନ୍ ମିଳିଲା ନାହିଁ | ଏହା ସ୍ଥାନୀୟ ଉପାଦାନଗୁଡ଼ିକରେ ସେଟିଙ୍ଗ୍ ୱିଣ୍ଡୋରୁ ଡାଉନଲୋଡ୍ ହୋଇପାରିବ | ଏହା ହେଉଛି whisper.cpp, ପାଇଥନ୍ ସଂସ୍କରଣ ନୁହେଁ | ପ୍ରକଳ୍ପ ପୃଷ୍ଠା: https://github.com/ggml-org/whisper.cpp |
 error-whisper-start = Whisper ପ୍ରକ୍ରିୟା ଆରମ୍ଭ କରିବାକୁ ସମ୍ଭବ ହେଲା ନାହିଁ।
 error-whisper-no-output = Whisper ଶେଷ ହେଲା, କିନ୍ତୁ .srt ଫାଇଲ ତିଆରି ହେଲା ନାହିଁ।
 error-open-media = ଫାଇଲ ଖୋଲିବାକୁ ସମ୍ଭବ ହେଲା ନାହିଁ: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = ଖୋଲାଯାଉଛି...
 settings-whisper-engine = Whisper ଇଞ୍ଜିନ
 settings-whisper-path = ଚଳନୀୟ ଫାଇଲକୁ ପଥ
 settings-whisper-browse = ବ୍ରାଉଜ କରନ୍ତୁ...
-settings-whisper-help = ଇଞ୍ଜିନ ସହିତ ଆସେ ନାହିଁ। whisper.cpp ଆପଣଙ୍କ ବିତରଣର ପ୍ୟାକେଜରୁ କିମ୍ବା ଏହାର ରିଲିଜ ପୃଷ୍ଠାରୁ ଇନଷ୍ଟଲ କରନ୍ତୁ, ତାପରେ ଏଠାରେ ଚଳନୀୟ ଫାଇଲ ବାଛନ୍ତୁ।
+settings-whisper-help = ଇଞ୍ଜିନ୍ ଅନ୍ତର୍ଭୂକ୍ତ ନୁହେଁ | ଏହାକୁ ନିମ୍ନରେ ଥିବା ବଟନ୍ ସହିତ ଡାଉନଲୋଡ୍ କରନ୍ତୁ, କିମ୍ବା https://github.com/ggml-org/whisper.cpp ରୁ ହାତରେ whisper.cpp ସଂସ୍ଥାପନ କରନ୍ତୁ, ତାପରେ ଏଠାରେ ଏକଜେକ୍ୟୁଟେବଲ୍ ବାଛନ୍ତୁ |
+settings-whisper-download = whisper.cpp ଯାଞ୍ଚ କିମ୍ବା ଡାଉନଲୋଡ୍ କରନ୍ତୁ |
 settings-models = GGML ମଡେଲ
 settings-model-download = ଡାଉନଲୋଡ଼ କରନ୍ତୁ
 settings-model-cached = କ୍ୟାସରେ ଅଛି

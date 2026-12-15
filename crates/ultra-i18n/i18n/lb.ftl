@@ -36,7 +36,7 @@ status-exported-without-words = Word-Niveau Marken ginn net am { $format } Forma
 
 
 
-error-whisper-not-found = Whisper gouf net fonnt. Installéier et mat: pip install openai-whisper (brauch Python + ffmpeg).
+error-whisper-not-found = Whisper Motor net fonnt. Et kann aus der Astellungsfenster erofgeluede ginn, a Lokal Komponenten; dëst ass whisper.cpp, net d'Python Versioun. Projet Säit: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = De Whisper-Prozess konnt net gestart ginn.
 error-whisper-no-output = Whisper ass fäerdeg, huet awer keng .srt-Datei erstallt.
 error-open-media = D'Datei konnt net opgemaach ginn: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Gëtt ausgepackt...
 settings-whisper-engine = Whisper-Motor
 settings-whisper-path = Wee zur ausféierbarer Datei
 settings-whisper-browse = Duerchsichen...
-settings-whisper-help = De Motor ass net dobäi. Installéiert whisper.cpp aus dem Pak vun Ärer Distrubutioun oder vun hirer Verëffentlechungssäit, a wielt hei déi ausféierbar Datei aus.
+settings-whisper-help = De Motor ass net abegraff. Luet et erof mam Knäppchen hei ënnen, oder installéiert whisper.cpp mat der Hand vun https://github.com/ggml-org/whisper.cpp, wielt dann den ausführbaren hei.
+settings-whisper-download = Check oder download whisper.cpp
 settings-models = GGML-Modeller
 settings-model-download = Eroflueden
 settings-model-cached = Am Cache

@@ -37,7 +37,7 @@ status-exported-without-words = Ang mga marka sa antas ng salita ay hindi nai-sa
 
 
 
-error-whisper-not-found = Hindi natagpuan ang Whisper. I-install ito gamit ang: pip install openai-whisper (kailangan ang Python at ffmpeg).
+error-whisper-not-found = Hindi nahanap ang whisper engine. Maaari itong ma-download mula sa window ng mga setting, sa Mga lokal na bahagi; ito ay whisper.cpp, hindi ang bersyon ng Python. Pahina ng proyekto: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Hindi masimulan ang proseso ng Whisper.
 error-whisper-no-output = Natapos ang Whisper, ngunit walang .srt file na nagawa.
 error-open-media = Hindi mabuksan ang file: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Binubuksan...
 settings-whisper-engine = Engine ng Whisper
 settings-whisper-path = Landas papunta sa executable
 settings-whisper-browse = Mag-browse...
-settings-whisper-help = Hindi kasama ang engine. I-install ang whisper.cpp mula sa package ng iyong distribution o sa pahina ng mga release, at piliin dito ang executable.
+settings-whisper-help = Hindi kasama ang makina. I-download ito gamit ang button sa ibaba, o i-install ang whisper.cpp gamit ang kamay mula sa https://github.com/ggml-org/whisper.cpp, pagkatapos ay piliin ang executable dito.
+settings-whisper-download = Suriin o i-download ang whisper.cpp
 settings-models = Mga modelong GGML
 settings-model-download = I-download
 settings-model-cached = Nasa cache

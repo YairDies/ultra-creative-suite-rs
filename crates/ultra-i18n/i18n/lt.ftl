@@ -42,7 +42,7 @@ status-exported-without-words = Žodžių lygio ženklai neišsaugomi { $format 
 
 
 
-error-whisper-not-found = Whisper nerastas. Įdiekite jį: pip install openai-whisper (reikia Python ir ffmpeg).
+error-whisper-not-found = Šnabždesio variklis nerastas. Jį galima atsisiųsti iš nustatymų lango, skiltyje Vietiniai komponentai; tai whisper.cpp, o ne Python versija. Projekto puslapis: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Nepavyko paleisti Whisper proceso.
 error-whisper-no-output = Whisper baigė darbą, bet nesukūrė .srt failo.
 error-open-media = Nepavyko atidaryti failo: { $error }
@@ -231,7 +231,8 @@ settings-ffmpeg-unpacking = Išpakuojama...
 settings-whisper-engine = Whisper variklis
 settings-whisper-path = Kelias iki vykdomojo failo
 settings-whisper-browse = Naršyti...
-settings-whisper-help = Variklis neįtrauktas. Įdiek whisper.cpp iš savo distribucijos paketo arba jo leidimų puslapio, ir pasirink vykdomąjį failą čia.
+settings-whisper-help = Variklis neįeina. Atsisiųskite jį naudodami toliau pateiktą mygtuką arba įdiekite whisper.cpp ranka iš https://github.com/ggml-org/whisper.cpp, tada pasirinkite vykdomąjį failą čia.
+settings-whisper-download = Patikrinkite arba atsisiųskite whisper.cpp
 settings-models = GGML modeliai
 settings-model-download = Atsisiųsti
 # «Podėlis» contrastado con el Wikcionario (en-lt de Matthias Buchmeier), que da «podėlis {m},

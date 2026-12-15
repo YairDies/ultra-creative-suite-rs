@@ -37,7 +37,7 @@ status-exported-without-words = શબ્દ-સ્તરના ગુણ { $for
 
 
 
-error-whisper-not-found = Whisper મળ્યું નથી. આનાથી ઇન્સ્ટોલ કરો: pip install openai-whisper (Python અને ffmpeg જરૂરી).
+error-whisper-not-found = વ્હીસ્પર એન્જિન મળ્યું નથી. તે સેટિંગ્સ વિન્ડોમાંથી, સ્થાનિક ઘટકોમાં ડાઉનલોડ કરી શકાય છે; આ whisper.cpp છે, Python સંસ્કરણ નથી. પ્રોજેક્ટ પૃષ્ઠ: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper પ્રક્રિયા શરૂ કરી શકાઈ નથી.
 error-whisper-no-output = Whisper પૂર્ણ થયું, પણ કોઈ .srt ફાઇલ બની નથી.
 error-open-media = ફાઇલ ખોલી શકાઈ નથી: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = ખોલી રહ્યું છે...
 settings-whisper-engine = Whisper એન્જિન
 settings-whisper-path = એક્ઝિક્યુટેબલનો પાથ
 settings-whisper-browse = બ્રાઉઝ કરો...
-settings-whisper-help = એન્જિન સમાવિષ્ટ નથી. whisper.cpp તમારા વિતરણના પેકેજમાંથી કે તેના રિલીઝ પૃષ્ઠ પરથી ઇન્સ્ટોલ કરો, પછી અહીં એક્ઝિક્યુટેબલ પસંદ કરો.
+settings-whisper-help = એન્જિન શામેલ નથી. તેને નીચેના બટન વડે ડાઉનલોડ કરો, અથવા https://github.com/ggml-org/whisper.cpp માંથી હાથથી whisper.cpp ઇન્સ્ટોલ કરો, પછી અહીં એક્ઝિક્યુટેબલ પસંદ કરો.
+settings-whisper-download = whisper.cpp તપાસો અથવા ડાઉનલોડ કરો
 settings-models = GGML મોડેલો
 settings-model-download = ડાઉનલોડ કરો
 settings-model-cached = કૅશમાં

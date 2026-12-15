@@ -38,7 +38,7 @@ status-exported-without-words = Բառի մակարդակի նշանները չ�
 
 
 
-error-whisper-not-found = Whisper-ը չի գտնվել։ Տեղադրեք այսպես՝ pip install openai-whisper (անհրաժեշտ են Python և ffmpeg)։
+error-whisper-not-found = Whisper շարժիչը չի գտնվել: Այն կարելի է ներբեռնել կարգավորումների պատուհանից՝ Local components-ում; սա whisper.cpp-ն է, այլ ոչ թե Python-ի տարբերակը: Նախագծի էջ՝ https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper-ի գործընթացը չհաջողվեց սկսել։
 error-whisper-no-output = Whisper-ն ավարտվեց, բայց .srt ֆայլ չստեղծվեց։
 error-open-media = Ֆայլը չհաջողվեց բացել՝ { $error }
@@ -226,7 +226,8 @@ settings-ffmpeg-unpacking = Արխիվը բացվում է...
 settings-whisper-engine = Whisper շարժիչ
 settings-whisper-path = Ճանապարհը դեպի գործարկվող ֆայլ
 settings-whisper-browse = Ընտրել...
-settings-whisper-help = Շարժիչը ներառված չէ։ Տեղադրեք whisper.cpp-ը ձեր տարածման փաթեթից կամ դրա թողարկումների էջից, ապա ընտրեք գործարկվող ֆայլը այստեղ։
+settings-whisper-help = Շարժիչը ներառված չէ։ Ներբեռնեք այն ստորև բերված կոճակով կամ ձեռքով տեղադրեք whisper.cpp https://github.com/ggml-org/whisper.cpp-ից, այնուհետև ընտրեք գործարկվողը այստեղ:
+settings-whisper-download = Ստուգեք կամ ներբեռնեք whisper.cpp
 settings-models = GGML մոդելներ
 settings-model-download = Ներբեռնել
 settings-model-cached = Պահոցում

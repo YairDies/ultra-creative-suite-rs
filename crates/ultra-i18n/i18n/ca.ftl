@@ -36,7 +36,7 @@ status-exported-without-words = Les marques de nivell de paraula no es guarden e
 
 
 
-error-whisper-not-found = No s'ha trobat el Whisper. Instal·la'l amb: pip install openai-whisper (necessita Python + ffmpeg).
+error-whisper-not-found = No s'ha trobat el motor de xiuxiueig. Es pot descarregar des de la finestra de configuració, a Components locals; això és whisper.cpp, no la versió de Python. Pàgina del projecte: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = No s'ha pogut iniciar el procés del Whisper.
 error-whisper-no-output = El Whisper ha acabat però no ha creat cap fitxer .srt.
 error-open-media = No s'ha pogut obrir el fitxer: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = S'està descomprimint...
 settings-whisper-engine = Motor de Whisper
 settings-whisper-path = Camí a l'executable
 settings-whisper-browse = Navega...
-settings-whisper-help = El motor no s'inclou. Instal·leu whisper.cpp des del paquet de la vostra distribució o des de la pàgina de versions, i trieu l'executable aquí.
+settings-whisper-help = El motor no està inclòs. Baixeu-lo amb el botó següent o instal·leu whisper.cpp a mà des de https://github.com/ggml-org/whisper.cpp i, a continuació, trieu l'executable aquí.
+settings-whisper-download = Comproveu o descarregueu whisper.cpp
 settings-models = Models GGML
 settings-model-download = Baixa
 settings-model-cached = A la memòria cau

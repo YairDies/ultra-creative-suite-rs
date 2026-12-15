@@ -37,7 +37,7 @@ status-exported-without-words = เครื่องหมายระดับ
 
 
 
-error-whisper-not-found = ไม่พบ Whisper ติดตั้งด้วยคำสั่ง: pip install openai-whisper (ต้องมี Python + ffmpeg)
+error-whisper-not-found = ไม่พบเครื่องยนต์วิสเปอร์ สามารถดาวน์โหลดได้จากหน้าต่างการตั้งค่าในส่วนประกอบภายในเครื่อง นี่คือ whisper.cpp ไม่ใช่เวอร์ชัน Python หน้าโครงการ : https://github.com/ggml-org/whisper.cpp
 error-whisper-start = เริ่มกระบวนการ Whisper ไม่ได้
 error-whisper-no-output = Whisper ทำงานเสร็จแต่ไม่ได้สร้างไฟล์ .srt
 error-open-media = เปิดไฟล์ไม่ได้: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = กำลังแตกไฟล์...
 settings-whisper-engine = เอนจิน Whisper
 settings-whisper-path = เส้นทางไปยังไฟล์ที่เรียกใช้งานได้
 settings-whisper-browse = เรียกดู...
-settings-whisper-help = เอนจินไม่ได้รวมมาให้ ติดตั้ง whisper.cpp จากแพ็กเกจของดิสทริบิวชันคุณหรือจากหน้าปล่อยเวอร์ชันของมัน แล้วเลือกไฟล์ที่เรียกใช้งานได้ที่นี่
+settings-whisper-help = ไม่รวมเครื่องยนต์ ดาวน์โหลดด้วยปุ่มด้านล่าง หรือติดตั้ง whisper.cpp ด้วยตนเองจาก https://github.com/ggml-org/whisper.cpp จากนั้นเลือกไฟล์ปฏิบัติการที่นี่
+settings-whisper-download = ตรวจสอบหรือดาวน์โหลด whisper.cpp
 settings-models = โมเดล GGML
 settings-model-download = ดาวน์โหลด
 settings-model-cached = อยู่ในแคช

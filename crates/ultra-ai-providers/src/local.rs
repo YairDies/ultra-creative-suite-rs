@@ -24,10 +24,14 @@ use ultra_ai_router::{Backend, BackendError, BackendResult};
 /// Los nombres con los que se busca el ejecutable, según la plataforma.
 #[must_use]
 pub fn nombres_del_ejecutable() -> &'static [&'static str] {
+    // Sin «whisper» ni «whisper.exe» a secas: eso es el Whisper de Python, y este proyecto no
+    // trabaja con él. No es una preferencia: los argumentos que se le pasan son los de
+    // whisper.cpp (-m, -f, --output-srt), y el de Python los rechaza, así que elegirlo por error
+    // daría un fallo de argumentos que no dice qué ha pasado.
     if cfg!(windows) {
-        &["whisper.exe", "whisper-cli.exe", "faster-whisper-xxl.exe"]
+        &["whisper-cli.exe", "faster-whisper-xxl.exe"]
     } else {
-        &["whisper", "whisper-cli", "faster-whisper-xxl"]
+        &["whisper-cli", "faster-whisper-xxl"]
     }
 }
 
@@ -412,9 +416,9 @@ impl Backend for WhisperLocal {
             // No se trata como un fallo de red: no hay nada que reintentar, lo que falta es
             // instalar el motor. La cadena decidirá si hay otro que pueda atender.
             return Err(fallo(
-                "no se encontró el motor de Whisper: instálelo desde el paquete de su \
-                 distribución o desde las versiones de whisper.cpp, y fije su ruta en los \
-                 ajustes"
+                "no se encontró el motor de Whisper: se puede descargar desde la ventana de \
+                 ajustes, en «Componentes locales», o instalarlo desde \
+                 https://github.com/ggml-org/whisper.cpp, y fijar aquí su ruta"
                     .to_string(),
             ));
         };

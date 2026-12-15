@@ -20,10 +20,14 @@ use ultra_core::CaptionEntry;
 
 /// Nombres con los que se busca el ejecutable, según la plataforma.
 fn executable_names() -> &'static [&'static str] {
+    // Sin «whisper» ni «whisper.exe» a secas: eso es el Whisper de Python, y este proyecto no
+    // trabaja con él. No es una preferencia de estilo: los argumentos que se le pasan al motor
+    // son los de whisper.cpp (-m, -f, --output-srt) y el de Python los rechaza, así que elegirlo
+    // por error daría un fallo de argumentos que no dice qué ha pasado.
     if cfg!(windows) {
-        &["whisper.exe", "whisper-cli.exe", "faster-whisper-xxl.exe"]
+        &["whisper-cli.exe", "faster-whisper-xxl.exe"]
     } else {
-        &["whisper", "whisper-cli", "faster-whisper-xxl"]
+        &["whisper-cli", "faster-whisper-xxl"]
     }
 }
 
@@ -131,8 +135,10 @@ impl AiProvider for LocalWhisperProvider {
     ) -> Result<Vec<CaptionEntry>, AiError> {
         let whisper = find_whisper().ok_or_else(|| {
             AiError::ToolMissing(
-                "no se encontró Whisper. Instálalo con: pip install openai-whisper \
-                 (necesita Python y ffmpeg)"
+                "no se encontró el motor de Whisper. Este proyecto usa whisper.cpp, no el \
+                 Whisper de Python: se puede descargar desde la ventana de ajustes, en \
+                 «Componentes locales», o instalarlo desde \
+                 https://github.com/ggml-org/whisper.cpp"
                     .to_string(),
             )
         })?;

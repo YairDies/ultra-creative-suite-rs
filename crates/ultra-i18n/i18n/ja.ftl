@@ -36,7 +36,7 @@ status-exported-without-words = 単語レベルのマークは { $format } 形�
 
 
 
-error-whisper-not-found = Whisper が見つかりません。次のコマンドでインストールしてください：pip install openai-whisper（Python と ffmpeg が必要です）。
+error-whisper-not-found = ウィスパーエンジンが見つかりません。これは、設定ウィンドウのローカル コンポーネントからダウンロードできます。これは whisper.cpp であり、Python のバージョンではありません。プロジェクトページ: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper のプロセスを起動できませんでした。
 error-whisper-no-output = Whisper は終了しましたが、.srt ファイルは作成されませんでした。
 error-open-media = ファイルを開けませんでした：{ $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = 展開中...
 settings-whisper-engine = Whisper エンジン
 settings-whisper-path = 実行ファイルのパス
 settings-whisper-browse = 参照...
-settings-whisper-help = エンジンは同梱されていません。お使いのディストリビューションのパッケージか whisper.cpp のリリースページからインストールし、ここで実行ファイルを選んでください。
+settings-whisper-help = エンジンは付属しておりません。下のボタンを使用してダウンロードするか、https://github.com/ggml-org/whisper.cpp から手動で whisper.cpp をインストールし、ここで実行可能ファイルを選択します。
+settings-whisper-download = whisper.cpp をチェックまたはダウンロード
 settings-models = GGML モデル
 settings-model-download = ダウンロード
 settings-model-cached = キャッシュ済み

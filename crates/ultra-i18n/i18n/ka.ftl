@@ -37,7 +37,7 @@ status-exported-without-words = სიტყვების დონის ნ�
 
 
 
-error-whisper-not-found = Whisper ვერ მოიძებნა. დააინსტალირეთ ასე: pip install openai-whisper (საჭიროა Python და ffmpeg).
+error-whisper-not-found = ჩურჩულის ძრავა ვერ მოიძებნა. მისი ჩამოტვირთვა შესაძლებელია პარამეტრების ფანჯრიდან, ლოკალურ კომპონენტებში; ეს არის whisper.cpp და არა პითონის ვერსია. პროექტის გვერდი: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper-ის პროცესი ვერ დაიწყო.
 error-whisper-no-output = Whisper დასრულდა, მაგრამ .srt ფაილი არ შექმნილა.
 error-open-media = ფაილის გახსნა ვერ მოხერხდა: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = მიმდინარეობს ამოღე
 settings-whisper-engine = Whisper-ის ძრავა
 settings-whisper-path = გზა შესრულებად ფაილამდე
 settings-whisper-browse = დათვალიერება...
-settings-whisper-help = ძრავა არ შედის. დააყენეთ whisper.cpp თქვენი დისტრიბუტივის პაკეტიდან ან მისი გამოშვებების გვერდიდან, შემდეგ აირჩიეთ შესრულებადი ფაილი აქ.
+settings-whisper-help = ძრავი არ მოყვება. ჩამოტვირთეთ იგი ქვემოთ მოცემული ღილაკით, ან დააინსტალირეთ whisper.cpp ხელით https://github.com/ggml-org/whisper.cpp-დან, შემდეგ აირჩიეთ შესრულებადი აქ.
+settings-whisper-download = შეამოწმეთ ან ჩამოტვირთეთ whisper.cpp
 settings-models = GGML მოდელები
 settings-model-download = ჩამოტვირთვა
 settings-model-cached = ქეშშია

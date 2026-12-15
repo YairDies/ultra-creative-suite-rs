@@ -36,7 +36,7 @@ status-exported-without-words = Alama za kiwango cha neno hazijahifadhiwa katika
 
 
 
-error-whisper-not-found = Whisper haipatikani. Isakinishe kwa: pip install openai-whisper (inahitaji Python + ffmpeg).
+error-whisper-not-found = Injini ya kunong'ona haikupatikana. Inaweza kupakuliwa kutoka kwa dirisha la mipangilio, katika vipengele vya Mitaa; hii ni whisper.cpp, sio toleo la Python. Ukurasa wa mradi: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Haikuwezekana kuanzisha mchakato wa Whisper.
 error-whisper-no-output = Whisper imekamilika, lakini haikuunda faili ya .srt.
 error-open-media = Haikuwezekana kufungua faili: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Inafungua...
 settings-whisper-engine = Injini ya Whisper
 settings-whisper-path = Njia ya faili tendaji
 settings-whisper-browse = Vinjari...
-settings-whisper-help = Injini haijumuishwi. Sakinisha whisper.cpp kutoka kifurushi cha usambazaji wako au kutoka ukurasa wake wa matoleo, kisha chagua faili tendaji hapa.
+settings-whisper-help = Injini haijajumuishwa. Ipakue kwa kitufe kilicho hapa chini, au usakinishe whisper.cpp kwa mkono kutoka https://github.com/ggml-org/whisper.cpp, kisha uchague inayoweza kutekelezeka hapa.
+settings-whisper-download = Angalia au pakua whisper.cpp
 settings-models = Modeli za GGML
 settings-model-download = Pakua
 settings-model-cached = Ipo kwenye kashe

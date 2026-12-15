@@ -38,7 +38,7 @@ status-exported-without-words = A szószintű jelölések nem { $format } formá
 
 
 
-error-whisper-not-found = A Whisper nem található. Telepítse így: pip install openai-whisper (Python és ffmpeg szükséges).
+error-whisper-not-found = Suttogó motor nem található. Letölthető a beállítások ablakból, a Helyi összetevőkből; ez a whisper.cpp, nem a Python verzió. A projekt oldala: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = A Whisper folyamatot nem sikerült elindítani.
 error-whisper-no-output = A Whisper befejeződött, de nem készített .srt fájlt.
 error-open-media = A fájlt nem sikerült megnyitni: { $error }
@@ -226,7 +226,8 @@ settings-ffmpeg-unpacking = Kicsomagolás...
 settings-whisper-engine = Whisper motor
 settings-whisper-path = A futtatható fájl elérési útja
 settings-whisper-browse = Tallózás...
-settings-whisper-help = A motor nincs benne. Telepítse a whisper.cpp-t a disztribúciója csomagjából vagy a kiadási oldaláról, majd válassza ki itt a futtatható fájlt.
+settings-whisper-help = A motor nincs benne. Töltse le az alábbi gombbal, vagy telepítse kézzel a whisper.cpp-et a https://github.com/ggml-org/whisper.cpp webhelyről, majd válassza ki a végrehajtható fájlt itt.
+settings-whisper-download = Ellenőrizze vagy töltse le a whisper.cpp fájlt
 settings-models = GGML modellek
 settings-model-download = Letöltés
 settings-model-cached = Gyorsítótárban

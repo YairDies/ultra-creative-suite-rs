@@ -41,7 +41,7 @@ status-exported-without-words = Značky na úrovni slov sa neukladajú vo formá
 
 
 
-error-whisper-not-found = Whisper sa nenašiel. Nainštalujte ho: pip install openai-whisper (vyžaduje Python + ffmpeg).
+error-whisper-not-found = Whisper engine sa nenašiel. Dá sa stiahnuť z okna nastavení v Lokálnych komponentoch; toto je whisper.cpp, nie verzia Pythonu. Stránka projektu: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Proces Whisper sa nepodarilo spustiť.
 error-whisper-no-output = Whisper skončil, ale nevytvoril žiadny súbor .srt.
 error-open-media = Súbor sa nepodarilo otvoriť: { $error }
@@ -230,7 +230,8 @@ settings-ffmpeg-unpacking = Rozbaľuje sa...
 settings-whisper-engine = Motor Whisper
 settings-whisper-path = Cesta k spustiteľnému súboru
 settings-whisper-browse = Prehľadávať...
-settings-whisper-help = Motor nie je súčasťou. Nainštalujte whisper.cpp z balíka svojej distribúcie alebo zo stránky vydaní a tu vyberte spustiteľný súbor.
+settings-whisper-help = Motor nie je súčasťou dodávky. Stiahnite si ho pomocou tlačidla nižšie alebo nainštalujte whisper.cpp ručne zo https://github.com/ggml-org/whisper.cpp a potom vyberte spustiteľný súbor tu.
+settings-whisper-download = Skontrolujte alebo stiahnite whisper.cpp
 settings-models = Modely GGML
 settings-model-download = Prevziať
 settings-model-cached = V medzipamäti

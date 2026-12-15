@@ -183,6 +183,8 @@ enum Message {
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
     ComprobarFfmpeg,
+    /// Se pulsó el botón del motor de whisper.cpp.
+    ComprobarWhisper,
     /// El descubrimiento de un proveedor terminó, con el reporte o con el motivo del fallo.
     ///
     /// El identificador viaja como cadena y no como `ProviderId` porque cruza de hilo: el
@@ -202,6 +204,8 @@ enum Message {
     AlternarEligiendoModelo,
     /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
     AvisoFfmpeg(Aviso),
+    /// Lo que va diciendo la descarga del motor de whisper.cpp.
+    AvisoWhisper(Aviso),
     /// Se pidió eliminar un proveedor: hay que confirmarlo antes.
     ///
     /// Lleva el nombre además del identificador porque el anuncio tiene que decir **de quién**
@@ -250,8 +254,8 @@ enum Message {
 /// El resultado de probar una conexión, sin texto: lo que cruzó desde el hilo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum ResultadoDePrueba {
-    /// Contestó, y lista estos modelos.
-    Bien(usize),
+    /// Contestó: por la red, o el motor local mirando sus ficheros.
+    Bien(crate::probar::Comprobado),
     /// No contestó, por este motivo en palabras.
     Mal(String),
 }
@@ -313,6 +317,13 @@ struct Formulario {
     tipo: usize,
     dialecto: usize,
     capacidades: Vec<bool>,
+    /// De dónde viene el proveedor que se está editando, si se está editando uno.
+    ///
+    /// Es lo que distingue un motor local de una API remota al probar la conexión: un local no
+    /// tiene dirección que pedir, sino un ejecutable y unos pesos que comprobar. Sin esto, editar
+    /// el Whisper local y pulsar «probar» contestaba «no hay dirección configurada», que es
+    /// verdad y no sirve de nada.
+    ubicacion: Option<ultra_ai_config::ProviderLocation>,
 }
 
 impl Formulario {
@@ -332,6 +343,7 @@ impl Formulario {
         self.tipo = 0;
         self.dialecto = 0;
         self.capacidades = vec![false; capacidades_ofrecidas().len()];
+        self.ubicacion = None;
     }
 }
 
@@ -405,6 +417,8 @@ struct AjustesWindow {
     ruta_motor: String,
     /// Lo que va diciendo la descarga de FFmpeg.
     aviso_ffmpeg: Aviso,
+    /// Lo que va diciendo la descarga del motor de whisper.cpp.
+    aviso_whisper: Aviso,
     /// El modelo que se está descargando, si hay alguno.
     modelo_en_curso: Option<String>,
     /// El modelo elegido en el desplegable.
@@ -512,6 +526,7 @@ impl Component for AjustesWindow {
                 tipo: 0,
                 dialecto: 0,
                 capacidades: vec![false; capacidades_ofrecidas().len()],
+                ubicacion: None,
             },
             mensaje: String::new(),
             confirmando_borrado: None,
@@ -536,6 +551,7 @@ impl Component for AjustesWindow {
                 .ruta_del_motor()
                 .map_or_else(String::new, |ruta| ruta.display().to_string()),
             aviso_ffmpeg: Aviso::Terminado,
+            aviso_whisper: Aviso::Terminado,
             modelo_en_curso: None,
             // Arranca en **el modelo que ya está descargado**, si hay alguno. Empezar siempre por
             // el primero de la lista ofrecería bajar medio gigabyte cuando el que se puede usar
@@ -755,6 +771,57 @@ impl Component for AjustesWindow {
                     }
                 }
             }
+            Message::ComprobarWhisper => {
+                // Como con FFmpeg: si ya está, el botón sirve para decir dónde quedó, sin bajar
+                // nada.
+                if ultra_tools::whisper_cpp::esta_instalado() {
+                    self.aviso_whisper = Aviso::Terminado;
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    self.mensaje = match ultra_tools::whisper_cpp::whisper_instalado() {
+                        Ok(ruta) => {
+                            self.elegir_motor_instalado(&ruta);
+                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
+                        }
+                        Err(error) => error.to_string(),
+                    };
+                } else {
+                    self.aviso_whisper = Aviso::Empezando(None);
+                    self.progreso.store(0, Ordering::Relaxed);
+                    let progreso = Arc::clone(&self.progreso);
+                    self.total_descarga = None;
+                    context.spawn_background(move |_| {
+                        let resultado = ultra_tools::whisper_cpp::instalar(&mut |aviso| {
+                            // El hilo solo escribe un número: la ventana se entera por su latido.
+                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                                && let Some(total) = total
+                                && total > 0
+                            {
+                                let porcentaje = (hechos * 100 / total) as u32;
+                                progreso.store(porcentaje.min(100), Ordering::Relaxed);
+                            }
+                        });
+                        match resultado {
+                            Ok(_) => Message::AvisoWhisper(Aviso::Terminado),
+                            Err(error) => Message::AvisoWhisper(Aviso::Fallo(error.to_string())),
+                        }
+                    });
+                    self.latir(context);
+                }
+            }
+            Message::AvisoWhisper(aviso) => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.mensaje = aviso.texto(&e);
+                let terminado = matches!(aviso, Aviso::Terminado);
+                self.aviso_whisper = aviso;
+                if terminado && let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado() {
+                    // Se deja elegido el motor recién instalado y se dice dónde quedó. Sin esto
+                    // el motor está descargado y **nadie lo usa**: el servicio no busca en la
+                    // carpeta de datos de la aplicación.
+                    self.elegir_motor_instalado(&ruta);
+                    self.mensaje =
+                        textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+                }
+            }
             Message::AvisoFfmpeg(aviso) => {
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 self.mensaje = aviso.texto(&e);
@@ -768,6 +835,10 @@ impl Component for AjustesWindow {
                 }
                 let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                 let base = self.formulario.url.clone();
+                // De dónde viene el proveedor que se está probando. Es la diferencia entre
+                // preguntarle a una API y mirar el disco: un motor local no tiene dirección, y
+                // exigirle una era el fallo que contestaba «no hay dirección configurada».
+                let ubicacion = self.formulario.ubicacion.clone();
                 // La clave se lee **de donde está**, según el tipo y el nombre que dice el
                 // formulario: es la misma que usará el servicio, así que no puede haber
                 // desajuste entre lo que se prueba y lo que se va a usar.
@@ -782,8 +853,12 @@ impl Component for AjustesWindow {
                 self.mensaje = e.probando.clone();
                 context.spawn_background(move |_| {
                     // El hilo devuelve **datos**: el traductor no cruza de hilo.
-                    let resultado = match crate::probar::conexion(&base, clave.as_ref()) {
-                        Ok(cuantos) => ResultadoDePrueba::Bien(cuantos),
+                    let resultado = match crate::probar::comprobacion(
+                        ubicacion.as_ref(),
+                        &base,
+                        clave.as_ref(),
+                    ) {
+                        Ok(comprobado) => ResultadoDePrueba::Bien(comprobado),
                         Err(motivo) => ResultadoDePrueba::Mal(motivo),
                     };
                     Message::RespuestaDePrueba(resultado)
@@ -798,9 +873,36 @@ impl Component for AjustesWindow {
                 // El indicador se lee **antes** de mover el resultado: después ya no está.
                 self.prueba_fallida = matches!(resultado, ResultadoDePrueba::Mal(_));
                 let texto = match resultado {
-                    ResultadoDePrueba::Bien(cuantos) => {
-                        let cuantos = cuantos.to_string();
-                        textos.format("settings-connection-ok", &[("count", Arg::Text(&cuantos))])
+                    ResultadoDePrueba::Bien(comprobado) => {
+                        let cuantos = match comprobado {
+                            crate::probar::Comprobado::Remoto { modelos }
+                            | crate::probar::Comprobado::Local { modelos, .. } => modelos,
+                        }
+                        .to_string();
+                        let ok = textos
+                            .format("settings-connection-ok", &[("count", Arg::Text(&cuantos))]);
+                        match comprobado {
+                            crate::probar::Comprobado::Remoto { .. } => ok,
+                            crate::probar::Comprobado::Local { programa, .. } => {
+                                // Un motor local contesta dos cosas: cuántos modelos tiene y
+                                // dónde está. La segunda se dice con el mensaje que ya existe
+                                // para «esto está instalado aquí», que está traducido en los 74
+                                // idiomas; la ruta es el dato con el que se arregla el problema.
+                                let donde = textos.format(
+                                    "settings-ffmpeg-installed",
+                                    &[("path", Arg::Text(&programa.display().to_string()))],
+                                );
+                                // Con punto entre las dos frases: el mensaje del recuento no
+                                // lo lleva, y pegado con un espacio se oiría «…: 1 Instalado
+                                // en…», que se lee como si el uno formara parte de la ruta.
+                                let separador = if ok.ends_with(['.', '!', '?']) {
+                                    " "
+                                } else {
+                                    ". "
+                                };
+                                format!("{ok}{separador}{donde}")
+                            }
+                        }
                     }
                     ResultadoDePrueba::Mal(motivo) => textos.format(
                         "settings-connection-error",
@@ -922,6 +1024,9 @@ impl Component for AjustesWindow {
                             textos_con(&e.modelo_no_borrado, "{ $reason }", &fallo.to_string())
                         }
                     };
+                    // Lo que ya no está en el disco no se puede usar: la sección 3 deja de
+                    // ofrecerlo en el acto, y no al reabrir la ventana.
+                    let _ = self.ajustes.sembrar_modelos_locales();
                 }
             }
             Message::DescargarModelo(id) => {
@@ -973,6 +1078,20 @@ impl Component for AjustesWindow {
                     let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
                     self.mensaje = self.aviso_ffmpeg.texto(&e);
                     self.latir(context);
+                } else if matches!(
+                    self.aviso_whisper,
+                    Aviso::Empezando(_) | Aviso::Avance(_, _) | Aviso::Descomprimiendo
+                ) {
+                    // La descarga del motor de whisper.cpp se cuenta igual que la de FFmpeg: el
+                    // porcentaje lo escribe el hilo en el atómico y lo lee este latido.
+                    self.aviso_whisper = if porcentaje >= 100 {
+                        Aviso::Descomprimiendo
+                    } else {
+                        Aviso::Avance(u64::from(porcentaje), Some(100))
+                    };
+                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                    self.mensaje = self.aviso_whisper.texto(&e);
+                    self.latir(context);
                 } else if self.modelo_en_curso.is_some() {
                     // **Lo mismo para los modelos, y esto faltaba.** El latido solo miraba a
                     // FFmpeg, así que la descarga de un modelo no actualizaba su aviso: la barra
@@ -998,6 +1117,12 @@ impl Component for AjustesWindow {
                 // su barra: la descarga ya no está pasando.
                 if !matches!(self.aviso_modelo, Aviso::Empezando(_) | Aviso::Avance(_, _)) {
                     self.modelo_en_curso = None;
+                }
+                if matches!(self.aviso_modelo, Aviso::Terminado) {
+                    // Un modelo recién descargado es un modelo que el proveedor local ya puede
+                    // usar: la sección 3 tiene que ofrecerlo en cuanto está, sin esperar a
+                    // cerrar y volver a abrir la ventana.
+                    let _ = self.ajustes.sembrar_modelos_locales();
                 }
                 let _ = id;
             }
@@ -1563,6 +1688,35 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
+        // La descarga del motor, con el mismo patrón que FFmpeg: estado, botón y barra. El motor
+        // se baja de las versiones de whisper.cpp y se queda en nuestra carpeta de herramientas;
+        // no se toca el PATH ni se instala nada en el sistema.
+        piezas.push(
+            TextBlock::new()
+                .automation_name(e.motor.clone())
+                .text(self.estado_whisper_texto(&e))
+                // La misma región viva que la línea de estado: el avance se anuncia solo.
+                .automation_live_setting(AutomationLiveSetting::Polite)
+                .into(),
+        );
+        piezas.push(
+            StackPanel::new()
+                .orientation(Orientation::Horizontal)
+                .spacing(8.0)
+                .children((
+                    Button::new()
+                        .automation_name(e.motor_descargar.clone())
+                        .content(e.motor_descargar.clone())
+                        .on_click(context.message(Message::ComprobarWhisper)),
+                    ProgressBar::new()
+                        .minimum(0.0)
+                        .maximum(100.0)
+                        .value(self.aviso_whisper.porcentaje().unwrap_or(0.0))
+                        .is_indeterminate(false),
+                ))
+                .into(),
+        );
+
         // Los modelos, con un desplegable en vez de una lista plana.
         //
         // Antes eran once filas seguidas, cada una con su texto y su botón: para llegar al último
@@ -2011,6 +2165,50 @@ impl AjustesWindow {
         }
     }
 
+    /// Lo que se enseña del motor de whisper.cpp: la etapa de la descarga, o dónde quedó.
+    fn estado_whisper_texto(&self, e: &Etiquetas) -> String {
+        match &self.aviso_whisper {
+            Aviso::Fallo(motivo) => motivo.clone(),
+            Aviso::Terminado => {
+                if ultra_tools::whisper_cpp::esta_instalado() {
+                    match ultra_tools::whisper_cpp::whisper_instalado() {
+                        Ok(ruta) => {
+                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
+                        }
+                        Err(_) => e.ffmpeg_no_encontrado.clone(),
+                    }
+                } else {
+                    e.ffmpeg_no_encontrado.clone()
+                }
+            }
+            otro => otro.texto(e),
+        }
+    }
+
+    /// Deja elegido el motor que se acaba de instalar, si no había ninguno.
+    ///
+    /// Sin esto el motor queda en la carpeta de herramientas y **nadie lo usa**: el servicio lo
+    /// busca junto a la aplicación y en el PATH, no en los datos de la aplicación, así que el
+    /// usuario tendría que ir a escribir la ruta a mano justo después de pedir que se lo bajaran.
+    ///
+    /// Y al elegir motor cambia la carpeta de modelos —los pesos cuelgan de él—, así que lo que ya
+    /// estuviera descargado se muda antes: dejar los modelos atrás convertiría uno bajado hace un
+    /// minuto en «pendiente de descarga», y se volverían a bajar gigabytes que ya están.
+    fn elegir_motor_instalado(&mut self, ruta: &std::path::Path) {
+        if !self.ruta_motor.trim().is_empty() {
+            return;
+        }
+        let antes = self.carpeta_modelos();
+        self.ruta_motor = ruta.display().to_string();
+        let despues = self.carpeta_modelos();
+        if antes != despues {
+            let _ = ultra_tools::modelos::adoptar(&antes, &despues);
+        }
+        self.aplicar_ruta_del_motor();
+        self.aplicar_modelo_del_motor();
+        let _ = self.ajustes.sembrar_modelos_locales();
+    }
+
     /// Aplica una acción del núcleo y deja el resultado en la región viva.
     ///
     /// Lo que se dice depende de la acción: añadir y quitar un modelo tienen su propio
@@ -2065,8 +2263,17 @@ impl AjustesWindow {
         self.formulario.nombre = proveedor.display_name.clone();
         self.formulario.url = match &proveedor.location {
             ultra_ai_config::ProviderLocation::RemoteApi { base_url, .. } => base_url.clone(),
-            _ => String::new(),
+            // Una GPU remota también tiene dirección —el extremo del servicio—, y enseñarla es lo
+            // que permite probarla. Antes se quedaba en cadena vacía como todo lo que no fuera
+            // una API, así que su prueba tampoco podía funcionar.
+            ultra_ai_config::ProviderLocation::RemoteGpu { endpoint, .. } => endpoint.clone(),
+            // Un motor local no tiene dirección: lo que se comprueba de él está en el disco, y
+            // de eso se encarga la prueba por su cuenta.
+            ultra_ai_config::ProviderLocation::Local { .. } => String::new(),
         };
+        // Y se recuerda de dónde viene: es lo que hace que «probar conexión» sepa que este
+        // proveedor no se prueba con una petición sino mirando el motor.
+        self.formulario.ubicacion = Some(proveedor.location.clone());
         match &proveedor.credential {
             CredentialRef::EnvVar { name } => {
                 self.formulario.tipo = 0;
@@ -2159,7 +2366,16 @@ impl AjustesWindow {
             Origen::Entorno => textos_con(&e.clave_destino_entorno, "{ $name }", nombre),
             Origen::Almacen => textos_con(&e.clave_destino_almacen, "{ $name }", nombre),
         };
-        format!("{hay} {destino}")
+        // Si la variable está y su origen es el entorno hay una mitad que no se ve: **esta**
+        // ventana la lee porque hereda el entorno del usuario, y el servicio, que resuelve el
+        // suyo, puede no verla. Se avisa aquí —es el sitio donde se lee dónde está la clave— con
+        // el mismo mensaje que ya se dice al crearla, en vez de inventar otro.
+        let aviso = if existe && origen == Origen::Entorno {
+            format!(" {}", e.clave_reinicio)
+        } else {
+            String::new()
+        };
+        format!("{hay} {destino}{aviso}")
     }
 
     /// El bloque de la clave: dónde está, y el botón que abre su diálogo.
@@ -2473,6 +2689,7 @@ mod pruebas {
             tipo: 1,
             dialecto: 2,
             capacidades: vec![true; capacidades_ofrecidas().len()],
+            ubicacion: None,
         }
     }
 

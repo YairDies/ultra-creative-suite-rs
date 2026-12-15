@@ -36,7 +36,7 @@ status-exported-without-words = As marcas em nível de palavra não são salvas 
 
 
 
-error-whisper-not-found = Whisper não encontrado. Instale com: pip install openai-whisper (precisa de Python + ffmpeg).
+error-whisper-not-found = Motor de sussurro não encontrado. Ele pode ser baixado na janela de configurações, em Componentes locais; este é whisper.cpp, não a versão Python. Página do projeto: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Não foi possível iniciar o processo do Whisper.
 error-whisper-no-output = O Whisper terminou, mas não gerou nenhum arquivo .srt.
 error-open-media = Não foi possível abrir o arquivo: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Descompactando...
 settings-whisper-engine = Motor do Whisper
 settings-whisper-path = Caminho do executável
 settings-whisper-browse = Procurar...
-settings-whisper-help = O motor não vem incluído. Instale o whisper.cpp pelo pacote da sua distribuição ou pela página de versões dele, e escolha o executável aqui.
+settings-whisper-help = O motor não está incluído. Baixe-o com o botão abaixo ou instale whisper.cpp manualmente em https://github.com/ggml-org/whisper.cpp e escolha o executável aqui.
+settings-whisper-download = Verifique ou baixe whisper.cpp
 settings-models = Modelos GGML
 settings-model-download = Baixar
 settings-model-cached = No cache

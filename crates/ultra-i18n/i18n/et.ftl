@@ -38,7 +38,7 @@ status-exported-without-words = Sõnataseme märke ei salvestata vormingus { $fo
 
 
 
-error-whisper-not-found = Whisperit ei leitud. Paigalda see käsuga: pip install openai-whisper (vajab Pythonit ja ffmpegi).
+error-whisper-not-found = Sosina mootorit ei leitud. Selle saab alla laadida seadete aknast Kohalikud komponendid; see on whisper.cpp, mitte Pythoni versioon. Projekti leht: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisperi protsessi ei õnnestunud käivitada.
 error-whisper-no-output = Whisper lõpetas, aga ei loonud .srt-faili.
 error-open-media = Faili ei õnnestunud avada: { $error }
@@ -226,7 +226,8 @@ settings-ffmpeg-unpacking = Lahtipakkimine...
 settings-whisper-engine = Whisperi mootor
 settings-whisper-path = Tee käivitatava failini
 settings-whisper-browse = Vali...
-settings-whisper-help = Mootor ei ole kaasas. Installige whisper.cpp oma distributsiooni paketist või selle väljaannete lehelt ja valige käivitatav fail siin.
+settings-whisper-help = Mootor ei kuulu komplekti. Laadige see alla alloleva nupuga või installige whisper.cpp käsitsi saidilt https://github.com/ggml-org/whisper.cpp, seejärel valige siit käivitatav fail.
+settings-whisper-download = Kontrollige või laadige alla whisper.cpp
 settings-models = GGML-mudelid
 settings-model-download = Laadi alla
 settings-model-cached = Vahemälus

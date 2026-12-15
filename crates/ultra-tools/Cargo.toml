@@ -25,6 +25,10 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "native-tls",
 ] }
 
+# El API de GitHub se lee con esto: de la lista de publicaciones de whisper.cpp sale el nombre
+# del paquete que hay que bajar, y ese nombre no se fija a mano.
+serde_json = "1"
+
 # Descompresión del ZIP de Windows, en Rust puro.
 #
 # `default-features = false` **no es un detalle**: las features por defecto de `zip`
@@ -36,6 +40,10 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 [target.'cfg(unix)'.dependencies]
 # Descompresión del `.tar.xz` de Linux, también en Rust puro. Se separan por plataforma
 # porque en Windows no hacen falta y no hay motivo para arrastrarlas.
+# Los paquetes de whisper.cpp para Linux vienen en `.tar.gz` (no en `.tar.xz` como los de
+# FFmpeg), así que hace falta un descompresor de gzip. `flate2` con su backend de Rust puro
+# (`zlib-rs`) no trae compilador de C al árbol, que es la regla de esta crate.
+flate2 = "1"
 tar = "0.4"
 lzma-rs = "0.3"
 

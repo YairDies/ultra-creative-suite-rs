@@ -188,6 +188,8 @@ pub struct Etiquetas {
     pub motor_examinar_titulo: String,
     /// La ayuda sobre el motor externo.
     pub motor_ayuda: String,
+    /// El botón que comprueba o descarga el motor de whisper.cpp.
+    pub motor_descargar: String,
     /// El botón de probar la conexión.
     pub probar: String,
     /// El sufijo de la prueba terminada bien.
@@ -357,6 +359,7 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         motor_examinar: textos.text("settings-whisper-browse"),
         motor_examinar_titulo: textos.text("settings-whisper-engine"),
         motor_ayuda: textos.text("settings-whisper-help"),
+        motor_descargar: textos.text("settings-whisper-download"),
         clave: textos.text("settings-api-key"),
         clave_del_entorno: textos.text("settings-api-key-from-env"),
         clave_guardar: textos.text("settings-api-key-save"),

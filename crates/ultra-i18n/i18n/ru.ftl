@@ -41,7 +41,7 @@ status-exported-without-words = Метки уровня слова не сохр
 
 
 
-error-whisper-not-found = Whisper не найден. Установите его командой: pip install openai-whisper (нужны Python и ffmpeg).
+error-whisper-not-found = Двигатель Whisper не найден. Его можно скачать из окна настроек, в Локальные компоненты; это whisper.cpp, а не версия Python. Страница проекта: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Не удалось запустить процесс Whisper.
 error-whisper-no-output = Whisper завершился, но файл .srt не создан.
 error-open-media = Не удалось открыть файл: { $error }
@@ -230,7 +230,8 @@ settings-ffmpeg-unpacking = Распаковка...
 settings-whisper-engine = Движок Whisper
 settings-whisper-path = Путь к исполняемому файлу
 settings-whisper-browse = Обзор...
-settings-whisper-help = Движок не входит в состав. Установите whisper.cpp из пакета вашего дистрибутива или со страницы выпусков, а затем выберите исполняемый файл здесь.
+settings-whisper-help = Двигатель не входит в комплект. Загрузите его с помощью кнопки ниже или установите whisper.cpp вручную из https://github.com/ggml-org/whisper.cpp, затем выберите исполняемый файл здесь.
+settings-whisper-download = Проверьте или скачайте whisper.cpp
 settings-models = Модели GGML
 settings-model-download = Скачать
 settings-model-cached = В кэше

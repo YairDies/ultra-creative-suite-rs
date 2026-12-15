@@ -36,7 +36,7 @@ status-exported-without-words = Τα σημάδια σε επίπεδο λέξη
 
 
 
-error-whisper-not-found = Το Whisper δεν βρέθηκε. Εγκατάστησέ το με: pip install openai-whisper (απαιτεί Python + ffmpeg).
+error-whisper-not-found = Ο κινητήρας Whisper δεν βρέθηκε. Μπορεί να γίνει λήψη από το παράθυρο ρυθμίσεων, στο Local components. αυτή είναι η whisper.cpp, όχι η έκδοση Python. Σελίδα έργου: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Δεν ήταν δυνατή η εκκίνηση της διεργασίας Whisper.
 error-whisper-no-output = Το Whisper τελείωσε αλλά δεν δημιούργησε αρχείο .srt.
 error-open-media = Δεν ήταν δυνατό το άνοιγμα του αρχείου: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Γίνεται αποσυμπίεση...
 settings-whisper-engine = Μηχανή Whisper
 settings-whisper-path = Διαδρομή προς το εκτελέσιμο
 settings-whisper-browse = Περιήγηση...
-settings-whisper-help = Η μηχανή δεν περιλαμβάνεται. Εγκαταστήστε το whisper.cpp από το πακέτο της διανομής σας ή από τη σελίδα εκδόσεων και επιλέξτε εδώ το εκτελέσιμο.
+settings-whisper-help = Ο κινητήρας δεν περιλαμβάνεται. Κατεβάστε το με το κουμπί παρακάτω ή εγκαταστήστε το whisper.cpp με το χέρι από το https://github.com/ggml-org/whisper.cpp και, στη συνέχεια, επιλέξτε το εκτελέσιμο αρχείο εδώ.
+settings-whisper-download = Ελέγξτε ή πραγματοποιήστε λήψη του whisper.cpp
 settings-models = Μοντέλα GGML
 settings-model-download = Λήψη
 settings-model-cached = Στη μνήμη cache

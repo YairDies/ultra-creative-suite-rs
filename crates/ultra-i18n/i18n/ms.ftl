@@ -37,7 +37,7 @@ status-exported-without-words = Tanda peringkat perkataan tidak disimpan dalam f
 
 
 
-error-whisper-not-found = Whisper tidak ditemui. Pasang dengan: pip install openai-whisper (memerlukan Python + ffmpeg).
+error-whisper-not-found = Enjin bisikan tidak ditemui. Ia boleh dimuat turun dari tetingkap tetapan, dalam komponen Tempatan; ini whisper.cpp, bukan versi Python. Halaman projek: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Tidak dapat memulakan proses Whisper.
 error-whisper-no-output = Whisper selesai tetapi tidak menghasilkan fail .srt.
 error-open-media = Tidak dapat membuka fail: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Membuka bungkusan...
 settings-whisper-engine = Enjin Whisper
 settings-whisper-path = Laluan ke fail boleh laksana
 settings-whisper-browse = Layari...
-settings-whisper-help = Enjin tidak disertakan. Pasang whisper.cpp daripada pakej edaran anda atau daripada halaman keluaranannya, kemudian pilih fail boleh laksana di sini.
+settings-whisper-help = Enjin tidak disertakan. Muat turun dengan butang di bawah, atau pasang whisper.cpp dengan tangan daripada https://github.com/ggml-org/whisper.cpp, kemudian pilih boleh laku di sini.
+settings-whisper-download = Semak atau muat turun whisper.cpp
 settings-models = Model GGML
 settings-model-download = Muat turun
 settings-model-cached = Dalam cache

@@ -42,7 +42,7 @@ status-exported = { $count ->
 status-exported-without-words = Oznake po rečima se ne čuvaju u formatu { $format }.
 
 # ── Greške ───────────────────────────────────────────────────────────────────
-error-whisper-not-found = Whisper nije pronađen. Instaliraj ga komandom: pip install openai-whisper (potrebni su Python i ffmpeg).
+error-whisper-not-found = Motor Whisper nije pronađen. Može se preuzeti iz prozora podešavanja, u «Lokalne komponente»; to je whisper.cpp, a ne Python verzija. Stranica projekta: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper nije mogao da se pokrene.
 error-whisper-no-output = Whisper je završio, ali nije napravio .srt fajl.
 error-open-media = Nije moguće otvoriti fajl: { $error }
@@ -291,7 +291,8 @@ settings-ffmpeg-unpacking = Raspakivanje...
 settings-whisper-engine = Whisper motor
 settings-whisper-path = Putanja do izvršne datoteke
 settings-whisper-browse = Pregledaj...
-settings-whisper-help = Motor nije uključen. Instalirajte whisper.cpp iz paketa svoje distribucije ili sa stranice izdanja, pa izaberite izvršnu datoteku ovde.
+settings-whisper-help = Motor nije uključen. Preuzmi ga dugmetom ispod, ili instaliraj whisper.cpp ručno sa https://github.com/ggml-org/whisper.cpp, i izaberi izvršni fajl ovde.
+settings-whisper-download = Proveri ili preuzmi whisper.cpp
 settings-models = GGML modeli
 settings-model-download = Preuzmi
 settings-model-cached = U kešu

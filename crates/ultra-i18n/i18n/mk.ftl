@@ -37,7 +37,7 @@ status-exported-without-words = Ознаките на ниво на збор н�
 
 
 
-error-whisper-not-found = Whisper не е пронајден. Инсталирајте го со: pip install openai-whisper (потребни се Python и ffmpeg).
+error-whisper-not-found = Моторот на шепот не е пронајден. Може да се преземе од прозорецот за поставки, во Локални компоненти; ова е whisper.cpp, а не верзијата на Python. Страница на проектот: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Не можеше да се стартува процесот на Whisper.
 error-whisper-no-output = Whisper заврши, но не создаде .srt датотека.
 error-open-media = Датотеката не можеше да се отвори: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Се отпакува...
 settings-whisper-engine = Whisper-мотор
 settings-whisper-path = Пат до извршната датотека
 settings-whisper-browse = Прелистај...
-settings-whisper-help = Моторот не е вклучен. Инсталирајте whisper.cpp од пакетот на вашата дистрибуција или од нејзината страница за изданија, па изберете ја извршната датотека овде.
+settings-whisper-help = Моторот не е вклучен. Преземете го со копчето подолу или инсталирајте го whisper.cpp рачно од https://github.com/ggml-org/whisper.cpp, а потоа изберете извршна датотека овде.
+settings-whisper-download = Проверете или преземете го whisper.cpp
 settings-models = GGML-модели
 settings-model-download = Преземи
 settings-model-cached = Во кешот

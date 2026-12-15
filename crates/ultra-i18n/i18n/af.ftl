@@ -36,7 +36,7 @@ status-exported-without-words = Woordvlakmerke word nie in die { $format }-forma
 
 
 
-error-whisper-not-found = Whisper is nie gevind nie. Installeer dit met: pip install openai-whisper (vereis Python + ffmpeg).
+error-whisper-not-found = Fluister-enjin nie gevind nie. Dit kan afgelaai word vanaf die instellingsvenster, in Plaaslike komponente; dit is whisper.cpp, nie die Python-weergawe nie. Projekbladsy: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Die Whisper-proses kon nie begin nie.
 error-whisper-no-output = Whisper het klaar geword, maar geen .srt-lêer geskep nie.
 error-open-media = Die lêer kon nie oopgemaak word nie: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = Pak uit...
 settings-whisper-engine = Whisper-enjin
 settings-whisper-path = Pad na die uitvoerbare lêer
 settings-whisper-browse = Blaai...
-settings-whisper-help = Die enjin word nie ingesluit nie. Installeer whisper.cpp uit die pakket van jou verspreiding of van sy vrystellingsblad, en kies die uitvoerbare lêer hier.
+settings-whisper-help = Die enjin is nie ingesluit nie. Laai dit af met die knoppie hieronder, of installeer whisper.cpp met die hand vanaf https://github.com/ggml-org/whisper.cpp, kies dan die uitvoerbare lêer hier.
+settings-whisper-download = Kontroleer of laai whisper.cpp af
 settings-models = GGML-modelle
 settings-model-download = Laai af
 settings-model-cached = In kas

@@ -55,7 +55,7 @@ status-exported-without-words = Nid yw marciau lefel gair yn cael eu cadw yn y f
 
 
 
-error-whisper-not-found = Ni chanfuwyd Whisper. Gosodwch ef gyda: pip install openai-whisper (mae angen Python a ffmpeg).
+error-whisper-not-found = Peiriant sibrwd heb ei ganfod. Gellir ei lawrlwytho o'r ffenestr gosodiadau, mewn cydrannau Lleol; whisper.cpp yw hwn, nid fersiwn Python. Tudalen y prosiect: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Nid oedd modd cychwyn proses Whisper.
 error-whisper-no-output = Gorffennodd Whisper, ond ni chrëwyd ffeil .srt.
 error-open-media = Nid oedd modd agor y ffeil: { $error }
@@ -247,7 +247,8 @@ settings-ffmpeg-unpacking = Yn dadbacio...
 settings-whisper-engine = Peiriant Whisper
 settings-whisper-path = Llwybr i'r ffeil weithredadwy
 settings-whisper-browse = Pori...
-settings-whisper-help = Nid yw'r peiriant yn cael ei gynnwys. Gosodwch whisper.cpp o becyn eich dosbarthiad neu o'i dudalen ryddhau, yna dewiswch y ffeil weithredadwy yma.
+settings-whisper-help = Nid yw'r injan wedi'i gynnwys. Dadlwythwch ef gyda'r botwm isod, neu gosodwch whisper.cpp â llaw o https://github.com/ggml-org/whisper.cpp, yna dewiswch y gweithredadwy yma.
+settings-whisper-download = Gwiriwch neu lawrlwythwch whisper.cpp
 settings-models = Modelau GGML
 settings-model-download = Llwytho i lawr
 settings-model-cached = Yn y storfa

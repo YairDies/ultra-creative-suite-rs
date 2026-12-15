@@ -37,7 +37,7 @@ status-exported-without-words = Kaore nga tohu taumata-kupu e tiakina ki te whak
 
 
 
-error-whisper-not-found = Kāore i kitea a Whisper. Whakaurua mā: pip install openai-whisper (me whai Python + ffmpeg).
+error-whisper-not-found = Kaore i kitea te miihini whisper. Ka taea te tango mai i te matapihi tautuhinga, i nga waahanga o te rohe; ko whisper.cpp tenei, ehara i te putanga Python. Te wharangi kaupapa: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Kāore i taea te tīmata te tukanga Whisper.
 error-whisper-no-output = Kua mutu a Whisper, engari kāore i hanga he kōnae .srt.
 error-open-media = Kāore i taea te huaki te kōnae: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = E wetewete ana...
 settings-whisper-engine = Pūrere Whisper
 settings-whisper-path = Ara ki te kōnae whakahaere
 settings-whisper-browse = Tirotiro...
-settings-whisper-help = Kāore te pūrere i te whakauru. Tāutahia a whisper.cpp mai i te pōkai o tō tuari, mai i tana whārangi tuku rānei, kātahi ka kōwhiri i te kōnae whakahaere ki konei.
+settings-whisper-help = Kaore i te whakauruhia te miihini. Tikiake me te paatene i raro iho nei, me te whakauru ranei i te whisper.cpp ma te ringaringa mai i te https://github.com/ggml-org/whisper.cpp, katahi ka kowhiri i te mea ka taea ki konei.
+settings-whisper-download = Tirohia, tikiake ranei whisper.cpp
 settings-models = Ngā tauira GGML
 settings-model-download = Tikiake
 settings-model-cached = Kei te keteroki

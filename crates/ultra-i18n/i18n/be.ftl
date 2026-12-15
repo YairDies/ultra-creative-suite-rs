@@ -41,7 +41,7 @@ status-exported-without-words = Адзнакі ўзроўню слоў не за
 
 
 
-error-whisper-not-found = Whisper не знойдзены. Усталюйце яго: pip install openai-whisper (патрэбныя Python і ffmpeg).
+error-whisper-not-found = Рухавік Whisper не знойдзены. Яго можна загрузіць з акна налад у лакальных кампанентах; гэта whisper.cpp, а не версія Python. Старонка праекта: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Не ўдалося запусціць працэс Whisper.
 error-whisper-no-output = Whisper завяршыўся, але не стварыў файл .srt.
 error-open-media = Не ўдалося адкрыць файл: { $error }
@@ -230,7 +230,8 @@ settings-ffmpeg-unpacking = Распакоўванне...
 settings-whisper-engine = Рухавік Whisper
 settings-whisper-path = Шлях да выканальнага файла
 settings-whisper-browse = Агляд...
-settings-whisper-help = Рухавік не ўключаны. Усталюйце whisper.cpp з пакета вашага дыстрыбутыва або са старонкі выпускаў, і выберыце выканальны файл тут.
+settings-whisper-help = Рухавік не ўваходзіць. Спампуйце яго з дапамогай кнопкі ніжэй або ўручную ўсталюйце whisper.cpp з https://github.com/ggml-org/whisper.cpp, затым выберыце выкананы файл тут.
+settings-whisper-download = Праверце або загрузіце whisper.cpp
 settings-models = Мадэлі GGML
 settings-model-download = Спампаваць
 settings-model-cached = У кэшы

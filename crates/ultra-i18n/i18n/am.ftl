@@ -36,7 +36,7 @@ status-exported-without-words = የቃል ደረጃ ምልክቶች በ{ $format
 
 
 
-error-whisper-not-found = Whisper አልተገኘም። በዚህ ይጫኑት: pip install openai-whisper (Python እና ffmpeg ያስፈልጋሉ)።
+error-whisper-not-found = የሹክሹክታ ሞተር አልተገኘም። ከቅንብሮች መስኮቱ ሊወርድ ይችላል, በአካባቢያዊ አካላት ውስጥ; ይህ whisper.cpp ነው፣ የፓይዘን ስሪት አይደለም። የፕሮጀክት ገጽ፡ https://github.com/ggml-org/whisper.cpp
 error-whisper-start = የWhisper ሂደት ሊጀመር አልቻለም።
 error-whisper-no-output = Whisper ተጠናቅቋል፣ ግን ምንም .srt ፋይል አልተፈጠረም።
 error-open-media = ፋይሉ ሊከፈት አልቻለም: { $error }
@@ -224,7 +224,8 @@ settings-ffmpeg-unpacking = በመፍታት ላይ...
 settings-whisper-engine = የWhisper ሞተር
 settings-whisper-path = ወደ አስፈጻሚው መንገድ
 settings-whisper-browse = ያስሱ...
-settings-whisper-help = ሞተሩ አልተካተተም። whisper.cpp ከስርጭትዎ ጥቅል ወይም ከተለቀቁት ገጽ ይጫኑ፣ ከዚያ አስፈጻሚውን እዚህ ይምረጡ።
+settings-whisper-help = ሞተሩ አልተካተተም. ከታች ባለው ቁልፍ ያውርዱት፣ ወይም whisper.cppን በእጅ ከhttps://github.com/ggml-org/whisper.cpp ይጫኑት፣ ከዚያ ተፈፃሚውን እዚህ ይምረጡ።
+settings-whisper-download = whisper.cpp ን ይመልከቱ ወይም ያውርዱ
 settings-models = የGGML ሞዴሎች
 settings-model-download = አውርድ
 settings-model-cached = በመሸጎጫ ውስጥ

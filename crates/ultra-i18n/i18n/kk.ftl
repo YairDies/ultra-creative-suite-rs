@@ -37,7 +37,7 @@ status-exported-without-words = Сөз деңгейіндегі белгілер
 
 
 
-error-whisper-not-found = Whisper табылмады. Оны былай орнатыңыз: pip install openai-whisper (Python және ffmpeg қажет).
+error-whisper-not-found = Whisper қозғалтқышы табылмады. Оны баптаулар терезесінен, Жергілікті компоненттерден жүктеп алуға болады; бұл Python нұсқасы емес, whisper.cpp. Жоба беті: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper процесін бастау мүмкін болмады.
 error-whisper-no-output = Whisper аяқталды, бірақ .srt файлы жасалмады.
 error-open-media = Файлды ашу мүмкін болмады: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Ашылуда...
 settings-whisper-engine = Whisper қозғалтқышы
 settings-whisper-path = Орындалатын файлға жол
 settings-whisper-browse = Шолу...
-settings-whisper-help = Қозғалтқыш қосылмаған. whisper.cpp-ны таратылымыңыздың пакетінен немесе оның шығарылымдар бетінен орнатып, орындалатын файлды осында таңдаңыз.
+settings-whisper-help = Қозғалтқыш қосылмаған. Оны төмендегі түйме арқылы жүктеп алыңыз немесе https://github.com/ggml-org/whisper.cpp ішінен whisper.cpp қолданбасын қолмен орнатыңыз, содан кейін осы жерден орындалатын файлды таңдаңыз.
+settings-whisper-download = whisper.cpp тексеріңіз немесе жүктеп алыңыз
 settings-models = GGML модельдері
 settings-model-download = Жүктеу
 settings-model-cached = Кэште

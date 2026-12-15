@@ -37,7 +37,7 @@ status-exported-without-words = शब्द पातळेचे चिन्�
 
 
 
-error-whisper-not-found = Whisper मेळ्ळो ना. हाच्यान इन्स्टॉल करात: pip install openai-whisper (Python आनी ffmpeg जाय).
+error-whisper-not-found = फुसफुसाचें इंजिन मेळूंक ना. तो सेटिंग्ज विंडो वयल्यान, थळाव्या घटकांत डाउनलोड करूं येता; ही whisper.cpp आसा, पायथन आवृत्ती न्हय. प्रकल्पाचें पान: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper प्रक्रिया सुरू करूंक जाली ना.
 error-whisper-no-output = Whisper पुराय जालो, पूण .srt फायल तयार जाली ना.
 error-open-media = फायल उगडूंक जाली ना: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = उक्तावप जाता...
 settings-whisper-engine = Whisper इंजिन
 settings-whisper-path = एक्झिक्युटेबलाचो मार्ग
 settings-whisper-browse = ब्राउझ करात...
-settings-whisper-help = इंजिन आस्पाव ना. whisper.cpp तुमच्या वितरणाच्या पॅकेजांतल्यान वा ताच्या रिलीज पानारल्यान इन्स्टॉल करात, उपरांत हांगा एक्झिक्युटेबल निवडात.
+settings-whisper-help = इंजिनाचो आस्पाव ना. सकयल दिल्ल्या बटणा वरवीं डाउनलोड करात, वा https://github.com/ggml-org/whisper.cpp कडल्यान हातान whisper.cpp प्रतिष्ठापीत करात, मागीर हांगा कार्यान्वयन करपाक येवपी निवडात.
+settings-whisper-download = whisper.cpp तपासात वा डाउनलोड करात
 settings-models = GGML मॉडेलां
 settings-model-download = डाउनलोड करात
 settings-model-cached = कॅशांत आसा

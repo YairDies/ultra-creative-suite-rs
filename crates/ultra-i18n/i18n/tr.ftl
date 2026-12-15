@@ -37,7 +37,7 @@ status-exported-without-words = Kelime düzeyindeki işaretler { $format } forma
 
 
 
-error-whisper-not-found = Whisper bulunamadı. Şununla kurun: pip install openai-whisper (Python + ffmpeg gerekir).
+error-whisper-not-found = Fısıltı motoru bulunamadı. Yerel bileşenlerdeki ayarlar penceresinden indirilebilir; bu whisper.cpp, Python sürümü değil. Proje sayfası: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper süreci başlatılamadı.
 error-whisper-no-output = Whisper bitti ama hiç .srt dosyası oluşturmadı.
 error-open-media = Dosya açılamadı: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Arşivden çıkarılıyor...
 settings-whisper-engine = Whisper motoru
 settings-whisper-path = Yürütülebilir dosyanın yolu
 settings-whisper-browse = Gözat...
-settings-whisper-help = Motor pakete dahil değil. whisper.cpp'yi dağıtımınızın paketinden veya sürüm sayfasından kurun, sonra yürütülebilir dosyayı burada seçin.
+settings-whisper-help = Motor dahil değildir. Aşağıdaki düğmeyi kullanarak indirin veya https://github.com/ggml-org/whisper.cpp'ten whisper.cpp'i elle yükleyin, ardından buradan yürütülebilir dosyayı seçin.
+settings-whisper-download = whisper.cpp'i kontrol edin veya indirin
 settings-models = GGML modelleri
 settings-model-download = İndir
 settings-model-cached = Önbellekte

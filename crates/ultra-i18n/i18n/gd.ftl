@@ -47,7 +47,7 @@ status-exported-without-words = Chan eil comharran ìre facal air an sàbhaladh 
 
 
 
-error-whisper-not-found = Cha deach Whisper a lorg. Stàlaich e le: pip install openai-whisper (feumaidh tu Python + ffmpeg).
+error-whisper-not-found = Cha deach einnsean uisge-beatha a lorg. Faodar a luchdachadh a-nuas bho uinneag nan roghainnean, ann an co-phàirtean ionadail; is e seo whisper.cpp, chan e an tionndadh Python. Duilleag a’ phròiseict: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Cha b' urrainn dhuinn pròiseas Whisper a thòiseachadh.
 error-whisper-no-output = Chrìochnaich Whisper, ach cha deach faidhle .srt a chruthachadh.
 error-open-media = Cha b' urrainn dhuinn am faidhle fhosgladh: { $error }
@@ -237,7 +237,8 @@ settings-ffmpeg-unpacking = A' fuasgladh...
 settings-whisper-engine = Einnsean Whisper
 settings-whisper-path = Slighe dhan fhaidhle gnìomhaichte
 settings-whisper-browse = Brabhsaich...
-settings-whisper-help = Chan eil an t-einnsean na lùib. Stàlaich whisper.cpp bho phasgan na sgaoilidh agad no bho dhuilleag nan deasachadh, is tagh am faidhle gnìomhaichte an-seo.
+settings-whisper-help = Chan eil an t-einnsean air a thoirt a-steach. Luchdaich sìos e leis a’ phutan gu h-ìosal, no stàlaich whisper.cpp le làimh bho https://github.com/ggml-org/whisper.cpp, agus an uairsin tagh an gnìomh an seo.
+settings-whisper-download = Thoir sùil air no luchdaich sìos whisper.cpp
 settings-models = Modailean GGML
 settings-model-download = Luchdaich a-nuas
 settings-model-cached = San tasgadan

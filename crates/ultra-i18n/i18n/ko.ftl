@@ -37,7 +37,7 @@ status-exported-without-words = 단어 수준 표시는 { $format } 형식으로
 
 
 
-error-whisper-not-found = Whisper를 찾을 수 없습니다. 다음 명령으로 설치하세요: pip install openai-whisper (Python과 ffmpeg 필요).
+error-whisper-not-found = 속삭임 엔진을 찾을 수 없습니다. 설정 창의 로컬 구성 요소에서 다운로드할 수 있습니다. 이것은 Python 버전이 아닌 whisper.cpp입니다. 프로젝트 페이지: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Whisper 프로세스를 시작하지 못했습니다.
 error-whisper-no-output = Whisper가 끝났지만 .srt 파일을 만들지 않았습니다.
 error-open-media = 파일을 열지 못했습니다: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = 푸는 중...
 settings-whisper-engine = Whisper 엔진
 settings-whisper-path = 실행 파일 경로
 settings-whisper-browse = 찾아보기...
-settings-whisper-help = 엔진은 포함되어 있지 않습니다. 배포판 패키지나 whisper.cpp 릴리스 페이지에서 설치한 뒤 여기에서 실행 파일을 고르세요.
+settings-whisper-help = 엔진은 포함되어 있지 않습니다. 아래 버튼을 사용하여 다운로드하거나 https://github.com/ggml-org/whisper.cpp에서 직접 whisper.cpp를 설치한 후 여기에서 실행 파일을 선택하세요.
+settings-whisper-download = whisper.cpp 확인 또는 다운로드
 settings-models = GGML 모델
 settings-model-download = 내려받기
 settings-model-cached = 캐시에 있음

@@ -417,19 +417,23 @@ mod pruebas {
                 ),
             )
             .expect("alta");
-        ajustes
-            .guardar_proveedor(
-                "local",
-                Ajustes::proveedor_local(
-                    "Whisper local",
-                    ultra_ai_config::LocalRuntime::Whisper,
-                    WeightsState::Ready,
-                    vec![Capability::SpeechToText {
-                        timestamps: TimestampNeed::Word,
-                    }],
-                ),
-            )
-            .expect("alta");
+        // El local apunta a un motor que no existe: sus modelos se siembran del disco, y un
+        // fixture sin ruta miraría la carpeta de datos de quien ejecuta las pruebas.
+        let mut local = Ajustes::proveedor_local(
+            "Whisper local",
+            ultra_ai_config::LocalRuntime::Whisper,
+            WeightsState::Ready,
+            vec![Capability::SpeechToText {
+                timestamps: TimestampNeed::Word,
+            }],
+        );
+        if let ultra_ai_config::ProviderLocation::Local { program, .. } = &mut local.location {
+            *program = Some(
+                std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../target/pruebas-modelos-locales/vista/whisper-cli"),
+            );
+        }
+        ajustes.guardar_proveedor("local", local).expect("alta");
         ajustes
     }
 

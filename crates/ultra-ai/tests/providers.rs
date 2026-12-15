@@ -617,8 +617,14 @@ fn el_proveedor_local_avisa_si_no_hay_whisper_instalado() {
         // hacerlo: el mensaje tiene que llevar a instalarla, no a cambiar de
         // proveedor.
         AiError::ToolMissing(detail) => {
+            // El mensaje tiene que decir **dónde se consigue**, y que es whisper.cpp y no el
+            // Whisper de Python: antes mandaba a «pip install openai-whisper», que no es el motor
+            // con el que trabaja este proyecto. Y la palabra que importa no es «install» —eso lo
+            // decía el «pip install» de antes, y por eso esta prueba pasaba con el mensaje
+            // equivocado—, sino que se puede descargar desde los ajustes.
             assert!(detail.contains("Whisper"), "mensaje: {detail}");
-            assert!(detail.contains("install"), "mensaje: {detail}");
+            assert!(detail.contains("whisper.cpp"), "mensaje: {detail}");
+            assert!(detail.contains("descargar"), "mensaje: {detail}");
         }
         other => panic!("se esperaba un aviso claro, y salió: {other:?}"),
     }

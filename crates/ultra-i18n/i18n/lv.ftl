@@ -42,7 +42,7 @@ status-exported-without-words = Vārda līmeņa atzīmes netiek saglabātas form
 
 
 
-error-whisper-not-found = Whisper nav atrasts. Instalē to ar: pip install openai-whisper (nepieciešams Python un ffmpeg).
+error-whisper-not-found = Čukstu dzinējs nav atrasts. To var lejupielādēt no iestatījumu loga, sadaļā Vietējie komponenti; šī ir whisper.cpp, nevis Python versija. Projekta lapa: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Neizdevās palaist Whisper procesu.
 error-whisper-no-output = Whisper pabeidza darbu, bet neizveidoja .srt failu.
 error-open-media = Neizdevās atvērt failu: { $error }
@@ -231,7 +231,8 @@ settings-ffmpeg-unpacking = Atpakot...
 settings-whisper-engine = Whisper dzinējs
 settings-whisper-path = Ceļš uz izpildāmo failu
 settings-whisper-browse = Pārlūkot...
-settings-whisper-help = Dzinējs nav iekļauts. Instalē whisper.cpp no savas distribūcijas pakotnes vai tā laidienu lapas, un izvēlies izpildāmo failu šeit.
+settings-whisper-help = Dzinējs nav iekļauts. Lejupielādējiet to, izmantojot tālāk esošo pogu, vai instalējiet whisper.cpp ar roku no https://github.com/ggml-org/whisper.cpp, pēc tam izvēlieties izpildāmo failu šeit.
+settings-whisper-download = Pārbaudiet vai lejupielādējiet whisper.cpp
 settings-models = GGML modeļi
 settings-model-download = Lejupielādēt
 # «Kešatmiņa» contrastado con el glosario letón de WordPress —que traduce «Opcode cache» como

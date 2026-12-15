@@ -37,7 +37,7 @@ status-exported-without-words = Dấu cấp độ từ không được lưu ở 
 
 
 
-error-whisper-not-found = Không tìm thấy Whisper. Cài bằng: pip install openai-whisper (cần Python + ffmpeg).
+error-whisper-not-found = Động cơ thì thầm không tìm thấy. Nó có thể được tải xuống từ cửa sổ cài đặt, trong Thành phần cục bộ; đây là whisper.cpp, không phải phiên bản Python. Trang dự án: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Không khởi động được tiến trình Whisper.
 error-whisper-no-output = Whisper đã kết thúc nhưng không tạo tệp .srt nào.
 error-open-media = Không mở được tệp: { $error }
@@ -225,7 +225,8 @@ settings-ffmpeg-unpacking = Đang giải nén...
 settings-whisper-engine = Bộ máy Whisper
 settings-whisper-path = Đường dẫn tới tệp thực thi
 settings-whisper-browse = Duyệt...
-settings-whisper-help = Bộ máy không được kèm theo. Hãy cài whisper.cpp từ gói của bản phân phối bạn dùng hoặc từ trang phát hành của nó, rồi chọn tệp thực thi tại đây.
+settings-whisper-help = Động cơ không được bao gồm. Tải xuống bằng nút bên dưới hoặc cài đặt whisper.cpp bằng tay từ https://github.com/ggml-org/whisper.cpp, sau đó chọn tệp thực thi tại đây.
+settings-whisper-download = Kiểm tra hoặc tải xuống whisper.cpp
 settings-models = Mô hình GGML
 settings-model-download = Tải về
 settings-model-cached = Trong bộ nhớ đệm

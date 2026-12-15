@@ -33,6 +33,23 @@ pub enum SecretError {
         /// Dónde se buscó, con el nombre concreto.
         origen: String,
     },
+    /// La variable de entorno no está **en el entorno de este proceso**.
+    ///
+    /// No se lee del registro del usuario, y es a propósito: un servicio no va a buscar el
+    /// entorno de otra sesión. La consecuencia es que una variable creada después de arrancarlo
+    /// —o un servicio arrancado desde un proceso que no la tenía— no se ve, y el síntoma es «no
+    /// hay credencial» con la variable delante. El mensaje tiene que decir esa causa y la salida,
+    /// porque quien lo lee no puede adivinarlas: se lee en voz alta.
+    #[error(
+        "no se encontró la variable de entorno «{nombre}». El servicio resuelve las variables de \
+         su propio entorno, no las del usuario: si la variable existe en el entorno del usuario \
+         pero el servicio se arrancó antes de crearla, o se arrancó desde un proceso que no la \
+         tenía, no la verá. Reiniciar el servicio lo arregla"
+    )]
+    VariableNoEncontrada {
+        /// El nombre de la variable que se buscó, tal y como se buscó.
+        nombre: String,
+    },
     /// El almacén del sistema falló.
     #[error("el almacén de credenciales falló: {mensaje}")]
     Store {
@@ -47,8 +64,10 @@ pub enum SecretError {
 ///
 /// # Errors
 ///
-/// Devuelve [`SecretError::NotFound`] si la variable o la entrada no existen, y
-/// [`SecretError::Store`] si el almacén del sistema responde con un fallo.
+/// Devuelve [`SecretError::VariableNoEncontrada`] si la variable de entorno no
+/// está **en el entorno de este proceso** —con la causa probable y la salida en el mensaje—,
+/// [`SecretError::NotFound`] si falta la entrada del almacén, y
+/// [`SecretError::Store`] si el almacén responde con un fallo.
 pub fn resolve(referencia: &CredentialRef) -> Result<Secret, SecretError> {
     match referencia {
         CredentialRef::None => Ok(Secret(String::new())),
@@ -59,8 +78,9 @@ pub fn resolve(referencia: &CredentialRef) -> Result<Secret, SecretError> {
             }
             match std::env::var(nombre) {
                 Ok(valor) if !valor.is_empty() => Ok(Secret(valor)),
-                Ok(_) | Err(_) => Err(SecretError::NotFound {
-                    origen: format!("la variable de entorno {nombre}"),
+                // Un valor vacío no es una clave: se trata igual que no tenerla.
+                Ok(_) | Err(_) => Err(SecretError::VariableNoEncontrada {
+                    nombre: nombre.to_string(),
                 }),
             }
         }
@@ -96,13 +116,19 @@ mod pruebas {
         assert!(matches!(error, SecretError::Empty));
     }
     #[test]
-    fn una_variable_que_no_existe_dice_donde_busco() {
+    fn una_variable_que_no_existe_dice_la_causa_y_la_salida() {
+        // Es el aviso que pidió el usuario: el servicio resuelve **su** entorno, así que una
+        // variable creada después de arrancarlo no la ve, y reiniciarlo lo arregla. El mensaje es
+        // lo único que ve quien se encuentra el fallo, y se lee en voz alta.
         let error = resolve(&CredentialRef::EnvVar {
             name: "ULTRA_AI_CLAVE_QUE_NO_EXISTE".to_string(),
         })
         .expect_err("no está");
-        assert!(matches!(error, SecretError::NotFound { .. }));
-        assert!(error.to_string().contains("ULTRA_AI_CLAVE_QUE_NO_EXISTE"));
+        assert!(matches!(error, SecretError::VariableNoEncontrada { .. }));
+        let texto = error.to_string();
+        assert!(texto.contains("ULTRA_AI_CLAVE_QUE_NO_EXISTE"), "{texto}");
+        assert!(texto.contains("su propio entorno"), "{texto}");
+        assert!(texto.contains("Reiniciar el servicio"), "{texto}");
     }
     #[test]
     fn sin_credencial_devuelve_un_secreto_vacio() {

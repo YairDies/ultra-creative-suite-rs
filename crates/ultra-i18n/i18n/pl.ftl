@@ -41,7 +41,7 @@ status-exported-without-words = Znaki na poziomie słowa nie są zapisywane w fo
 
 
 
-error-whisper-not-found = Nie znaleziono Whispera. Zainstaluj go: pip install openai-whisper (wymaga Pythona + ffmpeg).
+error-whisper-not-found = Nie znaleziono silnika szeptów. Można go pobrać z okna ustawień, w Komponentach lokalnych; to jest whisper.cpp, a nie wersja Pythona. Strona projektu: https://github.com/ggml-org/whisper.cpp
 error-whisper-start = Nie udało się uruchomić procesu Whispera.
 error-whisper-no-output = Whisper zakończył pracę, ale nie utworzył pliku .srt.
 error-open-media = Nie udało się otworzyć pliku: { $error }
@@ -230,7 +230,8 @@ settings-ffmpeg-unpacking = Rozpakowywanie...
 settings-whisper-engine = Silnik Whisper
 settings-whisper-path = Ścieżka do pliku wykonywalnego
 settings-whisper-browse = Przeglądaj...
-settings-whisper-help = Silnik nie jest dołączony. Zainstaluj whisper.cpp z pakietu swojej dystrybucji albo ze strony wydań, a potem wybierz plik wykonywalny tutaj.
+settings-whisper-help = Silnik nie jest częścią zestawu. Pobierz go za pomocą przycisku poniżej lub zainstaluj whisper.cpp ręcznie z https://github.com/ggml-org/whisper.cpp, a następnie wybierz tutaj plik wykonywalny.
+settings-whisper-download = Sprawdź lub pobierz whisper.cpp
 settings-models = Modele GGML
 settings-model-download = Pobierz
 settings-model-cached = W pamięci podręcznej
