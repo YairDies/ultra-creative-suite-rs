@@ -38,6 +38,7 @@ use windows_reactor::*;
 use crate::i18n::{
     self, Etiquetas, etiquetas, no_disponible, textos_con, textos_con_porcentaje, textos_con_ruta,
 };
+use crate::instalar::{Hecho, Metodo};
 use crate::llavero::Origen;
 use crate::model::Ajustes;
 use crate::vista::{self, Accion};
@@ -179,6 +180,14 @@ enum Message {
     IrASeccion(usize),
     /// Ir a una sección de **componentes** con Ctrl+1 o Ctrl+2.
     IrASeccionComponentes(usize),
+    /// Llevar el foco al árbol de secciones con Ctrl+Alt+L.
+    IrAlArbol,
+    /// Se eligió otro método de instalación en el diálogo, por su posición.
+    ElegirMetodo(Option<usize>),
+    /// Se cerró el diálogo de métodos con lo que se eligiera.
+    MetodoCerrado(ContentDialogResult),
+    /// Terminó la instalación de una herramienta: llegan **datos**, no texto.
+    MetodoHecho(ultra_tools::instaladores::Que, Hecho),
     /// Una acción del núcleo, con sus datos.
     Escalon(Accion),
     /// Se pulsó el botón de FFmpeg.
@@ -202,10 +211,6 @@ enum Message {
     ElegirHabilidad(Option<usize>),
     /// Se pulsó «añadir modelo»: abre la lista si estaba cerrada, y la cierra si no.
     AlternarEligiendoModelo,
-    /// Lo que va diciendo el trabajo de FFmpeg, que corre en otro hilo.
-    AvisoFfmpeg(Aviso),
-    /// Lo que va diciendo la descarga del motor de whisper.cpp.
-    AvisoWhisper(Aviso),
     /// Se pidió eliminar un proveedor: hay que confirmarlo antes.
     ///
     /// Lleva el nombre además del identificador porque el anuncio tiene que decir **de quién**
@@ -233,10 +238,7 @@ enum Message {
     /// Se cerró el diálogo de la clave: el principal la crea o la reemplaza, el secundario la
     /// borra, y cerrar sin más no toca nada.
     ClaveCerrada(ContentDialogResult),
-    /// La ruta del motor de Whisper escrita a mano.
-    EditarRutaMotor(String),
-    /// Se pulsó «Examinar» para buscar el ejecutable del motor.
-    ExaminarMotor,
+
     /// Se pulsó descargar en un modelo, por su identificador.
     DescargarModelo(String),
     /// Se eligió otro modelo en el desplegable.
@@ -413,8 +415,13 @@ struct AjustesWindow {
     /// Se guarda como cadena y no como enumerado porque viaja así desde el control: la etiqueta
     /// del ítem es lo que `NavigationView` devuelve al cambiar de selección.
     seccion: String,
-    /// La ruta del motor que el usuario ha escrito o elegido.
-    ruta_motor: String,
+    /// El motor de whisper.cpp que se encontró al abrir, si hay alguno.
+    ///
+    /// **No hay campo de ruta**: la aplicación lo busca sola, en este orden —el PATH, su propia
+    /// carpeta de binarios y la ruta que ya estuviera configurada— y este campo es el resultado de
+    /// esa búsqueda. Un campo de texto para elegir el ejecutable era un trabajo que el
+    /// descubrimiento ya hace, y encima se perdía al cerrar la ventana.
+    motor: Option<PathBuf>,
     /// Lo que va diciendo la descarga de FFmpeg.
     aviso_ffmpeg: Aviso,
     /// Lo que va diciendo la descarga del motor de whisper.cpp.
@@ -467,6 +474,27 @@ struct AjustesWindow {
     refs_primer_control: [ElementRef; 3],
     /// Lo mismo para las dos secciones de la página de componentes (Ctrl+1 y Ctrl+2).
     refs_primer_control_componentes: [ElementRef; 2],
+    /// El diálogo que pregunta **con qué** instalar, si está abierto.
+    ///
+    /// Mientras haya una pregunta, el diálogo está abierto: el estado **es** el diálogo, el mismo
+    /// patrón que la confirmación de borrado.
+    preguntando_metodo: Option<PreguntaDeMetodo>,
+    /// El nombre que tenía el método elegido cuando se lanzó, para poder decir cuál falló.
+    ///
+    /// Se guarda aquí y no en el hecho porque el hecho cruza de hilo: lo que cruza son datos, y el
+    /// nombre traducido se compone en el hilo de la ventana.
+    ultimo_metodo: String,
+    /// El borde que **envuelve el árbol** de secciones, para poder llevar el foco ahí con
+    /// Ctrl+Alt+L.
+    ///
+    /// Es un BORDER y no el propio NAVIGATIONVIEW por una limitación medida de Reactor, no por
+    /// gusto: en la revisión que usa este proyecto (windows-rs rev c614bab,
+    /// crates/libs/reactor/src/generated_declarations.rs) los controles que aceptan una
+    /// referencia —los que llevan reference_methods!— son dieciocho y NavigationView y
+    /// NavigationViewItem **no están entre ellos**, así que no hay forma de pedirle el foco al
+    /// árbol. Border sí acepta referencia y sí acepta is_tab_stop, así que el foco va al borde
+    /// que lo envuelve y el árbol queda a un tabulador de ahí.
+    ref_arbol: ElementRef,
     /// Qué sección numerada se anunció por última vez, para no repetir su nombre.
     ///
     /// La región viva solo habla cuando **cambia** su texto, y el texto es el mismo al volver a
@@ -510,11 +538,75 @@ const DIALECTOS: [(&str, ApiFlavour); 3] = [
     ("Google", ApiFlavour::Google),
 ];
 
+/// El diálogo de métodos de instalación: qué se instala y con qué.
+#[derive(Debug, Clone)]
+struct PreguntaDeMetodo {
+    /// La herramienta que se está instalando.
+    que: ultra_tools::instaladores::Que,
+    /// Las opciones que se ofrecen, en orden.
+    opciones: Vec<Metodo>,
+    /// La que está marcada.
+    elegido: usize,
+}
+
+impl PreguntaDeMetodo {
+    /// Arma la pregunta con lo que hay de verdad en este equipo.
+    fn nueva(que: ultra_tools::instaladores::Que) -> Self {
+        Self {
+            que,
+            opciones: crate::instalar::opciones(que),
+            elegido: 0,
+        }
+    }
+
+    /// El método marcado, si hay alguno.
+    fn metodo_elegido(&self) -> Option<Metodo> {
+        self.opciones.get(self.elegido).copied()
+    }
+
+    /// Los nombres que se leen en la lista.
+    ///
+    /// Los de las herramientas del sistema no se traducen: son sus nombres. El de la descarga sí,
+    /// porque es una frase nuestra.
+    fn nombres(&self, e: &Etiquetas) -> Vec<String> {
+        self.opciones
+            .iter()
+            .map(|metodo| match metodo {
+                Metodo::Herramienta(instalador) => instalador.nombre().to_string(),
+                Metodo::Descarga => e.metodo_descarga.clone(),
+            })
+            .collect()
+    }
+}
+
 impl Component for AjustesWindow {
     type Input = (Ajustes, PathBuf);
     type Message = Message;
 
     fn create(input: &Self::Input, _context: &ComponentContext<Self>) -> Self {
+        // ── El motor de Whisper, y su migración al PATH ─────────────────────
+        //
+        // **Al arrancar**: si hay una ruta de motor configurada y su carpeta no está en el PATH,
+        // se añade con el procedimiento de siempre: lectura cruda, copia, comprobación y recuento.
+        // Es lo que impide que una configuración que funcionaba deje de encontrarse: en este equipo
+        // el motor vivía en la carpeta whisper-cpp de G: y esa carpeta no estaba en el PATH, así
+        // que buscar solo en el PATH habría dejado la transcripción local sin motor.
+        //
+        // Después se busca el motor **en el orden acordado**: el PATH, la carpeta de binarios de la
+        // aplicación y la ruta que ya estuviera configurada. Lo que salga se guarda en motor y se
+        // aplica a la configuración al guardar, para que el proveedor apunte al que se encontró.
+        let configurado = input.0.ruta_del_motor();
+        let mut mensaje = String::new();
+        if let Some(ruta) = configurado.as_deref()
+            && let Some(Ok(resumen)) = crate::instalar::dejar_en_el_path(ruta)
+            && resumen.anadida
+        {
+            let e = etiquetas(&i18n::textos(input.0.idioma()));
+            mensaje = format!("{} {}", i18n::texto_del_path(&e, &resumen), e.path_reinicio);
+        }
+        let motor = ultra_tools::whisper_cpp::ubicacion(configurado.as_deref())
+            .map(|hallazgo| hallazgo.ruta);
+
         Self {
             ajustes: input.0.clone(),
             ruta: input.1.clone(),
@@ -528,7 +620,6 @@ impl Component for AjustesWindow {
                 capacidades: vec![false; capacidades_ofrecidas().len()],
                 ubicacion: None,
             },
-            mensaje: String::new(),
             confirmando_borrado: None,
             nombre_a_borrar: None,
             clave_escribiendo: None,
@@ -539,17 +630,13 @@ impl Component for AjustesWindow {
             prueba_fallida: false,
             // Se empieza por la primera sección, que es la que el sidebar marca como elegida.
             seccion: "servicio".to_string(),
-            // El campo arranca vacío y con su ayuda a la vista. Rellenarlo con lo que la
-            // aplicación encuentre por su cuenta pediría que esta ventana dependiera del
-            // descubridor del motor, y esa dependencia arrastra medio crate antiguo por un
-            // solo dato; el día que el descubridor viva en un sitio ligero, se enlaza aquí.
-            // La ruta que ya está guardada, a la vista **desde el principio**. Antes este campo
-            // arrancaba vacío siempre, así que lo que el usuario había elegido desaparecía al
-            // cerrar la ventana y parecía que no se había guardado nunca. Era exactamente eso.
-            ruta_motor: input
-                .0
-                .ruta_del_motor()
-                .map_or_else(String::new, |ruta| ruta.display().to_string()),
+            // El motor y la migración se calculan **antes** de construir la ventana: al arrancar,
+            // si hay una ruta de motor configurada y su carpeta no está en el PATH, se añade con el
+            // procedimiento de siempre (lectura cruda, copia, comprobación y recuento), y después se
+            // busca el motor en el orden acordado: el PATH, la carpeta de binarios de la aplicación
+            // y la ruta que ya estuviera configurada. Ver el principio de create().
+            motor,
+            mensaje,
             aviso_ffmpeg: Aviso::Terminado,
             aviso_whisper: Aviso::Terminado,
             modelo_en_curso: None,
@@ -565,6 +652,9 @@ impl Component for AjustesWindow {
             latido: None,
             refs_primer_control: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
             refs_primer_control_componentes: [ElementRef::new(), ElementRef::new()],
+            ref_arbol: ElementRef::new(),
+            preguntando_metodo: None,
+            ultimo_metodo: String::new(),
             seccion_anunciada: None,
         }
     }
@@ -587,6 +677,26 @@ impl Component for AjustesWindow {
                     let _ = referencia.request_focus();
                 }
                 self.anunciar_seccion(numero, true);
+            }
+            Message::IrAlArbol => {
+                // El foco va al borde que envuelve el árbol, que es lo más cerca del árbol a lo
+                // que llega esta revisión de Reactor (el motivo, en el campo ref_arbol). Y se dice
+                // en la región viva **qué** elemento está visible, que es lo que el atajo promete:
+                // sin eso, un fallo del foco sería silencioso.
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let visible = if self.seccion == "componentes" {
+                    e.locales.clone()
+                } else {
+                    e.proveedores.clone()
+                };
+                self.mensaje = textos_con(&e.arbol_anuncio, "{ $section }", &visible);
+                if self.ref_arbol.request_focus() {
+                    // El árbol vuelve a pintarse con la sección activa marcada: es lo que hace que
+                    // «el elemento actualmente visible» sea el que el árbol señala.
+                    self.seccion_anunciada = None;
+                } else {
+                    self.mensaje = e.arbol_sin_foco.clone();
+                }
             }
             Message::EditId(texto) => {
                 self.campo_editado(|formulario| formulario.id = texto.to_string())
@@ -680,46 +790,142 @@ impl Component for AjustesWindow {
                 self.eligiendo_modelo = !self.eligiendo_modelo;
             }
             Message::ComprobarFfmpeg => {
-                // Si ya está, no hay nada que descargar y se dice sin más: el botón sirve para
-                // las dos cosas y no tiene por qué bajar nada para contestar eso.
-                if ultra_tools::ffmpeg::esta_instalado() {
+                // Lo primero de todo es buscar **ffmpeg donde ya esté** —el PATH del sistema,
+                // que es el efectivo, y la carpeta de la aplicación— y ejecutarlo para
+                // comprobar que responde. Si aparece, no se descarga nada: el botón dice dónde
+                // está y su carpeta queda en el PATH del usuario, sin duplicarla si ya resolvía.
+                //
+                // Antes esto miraba solo nuestra carpeta, así que en un equipo con FFmpeg
+                // instalado en el PATH el botón volvía a bajar 350 MB. Comprobado.
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                if let Some(hallazgo) = ultra_tools::ffmpeg::donde_esta() {
                     self.aviso_ffmpeg = Aviso::Terminado;
-                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                    self.mensaje = match ultra_tools::ffmpeg::ffmpeg_instalado() {
-                        Ok(ruta) => {
-                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
-                        }
-                        Err(error) => error.to_string(),
-                    };
+                    let ruta = hallazgo.ruta.clone();
+                    let mut texto =
+                        textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+                    if let Some(Ok(resumen)) = crate::instalar::dejar_en_el_path(&ruta)
+                        && resumen.anadida
+                    {
+                        texto.push(' ');
+                        texto.push_str(&i18n::texto_del_path(&e, &resumen));
+                        texto.push(' ');
+                        texto.push_str(&e.path_reinicio);
+                    }
+                    self.mensaje = texto;
                 } else {
-                    // La descarga va en el conjunto de tareas de la ventana y no en un hilo
-                    // suelto: así se cancela al cerrarla, y un cierre a mitad de descarga no
-                    // deja un proceso escribiendo en el disco de nadie.
-                    self.aviso_ffmpeg = Aviso::Empezando(None);
-                    self.progreso.store(0, Ordering::Relaxed);
-                    let progreso = Arc::clone(&self.progreso);
-                    self.total_descarga = None;
-                    context.spawn_background(move |_| {
-                        let resultado = ultra_tools::ffmpeg::instalar(&mut |aviso| {
-                            // El hilo de descarga solo escribe un número. No toca la
-                            // interfaz ni manda mensajes: la ventana se entera por su
-                            // latido, en su propio hilo.
-                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
-                                && let Some(total) = total
-                                && total > 0
-                            {
-                                let porcentaje = (hechos * 100 / total) as u32;
-                                progreso.store(porcentaje.min(100), Ordering::Relaxed);
-                            }
-                        });
-                        match resultado {
-                            Ok(_) => Message::AvisoFfmpeg(Aviso::Terminado),
-                            Err(error) => Message::AvisoFfmpeg(Aviso::Fallo(error.to_string())),
+                    // No está: se pregunta **el método**, con una lista de opciones y no un
+                    // campo de texto, y solo con lo que hay de verdad en este equipo.
+                    self.preguntando_metodo = Some(PreguntaDeMetodo::nueva(
+                        ultra_tools::instaladores::Que::Ffmpeg,
+                    ));
+                }
+            }
+            Message::ElegirMetodo(indice) => {
+                if let Some(indice) = indice
+                    && let Some(pregunta) = self.preguntando_metodo.as_mut()
+                {
+                    pregunta.elegido = indice;
+                }
+            }
+            Message::MetodoCerrado(resultado) => {
+                // El diálogo se cierra **antes** de hacer nada: lanzar la instalación con el modal
+                // abierto lo dejaría tapando el aviso de lo que va pasando.
+                let Some(pregunta) = self.preguntando_metodo.take() else {
+                    return;
+                };
+                if !matches!(resultado, ContentDialogResult::Primary) {
+                    return;
+                }
+                let Some(metodo) = pregunta.metodo_elegido() else {
+                    return;
+                };
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                self.ultimo_metodo = match metodo {
+                    Metodo::Herramienta(instalador) => instalador.nombre().to_string(),
+                    Metodo::Descarga => e.metodo_descarga.clone(),
+                };
+                self.progreso.store(0, Ordering::Relaxed);
+                self.total_descarga = None;
+                self.aviso_ffmpeg = Aviso::Empezando(None);
+                self.aviso_whisper = Aviso::Empezando(None);
+                let progreso = Arc::clone(&self.progreso);
+                let que = pregunta.que;
+                // La instalación va en el conjunto de tareas de la ventana y no en un hilo
+                // suelto: así se cancela al cerrarla, y un cierre a mitad de descarga no deja un
+                // proceso escribiendo en el disco de nadie.
+                context.spawn_background(move |_| {
+                    let hecho = crate::instalar::con(que, metodo, &mut |aviso| {
+                        // El hilo solo escribe un número: la ventana se entera por su latido.
+                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                            && let Some(total) = total
+                            && total > 0
+                        {
+                            progreso
+                                .store((hechos * 100 / total).min(100) as u32, Ordering::Relaxed);
                         }
                     });
-                    // El latido se arma ya: tardará un cuarto de segundo, y lo que hace es
-                    // leer el porcentaje y volver a armarse mientras la descarga siga.
-                    self.latir(context);
+                    Message::MetodoHecho(que, hecho)
+                });
+                self.latir(context);
+            }
+            Message::MetodoHecho(que, hecho) => {
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let mut texto = match (&hecho.instalado, &hecho.hallado) {
+                    (Err(motivo), _) => {
+                        i18n::texto_de_metodo_fallo(&e, &self.ultimo_metodo, motivo, &hecho.comando)
+                    }
+                    (Ok(()), Some(ruta)) => {
+                        textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
+                    }
+                    // Se instaló y no aparece: es un fallo que hay que decir, no un «hecho».
+                    (Ok(()), None) => e.ffmpeg_no_encontrado.clone(),
+                };
+                match &hecho.path {
+                    Some(Ok(resumen)) if resumen.anadida => {
+                        texto.push(' ');
+                        texto.push_str(&i18n::texto_del_path(&e, resumen));
+                        texto.push(' ');
+                        texto.push_str(&e.path_reinicio);
+                    }
+                    Some(Ok(resumen)) => {
+                        texto.push(' ');
+                        texto.push_str(&i18n::texto_del_path(&e, resumen));
+                    }
+                    Some(Err(motivo)) => {
+                        texto.push(' ');
+                        texto.push_str(&i18n::texto_de_path_fallido(
+                            &e,
+                            &hecho
+                                .hallado
+                                .as_deref()
+                                .and_then(std::path::Path::parent)
+                                .map(|carpeta| carpeta.display().to_string())
+                                .unwrap_or_default(),
+                            motivo,
+                        ));
+                    }
+                    None => {}
+                }
+                self.mensaje = texto.clone();
+                let bien = hecho.instalado.is_ok();
+                match que {
+                    ultra_tools::instaladores::Que::Ffmpeg => {
+                        self.aviso_ffmpeg = if bien {
+                            Aviso::Terminado
+                        } else {
+                            Aviso::Fallo(texto)
+                        };
+                    }
+                    ultra_tools::instaladores::Que::WhisperCpp => {
+                        self.aviso_whisper = if bien {
+                            Aviso::Terminado
+                        } else {
+                            Aviso::Fallo(texto)
+                        };
+                        if bien && let Some(ruta) = hecho.hallado.clone() {
+                            self.elegir_motor_instalado(&ruta);
+                        }
+                    }
                 }
             }
             Message::DescubrimientoTerminado {
@@ -772,64 +978,39 @@ impl Component for AjustesWindow {
                 }
             }
             Message::ComprobarWhisper => {
-                // Como con FFmpeg: si ya está, el botón sirve para decir dónde quedó, sin bajar
-                // nada.
-                if ultra_tools::whisper_cpp::esta_instalado() {
+                // Lo primero es buscar **whisper-cli donde ya esté** —el PATH, la carpeta de
+                // binarios de la aplicación y la ruta que ya estuviera configurada— y pedirle la
+                // ayuda para comprobar que responde: un motor al que le falta una biblioteca está
+                // en su sitio y no arranca. Si aparece, no se descarga nada.
+                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
+                let configurado = self.ajustes.ruta_del_motor();
+                if let Some(hallazgo) = ultra_tools::whisper_cpp::donde_esta(configurado.as_deref())
+                {
                     self.aviso_whisper = Aviso::Terminado;
-                    let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                    self.mensaje = match ultra_tools::whisper_cpp::whisper_instalado() {
-                        Ok(ruta) => {
-                            self.elegir_motor_instalado(&ruta);
-                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
-                        }
-                        Err(error) => error.to_string(),
-                    };
-                } else {
-                    self.aviso_whisper = Aviso::Empezando(None);
-                    self.progreso.store(0, Ordering::Relaxed);
-                    let progreso = Arc::clone(&self.progreso);
-                    self.total_descarga = None;
-                    context.spawn_background(move |_| {
-                        let resultado = ultra_tools::whisper_cpp::instalar(&mut |aviso| {
-                            // El hilo solo escribe un número: la ventana se entera por su latido.
-                            if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
-                                && let Some(total) = total
-                                && total > 0
-                            {
-                                let porcentaje = (hechos * 100 / total) as u32;
-                                progreso.store(porcentaje.min(100), Ordering::Relaxed);
-                            }
-                        });
-                        match resultado {
-                            Ok(_) => Message::AvisoWhisper(Aviso::Terminado),
-                            Err(error) => Message::AvisoWhisper(Aviso::Fallo(error.to_string())),
-                        }
-                    });
-                    self.latir(context);
-                }
-            }
-            Message::AvisoWhisper(aviso) => {
-                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                self.mensaje = aviso.texto(&e);
-                let terminado = matches!(aviso, Aviso::Terminado);
-                self.aviso_whisper = aviso;
-                if terminado && let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado() {
-                    // Se deja elegido el motor recién instalado y se dice dónde quedó. Sin esto
-                    // el motor está descargado y **nadie lo usa**: el servicio no busca en la
-                    // carpeta de datos de la aplicación.
+                    let ruta = hallazgo.ruta;
                     self.elegir_motor_instalado(&ruta);
-                    self.mensaje =
+                    let mut texto =
                         textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+                    if let Some(Ok(resumen)) = crate::instalar::dejar_en_el_path(&ruta)
+                        && resumen.anadida
+                    {
+                        texto.push(' ');
+                        texto.push_str(&i18n::texto_del_path(&e, &resumen));
+                        texto.push(' ');
+                        texto.push_str(&e.path_reinicio);
+                    }
+                    self.mensaje = texto;
+                } else {
+                    // No está: se pregunta **con qué** instalarlo, con la lista de lo que hay en
+                    // este equipo y la descarga directa siempre al final.
+                    self.preguntando_metodo = Some(PreguntaDeMetodo::nueva(
+                        ultra_tools::instaladores::Que::WhisperCpp,
+                    ));
                 }
-            }
-            Message::AvisoFfmpeg(aviso) => {
-                let e = etiquetas(&i18n::textos(self.ajustes.idioma()));
-                self.mensaje = aviso.texto(&e);
-                self.aviso_ffmpeg = aviso;
             }
             Message::ProbarConexion => {
-                // Una segunda pulsación mientras la primera prueba está en curso no hace nada.
-                // Se ignora aquí y no deshabilitando el botón, que le quitaba el foco.
+                // Una segunda pulsación mientras la primera prueba está en curso no hace nada. Se
+                // ignora aquí y no deshabilitando el botón, que le quitaba el foco.
                 if self.probando {
                     return;
                 }
@@ -980,15 +1161,6 @@ impl Component for AjustesWindow {
                 }
             }
 
-            Message::EditarRutaMotor(texto) => self.ruta_motor = texto.to_string(),
-            Message::ExaminarMotor => {
-                if let Some(ruta) = crate::examinar::elegir_ejecutable(
-                    &etiquetas(&i18n::textos(self.ajustes.idioma())).motor_examinar_titulo,
-                    &self.ruta_motor,
-                ) {
-                    self.ruta_motor = ruta.display().to_string();
-                }
-            }
             Message::ElegirModelo(indice) => {
                 if let Some(indice) = indice {
                     self.modelo_elegido = indice;
@@ -1667,26 +1839,13 @@ impl Component for AjustesWindow {
                 .into(),
         );
 
-        // El motor de Whisper: ruta, examinar y la ayuda que explica que es externo.
+        // El motor de Whisper: su nombre, la ayuda, y el estado con su botón.
+        //
+        // **No hay campo de ruta ni botón de examinar.** La aplicación localiza whisper-cli sola
+        // —el PATH, su carpeta de binarios y la ruta que ya estuviera configurada—, así que pedirle
+        // al usuario que la escriba era trabajo de más, y encima se perdía al cerrar la ventana.
         piezas.push(texto_que_se_oye(e.motor.clone()).into());
         piezas.push(texto_que_se_oye(e.motor_ayuda.clone()).into());
-        piezas.push(
-            TextBox::new()
-                .header(e.motor_ruta.clone())
-                .automation_name(e.motor_ruta.clone())
-                .text(self.ruta_motor.clone())
-                .on_text_changed(
-                    context.callback(|texto: Rc<str>| Message::EditarRutaMotor(texto.to_string())),
-                )
-                .into(),
-        );
-        piezas.push(
-            Button::new()
-                .automation_name(e.motor_examinar.clone())
-                .content(e.motor_examinar.clone())
-                .on_click(context.message(Message::ExaminarMotor))
-                .into(),
-        );
 
         // La descarga del motor, con el mismo patrón que FFmpeg: estado, botón y barra. El motor
         // se baja de las versiones de whisper.cpp y se queda en nuestra carpeta de herramientas;
@@ -1759,9 +1918,21 @@ impl Component for AjustesWindow {
             );
         }
 
+        // **Sin motor no se descarga ningún modelo**, y se dice por qué en vez de dejar un botón
+        // muerto: los pesos viven en la subcarpeta models del motor de whisper.cpp, así que sin
+        // motor no hay dónde ponerlos ni quién los use. El botón no se dibuja y en su lugar va la
+        // explicación, que es lo que el usuario necesita para saber qué hacer (el botón de arriba).
+        let sin_motor = self.motor.is_none();
+        if sin_motor {
+            piezas.push(texto_que_se_oye(e.modelo_sin_motor.clone()).into());
+        }
+
         // El botón contextual: descargar si falta, eliminar si está. Y la confirmación inline,
         // igual que en los proveedores —«No» primero, para que el foco caiga en el seguro—.
-        if let Some(modelo) = ultra_tools::modelos::catalogo().get(self.modelo_elegido) {
+        if let Some(modelo) = ultra_tools::modelos::catalogo()
+            .get(self.modelo_elegido)
+            .filter(|_| !sin_motor)
+        {
             let nombre = modelo.nombre.to_string();
             let en_cache = ultra_tools::modelos::esta_en_cache(&self.carpeta_modelos(), modelo.id);
             let esperando = self.modelo_confirmando.as_deref() == Some(modelo.id);
@@ -1886,7 +2057,11 @@ impl Component for AjustesWindow {
             .spacing(12.0)
             .automation_name(textos.text("settings-local-components"))
             .children(piezas_componentes)
-            .into();
+            // El diálogo de métodos se cuelga **aquí**, y no de la raíz ni del panel de
+            // servicio, porque `content_dialog` es una sola ranura por contenedor: la raíz ya
+            // lleva el de la clave y el panel de servicio el del borrado, y los métodos solo se
+            // piden desde esta página.
+            .content_dialog(self.dialogo_de_metodo(context, &e));
         let panel_componentes: View = interior_componentes;
 
         // El panel se cambia eligiendo cuál se pasa como contenido: Reactor no tiene un
@@ -1904,13 +2079,19 @@ impl Component for AjustesWindow {
             .is_settings_visible(false)
             .pane_title(textos.text("settings-title"))
             .automation_name(textos.text("settings-title"))
+            // El elemento del árbol que corresponde a **la sección que se está viendo** queda
+            // marcado. Es lo que hace que la selección del árbol refleje la sección activa, y por
+            // eso el atajo Ctrl+Alt+L puede prometer «el elemento actualmente visible»: el que
+            // está marcado es el que se ve.
             .menu_items((
                 NavigationViewItem::new()
                     .tag("servicio")
+                    .is_selected(self.seccion != "componentes")
                     .automation_name(textos.text("settings-providers"))
                     .content(textos.text("settings-providers")),
                 NavigationViewItem::new()
                     .tag("componentes")
+                    .is_selected(self.seccion == "componentes")
                     .automation_name(textos.text("settings-local-components"))
                     .content(textos.text("settings-local-components")),
             ))
@@ -1923,8 +2104,19 @@ impl Component for AjustesWindow {
                 Message::CambiarSeccion(seccion)
             }));
 
+        // El borde que envuelve el árbol: es el destino del foco de Ctrl+Alt+L, y lleva el nombre
+        // del árbol para que al llegar ahí se oiga qué es. IsTabStop es lo que lo hace enfocable;
+        // sin él, pedirle el foco a un borde no movería nada.
+        let arbol: View = Border::new()
+            .padding(Thickness::from(0.0))
+            .is_tab_stop(true)
+            .element_ref(&self.ref_arbol)
+            .automation_name(textos.text("settings-title"))
+            .content(navegacion)
+            .into();
+
         let cuerpo: Vec<View> = vec![
-            navegacion.into(),
+            arbol,
             StackPanel::new().spacing(12.0).children(piezas).into(),
         ];
 
@@ -1954,6 +2146,9 @@ impl Component for AjustesWindow {
         // de la fila de arriba y 0x61 el del teclado numérico.
         const DIGITO_UNO: u32 = 0x31; // tecla «1»
         const DIGITO_UNO_NUMPAD: u32 = 0x61; // tecla «1» del teclado numérico
+        // La «L» de Ctrl+Alt+L, por el mismo motivo: AcceleratorKey no tiene ninguna letra salvo
+        // la «R», así que este atajo tampoco puede declararse como acelerador.
+        const LETRA_ELE: u32 = 0x4C; // tecla «L»
         let atajos = {
             let ir_servicio: Vec<(u32, Callback<()>)> = (0..3)
                 .map(|numero| {
@@ -1972,7 +2167,19 @@ impl Component for AjustesWindow {
                 })
                 .collect();
             let en_componentes = self.seccion == "componentes";
+            let al_arbol: Callback<()> = context.message(Message::IrAlArbol);
             RoutedCallback::new(move |evento: KeyEventInfo| {
+                // Ctrl+Alt+L va primero: comparte el Control con los dígitos y se distingue por el
+                // Alt, así que si se mirara después, el atajo del árbol no llegaría nunca.
+                if evento.modifiers.contains(InputModifiers::CONTROL)
+                    && evento.modifiers.contains(InputModifiers::ALT)
+                {
+                    if evento.key.0 == LETRA_ELE {
+                        al_arbol.call(());
+                        return true;
+                    }
+                    return false;
+                }
                 if !evento.modifiers.contains(InputModifiers::CONTROL) {
                     return false;
                 }
@@ -2077,24 +2284,21 @@ impl AjustesWindow {
     /// cambio igual.
     fn aplicar_ruta_del_motor(&mut self) {
         // Sin un motor local de Whisper no hay dónde apuntarla. Se deja estar en vez de impedir
-        // guardar: un campo que no va a ninguna parte no puede bloquear el botón que sí hace
-        // cosas.
+        // guardar: un dato que no va a ninguna parte no puede bloquear el botón que sí hace cosas.
         if self.ajustes.local_de_whisper().is_none() {
             return;
         }
-
-        let ruta = self.ruta_motor.trim();
-        let ruta = (!ruta.is_empty()).then(|| PathBuf::from(ruta));
-        let _ = self.ajustes.fijar_ruta_del_motor(ruta);
+        // Lo que se guarda es **el motor que se encontró**, no lo que alguien escribió: así el
+        // proveedor apunta al que está y no a una ruta que puede no existir.
+        let _ = self.ajustes.fijar_ruta_del_motor(self.motor.clone());
     }
 
-    /// La carpeta donde van los modelos, según lo que hay ahora en el campo de la ruta.
+    /// La carpeta donde van los modelos: **junto al motor**, en su subcarpeta models.
     ///
-    /// Se mira **el campo** y no la configuración guardada, y es a propósito: si el usuario
-    /// cambia la ruta del motor, la lista de modelos tiene que decir la verdad de la ruta nueva
-    /// en cuanto la escribe, sin esperar a guardar. Es la misma carpeta que usará la descarga.
+    /// Se mira el motor encontrado y no la configuración guardada: si el botón acaba de instalar
+    /// uno, la lista de modelos tiene que decir la verdad de ese motor sin esperar a guardar.
     fn carpeta_modelos(&self) -> std::path::PathBuf {
-        crate::model::carpeta_de_modelos_para(Some(std::path::Path::new(&self.ruta_motor)))
+        crate::model::carpeta_de_modelos_para(self.motor.as_deref())
     }
 
     /// Arma el siguiente latido.
@@ -2150,15 +2354,13 @@ impl AjustesWindow {
         match &self.aviso_ffmpeg {
             Aviso::Fallo(motivo) => motivo.clone(),
             Aviso::Terminado => {
-                if ultra_tools::ffmpeg::esta_instalado() {
-                    match ultra_tools::ffmpeg::ffmpeg_instalado() {
-                        Ok(ruta) => {
-                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
-                        }
-                        Err(_) => e.ffmpeg_no_encontrado.clone(),
+                // Se mira **el PATH y nuestra carpeta**: en este equipo FFmpeg está en el PATH
+                // del sistema, y decir «no encontrado» con él delante era el fallo.
+                match ultra_tools::ffmpeg::ubicacion() {
+                    Some(hallazgo) => {
+                        textos_con_ruta(&e.ffmpeg_instalado, &hallazgo.ruta.display().to_string())
                     }
-                } else {
-                    e.ffmpeg_no_encontrado.clone()
+                    None => e.ffmpeg_no_encontrado.clone(),
                 }
             }
             otro => otro.texto(e),
@@ -2169,18 +2371,10 @@ impl AjustesWindow {
     fn estado_whisper_texto(&self, e: &Etiquetas) -> String {
         match &self.aviso_whisper {
             Aviso::Fallo(motivo) => motivo.clone(),
-            Aviso::Terminado => {
-                if ultra_tools::whisper_cpp::esta_instalado() {
-                    match ultra_tools::whisper_cpp::whisper_instalado() {
-                        Ok(ruta) => {
-                            textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
-                        }
-                        Err(_) => e.ffmpeg_no_encontrado.clone(),
-                    }
-                } else {
-                    e.ffmpeg_no_encontrado.clone()
-                }
-            }
+            Aviso::Terminado => match &self.motor {
+                Some(ruta) => textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string()),
+                None => e.ffmpeg_no_encontrado.clone(),
+            },
             otro => otro.texto(e),
         }
     }
@@ -2195,11 +2389,11 @@ impl AjustesWindow {
     /// estuviera descargado se muda antes: dejar los modelos atrás convertiría uno bajado hace un
     /// minuto en «pendiente de descarga», y se volverían a bajar gigabytes que ya están.
     fn elegir_motor_instalado(&mut self, ruta: &std::path::Path) {
-        if !self.ruta_motor.trim().is_empty() {
+        if self.motor.is_some() {
             return;
         }
         let antes = self.carpeta_modelos();
-        self.ruta_motor = ruta.display().to_string();
+        self.motor = Some(ruta.to_path_buf());
         let despues = self.carpeta_modelos();
         if antes != despues {
             let _ = ultra_tools::modelos::adoptar(&antes, &despues);
@@ -2457,6 +2651,35 @@ impl AjustesWindow {
         } else {
             dialogo.primary_button_text(e.clave_crear.clone())
         }
+    }
+
+    /// El diálogo que pregunta **con qué** instalar una herramienta.
+    ///
+    /// Es una lista de opciones y no un campo de texto: lo que se pregunta es una elección entre
+    /// caminos que existen, y escribirla a mano solo daría erratas. Las opciones que no están
+    /// disponibles en el equipo no aparecen, así que no hay ninguna que se sepa que va a fallar.
+    fn dialogo_de_metodo(&self, context: &mut ViewContext<Self>, e: &Etiquetas) -> ContentDialog {
+        let (nombres, elegido) = match &self.preguntando_metodo {
+            Some(pregunta) => (pregunta.nombres(e), pregunta.elegido),
+            None => (Vec::new(), 0),
+        };
+        ContentDialog::new()
+            .title(e.metodo_titulo.clone())
+            .content(
+                StackPanel::new().spacing(8.0).children((
+                    texto_que_se_oye(e.metodo_pregunta.clone()),
+                    RadioButtons::new()
+                        .items_source(nombres)
+                        .selected_index(Some(elegido))
+                        .on_selection_changed(context.callback(Message::ElegirMetodo)),
+                )),
+            )
+            .is_open(self.preguntando_metodo.is_some())
+            .primary_button_text(e.metodo_instalar.clone())
+            .close_button_text(e.cancelar.clone())
+            // Cerrar es el botón por defecto: un Enter por inercia no instala nada.
+            .default_button(ContentDialogButton::Close)
+            .on_closed(context.callback(Message::MetodoCerrado))
     }
 
     /// El diálogo que confirma el borrado de un proveedor.

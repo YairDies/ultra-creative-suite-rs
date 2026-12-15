@@ -136,6 +136,69 @@ pub fn esta_instalado() -> bool {
     }
 }
 
+/// Dónde puede estar FFmpeg, en el orden en que se busca.
+///
+/// **El PATH primero**, que es lo que el usuario ya tiene instalado y lo que instala un gestor de
+/// paquetes; en este equipo, la compilación de gyan.dev en C:\plugins\ffmpeg\bin. Después la
+/// carpeta de la aplicación, que es lo que se bajó el botón una vez. El orden importa por lo que se
+/// le dice al usuario: si su FFmpeg está en el PATH, lo que quiere oír es **dónde está el suyo**, no
+/// que hay una copia nuestra en los datos de la aplicación.
+#[must_use]
+pub fn candidatos() -> Vec<crate::programas::Hallazgo> {
+    let mut lista = Vec::new();
+    if let Some(ruta) = crate::programas::buscar_en_el_path("ffmpeg") {
+        lista.push(crate::programas::Hallazgo {
+            ruta,
+            origen: crate::programas::Origen::Path,
+        });
+    }
+    if let (Ok(ffmpeg), Ok(ffprobe)) = (ffmpeg_instalado(), ffprobe_instalado())
+        && ejecutable(&ffmpeg)
+        && ejecutable(&ffprobe)
+    {
+        lista.push(crate::programas::Hallazgo {
+            ruta: ffmpeg,
+            origen: crate::programas::Origen::CarpetaDeLaApp,
+        });
+    }
+    lista
+}
+
+/// Dónde está FFmpeg, sin ejecutar nada.
+///
+/// Es lo que se puede preguntar al pintar la ventana: recorre el disco y el PATH, y no lanza
+/// ningún proceso. Para lo que decide si hay que descargar, ver [`donde_esta`].
+#[must_use]
+pub fn ubicacion() -> Option<crate::programas::Hallazgo> {
+    candidatos().into_iter().next()
+}
+
+/// Dónde está FFmpeg y, además, **si responde**.
+///
+/// No basta con que el fichero exista: un ffmpeg de otra arquitectura, a medio escribir o de una
+/// versión rota está ahí y no sirve. Se le pregunta la versión, que es la prueba de que arranca.
+#[must_use]
+pub fn donde_esta() -> Option<crate::programas::Hallazgo> {
+    candidatos().into_iter().find(|hallazgo| {
+        crate::programas::responde(&hallazgo.ruta, &["-version"], "ffmpeg version")
+    })
+}
+
+/// La primera línea de lo que contesta `ffmpeg -version`, si contesta.
+///
+/// Es lo que se enseña cuando ya está: dice la versión y el sitio, que es lo que permite
+/// comprobar de un vistazo que es el que se cree.
+#[must_use]
+pub fn version() -> Option<String> {
+    let hallazgo = donde_esta()?;
+    let salida = crate::programas::ordenar(&hallazgo.ruta)
+        .arg("-version")
+        .output()
+        .ok()?;
+    let linea = crate::programas::primeras_lineas(&salida.stdout, 1);
+    (!linea.is_empty()).then_some(linea)
+}
+
 /// Si un fichero está y se puede ejecutar.
 ///
 /// No basta con que exista: en Linux un fichero descargado puede llegar sin permiso de

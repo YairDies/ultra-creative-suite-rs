@@ -292,14 +292,25 @@ settings-ffmpeg-downloading = Descargando...
 settings-ffmpeg-progress = Descargando: { $percent }%
 settings-ffmpeg-unpacking = Descomprimiendo...
 settings-whisper-engine = Motor de Whisper
-settings-whisper-path = Ruta al ejecutable
-settings-whisper-browse = Examinar...
-settings-whisper-help = El motor no viene incluido. Descárgalo con el botón de abajo, o instala whisper.cpp a mano desde https://github.com/ggml-org/whisper.cpp, y elige aquí el ejecutable.
+settings-whisper-help = El motor no viene incluido. Descárgalo con el botón de abajo, o instala whisper.cpp a mano desde https://github.com/ggml-org/whisper.cpp. La aplicación encuentra whisper-cli sola: en el PATH, junto a la aplicación o donde ya estuviera configurado.
 settings-whisper-download = Verificar o descargar whisper.cpp
 settings-models = Modelos GGML
 settings-model-download = Descargar
 settings-model-cached = En caché
 settings-model-downloading = Descargando...
+settings-tree-announce = Árbol de secciones: { $section }
+settings-tree-focus-failed = No se pudo llevar el foco al árbol de secciones.
+settings-method-title = Cómo instalarlo
+settings-method-ask = Elige el método de instalación:
+settings-method-download = Descarga directa
+settings-method-install = Instalar
+settings-method-none = Ninguna herramienta instalada sabe hacerlo sola.
+settings-method-failed = { $method } no pudo instalarlo: { $reason }. Se intentó: { $command }
+settings-path-added = Carpeta añadida al PATH: { $path } (entradas { $before } → { $after }).
+settings-path-already = La carpeta { $path } ya estaba en el PATH ({ $before } entradas).
+settings-path-restart = Reinicia la sesión para que lo vean los programas que ya están abiertos.
+settings-path-failed = No se pudo añadir { $path } al PATH: { $reason }
+settings-model-no-engine = Los modelos viven en la carpeta models del motor de whisper.cpp, así que primero hace falta el motor: usa el botón de arriba.
 
 # El diálogo que pregunta el idioma del audio antes de transcribir. Existe porque el
 # idioma del audio no tiene por qué ser el de la interfaz: la misma persona subtitula

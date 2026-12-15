@@ -180,12 +180,32 @@ pub struct Etiquetas {
     pub ffmpeg_terminado: String,
     /// La sección del motor de Whisper.
     pub motor: String,
-    /// El rótulo del campo de ruta.
-    pub motor_ruta: String,
-    /// El botón de examinar.
-    pub motor_examinar: String,
-    /// El título del diálogo de examinar.
-    pub motor_examinar_titulo: String,
+    /// El anuncio al llevar el foco al árbol de secciones, con el elemento visible dentro.
+    pub arbol_anuncio: String,
+    /// No se pudo llevar el foco al árbol de secciones.
+    pub arbol_sin_foco: String,
+    /// El título del diálogo que pregunta qué método de instalación usar.
+    pub metodo_titulo: String,
+    /// La pregunta del diálogo de métodos.
+    pub metodo_pregunta: String,
+    /// La opción de descargar el paquete nosotros mismos.
+    pub metodo_descarga: String,
+    /// El botón que confirma el método elegido.
+    pub metodo_instalar: String,
+    /// No hay ninguna herramienta instalada que sepa instalarlo sola.
+    pub metodo_ninguno: String,
+    /// El método elegido falló, con el comando que se intentó.
+    pub metodo_fallo: String,
+    /// La carpeta quedó en el PATH, con el recuento de entradas antes y después.
+    pub path_anadido: String,
+    /// La carpeta ya estaba en el PATH.
+    pub path_ya_estaba: String,
+    /// Hay que reiniciar la sesión para que lo vean los programas ya abiertos.
+    pub path_reinicio: String,
+    /// No se pudo escribir el PATH.
+    pub path_fallo: String,
+    /// Los modelos viven junto al motor, así que sin motor no se puede descargar ninguno.
+    pub modelo_sin_motor: String,
     /// La ayuda sobre el motor externo.
     pub motor_ayuda: String,
     /// El botón que comprueba o descarga el motor de whisper.cpp.
@@ -355,9 +375,6 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         // es la información útil. El texto de la etapa sirve para las que sí lo son.
         ffmpeg_terminado: textos.text("settings-done"),
         motor: textos.text("settings-whisper-engine"),
-        motor_ruta: textos.text("settings-whisper-path"),
-        motor_examinar: textos.text("settings-whisper-browse"),
-        motor_examinar_titulo: textos.text("settings-whisper-engine"),
         motor_ayuda: textos.text("settings-whisper-help"),
         motor_descargar: textos.text("settings-whisper-download"),
         clave: textos.text("settings-api-key"),
@@ -402,7 +419,55 @@ pub fn etiquetas(textos: &Translator) -> Etiquetas {
         modelo_eliminar: textos.text("settings-model-delete"),
         modelo_borrado: textos.text("settings-model-deleted"),
         modelo_no_borrado: textos.text("settings-model-delete-failed"),
+        arbol_anuncio: textos.text("settings-tree-announce"),
+        arbol_sin_foco: textos.text("settings-tree-focus-failed"),
+        metodo_titulo: textos.text("settings-method-title"),
+        metodo_pregunta: textos.text("settings-method-ask"),
+        metodo_descarga: textos.text("settings-method-download"),
+        metodo_instalar: textos.text("settings-method-install"),
+        metodo_ninguno: textos.text("settings-method-none"),
+        metodo_fallo: textos.text("settings-method-failed"),
+        path_anadido: textos.text("settings-path-added"),
+        path_ya_estaba: textos.text("settings-path-already"),
+        path_reinicio: textos.text("settings-path-restart"),
+        path_fallo: textos.text("settings-path-failed"),
+        modelo_sin_motor: textos.text("settings-model-no-engine"),
     }
+}
+
+/// La frase de lo que pasó con el PATH del usuario, con sus datos dentro.
+///
+/// Es una sola función para las dos frases —la de «añadida» y la de «ya estaba»— porque las dos
+/// llevan los mismos datos y elegir cuál toca en cada sitio es justo lo que se equivoca.
+#[must_use]
+pub fn texto_del_path(e: &Etiquetas, resumen: &crate::entorno::ResumenDelPath) -> String {
+    let plantilla = if resumen.anadida {
+        &e.path_anadido
+    } else {
+        &e.path_ya_estaba
+    };
+    let mut texto = textos_con(
+        plantilla,
+        "{ $path }",
+        &resumen.carpeta.display().to_string(),
+    );
+    texto = textos_con(&texto, "{ $before }", &resumen.entradas_antes.to_string());
+    textos_con(&texto, "{ $after }", &resumen.entradas_despues.to_string())
+}
+
+/// La frase del método de instalación que falló, con el comando que se intentó.
+#[must_use]
+pub fn texto_de_metodo_fallo(e: &Etiquetas, metodo: &str, motivo: &str, comando: &str) -> String {
+    let mut texto = textos_con(&e.metodo_fallo, "{ $method }", metodo);
+    texto = textos_con(&texto, "{ $reason }", motivo);
+    textos_con(&texto, "{ $command }", comando)
+}
+
+/// La frase de no haber podido dejar una carpeta en el PATH.
+#[must_use]
+pub fn texto_de_path_fallido(e: &Etiquetas, carpeta: &str, motivo: &str) -> String {
+    let texto = textos_con(&e.path_fallo, "{ $path }", carpeta);
+    textos_con(&texto, "{ $reason }", motivo)
 }
 
 /// Un mensaje con un porcentaje dentro, ya sustituido.

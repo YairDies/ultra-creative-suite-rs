@@ -199,6 +199,19 @@ pub fn construir(secciones: &[Seccion], al_activar: impl Fn(usize) + 'static) ->
     vista
 }
 
+/// Lleva el foco al árbol y deja elegido el elemento de esa posición.
+///
+/// Es lo que hace el atajo Ctrl+Alt+L. Se hace en dos pasos: se **elige** la fila y se le da el
+/// **foco** a la lista. No hay un «enfoca la fila N» en GTK, y no hace falta: la selección sigue
+/// al foco (`set_autoselect(true)`), así que elegir una fila y enfocar la lista deja el foco
+/// dentro de la fila elegida, que es lo que el atajo promete.
+pub fn ir_a(vista: &gtk::ListView, indice: u32) {
+    if let Some(modelo) = vista.model().and_downcast::<gtk::SingleSelection>() {
+        modelo.set_selected(indice);
+    }
+    let _ = vista.grab_focus();
+}
+
 /// Las flechas que convierten esto en un árbol de verdad.
 ///
 /// Sin esto, GTK solo abre y cierra con `Ctrl+Espacio`, y un lector de pantalla no tiene forma

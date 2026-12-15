@@ -302,6 +302,14 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // el servicio no está en marcha, no lleva ninguno y no va en esta lista.
     "settings-saved-reloaded",
     "settings-saved-not-applied",
+    // El árbol de secciones: el anuncio lleva dentro el elemento visible.
+    "settings-tree-announce",
+    // El método de instalación que falló: lleva el método, el motivo y el comando que se intentó.
+    "settings-method-failed",
+    // El PATH del usuario: la carpeta, y el recuento de entradas antes y después.
+    "settings-path-added",
+    "settings-path-already",
+    "settings-path-failed",
 ];
 
 #[test]

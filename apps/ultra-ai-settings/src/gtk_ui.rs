@@ -118,12 +118,13 @@ struct Ui {
     fila_credencial: gtk::Box,
     dialecto: gtk::DropDown,
     capacidades: Vec<(Capability, gtk::CheckButton)>,
-    /// El campo de la ruta del motor, para poder **preguntarle** dónde van los modelos.
+    /// El motor de whisper.cpp que se encontró al abrir, si hay alguno.
     ///
-    /// Se guarda porque el estado del modelo se compone en funciones que no lo tienen en la
-    /// mano, y la carpeta de modelos depende de lo que haya escrito: preguntárselo a la
-    /// configuración guardada daría la ruta vieja hasta que se guarde.
-    motor_ruta: std::cell::RefCell<Option<gtk::Entry>>,
+    /// **No hay campo de ruta**: la aplicación lo busca sola —el PATH, su carpeta de binarios y la
+    /// ruta que ya estuviera configurada— y esto es el resultado de esa búsqueda. Se guarda aquí
+    /// porque el estado de los modelos lo necesitan funciones que no tienen la ventana en la mano,
+    /// y la carpeta de los pesos cuelga del motor.
+    motor: std::cell::RefCell<Option<PathBuf>>,
     /// De dónde viene el proveedor que se está editando, si se está editando uno.
     ///
     /// Es lo que distingue un motor local de una API remota al probar la conexión: un local no
@@ -464,6 +465,26 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
     // literal no se puede preguntar a quien todavía no existe.
     let modelo_inicial = ajustes.indice_del_modelo_inicial();
 
+    // ── El motor de Whisper, y su migración al PATH ─────────────────────────
+    //
+    // **Al arrancar**: si hay una ruta de motor configurada y su carpeta no está en el PATH, se
+    // añade con el procedimiento de siempre —lectura cruda, copia, comprobación y recuento—. Es lo
+    // que impide que una configuración que funcionaba deje de encontrarse: en este equipo el motor
+    // vive en una carpeta fuera del PATH, así que buscar solo en el PATH habría dejado la
+    // transcripción local sin motor. Después se busca en el orden acordado: el PATH, la carpeta de
+    // binarios de la aplicación y la ruta ya configurada.
+    let configurado = ajustes.ruta_del_motor();
+    let mut aviso_de_arranque = String::new();
+    if let Some(ruta) = configurado.as_deref()
+        && let Some(Ok(resumen)) = crate::instalar::dejar_en_el_path(ruta)
+        && resumen.anadida
+    {
+        let e = etiquetas(&i18n::textos(ajustes.idioma()));
+        aviso_de_arranque = format!("{} {}", i18n::texto_del_path(&e, &resumen), e.path_reinicio);
+    }
+    let motor =
+        ultra_tools::whisper_cpp::ubicacion(configurado.as_deref()).map(|hallazgo| hallazgo.ruta);
+
     let estado = Rc::new(RefCell::new(Estado {
         ajustes,
         ruta,
@@ -486,8 +507,19 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
             ventana.present();
             return;
         }
-        let ui = montar(aplicacion, Rc::clone(&estado));
+        // La migración del motor va **antes de montar**: si hay una ruta configurada y su carpeta
+        // no está en el PATH, se añade con el procedimiento de siempre (lectura cruda, copia,
+        // comprobación y recuento), y después se busca el motor en el orden acordado. Sin esto,
+        // una configuración que funcionaba dejaría de encontrarse. Ver ultimo_aviso_arranque().
+        // Se clona dentro del cierre: `connect_activate` es `Fn` y puede llamarse más de una vez,
+        // así que no puede llevarse el valor por delante.
+        let ui = montar(aplicacion, Rc::clone(&estado), motor.clone());
         repintar(&ui);
+        // Lo que pasó con el PATH se dice al abrir, por la región viva: es un cambio que el
+        // usuario tiene que conocer y que no ha pedido en este momento.
+        if !aviso_de_arranque.is_empty() {
+            anunciar(&ui, &aviso_de_arranque);
+        }
         ui.ventana.present();
     });
 
@@ -507,7 +539,11 @@ pub fn arrancar(ajustes: Ajustes, ruta: PathBuf) -> Result<(), String> {
 }
 
 /// Monta la ventana y conecta los controles.
-fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> {
+fn montar(
+    aplicacion: &gtk::Application,
+    estado: Rc<RefCell<Estado>>,
+    motor: Option<PathBuf>,
+) -> Rc<Ui> {
     let textos = i18n::textos(estado.borrow().ajustes.idioma());
 
     let ventana = gtk::ApplicationWindow::builder()
@@ -606,7 +642,7 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         fila_credencial,
         dialecto,
         capacidades,
-        motor_ruta: std::cell::RefCell::new(None),
+        motor: std::cell::RefCell::new(motor),
         ubicacion_editada: std::rc::Rc::new(std::cell::RefCell::new(None)),
     });
 
@@ -693,6 +729,17 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
         paginas_para_arbol.set_visible_child_name(pagina);
     });
     arbol.update_property(&[accessible::Property::Label(&textos.text("settings-title"))]);
+
+    // Al abrir, el árbol queda **elegido y enfocado en «Proveedores»**, que es la sección que se
+    // ve. Antes no había ninguna seleccionada: el árbol parecía no tener sección activa y el
+    // lector no anunciaba ninguna. Va en un ciclo de inactividad porque enfocar un widget solo
+    // vale cuando la ventana ya está mapeada, y aquí todavía no lo está.
+    {
+        let arbol_inicial = arbol.clone();
+        gtk::glib::idle_add_local_once(move || {
+            crate::arbol::ir_a(&arbol_inicial, 0);
+        });
+    }
 
     // El `Paned` reparte la ventana en dos columnas: el árbol a la izquierda y el contenido a la
     // derecha. **Las dos hijas**: el árbol en la primera y las páginas en la segunda.
@@ -812,6 +859,22 @@ fn montar(aplicacion: &gtk::Application, estado: Rc<RefCell<Estado>>) -> Rc<Ui> 
                         ),
                     );
                 }
+                gtk::glib::Propagation::Stop
+            });
+            atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
+        }
+
+        // Y **Ctrl+Alt+L**, que lleva el foco al árbol de secciones y deja el foco en el elemento
+        // que se está viendo. En Windows el mismo atajo va por el camino de las teclas crudas
+        // (Reactor no tiene un acelerador para la «L»); aquí GTK sí sabe declararlo.
+        if let Some(disparador) = gtk::ShortcutTrigger::parse_string("<Control><Alt>l") {
+            let arbol_atajo = arbol.clone();
+            let ui_arbol = Rc::clone(&ui);
+            let accion = gtk::CallbackAction::new(move |_, _| {
+                // El elemento visible es el de la sección activa: «servicio» es la fila 0 y
+                // «componentes» la 1, que es el mismo orden con que se construyó el árbol.
+                let indice = u32::from(ui_arbol.estado.borrow().seccion_componentes);
+                crate::arbol::ir_a(&arbol_atajo, indice);
                 gtk::glib::Propagation::Stop
             });
             atajos.add_shortcut(gtk::Shortcut::new(Some(disparador), Some(accion)));
@@ -1955,6 +2018,208 @@ fn anunciar(ui: &Rc<Ui>, mensaje: &str) {
 
 /// La sección de componentes locales: FFmpeg, el motor externo y los modelos.
 ///
+/// El diálogo que pregunta **con qué** instalar una herramienta.
+///
+/// Es una lista de opciones y no un campo de texto: lo que se pregunta es una elección entre
+/// caminos que existen, y escribirla a mano solo daría erratas. Las herramientas que no están en
+/// el equipo no aparecen, así que no hay ninguna opción que se sepa que va a fallar.
+fn preguntar_metodo(
+    ui: &Rc<Ui>,
+    que: ultra_tools::instaladores::Que,
+    e: &crate::i18n::Etiquetas,
+    al_elegir: impl Fn(crate::instalar::Metodo) + 'static,
+) {
+    let opciones = crate::instalar::opciones(que);
+    let ventana = gtk::Window::builder()
+        .title(&e.metodo_titulo)
+        .modal(true)
+        .transient_for(&ui.ventana)
+        .default_width(420)
+        .build();
+    let caja = gtk::Box::new(Orientation::Vertical, 8);
+    caja.set_margin_top(12);
+    caja.set_margin_bottom(12);
+    caja.set_margin_start(12);
+    caja.set_margin_end(12);
+
+    let pregunta = texto_que_se_oye(&e.metodo_pregunta);
+    caja.append(&pregunta);
+
+    // Las opciones son botones de radio: un grupo donde uno está marcado y el lector anuncia
+    // cuál. La primera queda marcada, que es la que no pide administrador.
+    let mut primera: Option<gtk::CheckButton> = None;
+    let mut botones: Vec<gtk::CheckButton> = Vec::new();
+    for (indice, metodo) in opciones.iter().enumerate() {
+        let nombre = match metodo {
+            crate::instalar::Metodo::Herramienta(instalador) => instalador.nombre().to_string(),
+            crate::instalar::Metodo::Descarga => e.metodo_descarga.clone(),
+        };
+        let opcion = gtk::CheckButton::with_label(&nombre);
+        opcion.update_property(&[accessible::Property::Label(&nombre)]);
+        match &primera {
+            Some(primera) => opcion.set_group(Some(primera)),
+            None => primera = Some(opcion.clone()),
+        }
+        if indice == 0 {
+            opcion.set_active(true);
+        }
+        caja.append(&opcion);
+        botones.push(opcion);
+    }
+
+    let acciones = gtk::Box::new(Orientation::Horizontal, 8);
+    acciones.set_halign(gtk::Align::End);
+    let instalar = gtk::Button::with_label(&e.metodo_instalar);
+    nombrar_boton(&instalar, &e.metodo_instalar);
+    let cancelar = gtk::Button::with_label(&e.cancelar);
+    nombrar_boton(&cancelar, &e.cancelar);
+    acciones.append(&cancelar);
+    acciones.append(&instalar);
+    caja.append(&acciones);
+    ventana.set_child(Some(&caja));
+
+    {
+        let ventana = ventana.clone();
+        cancelar.connect_clicked(move |_| ventana.close());
+    }
+    {
+        let ventana = ventana.clone();
+        instalar.connect_clicked(move |_| {
+            let indice = botones
+                .iter()
+                .position(gtk::prelude::CheckButtonExt::is_active);
+            if let Some(metodo) = indice.and_then(|indice| opciones.get(indice)).copied() {
+                al_elegir(metodo);
+            }
+            ventana.close();
+        });
+    }
+    ventana.present();
+}
+
+/// Instala con el método elegido y cuenta lo que va pasando.
+///
+/// El hilo que instala **no toca GTK**: deja el texto ya compuesto y, si es el motor, la ruta en un
+/// hueco compartido, y el temporizador de la interfaz es quien actualiza el estado y la barra. Es
+/// el mismo reparto que en la ventana de Windows y por la misma razón: los objetos de GTK son de
+/// un solo hilo.
+fn lanzar_instalacion(
+    ui: &Rc<Ui>,
+    estado: &gtk::Label,
+    barra: &gtk::ProgressBar,
+    boton: &gtk::Button,
+    e: &crate::i18n::Etiquetas,
+    que: ultra_tools::instaladores::Que,
+    metodo: crate::instalar::Metodo,
+) {
+    use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    boton.set_sensitive(false);
+    barra.set_visible(true);
+    barra.set_fraction(0.0);
+    barra.set_text(Some(&textos_con_porcentaje(&e.ffmpeg_progreso, 0)));
+
+    let porcentaje = Arc::new(AtomicU32::new(0));
+    let terminado = Arc::new(AtomicBool::new(false));
+    let resultado = Arc::new(Mutex::new(None::<(String, Option<PathBuf>)>));
+    {
+        let porcentaje = Arc::clone(&porcentaje);
+        let terminado = Arc::clone(&terminado);
+        let resultado = Arc::clone(&resultado);
+        let e = e.clone();
+        std::thread::spawn(move || {
+            let hecho = crate::instalar::con(que, metodo, &mut |aviso| {
+                if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
+                    && let Some(total) = total
+                    && total > 0
+                {
+                    porcentaje.store((hechos * 100 / total).min(100) as u32, Ordering::Relaxed);
+                }
+            });
+            let nombre = match metodo {
+                crate::instalar::Metodo::Herramienta(instalador) => instalador.nombre().to_string(),
+                crate::instalar::Metodo::Descarga => e.metodo_descarga.clone(),
+            };
+            let mut texto = match (&hecho.instalado, &hecho.hallado) {
+                (Err(motivo), _) => {
+                    i18n::texto_de_metodo_fallo(&e, &nombre, motivo, &hecho.comando)
+                }
+                (Ok(()), Some(ruta)) => {
+                    textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string())
+                }
+                (Ok(()), None) => e.ffmpeg_no_encontrado.clone(),
+            };
+            match &hecho.path {
+                Some(Ok(resumen)) if resumen.anadida => {
+                    texto.push(' ');
+                    texto.push_str(&i18n::texto_del_path(&e, resumen));
+                    texto.push(' ');
+                    texto.push_str(&e.path_reinicio);
+                }
+                Some(Ok(resumen)) => {
+                    texto.push(' ');
+                    texto.push_str(&i18n::texto_del_path(&e, resumen));
+                }
+                Some(Err(motivo)) => {
+                    let carpeta = hecho
+                        .hallado
+                        .as_deref()
+                        .and_then(std::path::Path::parent)
+                        .map(|carpeta| carpeta.display().to_string())
+                        .unwrap_or_default();
+                    texto.push(' ');
+                    texto.push_str(&i18n::texto_de_path_fallido(&e, &carpeta, motivo));
+                }
+                None => {}
+            }
+            let motor = match que {
+                ultra_tools::instaladores::Que::WhisperCpp => hecho.hallado.clone(),
+                ultra_tools::instaladores::Que::Ffmpeg => None,
+            };
+            if let Ok(mut hueco) = resultado.lock() {
+                *hueco = Some((texto, motor));
+            }
+            terminado.store(true, Ordering::Relaxed);
+        });
+    }
+
+    {
+        let estado = estado.clone();
+        let barra = barra.clone();
+        let boton = boton.clone();
+        let e = e.clone();
+        let ui = Rc::clone(ui);
+        // Cuatro veces por segundo: lo justo para que el porcentaje se mueva a la vista y en el
+        // oído, y lo bastante espaciado para no interrumpir lo que se está diciendo.
+        gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
+            let valor = porcentaje.load(Ordering::Relaxed);
+            if !terminado.load(Ordering::Relaxed) {
+                barra.set_fraction(f64::from(valor) / 100.0);
+                let texto = textos_con_porcentaje(&e.ffmpeg_progreso, valor);
+                barra.set_text(Some(&texto));
+                estado.set_text(&texto);
+                return gtk::glib::ControlFlow::Continue;
+            }
+            let final_ = resultado.lock().ok().and_then(|hueco| hueco.clone());
+            barra.set_visible(false);
+            boton.set_sensitive(true);
+            if let Some((texto, motor)) = final_ {
+                estado.set_text(&texto);
+                estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                anunciar(&ui, &texto);
+                if let Some(ruta) = motor {
+                    elegir_motor_instalado(&ui, &ruta);
+                }
+                // El repintado va **el último**: rehace la página de componentes entera, y los
+                // widgets que este cierre tiene en la mano dejan de estar en la ventana.
+                repintar(&ui);
+            }
+            gtk::glib::ControlFlow::Break
+        });
+    }
+}
+
 /// # Cómo se sigue la descarga sin romper GTK
 ///
 /// Los objetos de GTK **no se pueden tocar desde otro hilo**, así que el hilo que descarga no
@@ -1967,10 +2232,8 @@ fn anunciar(ui: &Rc<Ui>, mensaje: &str) {
 fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box {
     // La ventana sale del estado: se recibe el `Ui` entero y no sueltos, porque el selector de
     // modelos necesita **su** estado (qué modelo se eligió, cuál se está confirmando).
-    let ventana = ui.ventana.clone();
-    let ventana = &ventana;
-    use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-    use std::sync::{Arc, Mutex};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
 
     let e = etiquetas(textos);
     let caja = gtk::Box::new(Orientation::Vertical, 8);
@@ -2026,76 +2289,51 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
         let barra = barra.clone();
         let instalar_para_el_clic = instalar.clone();
         let e = e.clone();
+        let ui_ffmpeg = Rc::clone(ui);
         instalar.connect_clicked(move |_| {
-            // Si ya está, no hay nada que bajar: contestar eso no cuesta ninguna descarga.
-            if ultra_tools::ffmpeg::esta_instalado() {
-                let texto = texto_de_ffmpeg(&e);
+            // Lo primero de todo es buscar **ffmpeg donde ya esté** —el PATH del sistema, que es
+            // el efectivo, y la carpeta de la aplicación— y ejecutarlo para comprobar que
+            // responde. Si aparece, no se descarga nada: se dice dónde está y su carpeta queda en
+            // el PATH del usuario (sin duplicarla si ya resolvía).
+            if let Some(hallazgo) = ultra_tools::ffmpeg::donde_esta() {
+                let ruta = hallazgo.ruta;
+                let mut texto = textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+                if let Some(Ok(resumen)) = crate::instalar::dejar_en_el_path(&ruta)
+                    && resumen.anadida
+                {
+                    texto.push(' ');
+                    texto.push_str(&i18n::texto_del_path(&e, &resumen));
+                    texto.push(' ');
+                    texto.push_str(&e.path_reinicio);
+                }
                 estado.set_text(&texto);
                 estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                anunciar(&ui_ffmpeg, &texto);
                 return;
             }
-            instalar_para_el_clic.set_sensitive(false);
-            barra.set_visible(true);
-            barra.set_fraction(0.0);
-            barra.set_text(Some(&textos_con_porcentaje(&e.ffmpeg_progreso, 0)));
-
-            let porcentaje = Arc::new(AtomicU32::new(0));
-            let terminado = Arc::new(AtomicBool::new(false));
-            let fallo = Arc::new(Mutex::new(None::<String>));
-            {
-                let porcentaje = Arc::clone(&porcentaje);
-                let terminado = Arc::clone(&terminado);
-                let fallo = Arc::clone(&fallo);
-                std::thread::spawn(move || {
-                    let resultado = ultra_tools::ffmpeg::instalar(&mut |aviso| {
-                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
-                            && let Some(total) = total
-                            && total > 0
-                        {
-                            let valor = (hechos * 100 / total).min(100) as u32;
-                            porcentaje.store(valor, Ordering::Relaxed);
-                        }
-                    });
-                    if let Err(error) = resultado
-                        && let Ok(mut hueco) = fallo.lock()
-                    {
-                        *hueco = Some(error.to_string());
-                    }
-                    terminado.store(true, Ordering::Relaxed);
-                });
-            }
-
-            {
-                let estado = estado.clone();
-                let barra = barra.clone();
-                let instalar = instalar_para_el_clic.clone();
-                let e = e.clone();
-                let porcentaje = Arc::clone(&porcentaje);
-                let terminado = Arc::clone(&terminado);
-                let fallo = Arc::clone(&fallo);
-                // Cuatro veces por segundo: lo justo para que el porcentaje se mueva a la vista
-                // y en el oído, y lo bastante espaciado para no interrumpir lo que se está
-                // diciendo.
-                gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
-                    let valor = porcentaje.load(Ordering::Relaxed);
-                    barra.set_fraction(f64::from(valor) / 100.0);
-                    let texto = textos_con_porcentaje(&e.ffmpeg_progreso, valor);
-                    barra.set_text(Some(&texto));
-                    estado.set_text(&texto);
-                    estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
-                    if terminado.load(Ordering::Relaxed) {
-                        let motivo = fallo.lock().ok().and_then(|hueco| hueco.clone());
-                        match motivo {
-                            Some(motivo) => estado.set_text(&motivo),
-                            None => estado.set_text(&texto_de_ffmpeg(&e)),
-                        }
-                        barra.set_visible(false);
-                        instalar.set_sensitive(true);
-                        return gtk::glib::ControlFlow::Break;
-                    }
-                    gtk::glib::ControlFlow::Continue
-                });
-            }
+            // No está: se pregunta **el método**, con una lista de opciones y no un campo de
+            // texto, y solo con lo que hay de verdad en este equipo.
+            let estado = estado.clone();
+            let barra = barra.clone();
+            let boton = instalar_para_el_clic.clone();
+            let e_metodo = e.clone();
+            let ui_metodo = Rc::clone(&ui_ffmpeg);
+            preguntar_metodo(
+                &ui_ffmpeg,
+                ultra_tools::instaladores::Que::Ffmpeg,
+                &e,
+                move |metodo| {
+                    lanzar_instalacion(
+                        &ui_metodo,
+                        &estado,
+                        &barra,
+                        &boton,
+                        &e_metodo,
+                        ultra_tools::instaladores::Que::Ffmpeg,
+                        metodo,
+                    );
+                },
+            );
         });
     }
 
@@ -2107,53 +2345,17 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
     ayuda.set_width_chars(60);
     caja.append(&ayuda);
 
-    let ruta_motor = gtk::Entry::new();
-    ruta_motor.update_property(&[accessible::Property::Label(&e.motor_ruta)]);
-    // Lo que **ya está guardado**, a la vista desde el principio. Antes este campo arrancaba
-    // vacío siempre, así que la ruta que el usuario había elegido desaparecía al cerrar la
-    // ventana y parecía que no se había guardado nunca. Era exactamente eso.
-    if let Some(ruta) = ui.estado.borrow().ajustes.ruta_del_motor() {
-        ruta_motor.set_text(&ruta.display().to_string());
-    }
-    *ui.motor_ruta.borrow_mut() = Some(ruta_motor.clone());
-    caja.append(&fila_con_rotulo(&e.motor_ruta, &ruta_motor));
-
-    let examinar = gtk::Button::with_label(&e.motor_examinar);
-    nombrar_boton(&examinar, &e.motor_examinar);
-    caja.append(&examinar);
-    {
-        let ruta_motor = ruta_motor.clone();
-        let e = e.clone();
-        let ventana = ventana.clone();
-        examinar.connect_clicked(move |_| {
-            // `FileDialog` y no `FileChooserNative`: el segundo está obsoleto desde GTK 4.10,
-            // y con los avisos como errores eso no compila.
-            let dialogo = gtk::FileDialog::builder()
-                .title(&e.motor_examinar)
-                .modal(true)
-                .build();
-            let ruta_motor = ruta_motor.clone();
-            dialogo.open(
-                Some(&ventana),
-                gtk::gio::Cancellable::NONE,
-                move |resultado| {
-                    // Que se cierre sin elegir no es un error y no se cuenta como tal.
-                    if let Ok(archivo) = resultado
-                        && let Some(ruta) = archivo.path()
-                    {
-                        ruta_motor.set_text(&ruta.display().to_string());
-                    }
-                },
-            );
-        });
-    }
+    // **No hay campo de ruta ni botón de examinar**: la aplicación localiza whisper-cli sola —el
+    // PATH, su carpeta de binarios y la ruta que ya estuviera configurada—, así que pedirle al
+    // usuario que la escriba era trabajo de más, y encima se perdía al cerrar la ventana.
 
     // ── La descarga del motor, con el mismo patrón que FFmpeg ──────────────
     //
     // El motor de whisper.cpp no se pide instalado: se baja de sus versiones y se queda en
     // nuestra carpeta de herramientas, sin tocar el PATH ni pedir permisos. Es lo que hace la
     // sección de FFmpeg, y aquí se cuenta igual: estado, botón y barra.
-    let estado_motor = gtk::Label::new(Some(&texto_de_whisper(&e)));
+    let motor_ahora = ui.motor.borrow().clone();
+    let estado_motor = gtk::Label::new(Some(&texto_de_whisper(&e, motor_ahora.as_deref())));
     estado_motor.set_xalign(0.0);
     estado_motor.set_wrap(true);
     estado_motor.update_property(&[accessible::Property::Label(&e.motor)]);
@@ -2175,87 +2377,52 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
         let e = e.clone();
         let ui_motor = Rc::clone(ui);
         descargar_motor.connect_clicked(move |_| {
-            // Si ya está, no hay nada que bajar: se dice dónde quedó y, si no había motor
-            // elegido, se deja elegido.
-            if ultra_tools::whisper_cpp::esta_instalado() {
-                if let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado() {
-                    elegir_motor_instalado(&ui_motor, &ruta);
+            // Lo primero es buscar **whisper-cli donde ya esté** —el PATH, la carpeta de binarios
+            // de la aplicación y la ruta que ya estuviera configurada— y pedirle la ayuda, que es
+            // la única forma de distinguir «descargado» de «utilizable»: un motor al que le falta
+            // una biblioteca está en su sitio y no arranca. Si aparece, no se descarga nada.
+            let configurado = ui_motor.estado.borrow().ajustes.ruta_del_motor();
+            if let Some(hallazgo) = ultra_tools::whisper_cpp::donde_esta(configurado.as_deref()) {
+                let ruta = hallazgo.ruta;
+                elegir_motor_instalado(&ui_motor, &ruta);
+                let mut texto = textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+                if let Some(Ok(resumen)) = crate::instalar::dejar_en_el_path(&ruta)
+                    && resumen.anadida
+                {
+                    texto.push(' ');
+                    texto.push_str(&i18n::texto_del_path(&e, &resumen));
+                    texto.push(' ');
+                    texto.push_str(&e.path_reinicio);
                 }
-                let texto = texto_de_whisper(&e);
                 estado.set_text(&texto);
                 estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
+                anunciar(&ui_motor, &texto);
                 repintar(&ui_motor);
                 return;
             }
-            boton_para_el_clic.set_sensitive(false);
-            barra.set_visible(true);
-            barra.set_fraction(0.0);
-            barra.set_text(Some(&textos_con_porcentaje(&e.ffmpeg_progreso, 0)));
-
-            let porcentaje = Arc::new(AtomicU32::new(0));
-            let terminado = Arc::new(AtomicBool::new(false));
-            let fallo = Arc::new(Mutex::new(None::<String>));
-            {
-                let porcentaje = Arc::clone(&porcentaje);
-                let terminado = Arc::clone(&terminado);
-                let fallo = Arc::clone(&fallo);
-                std::thread::spawn(move || {
-                    let resultado = ultra_tools::whisper_cpp::instalar(&mut |aviso| {
-                        if let ultra_tools::ffmpeg::Progreso::Avance { hechos, total } = aviso
-                            && let Some(total) = total
-                            && total > 0
-                        {
-                            let valor = (hechos * 100 / total).min(100) as u32;
-                            porcentaje.store(valor, Ordering::Relaxed);
-                        }
-                    });
-                    if let Err(error) = resultado
-                        && let Ok(mut hueco) = fallo.lock()
-                    {
-                        *hueco = Some(error.to_string());
-                    }
-                    terminado.store(true, Ordering::Relaxed);
-                });
-            }
-
-            {
-                let estado = estado.clone();
-                let barra = barra.clone();
-                let boton = boton_para_el_clic.clone();
-                let e = e.clone();
-                let porcentaje = Arc::clone(&porcentaje);
-                let terminado = Arc::clone(&terminado);
-                let fallo = Arc::clone(&fallo);
-                let ui_latido = Rc::clone(&ui_motor);
-                gtk::glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
-                    let valor = porcentaje.load(Ordering::Relaxed);
-                    barra.set_fraction(f64::from(valor) / 100.0);
-                    let texto = textos_con_porcentaje(&e.ffmpeg_progreso, valor);
-                    barra.set_text(Some(&texto));
-                    estado.set_text(&texto);
-                    estado.announce(&texto, gtk::AccessibleAnnouncementPriority::Medium);
-                    if terminado.load(Ordering::Relaxed) {
-                        let motivo = fallo.lock().ok().and_then(|hueco| hueco.clone());
-                        match motivo {
-                            Some(motivo) => estado.set_text(&motivo),
-                            None => {
-                                // Se deja elegido el motor recién instalado: sin esto está
-                                // descargado y nadie lo usa, porque el servicio no busca en la
-                                // carpeta de datos de la aplicación.
-                                if let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado() {
-                                    elegir_motor_instalado(&ui_latido, &ruta);
-                                }
-                                estado.set_text(&texto_de_whisper(&e));
-                            }
-                        }
-                        barra.set_visible(false);
-                        boton.set_sensitive(true);
-                        repintar(&ui_latido);
-                        return gtk::glib::ControlFlow::Break;
-                    }
-                    gtk::glib::ControlFlow::Continue
-                });
-            }
+            // No está: se pregunta **con qué** instalarlo, con la lista de lo que hay en este
+            // equipo y la descarga directa siempre al final.
+            let estado = estado.clone();
+            let barra = barra.clone();
+            let boton = boton_para_el_clic.clone();
+            let e_metodo = e.clone();
+            let ui_metodo = Rc::clone(&ui_motor);
+            preguntar_metodo(
+                &ui_motor,
+                ultra_tools::instaladores::Que::WhisperCpp,
+                &e,
+                move |metodo| {
+                    lanzar_instalacion(
+                        &ui_metodo,
+                        &estado,
+                        &barra,
+                        &boton,
+                        &e_metodo,
+                        ultra_tools::instaladores::Que::WhisperCpp,
+                        metodo,
+                    );
+                },
+            );
         });
     }
 
@@ -2379,6 +2546,11 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
                     repintar(&ui_borrar);
                 });
                 caja.append(&borrar);
+            } else if ui.motor.borrow().is_none() {
+                // **Sin motor no se descarga ningún modelo**, y se dice por qué en vez de dejar un
+                // botón muerto: los pesos viven en la subcarpeta models del motor de whisper.cpp,
+                // así que sin motor no hay dónde ponerlos ni quién los use.
+                caja.append(&texto_que_se_oye(&e.modelo_sin_motor));
             } else {
                 let descargar = gtk::Button::with_label(&e.modelo_descargar);
                 nombrar_boton(&descargar, &format!("{} {nombre}", e.modelo_descargar));
@@ -2463,13 +2635,7 @@ fn componentes_locales(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> gtk::Box
 /// ruta y la lista de modelos tiene que decir la verdad de la ruta nueva en cuanto la escribe,
 /// sin esperar a guardar.
 fn carpeta_modelos(ui: &Rc<Ui>) -> std::path::PathBuf {
-    let texto = ui
-        .motor_ruta
-        .borrow()
-        .as_ref()
-        .map(|entrada| entrada.text().to_string())
-        .unwrap_or_default();
-    crate::model::carpeta_de_modelos_para(Some(std::path::Path::new(texto.trim())))
+    crate::model::carpeta_de_modelos_para(ui.motor.borrow().as_deref())
 }
 
 /// Pasa el modelo elegido en el desplegable a la configuración, antes de escribirla.
@@ -2496,22 +2662,16 @@ fn aplicar_modelo_del_motor(ui: &Rc<Ui>) {
 /// Se hace al guardar y no con cada tecla: escribir en el campo no es haber decidido, y escribir
 /// el fichero a cada pulsación sería guardar cientos de veces lo mismo.
 fn aplicar_ruta_del_motor(ui: &Rc<Ui>) {
-    let texto = ui
-        .motor_ruta
-        .borrow()
-        .as_ref()
-        .map(|entrada| entrada.text().to_string())
-        .unwrap_or_default();
-    let texto = texto.trim().to_string();
-
+    let motor = ui.motor.borrow().clone();
     let mut estado = ui.estado.borrow_mut();
-    // Sin un motor local de Whisper no hay dónde apuntarla. Se deja estar en vez de impedir
-    // guardar: un campo que no va a ninguna parte no puede bloquear lo que sí importa.
+    // Sin un motor local de Whisper no hay dónde apuntarlo. Se deja estar en vez de impedir
+    // guardar: un dato que no va a ninguna parte no puede bloquear lo que sí importa.
     if estado.ajustes.local_de_whisper().is_none() {
         return;
     }
-    let ruta = (!texto.is_empty()).then(|| std::path::PathBuf::from(texto));
-    let _ = estado.ajustes.fijar_ruta_del_motor(ruta);
+    // Lo que se guarda es **el motor que se encontró**, no lo que alguien escribió: así el
+    // proveedor apunta al que está y no a una ruta que puede no existir.
+    let _ = estado.ajustes.fijar_ruta_del_motor(motor);
 }
 
 fn estado_del_modelo(ui: &Rc<Ui>, textos: &ultra_i18n::Translator) -> String {
@@ -2540,13 +2700,11 @@ fn nombre_borrado(id: &str) -> String {
 }
 /// Lo que se dice de FFmpeg: la ruta si está, y si no que no está.
 /// Lo que se dice del motor de whisper.cpp: dónde quedó, o que no está.
-fn texto_de_whisper(e: &crate::i18n::Etiquetas) -> String {
-    if ultra_tools::whisper_cpp::esta_instalado()
-        && let Ok(ruta) = ultra_tools::whisper_cpp::whisper_instalado()
-    {
-        return textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+fn texto_de_whisper(e: &crate::i18n::Etiquetas, motor: Option<&std::path::Path>) -> String {
+    match motor {
+        Some(ruta) => textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string()),
+        None => e.ffmpeg_no_encontrado.clone(),
     }
-    e.ffmpeg_no_encontrado.clone()
 }
 
 /// Deja elegido el motor que se acaba de instalar, si no había ninguno.
@@ -2558,14 +2716,11 @@ fn texto_de_whisper(e: &crate::i18n::Etiquetas) -> String {
 /// estuviera descargado se muda antes: dejar los modelos atrás convertiría uno bajado hace un
 /// minuto en «pendiente de descarga», y se volverían a bajar gigabytes que ya están.
 fn elegir_motor_instalado(ui: &Rc<Ui>, ruta: &std::path::Path) {
-    let Some(campo) = ui.motor_ruta.borrow().clone() else {
-        return;
-    };
-    if !campo.text().trim().is_empty() {
+    if ui.motor.borrow().is_some() {
         return;
     }
     let antes = carpeta_modelos(ui);
-    campo.set_text(&ruta.display().to_string());
+    *ui.motor.borrow_mut() = Some(ruta.to_path_buf());
     let despues = carpeta_modelos(ui);
     if antes != despues {
         let _ = ultra_tools::modelos::adoptar(&antes, &despues);
@@ -2575,10 +2730,12 @@ fn elegir_motor_instalado(ui: &Rc<Ui>, ruta: &std::path::Path) {
 }
 
 fn texto_de_ffmpeg(e: &crate::i18n::Etiquetas) -> String {
-    if ultra_tools::ffmpeg::esta_instalado()
-        && let Ok(ruta) = ultra_tools::ffmpeg::ffmpeg_instalado()
-    {
-        return textos_con_ruta(&e.ffmpeg_instalado, &ruta.display().to_string());
+    // Se mira **el PATH y nuestra carpeta**: en este equipo FFmpeg está en el PATH del sistema, y
+    // decir «no encontrado» con él delante era el fallo.
+    match ultra_tools::ffmpeg::ubicacion() {
+        Some(hallazgo) => {
+            textos_con_ruta(&e.ffmpeg_instalado, &hallazgo.ruta.display().to_string())
+        }
+        None => e.ffmpeg_no_encontrado.clone(),
     }
-    e.ffmpeg_no_encontrado.clone()
 }

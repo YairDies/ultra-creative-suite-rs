@@ -24,12 +24,15 @@
 //! hilos —el del descubrimiento de modelos, sin ir más lejos—. El aviso a las ventanas deja el
 //! registro como única fuente de verdad, que es además lo que pide el propio caso.
 use std::os::windows::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
 
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
 use windows_sys::Win32::System::Registry::{
-    HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_SZ, RegCloseKey, RegDeleteValueW,
-    RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
+    HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_EXPAND_SZ, REG_SZ, RegCloseKey,
+    RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
 };
+
+use crate::entorno::{ResumenDelPath, cuantas_entradas, misma_carpeta};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     HWND_BROADCAST, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_SETTINGCHANGE,
 };
@@ -92,6 +95,172 @@ fn avisar() {
             &mut resultado,
         );
     }
+}
+
+/// Lee una variable del registro **con su tipo**, sin expandir y sin recortar nada.
+///
+/// No se recorta a propósito: en el PATH los espacios, los puntos y coma y el separador final
+/// forman parte del valor, y tocarlos es cambiar entradas de otras herramientas. Tampoco se
+/// expanden las `%VARIABLE%`: el valor se devuelve tal cual está guardado, que es lo único que
+/// permite volver a escribirlo sin destruirlo.
+fn valor_y_tipo(nombre: &str) -> Option<(String, u32)> {
+    if nombre.trim().is_empty() {
+        return None;
+    }
+    let clave = abrir(KEY_QUERY_VALUE).ok()?;
+    let nombre_ancho = ancho(nombre);
+    let mut tipo: u32 = 0;
+    let mut bytes: u32 = 0;
+    let medida = unsafe {
+        RegQueryValueExW(
+            clave,
+            nombre_ancho.as_ptr(),
+            std::ptr::null(),
+            &mut tipo,
+            std::ptr::null_mut(),
+            &mut bytes,
+        )
+    };
+    if medida != ERROR_SUCCESS || bytes == 0 {
+        unsafe { RegCloseKey(clave) };
+        return None;
+    }
+    let mut datos = vec![0u8; bytes as usize];
+    let leido = unsafe {
+        RegQueryValueExW(
+            clave,
+            nombre_ancho.as_ptr(),
+            std::ptr::null(),
+            &mut tipo,
+            datos.as_mut_ptr(),
+            &mut bytes,
+        )
+    };
+    unsafe { RegCloseKey(clave) };
+    if leido != ERROR_SUCCESS {
+        return None;
+    }
+    let unidades: Vec<u16> = datos
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|par| u16::from_le_bytes(*par))
+        .collect();
+    let fin = unidades
+        .iter()
+        .position(|unidad| *unidad == 0)
+        .unwrap_or(unidades.len());
+    Some((String::from_utf16_lossy(&unidades[..fin]), tipo))
+}
+
+/// Escribe una variable del registro con el tipo que se le diga, respetando lo que hubiera.
+fn escribir_valor(nombre: &str, valor: &str, tipo: u32) -> Result<(), String> {
+    let clave = abrir(KEY_SET_VALUE)?;
+    let nombre_ancho = ancho(nombre);
+    let valor_ancho = ancho(valor);
+    let bytes = valor_ancho.len() * std::mem::size_of::<u16>();
+    let resultado = unsafe {
+        RegSetValueExW(
+            clave,
+            nombre_ancho.as_ptr(),
+            0,
+            tipo,
+            valor_ancho.as_ptr().cast::<u8>(),
+            bytes as u32,
+        )
+    };
+    unsafe { RegCloseKey(clave) };
+    if resultado != ERROR_SUCCESS {
+        return Err(format!(
+            "no se pudo escribir el PATH del usuario (código {resultado})"
+        ));
+    }
+    Ok(())
+}
+
+/// Deja una copia del valor que había, en los datos de la aplicación.
+///
+/// Va **antes** de tocar el registro: si la escritura sale mal, la copia ya está, y si el
+/// recuento de entradas no cuadra se restaura desde el valor que se tiene en la mano.
+fn copia_de_seguridad(valor: &str) -> Result<PathBuf, String> {
+    let carpeta = ultra_tools::ubicacion::carpeta_de_datos()
+        .map_err(|motivo| format!("no sé dónde dejar la copia del PATH: {motivo}"))?;
+    std::fs::create_dir_all(&carpeta)
+        .map_err(|error| format!("no se pudo crear {}: {error}", carpeta.display()))?;
+    let destino = carpeta.join("path-de-usuario.antes.txt");
+    std::fs::write(&destino, valor)
+        .map_err(|error| format!("no se pudo escribir {}: {error}", destino.display()))?;
+    Ok(destino)
+}
+
+/// Añade una carpeta al PATH del usuario: lee el valor crudo, comprueba, copia y verifica.
+///
+/// El procedimiento es el que se acordó, en este orden y sin saltarse pasos:
+///
+/// 1. **leer el valor crudo** con su tipo (`REG_EXPAND_SZ`), conservando los `%VAR%` sin
+///    expandir;
+/// 2. **copiar** el valor anterior a un fichero de los datos de la aplicación;
+/// 3. **añadir la carpeta solo si no está**, sin duplicar, sin reordenar y sin tocar ninguna otra
+///    entrada;
+/// 4. **escribir el valor completo** con el tipo correcto;
+/// 5. **verificar** el recuento de entradas: si no cuadra, se restaura la copia y se dice.
+///
+/// Y explícitamente **no se usa `setx`**: trunca el valor a 1024 caracteres, y el PATH de este
+/// equipo pasa de 2000, así que borraría decenas de entradas de otras herramientas sin avisar.
+pub fn anadir_carpeta_al_path(carpeta: &Path) -> Result<ResumenDelPath, String> {
+    let (actual, tipo) =
+        valor_y_tipo("Path").ok_or("no hay PATH de usuario en el registro: no se toca nada")?;
+    let antes = cuantas_entradas(&actual);
+
+    if actual
+        .split(';')
+        .any(|entrada| misma_carpeta(Path::new(entrada.trim()), carpeta))
+    {
+        return Ok(ResumenDelPath {
+            carpeta: carpeta.to_path_buf(),
+            anadida: false,
+            entradas_antes: antes,
+            entradas_despues: antes,
+            copia: None,
+        });
+    }
+
+    let copia = copia_de_seguridad(&actual)?;
+    let nuevo = if actual.trim_end().ends_with(';') {
+        format!("{}{}", actual, carpeta.display())
+    } else {
+        format!("{};{}", actual, carpeta.display())
+    };
+    // El tipo se conserva: si estaba como REG_SZ se queda como REG_SZ. Cambiarlo empezaría a
+    // expandir variables que hasta ahora eran texto, que es exactamente lo que no se quiere.
+    escribir_valor(
+        "Path",
+        &nuevo,
+        if tipo == REG_SZ {
+            REG_SZ
+        } else {
+            REG_EXPAND_SZ
+        },
+    )?;
+
+    let (despues_texto, _) =
+        valor_y_tipo("Path").ok_or("no se pudo volver a leer el PATH del usuario")?;
+    let despues = cuantas_entradas(&despues_texto);
+    if despues != antes + 1 {
+        let _ = escribir_valor("Path", &actual, tipo);
+        return Err(format!(
+            "el recuento de entradas no cuadra: {antes} antes y {despues} después. Se ha              restaurado el PATH que había, sin cambios."
+        ));
+    }
+
+    avisar();
+    Ok(ResumenDelPath {
+        carpeta: carpeta.to_path_buf(),
+        anadida: true,
+        entradas_antes: antes,
+        entradas_despues: despues,
+        copia: Some(copia),
+    })
 }
 
 /// Deja una variable de entorno puesta para este proceso y para las próximas sesiones.

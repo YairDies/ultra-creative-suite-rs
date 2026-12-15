@@ -24,7 +24,7 @@
 //! la ventana. Lo que **no** se hace es inventar un cifrado propio sobre el fichero: daría una
 //! falsa sensación de seguridad —la clave para descifrarlo tendría que estar al lado— y no
 //! protegería de nada.
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[cfg(target_os = "linux")]
 mod linux;
@@ -77,6 +77,110 @@ pub fn valor_guardado(nombre: &str) -> Option<String> {
 #[must_use]
 pub fn existe(nombre: &str) -> bool {
     valor_guardado(nombre).is_some()
+}
+
+/// Lo que separa una entrada de otra en el PATH. El estándar de Windows y el de Unix no
+/// coinciden, y confundirlos parte una sola entrada en dos.
+#[cfg(windows)]
+pub(crate) const SEPARADOR_DEL_PATH: char = ';';
+/// Lo que separa una entrada de otra en el PATH.
+#[cfg(target_os = "linux")]
+pub(crate) const SEPARADOR_DEL_PATH: char = ':';
+
+/// Lo que pasó al dejar una carpeta en el PATH.
+///
+/// Lleva el recuento de entradas **antes y después** a propósito: es la comprobación que se pide
+/// y la que permite decir «no se perdió ninguna». Si los números no cuadraran, la operación se
+/// deshace y se devuelve el motivo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResumenDelPath {
+    /// La carpeta que se quería dejar en el PATH.
+    pub carpeta: PathBuf,
+    /// Si se añadió de verdad. Falso quiere decir que ya estaba, y entonces no se escribió nada.
+    pub anadida: bool,
+    /// Cuántas entradas había antes.
+    pub entradas_antes: usize,
+    /// Cuántas quedaron.
+    pub entradas_despues: usize,
+    /// La copia de seguridad del valor anterior, si se escribió algo.
+    pub copia: Option<PathBuf>,
+}
+
+impl ResumenDelPath {
+    /// El resumen de «ya estaba»: no se tocó nada.
+    #[must_use]
+    pub fn ya_estaba(carpeta: &Path) -> Self {
+        let entradas = std::env::var("PATH")
+            .map(|valor| cuantas_entradas(&valor))
+            .unwrap_or(0);
+        Self {
+            carpeta: carpeta.to_path_buf(),
+            anadida: false,
+            entradas_antes: entradas,
+            entradas_despues: entradas,
+            copia: None,
+        }
+    }
+}
+
+/// Cuántas entradas tiene un valor del PATH, sin contar los huecos.
+///
+/// Los huecos existen: un PATH puede acabar en separador, y en Windows hay quien deja `;;`. No
+/// son entradas y contarlas daría un recuento que no cuadra con el que ve el usuario.
+#[must_use]
+pub(crate) fn cuantas_entradas(valor: &str) -> usize {
+    valor
+        .split(SEPARADOR_DEL_PATH)
+        .filter(|entrada| !entrada.trim().is_empty())
+        .count()
+}
+
+/// Si dos rutas son la misma carpeta, para no añadir dos veces la misma.
+///
+/// Se comparan sin el separador final y, en Windows, sin distinguir mayúsculas: el sistema de
+/// ficheros tampoco las distingue, y `C:\Herramientas` y `c:\herramientas\` son la misma.
+#[must_use]
+pub(crate) fn misma_carpeta(una: &Path, otra: &Path) -> bool {
+    let limpiar = |ruta: &Path| {
+        let texto = ruta.to_string_lossy();
+        let texto = texto.trim_end_matches(['\\', '/']).to_string();
+        if cfg!(windows) {
+            texto.to_lowercase()
+        } else {
+            texto
+        }
+    };
+    !limpiar(una).is_empty() && limpiar(una) == limpiar(otra)
+}
+
+/// Si una carpeta está en el PATH **efectivo** de este proceso.
+///
+/// Se mira el PATH del proceso, que es el que el sistema compuso al arrancar: el del usuario
+/// **y** el de la máquina. Mirar solo la clave del usuario del registro dejaría fuera lo que
+/// instala el sistema —en este equipo, FFmpeg está en el PATH de máquina— y se concluiría que
+/// falta lo que está delante.
+#[must_use]
+pub fn carpeta_en_el_path(carpeta: &Path) -> bool {
+    let Some(camino) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&camino).any(|entrada| misma_carpeta(&entrada, carpeta))
+}
+
+/// Deja una carpeta en el PATH del **usuario**, sin duplicar y sin tocar ninguna otra entrada.
+///
+/// Nunca se reescribe el PATH entero a partir de una lectura que no se entiende: si la lectura
+/// falla, no se escribe y se dice. Y nunca se usa `setx`, que trunca el valor a 1024 caracteres:
+/// en este equipo el PATH pasa de 2000 y borraría decenas de entradas de otras herramientas sin
+/// avisar.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no se puede leer el PATH, si no se puede escribir el
+/// fichero o el registro, o si el recuento de entradas no cuadra después (en cuyo caso se
+/// restaura lo que había).
+pub fn anadir_carpeta_al_path(carpeta: &Path) -> Result<ResumenDelPath, String> {
+    plataforma::anadir_carpeta_al_path(carpeta)
 }
 
 /// Comprueba que el nombre vale como variable de entorno.

@@ -300,14 +300,25 @@ settings-ffmpeg-downloading = Downloading...
 settings-ffmpeg-progress = Downloading: { $percent }%
 settings-ffmpeg-unpacking = Unpacking...
 settings-whisper-engine = Whisper engine
-settings-whisper-path = Path to the executable
-settings-whisper-browse = Browse...
-settings-whisper-help = The engine is not included. Download it with the button below, or install whisper.cpp by hand from https://github.com/ggml-org/whisper.cpp, then choose the executable here.
+settings-whisper-help = The engine is not included. Download it with the button below, or install whisper.cpp by hand from https://github.com/ggml-org/whisper.cpp. The application finds whisper-cli by itself: on the PATH, next to the application, or where it was already configured.
 settings-whisper-download = Check or download whisper.cpp
 settings-models = GGML models
 settings-model-download = Download
 settings-model-cached = In cache
 settings-model-downloading = Downloading...
+settings-tree-announce = Sections tree: { $section }
+settings-tree-focus-failed = Could not move the focus to the sections tree.
+settings-method-title = How to install it
+settings-method-ask = Choose the installation method:
+settings-method-download = Direct download
+settings-method-install = Install
+settings-method-none = No installed tool knows how to do this on its own.
+settings-method-failed = { $method } could not install it: { $reason }. It tried: { $command }
+settings-path-added = Folder added to the PATH: { $path } ({ $before } -> { $after } entries).
+settings-path-already = The folder { $path } was already on the PATH ({ $before } entries).
+settings-path-restart = Sign out and back in so the programs that are already open see it.
+settings-path-failed = Could not add { $path } to the PATH: { $reason }
+settings-model-no-engine = The models live in the models folder of the whisper.cpp engine, so the engine comes first: use the button above.
 
 # The dialog that asks for the audio language before transcribing. It exists because the
 # audio language need not match the interface language: the same person subtitles

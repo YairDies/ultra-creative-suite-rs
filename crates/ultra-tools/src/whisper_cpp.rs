@@ -111,6 +111,73 @@ pub fn esta_instalado() -> bool {
     whisper_instalado().is_ok_and(|ruta| crate::ffmpeg::ejecutable(&ruta))
 }
 
+/// Dónde puede estar el motor, en el orden en que se busca.
+///
+/// El orden es el que se pidió y tiene motivo:
+///
+/// 1. **el PATH**, que es donde está lo que se instaló con un gestor de paquetes y lo que el
+///    usuario puso ahí a mano;
+/// 2. **la ruta que ya estuviera configurada**, que es un ajuste del usuario y no se pierde: en
+///    este equipo el motor vive en G:\yair\Ultra\whisper-cpp y esa carpeta no estaba en el PATH,
+///    así que buscar solo en el PATH habría dejado la transcripción local sin motor;
+/// 3. **la carpeta de la aplicación**, que es lo que bajó el botón de descargar.
+///
+/// El 2 va antes que el 3 a propósito: los modelos viven junto al motor, y una copia suelta en la
+/// carpeta de la aplicación —sin modelos— taparía al motor del usuario, que sí los tiene.
+#[must_use]
+pub fn candidatos(configurado: Option<&Path>) -> Vec<crate::programas::Hallazgo> {
+    let mut lista = Vec::new();
+    if let Some(ruta) = crate::programas::buscar_en_el_path("whisper-cli") {
+        lista.push(crate::programas::Hallazgo {
+            ruta,
+            origen: crate::programas::Origen::Path,
+        });
+    }
+    // La ruta **configurada** va antes que la copia de la aplicación, y no es un detalle de
+    // orden: los modelos viven junto al motor, así que elegir la copia equivocada deja la
+    // transcripción sin pesos. Se midió el 15 de diciembre de 2026: la carpeta de la aplicación
+    // tenía un `whisper-cli` —que dejó una prueba— **sin modelos**, y tapaba al motor del usuario
+    // en `G:` que sí tenía los 2,9 GB. La sección de modelos lo enseñaba como «pendiente de
+    // descarga», con un botón para volver a bajar tres gigabytes que ya estaban en el disco.
+    // La carpeta de la aplicación es una comodidad —lo que baja su propio botón—; la ruta
+    // configurada es una decisión del usuario, y una decisión manda sobre una comodidad.
+    if let Some(ruta) = configurado.filter(|ruta| crate::ffmpeg::ejecutable(ruta)) {
+        lista.push(crate::programas::Hallazgo {
+            ruta: ruta.to_path_buf(),
+            origen: crate::programas::Origen::Configurado,
+        });
+    }
+    if let Ok(ruta) = whisper_instalado()
+        && crate::ffmpeg::ejecutable(&ruta)
+    {
+        lista.push(crate::programas::Hallazgo {
+            ruta,
+            origen: crate::programas::Origen::CarpetaDeLaApp,
+        });
+    }
+    lista
+}
+
+/// Dónde está el motor, sin ejecutar nada.
+///
+/// Lo que se puede preguntar al pintar: recorre el disco y el PATH y no lanza ningún proceso.
+#[must_use]
+pub fn ubicacion(configurado: Option<&Path>) -> Option<crate::programas::Hallazgo> {
+    candidatos(configurado).into_iter().next()
+}
+
+/// Dónde está el motor y, además, **si responde**.
+///
+/// Se le pide la ayuda: un motor al que le falta una biblioteca está en su sitio y no arranca
+/// (whisper.cpp no es estático, necesita sus .dll o sus .so al lado). Preguntárselo es la única
+/// forma de distinguir «descargado» de «utilizable».
+#[must_use]
+pub fn donde_esta(configurado: Option<&Path>) -> Option<crate::programas::Hallazgo> {
+    candidatos(configurado)
+        .into_iter()
+        .find(|hallazgo| crate::programas::responde(&hallazgo.ruta, &["--help"], "whisper"))
+}
+
 /// El paquete de esta plataforma, de entre los que ofrece una publicación.
 ///
 /// Se elige **por nombre y no por posición**: la lista trae también los de CUDA (700 MB y una

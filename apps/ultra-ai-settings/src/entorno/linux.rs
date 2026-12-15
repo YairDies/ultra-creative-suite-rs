@@ -28,9 +28,18 @@
 //! 2026 con systemd 259: `systemctl --user unset-environment` contesta que sí y no hace nada.
 //! Se pide igual —en otras versiones funciona—, y la ventana avisa de que el servicio hay que
 //! reiniciarlo para que deje de verla.
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use super::{comillas, nombre_valido, ruta_de_configuracion};
+use super::{
+    ResumenDelPath, comillas, cuantas_entradas, misma_carpeta, nombre_valido, ruta_de_configuracion,
+};
+
+/// El fichero donde se deja el PATH del usuario.
+///
+/// **Uno solo**, y no uno por variable como las demás: el PATH es uno, y añadir una carpeta es
+/// añadir una entrada a la misma lista. Se lee después de lo de la distribución porque empieza
+/// por `60-`.
+const FICHERO_DEL_PATH: &str = "60-ultra-suite-path.conf";
 
 /// Con qué empieza el nombre del fichero, para ordenar detrás de lo de la distribución.
 const PREFIJO: &str = "50-ultra-ai-";
@@ -70,6 +79,72 @@ pub fn definir(nombre: &str, valor: &str) -> Result<(), String> {
     // recargar. Que la recarga falle se cuenta, pero no deshace el fichero: en la próxima
     // sesión la variable estará puesta igual.
     recargar_generador()
+}
+
+/// Deja una copia del PATH que había, en los datos de la aplicación.
+fn copia_de_seguridad(valor: &str) -> Result<PathBuf, String> {
+    let carpeta = ultra_tools::ubicacion::carpeta_de_datos()
+        .map_err(|motivo| format!("no sé dónde dejar la copia del PATH: {motivo}"))?;
+    std::fs::create_dir_all(&carpeta)
+        .map_err(|error| format!("no se pudo crear {}: {error}", carpeta.display()))?;
+    let destino = carpeta.join("path-de-usuario.antes.txt");
+    std::fs::write(&destino, valor)
+        .map_err(|error| format!("no se pudo escribir {}: {error}", destino.display()))?;
+    Ok(destino)
+}
+
+/// Añade una carpeta al PATH del usuario escribiendo un fichero de `environment.d`.
+///
+/// Se escribe `HOME/.config/environment.d/60-ultra-suite-path.conf` con
+/// `PATH="$PATH:/la/carpeta"`, que es lo que el generador de systemd expande al iniciar la
+/// sesión. **No se tocan `.bashrc` ni `.profile`**: son del usuario y de su shell, no de la
+/// aplicación, y meter ahí líneas es ensuciar ficheros ajenos que además no valen para las
+/// aplicaciones gráficas.
+///
+/// El precio es que **la sesión hay que reiniciarla** para que la carpeta esté de verdad en el
+/// PATH de los programas: el fichero se lee al iniciar sesión. Se recarga el generador para lo que
+/// arranque después desde el gestor, y la ventana lo dice.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras si no se puede escribir el fichero.
+pub fn anadir_carpeta_al_path(ruta: &Path) -> Result<ResumenDelPath, String> {
+    let efectivo = std::env::var("PATH").unwrap_or_default();
+    let antes = cuantas_entradas(&efectivo);
+
+    if efectivo
+        .split(super::SEPARADOR_DEL_PATH)
+        .any(|entrada| misma_carpeta(Path::new(entrada), ruta))
+    {
+        return Ok(ResumenDelPath {
+            carpeta: ruta.to_path_buf(),
+            anadida: false,
+            entradas_antes: antes,
+            entradas_despues: antes,
+            copia: None,
+        });
+    }
+
+    let copia = copia_de_seguridad(&efectivo)?;
+    let destino = carpeta()?.join(FICHERO_DEL_PATH);
+    // Con comillas dobles **a propósito**, al revés que en las variables: aquí lo que se quiere es
+    // que systemd expanda $PATH y deje detrás la carpeta nuestra. Con comilla simple, el literal
+    // "$PATH:/la/carpeta" sustituiría al PATH entero y se perdería todo lo demás.
+    let contenido = format!("PATH=\"$PATH:{}\"\n", ruta.display());
+    std::fs::write(&destino, contenido)
+        .map_err(|error| format!("no se pudo escribir {}: {error}", destino.display()))?;
+
+    // La recarga es de mejor esfuerzo: el fichero ya está, y en la próxima sesión valdrá aunque la
+    // recarga falle.
+    let _ = recargar_generador();
+
+    Ok(ResumenDelPath {
+        carpeta: ruta.to_path_buf(),
+        anadida: true,
+        entradas_antes: antes,
+        entradas_despues: antes + 1,
+        copia: Some(copia),
+    })
 }
 
 /// Quita una variable de entorno de este proceso y de las próximas sesiones.

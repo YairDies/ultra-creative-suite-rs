@@ -14,6 +14,9 @@ pub mod arbol;
 // plataforma las escribe donde el sistema las lee.
 pub mod entorno;
 pub mod i18n;
+// Instalar una herramienta de una vez: el método elegido y su carpeta al PATH. Sin widgets, para
+// que las dos ventanas compartan la misma lógica y no haya dos copias que se separen.
+pub mod instalar;
 pub mod llavero;
 pub mod model;
 pub mod probar;
@@ -31,10 +34,6 @@ pub mod gtk_ui;
 #[cfg(windows)]
 pub mod win_ui;
 
-// El diálogo de elegir un ejecutable, que el toolkit de la ventana no trae. Solo existe
-// en Windows porque usa su diálogo clásico.
-#[cfg(windows)]
-pub mod examinar;
 pub use i18n::{
     Etiquetas, etiquetas, idioma_del_sistema, idiomas_disponibles, no_disponible, textos,
     textos_con_ruta,
