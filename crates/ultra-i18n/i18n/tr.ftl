@@ -112,39 +112,11 @@ dialog-filter-all = Tüm dosyalar
 dialog-format = Biçim
 dialog-save-as = { $format } olarak kaydet
 
-about = Hakkında
-about-window-title = Ultra Captions hakkında
-about-close = Hakkında penceresini kapat
 close = Kapat
-about-created-by = Geliştiren: Demir Ajvazi
-about-version = Sürüm 0.1 (ilk iskelet)
-about-description = Erişilebilir bir altyazı düzenleyicisi: Whisper ile otomatik deşifre ve klavyeyle zamanlama. Erişilebilir programlardan oluşan Ultra ailesinin bir parçası.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lisans: GPL-3.0
 
 language-announce = Dil: { $language }
 language-switch = Arayüzü { $language } diline geçir
 status-label = Durum
-
-support-title = Bu projeyi nasıl destekleyebilirsiniz
-support-open-kofi = Ko-fi'yi aç
-support-open-sponsors = GitHub Sponsors'ı aç
-support-copy-account = Banka hesap numarasını kopyala
-support-intro = { $app } ücretsizdir ve ücretsiz kalacak. Size yardımcı oluyorsa ve geliştirilmesini desteklemek isterseniz üç yol var. Desteğiniz yalnızca bu programa değil, tüm Ultra ailesine gider.
-support-kofi = 1. KO-FI'DE KARTLA (hesap gerekmez — en kolayı)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi'yi aç düğmesine basın, bir tutar yazın, Donate düğmesine basın ve kartınızla (Visa veya Mastercard, kredi veya banka kartı) ya da PayPal ile ödeyin. Hesap açmanız gerekmez.
-support-sponsors = 2. GITHUB SPONSORS (aylık veya tek seferlik)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub hesabı olanlar (veya açmak isteyenler — ücretsizdir) için. Ödeme normal kartla yapılır, PayPal gerekmez. GitHub Sponsors'ı aç düğmesine basın, oturum açın, aylık bir tutar veya tek seferlik ödeme seçin, kart bilgilerinizi girip onaylayın (bankanız uygulamasından veya SMS koduyla onay isteyebilir). Aylık desteği GitHub ayarlarından istediğiniz zaman durdurabilirsiniz (Settings > Billing and licensing).
-support-bank = 3. SIRBİSTAN'DAN BANKA HAVALESİ
-    Alıcı: Demir Ajvazi
-    Hesap: 265-0000006185877-28
-    Banka: Raiffeisen banka
-    Açıklama: Donation for Ultra apps
-    Yurt içi havaleler için düşünülmüştür; uluslararası (SWIFT) havalelerde masraflar küçük bir bağışın değerinden fazla olur, bu yüzden yurt dışından Ko-fi daha iyi bir seçenek.
-support-thanks = Ücretsiz de yardımcı olabilirsiniz: programı başkalarına anlatın, sorunları bildirin veya GitHub'da projeye yıldız verin. Teşekkürler!
-status-account-copied = Hesap numarası kopyalandı: { $account }
 
 settings-title = Yapay zekâ sağlayıcıları
 settings-base-url = Temel URL

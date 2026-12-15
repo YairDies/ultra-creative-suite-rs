@@ -112,39 +112,11 @@ dialog-filter-all = Сите датотеки
 dialog-format = Формат
 dialog-save-as = Зачувај како { $format }
 
-about = За програмата
-about-window-title = За Ultra Captions
-about-close = Затвори го прозорецот За програмата
 close = Затвори
-about-created-by = Создадено од Demir Ajvazi
-about-version = Верзија 0.1 (ран скелет)
-about-description = Достапен уредувач на титлови: автоматско препишување со Whisper и поставување време од тастатурата. Дел од семејството Ultra достапни програми.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Лиценца: GPL-3.0
 
 language-announce = Јазик: { $language }
 language-switch = Префрли го интерфејсот на { $language }
 status-label = Состојба
-
-support-title = Како да го поддржите овој проект
-support-open-kofi = Отвори Ko-fi
-support-open-sponsors = Отвори GitHub Sponsors
-support-copy-account = Копирај го бројот на банкарската сметка
-support-intro = { $app } е бесплатна и ќе остане бесплатна. Ако ви помага и сакате да го поддржите развојот, има три начини. Вашата поддршка оди за целото семејство Ultra, не само за оваа програма.
-support-kofi = 1. СО КАРТИЧКА НА KO-FI (не е потребна сметка — најлесно)
-    https://ko-fi.com/ultracreativesuite
-    Притиснете Отвори Ko-fi, внесете сума, притиснете Donate и платете со вашата картичка (Visa или Mastercard, кредитна или дебитна) или преку PayPal. Не е потребна сметка.
-support-sponsors = 2. GITHUB SPONSORS (месечно или еднократно)
-    https://github.com/sponsors/demirajvazi10-max
-    За оние што имаат GitHub сметка (или сакаат да отворат — бесплатно е). Плаќањето е со обична картичка, без PayPal. Притиснете Отвори GitHub Sponsors, најавете се, изберете месечна сума или еднократно плаќање, внесете ги податоците од картичката и потврдете (банката може да побара потврда во нејзината апликација или со SMS код). Месечната поддршка може да се прекине во секое време во поставките на GitHub (Settings > Billing and licensing).
-support-bank = 3. БАНКАРСКИ ПРЕНОС ОД СРБИЈА
-    Примач: Demir Ajvazi
-    Сметка: 265-0000006185877-28
-    Банка: Raiffeisen banka
-    Намена: Donation for Ultra apps
-    За домашни преноси; меѓународните (SWIFT) преноси често чинат повеќе во провизии отколку што вреди мала донација, затоа од странство Ko-fi е подобра опција.
-support-thanks = Можете да помогнете и бесплатно: кажете им на другите за програмата, пријавете проблеми или дајте ѕвезда на проектот на GitHub. Ви благодариме!
-status-account-copied = Бројот на сметката е копиран: { $account }
 
 settings-title = AI добавувачи
 settings-base-url = Основен URL

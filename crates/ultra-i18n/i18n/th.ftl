@@ -112,39 +112,11 @@ dialog-filter-all = ไฟล์ทั้งหมด
 dialog-format = รูปแบบ
 dialog-save-as = บันทึกเป็น { $format }
 
-about = เกี่ยวกับ
-about-window-title = เกี่ยวกับ Ultra Captions
-about-close = ปิดหน้าต่างเกี่ยวกับ
 close = ปิด
-about-created-by = สร้างโดย Demir Ajvazi
-about-version = เวอร์ชัน 0.1 (โครงเริ่มต้น)
-about-description = โปรแกรมแก้ไขคำบรรยายที่เข้าถึงได้: ถอดเสียงอัตโนมัติด้วย Whisper และกำหนดเวลาด้วยแป้นพิมพ์ เป็นส่วนหนึ่งของตระกูล Ultra ของโปรแกรมที่เข้าถึงได้
-about-copyright = © 2026 Demir Ajvazi
-about-license = สัญญาอนุญาต: GPL-3.0
 
 language-announce = ภาษา: { $language }
 language-switch = เปลี่ยนอินเทอร์เฟซเป็น { $language }
 status-label = สถานะ
-
-support-title = วิธีสนับสนุนโครงการนี้
-support-open-kofi = เปิด Ko-fi
-support-open-sponsors = เปิด GitHub Sponsors
-support-copy-account = คัดลอกเลขที่บัญชีธนาคาร
-support-intro = { $app } ฟรีและจะฟรีตลอดไป หากมีประโยชน์กับคุณและคุณต้องการสนับสนุนการพัฒนา มีสามวิธี การสนับสนุนของคุณส่งไปยังตระกูล Ultra ทั้งหมด ไม่ใช่แค่โปรแกรมนี้
-support-kofi = 1. ด้วยบัตรบน KO-FI (ไม่ต้องมีบัญชี — ง่ายที่สุด)
-    https://ko-fi.com/ultracreativesuite
-    กด เปิด Ko-fi ใส่จำนวนเงิน กด Donate แล้วชำระด้วยบัตร (Visa หรือ Mastercard เครดิตหรือเดบิต) หรือ PayPal ไม่ต้องมีบัญชี
-support-sponsors = 2. GITHUB SPONSORS (รายเดือนหรือครั้งเดียว)
-    https://github.com/sponsors/demirajvazi10-max
-    สำหรับผู้ที่มีบัญชี GitHub (หรืออยากสร้าง — ฟรี) ชำระด้วยบัตรปกติ ไม่ต้องใช้ PayPal กด เปิด GitHub Sponsors ลงชื่อเข้า เลือกจำนวนรายเดือนหรือชำระครั้งเดียว กรอกข้อมูลบัตรและยืนยัน (ธนาคารอาจขอให้ยืนยันในแอปหรือด้วยรหัส SMS) ยกเลิกการสนับสนุนรายเดือนได้ทุกเมื่อในการตั้งค่า GitHub (Settings > Billing and licensing)
-support-bank = 3. โอนผ่านธนาคารจากเซอร์เบีย
-    ผู้รับ: Demir Ajvazi
-    บัญชี: 265-0000006185877-28
-    ธนาคาร: Raiffeisen banka
-    วัตถุประสงค์: Donation for Ultra apps
-    สำหรับการโอนในประเทศ การโอนระหว่างประเทศ (SWIFT) มักมีค่าธรรมเนียมสูงกว่ามูลค่าของการบริจาคเล็กน้อย ดังนั้นจากต่างประเทศ Ko-fi เป็นทางเลือกที่ดีกว่า
-support-thanks = คุณช่วยได้ฟรีเช่นกัน: บอกต่อเกี่ยวกับโปรแกรม แจ้งปัญหา หรือให้ดาวกับโครงการบน GitHub ขอบคุณ!
-status-account-copied = คัดลอกเลขที่บัญชีแล้ว: { $account }
 
 settings-title = ผู้ให้บริการ AI
 settings-base-url = URL ฐาน

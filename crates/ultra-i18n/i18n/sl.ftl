@@ -121,39 +121,11 @@ dialog-filter-all = Vse datoteke
 dialog-format = Oblika
 dialog-save-as = Shrani kot { $format }
 
-about = O programu
-about-window-title = O programu Ultra Captions
-about-close = Zapri okno O programu
 close = Zapri
-about-created-by = Ustvaril Demir Ajvazi
-about-version = Različica 0.1 (zgodnje ogrodje)
-about-description = Dostopen urejevalnik podnapisov: samodejno prepisovanje s Whisperjem in nastavljanje časa s tipkovnico. Del družine Ultra dostopnih programov.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licenca: GPL-3.0
 
 language-announce = Jezik: { $language }
 language-switch = Preklopi vmesnik na { $language }
 status-label = Stanje
-
-support-title = Kako podpreti ta projekt
-support-open-kofi = Odpri Ko-fi
-support-open-sponsors = Odpri GitHub Sponsors
-support-copy-account = Kopiraj številko bančnega računa
-support-intro = { $app } je brezplačen in bo takšen ostal. Če ti pomaga in želiš podpreti razvoj, so tri možnosti. Tvoja podpora gre celotni družini Ultra, ne le temu programu.
-support-kofi = 1. S KARTICO NA KO-FI (račun ni potreben — najlažje)
-    https://ko-fi.com/ultracreativesuite
-    Pritisni Odpri Ko-fi, vpiši znesek, pritisni Donate in plačaj s kartico (Visa ali Mastercard, kreditna ali debetna) ali prek PayPala. Račun ni potreben.
-support-sponsors = 2. GITHUB SPONSORS (mesečno ali enkratno)
-    https://github.com/sponsors/demirajvazi10-max
-    Za tiste z računom GitHub (ali tiste, ki bi ga radi odprli — brezplačno je). Plačilo poteka z običajno kartico, PayPal ni potreben. Pritisni Odpri GitHub Sponsors, prijavi se, izberi mesečni znesek ali enkratno plačilo, vnesi podatke kartice in potrdi (banka lahko zahteva potrditev v svoji aplikaciji ali s kodo SMS). Mesečno podporo lahko kadar koli ustaviš v nastavitvah GitHub (Settings > Billing and licensing).
-support-bank = 3. BANČNO NAKAZILO IZ SRBIJE
-    Prejemnik: Demir Ajvazi
-    Račun: 265-0000006185877-28
-    Banka: Raiffeisen banka
-    Namen: Donation for Ultra apps
-    Za domača nakazila; mednarodna nakazila (SWIFT) v provizijah pogosto stanejo več, kot je vredna majhna donacija, zato je iz tujine Ko-fi boljša izbira.
-support-thanks = Pomagaš lahko tudi brezplačno: povej o programu drugim, prijavi težave ali daj projektu zvezdico na GitHubu. Hvala!
-status-account-copied = Številka računa je kopirana: { $account }
 
 settings-title = Ponudniki AI
 settings-base-url = Osnovni URL

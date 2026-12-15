@@ -122,39 +122,11 @@ dialog-filter-all = Il-fajls kollha
 dialog-format = Format
 dialog-save-as = Ħlief bħala { $format }
 
-about = Dwar
-about-window-title = Dwar Ultra Captions
-about-close = Agħlaq it-tieqa Dwar
 close = Agħlaq
-about-created-by = Maħluq minn Demir Ajvazi
-about-version = Verżjoni 0.1 (qafas bikri)
-about-description = Editur ta' sottotitli aċċessibbli: traskrizzjoni awtomatika b'Whisper u l-issettjar tal-ħin mill-keyboard. Parti mill-familja Ultra ta' programmi aċċessibbli.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Liċenzja: GPL-3.0
 
 language-announce = Lingwa: { $language }
 language-switch = Ibdel l-interfaċċa għal { $language }
 status-label = Status
-
-support-title = Kif tappoġġja dan il-proġett
-support-open-kofi = Iftaħ Ko-fi
-support-open-sponsors = Iftaħ GitHub Sponsors
-support-copy-account = Ikkopja n-numru tal-kont bankarju
-support-intro = { $app } huwa b'xejn u se jibqa' hekk. Jekk jgħinek u trid tappoġġja l-iżvilupp, hemm tliet modi. L-appoġġ tiegħek imur lill-familja Ultra kollha, mhux biss lil dan il-programm.
-support-kofi = 1. BIL-KARD FUQ KO-FI (m'hemmx bżonn kont — l-aktar faċli)
-    https://ko-fi.com/ultracreativesuite
-    Agħfas Iftaħ Ko-fi, daħħal ammont, agħfas Donate u ħallas bil-kard tiegħek (Visa jew Mastercard, kreditu jew debitu) jew b'PayPal. M'hemmx bżonn kont.
-support-sponsors = 2. GITHUB SPONSORS (kull xahar jew darba)
-    https://github.com/sponsors/demirajvazi10-max
-    Għal dawk b'kont GitHub (jew li jixtiequ jagħmlu wieħed — b'xejn). Il-ħlas isir b'kard ordinarja, mingħajr PayPal. Agħfas Iftaħ GitHub Sponsors, idħol, agħżel ammont ta' kull xahar jew ħlas wieħed, daħħal id-dettalji tal-kard u kkonferma (il-bank tiegħek jista' jitlob konferma fl-app tiegħu jew b'kodiċi SMS). L-appoġġ ta' kull xahar jista' jitwaqqaf fi kwalunkwe ħin fis-settings ta' GitHub (Settings > Billing and licensing).
-support-bank = 3. TRASFERIMENT BANKARJU MIS-SERBJA
-    Benefiċjarju: Demir Ajvazi
-    Kont: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Skop: Donation for Ultra apps
-    Għal trasferimenti domestiċi; it-trasferimenti internazzjonali (SWIFT) spiss jiswew aktar f'kummissjonijiet milli jiswa donazzjoni żgħira, għalhekk minn barra pajjiż Ko-fi hija l-aħjar għażla.
-support-thanks = Tista' tgħin b'xejn ukoll: għid lil oħrajn dwar il-programm, irrapporta problemi jew agħti stilla lill-proġett fuq GitHub. Grazzi!
-status-account-copied = In-numru tal-kont ġie kkopjat: { $account }
 
 settings-title = Fornituri tal-AI
 settings-base-url = URL bażi

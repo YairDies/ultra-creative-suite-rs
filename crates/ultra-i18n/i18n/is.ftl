@@ -111,39 +111,11 @@ dialog-filter-all = Allar skrár
 dialog-format = Snið
 dialog-save-as = Vista sem { $format }
 
-about = Um forritið
-about-window-title = Um Ultra Captions
-about-close = Loka Um forritið-glugganum
 close = Loka
-about-created-by = Búið til af Demir Ajvazi
-about-version = Útgáfa 0.1 (frumgerð)
-about-description = Aðgengilegur textaritill fyrir skjátexta: sjálfvirk umritun með Whisper og tímasetning frá lyklaborðinu. Hluti af Ultra-fjölskyldunni af aðgengilegum forritum.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Leyfi: GPL-3.0
 
 language-announce = Tungumál: { $language }
 language-switch = Skipta viðmótinu yfir í { $language }
 status-label = Staða
-
-support-title = Hvernig þú getur stutt þetta verkefni
-support-open-kofi = Opna Ko-fi
-support-open-sponsors = Opna GitHub Sponsors
-support-copy-account = Afrita bankareikningsnúmer
-support-intro = { $app } er ókeypis og verður áfram ókeypis. Ef það hjálpar þér og þú vilt styðja þróunina eru þrjár leiðir. Stuðningurinn fer til allrar Ultra-fjölskyldunnar, ekki bara þessa forrits.
-support-kofi = 1. MEÐ KORTI Á KO-FI (enginn reikningur þarf — auðveldast)
-    https://ko-fi.com/ultracreativesuite
-    Ýttu á Opna Ko-fi, sláðu inn upphæð, ýttu á Donate og borgaðu með kortinu þínu (Visa eða Mastercard, kredit eða debet) eða með PayPal. Þú þarft engan reikning.
-support-sponsors = 2. GITHUB SPONSORS (mánaðarlega eða einu sinni)
-    https://github.com/sponsors/demirajvazi10-max
-    Fyrir þá sem eru með GitHub-reikning (eða vilja búa til — það er ókeypis). Greitt er með venjulegu korti, án PayPal. Ýttu á Opna GitHub Sponsors, skráðu þig inn, veldu mánaðarlega upphæð eða eitt greiðsluskipti, sláðu inn kortaupplýsingar og staðfestu (bankinn kann að biðja um staðfestingu í appinu sínu eða með SMS-kóða). Hægt er að stöðva mánaðarlegan stuðning hvenær sem er í stillingum GitHub (Settings > Billing and licensing).
-support-bank = 3. BANKAYFIRSENDING FRÁ SERBÍU
-    Viðtakandi: Demir Ajvazi
-    Reikningur: 265-0000006185877-28
-    Banki: Raiffeisen banka
-    Tilgangur: Donation for Ultra apps
-    Ætlað fyrir innanlandsyfirsendingar; alþjóðlegar (SWIFT) yfirsendingar kosta oft meira í gjöldum en lítil framlög eru virði, svo erlendis frá er Ko-fi betri kostur.
-support-thanks = Þú getur líka hjálpað ókeypis: segðu öðrum frá forritinu, tilkynntu vandamál eða gefðu verkefninu stjörnu á GitHub. Takk!
-status-account-copied = Reikningsnúmer afritað: { $account }
 
 settings-title = AI-þjónustuaðilar
 settings-base-url = Grunn-URL

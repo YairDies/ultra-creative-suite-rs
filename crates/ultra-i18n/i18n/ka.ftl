@@ -112,39 +112,11 @@ dialog-filter-all = ყველა ფაილი
 dialog-format = ფორმატი
 dialog-save-as = შეინახეთ როგორც { $format }
 
-about = პროგრამის შესახებ
-about-window-title = Ultra Captions-ის შესახებ
-about-close = „პროგრამის შესახებ“ ფანჯრის დახურვა
 close = დახურვა
-about-created-by = შემქმნელი: Demir Ajvazi
-about-version = ვერსია 0.1 (ადრეული ჩარჩო)
-about-description = ხელმისაწვდომი სუბტიტრების რედაქტორი: ავტომატური ტრანსკრიფცია Whisper-ით და დროის დაყენება კლავიატურიდან. Ultra ხელმისაწვდომი პროგრამების ოჯახის ნაწილი.
-about-copyright = © 2026 Demir Ajvazi
-about-license = ლიცენზია: GPL-3.0
 
 language-announce = ენა: { $language }
 language-switch = ინტერფეისის გადართვა { $language }-ზე
 status-label = მდგომარეობა
-
-support-title = როგორ დავუჭიროთ მხარი ამ პროექტს
-support-open-kofi = Ko-fi-ის გახსნა
-support-open-sponsors = GitHub Sponsors-ის გახსნა
-support-copy-account = საბანკო ანგარიშის ნომრის კოპირება
-support-intro = { $app } უფასოა და უფასოდ დარჩება. თუ ის დაგეხმარათ და გსურთ განვითარების მხარდაჭერა, სამი გზა არსებობს. თქვენი მხარდაჭერა მთელ Ultra ოჯახს მიდის და არა მხოლოდ ამ პროგრამას.
-support-kofi = 1. ბარათით KO-FI-ზე (ანგარიში არ არის საჭირო — ყველაზე მარტივი)
-    https://ko-fi.com/ultracreativesuite
-    დააჭირეთ „Ko-fi-ის გახსნა“, შეიყვანეთ თანხა, დააჭირეთ Donate და გადაიხადეთ თქვენი ბარათით (Visa ან Mastercard, საკრედიტო ან სადებეტო) ან PayPal-ით. ანგარიში არ არის საჭირო.
-support-sponsors = 2. GITHUB SPONSORS (ყოველთვიურად ან ერთხელ)
-    https://github.com/sponsors/demirajvazi10-max
-    მათთვის, ვისაც GitHub ანგარიში აქვს (ან უნდა გახსნას — უფასოა). გადახდა ჩვეულებრივი ბარათით ხდება, PayPal არ არის საჭირო. დააჭირეთ „GitHub Sponsors-ის გახსნა“, შედით, აირჩიეთ ყოველთვიური თანხა ან ერთჯერადი გადახდა, შეიყვანეთ ბარათის მონაცემები და დაადასტურეთ (ბანკმა შეიძლება მოითხოვოს დადასტურება მის აპში ან SMS კოდით). ყოველთვიური მხარდაჭერა შეიძლება შეწყდეს ნებისმიერ დროს GitHub-ის პარამეტრებში (Settings > Billing and licensing).
-support-bank = 3. საბანკო გადარიცხვა სერბეთიდან
-    მიმღები: Demir Ajvazi
-    ანგარიში: 265-0000006185877-28
-    ბანკი: Raiffeisen banka
-    დანიშნულება: Donation for Ultra apps
-    შიდა გადარიცხვებისთვის; საერთაშორისო (SWIFT) გადარიცხვები ხშირად მეტი ღირს საკომისიოებში, ვიდრე მცირე შემოწირულობა, ამიტომ საზღვარგარეთიდან Ko-fi უკეთესი არჩევანია.
-support-thanks = უფასოდაც შეგიძლიათ დახმარება: უამბეთ სხვებს პროგრამის შესახებ, შეატყობინეთ პრობლემებზე ან მიანიჭეთ ვარსკვლავი პროექტს GitHub-ზე. მადლობა!
-status-account-copied = ანგარიშის ნომერი დაკოპირდა: { $account }
 
 settings-title = AI პროვაიდერები
 settings-base-url = საბაზისო URL

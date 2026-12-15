@@ -112,39 +112,11 @@ dialog-filter-all = Ngā kōnae katoa
 dialog-format = Whakahōputu
 dialog-save-as = Tiaki kia { $format }
 
-about = Mō te papatono
-about-window-title = Mō Ultra Captions
-about-close = Katia te matapihi Mō te papatono
 close = Katia
-about-created-by = I hangaia e Demir Ajvazi
-about-version = Putanga 0.1 (tātainga tīmatanga)
-about-description = He ētita hauraro wātea: tuhi aunoa ki Whisper me te whakarite wā mā te papapātuhi. He wāhanga o te whānau Ultra o ngā papatono wātea.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Raihana: GPL-3.0
 
 language-announce = Reo: { $language }
 language-switch = Hurihia te atanga ki { $language }
 status-label = Tūnga
-
-support-title = Me pēhea te tautoko i tēnei kaupapa
-support-open-kofi = Huaki Ko-fi
-support-open-sponsors = Huaki GitHub Sponsors
-support-copy-account = Tāruatia te nama pūkete pēke
-support-intro = He kore utu a { $app } ā ka noho tonu. Mēnā he āwhina ki a koe ā e hiahia ana koe ki te tautoko i te whanaketanga, e toru ngā huarahi. Ka haere tō tautoko ki te whānau Ultra katoa, ehara i te papatono nei anake.
-support-kofi = 1. KI TE KĀRI I KO-FI (kāore he pūkete — te mea ngāwari rawa)
-    https://ko-fi.com/ultracreativesuite
-    Pēhia Huaki Ko-fi, tuhia he moni, pēhia Donate, ā utua ki tō kāri (Visa, Mastercard rānei, whiwhinga, nama rānei) mā PayPal rānei. Kāore he pūkete.
-support-sponsors = 2. GITHUB SPONSORS (ia marama, kotahi wā rānei)
-    https://github.com/sponsors/demirajvazi10-max
-    Mā te hunga whai pūkete GitHub (e hiahia ana rānei ki te hanga — he kore utu). Ka utua ki te kāri noa, kāore he PayPal. Pēhia Huaki GitHub Sponsors, takiuru, kōwhiria he moni ia marama, kotahi utunga rānei, tuhia ngā taipitopito kāri, ā whakaūngia (tērā pea ka tono tō pēke kia whakaūngia i tana taupānga, mā te waehere SMS rānei). Ka taea te whakamutu te tautoko ia marama i ngā tautuhinga GitHub (Settings > Billing and licensing).
-support-bank = 3. WHAKAWHITI PĒKE MAI I SERBIA
-    Kaiwhiwhi: Demir Ajvazi
-    Pūkete: 265-0000006185877-28
-    Pēke: Raiffeisen banka
-    Take: Donation for Ultra apps
-    Mō ngā whakawhiti ā-rohe; he nui ake ngā utu o ngā whakawhiti ā-ao (SWIFT) i te uara o tētahi koha iti, nō reira mā Ko-fi te huarahi pai mai i tāwāhi.
-support-thanks = Ka taea hoki te āwhina kore utu: kōrerohia te papatono ki ētahi atu, pānuitia ngā raru, hoatu rānei he whetū ki te kaupapa i GitHub. Ngā mihi!
-status-account-copied = Kua tāruatia te nama pūkete: { $account }
 
 settings-title = Ngā kaiwhakarato AI
 settings-base-url = URL tūāpapa

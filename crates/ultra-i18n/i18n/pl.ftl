@@ -116,39 +116,11 @@ dialog-filter-all = Wszystkie pliki
 dialog-format = Format
 dialog-save-as = Zapisz jako { $format }
 
-about = O programie
-about-window-title = O programie Ultra Captions
-about-close = Zamknij okno O programie
 close = Zamknij
-about-created-by = Autor: Demir Ajvazi
-about-version = Wersja 0.1 (wczesny szkielet)
-about-description = Dostępny edytor napisów: automatyczna transkrypcja Whisperem i ustawianie czasu z klawiatury. Część rodziny Ultra programów dostępnych.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licencja: GPL-3.0
 
 language-announce = Język: { $language }
 language-switch = Przełącz interfejs na { $language }
 status-label = Stan
-
-support-title = Jak wesprzeć ten projekt
-support-open-kofi = Otwórz Ko-fi
-support-open-sponsors = Otwórz GitHub Sponsors
-support-copy-account = Skopiuj numer konta bankowego
-support-intro = { $app } jest darmowy i taki pozostanie. Jeśli pomaga i chcesz wesprzeć jego rozwój, są trzy sposoby. Wsparcie trafia do całej rodziny Ultra, nie tylko do tego programu.
-support-kofi = 1. KARTĄ NA KO-FI (konto nie jest potrzebne — najprościej)
-    https://ko-fi.com/ultracreativesuite
-    Naciśnij Otwórz Ko-fi, wpisz kwotę, naciśnij Donate i zapłać kartą (Visa lub Mastercard, kredytową lub debetową) albo przez PayPal. Konto nie jest potrzebne.
-support-sponsors = 2. GITHUB SPONSORS (miesięcznie lub jednorazowo)
-    https://github.com/sponsors/demirajvazi10-max
-    Dla osób z kontem GitHub (albo takich, które chcą je założyć — jest darmowe). Płatność zwykłą kartą, bez PayPal. Naciśnij Otwórz GitHub Sponsors, zaloguj się, wybierz kwotę miesięczną lub jednorazową, wpisz dane karty i potwierdź (bank może poprosić o potwierdzenie w aplikacji lub kodem SMS). Wsparcie miesięczne można w każdej chwili zatrzymać w ustawieniach GitHuba (Settings > Billing and licensing).
-support-bank = 3. PRZELEW BANKOWY Z SERBII
-    Odbiorca: Demir Ajvazi
-    Konto: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Tytuł: Donation for Ultra apps
-    Przeznaczony do przelewów krajowych; przelewy międzynarodowe (SWIFT) kosztują w opłatach zwykle więcej, niż wynosi mała darowizna, więc z zagranicy lepszy jest Ko-fi.
-support-thanks = Możesz też pomóc za darmo: opowiedz o programie innym, zgłoś problemy albo daj projektowi gwiazdkę na GitHubie. Dziękujemy!
-status-account-copied = Skopiowano numer konta: { $account }
 
 settings-title = Dostawcy AI
 settings-base-url = Bazowy URL

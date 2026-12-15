@@ -117,39 +117,11 @@ dialog-filter-all = Toate fișierele
 dialog-format = Format
 dialog-save-as = Salvați ca { $format }
 
-about = Despre
-about-window-title = Despre Ultra Captions
-about-close = Închide fereastra Despre
 close = Închide
-about-created-by = Creat de Demir Ajvazi
-about-version = Versiunea 0.1 (schiță timpurie)
-about-description = Un editor de subtitrări accesibil: transcriere automată cu Whisper și setarea timpilor de la tastatură. Parte din familia Ultra de programe accesibile.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licență: GPL-3.0
 
 language-announce = Limbă: { $language }
 language-switch = Schimbă interfața în { $language }
 status-label = Stare
-
-support-title = Cum poți susține acest proiect
-support-open-kofi = Deschide Ko-fi
-support-open-sponsors = Deschide GitHub Sponsors
-support-copy-account = Copiază numărul contului bancar
-support-intro = { $app } este gratuit și va rămâne gratuit. Dacă te ajută și vrei să susții dezvoltarea, există trei căi. Susținerea ta merge către toată familia Ultra, nu doar către acest program.
-support-kofi = 1. CU CARDUL PE KO-FI (nu e nevoie de cont — cel mai simplu)
-    https://ko-fi.com/ultracreativesuite
-    Apasă Deschide Ko-fi, scrie o sumă, apasă Donate și plătește cu cardul (Visa sau Mastercard, credit sau debit) ori prin PayPal. Nu e nevoie de cont.
-support-sponsors = 2. GITHUB SPONSORS (lunar sau o singură dată)
-    https://github.com/sponsors/demirajvazi10-max
-    Pentru cei care au cont GitHub (sau vor să-și facă unul — e gratuit). Plata se face cu un card obișnuit, fără PayPal. Apasă Deschide GitHub Sponsors, autentifică-te, alege o sumă lunară sau o plată unică, introdu datele cardului și confirmă (banca poate cere confirmarea în aplicația ei sau printr-un cod SMS). Susținerea lunară poate fi oprită oricând din setările GitHub (Settings > Billing and licensing).
-support-bank = 3. TRANSFER BANCAR DIN SERBIA
-    Beneficiar: Demir Ajvazi
-    Cont: 265-0000006185877-28
-    Bancă: Raiffeisen banka
-    Scop: Donation for Ultra apps
-    Gândit pentru transferuri interne; transferurile internaționale (SWIFT) costă adesea în comisioane mai mult decât valorează o donație mică, așa că din străinătate Ko-fi este alegerea mai bună.
-support-thanks = Poți ajuta și gratuit: povestește altora despre program, raportează probleme sau dă o stea proiectului pe GitHub. Mulțumim!
-status-account-copied = Număr de cont copiat: { $account }
 
 settings-title = Furnizori AI
 settings-base-url = URL de bază

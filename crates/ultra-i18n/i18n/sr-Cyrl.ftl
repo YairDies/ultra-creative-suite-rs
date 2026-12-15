@@ -119,39 +119,11 @@ dialog-filter-all = Сви фајлови
 dialog-format = Формат
 dialog-save-as = Сачувај као { $format }
 
-about = О програму
-about-window-title = О програму Ultra Captions
-about-close = Затвори прозор О програму
 close = Затвори
-about-created-by = Аутор: Demir Ajvazi
-about-version = Верзија 0.1 (рана основна верзија)
-about-description = Приступачан уређивач титлова: аутоматска транскрипција помоћу Whisper-а и подешавање времена тастатуром. Део Ultra породице приступачних програма.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Лиценца: GPL-3.0
 
 language-announce = Језик: { $language }
 language-switch = Пребаци интерфејс на { $language }
 status-label = Стање
-
-support-title = Како подржати пројекат
-support-open-kofi = Отвори Ko-fi
-support-open-sponsors = Отвори GitHub Sponsors
-support-copy-account = Копирај број рачуна
-support-intro = { $app } је бесплатан и такав ће и остати. Ако ти помаже и желиш да подржиш развој, ево три начина. Подршка иде целој Ultra породици програма, не само овом.
-support-kofi = 1. КАРТИЦОМ ПРЕКО KO-FI (без налога)
-    https://ko-fi.com/ultracreativesuite
-    Притисни „Отвори Ko-fi“, упиши износ, притисни „Donate“ и плати картицом (Visa или Mastercard, кредитна или дебитна) или PayPal-ом. Налог ти не треба.
-support-sponsors = 2. GITHUB SPONSORS (месечно или једнократно)
-    https://github.com/sponsors/demirajvazi10-max
-    За оне који имају GitHub налог (или желе да га направе — бесплатно је). Плаћа се обичном платном картицом, PayPal не треба. Притисни „Отвори GitHub Sponsors“, пријави се, изабери месечни износ или једнократну уплату, упиши податке са картице и потврди (банка ће можда тражити потврду у апликацији или SMS кодом). Месечна подршка се отказује кад год хоћеш у GitHub подешавањима (Settings > Billing and licensing).
-support-bank = 3. ИЗ СРБИЈЕ — УПЛАТА НА ТЕКУЋИ РАЧУН
-    Прималац: Demir Ajvazi
-    Рачун: 265-0000006185877-28
-    Банка: Raiffeisen banka
-    Сврха уплате: Донација за Ultra програме
-    Уплати из мобилног или електронског банкарства, као било који рачун. Дугме „Копирај број рачуна“ испод ставља број у међумеморију, па га само налепиш. Не треба никакав налог ни картица за интернет.
-support-thanks = Можеш да помогнеш и бесплатно: препоручи програм другима, пријави проблем или дај пројекту звездицу на GitHub-у. Хвала!
-status-account-copied = Број рачуна је копиран: { $account }
 
 settings-title = Пружаоци вештачке интелигенције
 settings-base-url = Основни URL

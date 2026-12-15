@@ -117,39 +117,11 @@ dialog-filter-all = Visi failai
 dialog-format = Formatas
 dialog-save-as = Išsaugoti kaip { $format }
 
-about = Apie programą
-about-window-title = Apie Ultra Captions
-about-close = Uždaryti langą Apie programą
 close = Uždaryti
-about-created-by = Sukūrė Demir Ajvazi
-about-version = Versija 0.1 (ankstyvas karkasas)
-about-description = Prieinamas subtitrų redaktorius: automatinis perrašymas su Whisper ir laiko nustatymas klaviatūra. Ultra prieinamų programų šeimos dalis.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licencija: GPL-3.0
 
 language-announce = Kalba: { $language }
 language-switch = Perjungti sąsają į { $language }
 status-label = Būsena
-
-support-title = Kaip paremti šį projektą
-support-open-kofi = Atidaryti Ko-fi
-support-open-sponsors = Atidaryti GitHub Sponsors
-support-copy-account = Nukopijuoti banko sąskaitos numerį
-support-intro = { $app } yra nemokama ir tokia išliks. Jei ji jums padeda ir norite paremti kūrimą, yra trys būdai. Jūsų parama atitenka visai Ultra šeimai, ne tik šiai programai.
-support-kofi = 1. SU KORTE KO-FI (paskyros nereikia — paprasčiausia)
-    https://ko-fi.com/ultracreativesuite
-    Spauskite Atidaryti Ko-fi, įveskite sumą, spauskite Donate ir sumokėkite savo kortele (Visa arba Mastercard, kredito arba debeto) arba per PayPal. Paskyros nereikia.
-support-sponsors = 2. GITHUB SPONSORS (kas mėnesį arba vieną kartą)
-    https://github.com/sponsors/demirajvazi10-max
-    Tiems, kurie turi GitHub paskyrą (arba nori susikurti — tai nemokama). Mokama įprasta kortele, PayPal nereikia. Spauskite Atidaryti GitHub Sponsors, prisijunkite, pasirinkite mėnesinę sumą arba vienkartinį mokėjimą, įveskite kortelės duomenis ir patvirtinkite (bankas gali paprašyti patvirtinimo programėlėje arba SMS kodu). Mėnesinę paramą galima sustabdyti bet kada GitHub nustatymuose (Settings > Billing and licensing).
-support-bank = 3. BANKO PERVEDIMAS IŠ SERBIJOS
-    Gavėjas: Demir Ajvazi
-    Sąskaita: 265-0000006185877-28
-    Bankas: Raiffeisen banka
-    Paskirtis: Donation for Ultra apps
-    Skirta vietiniams pervedimams; tarptautiniai (SWIFT) pervedimai dėl komisinių dažnai kainuoja daugiau, nei verta nedidelė auka, todėl iš užsienio geriau rinktis Ko-fi.
-support-thanks = Galite padėti ir nemokamai: papasakokite apie programą kitiems, praneškite apie problemas arba duokite projektui žvaigždutę GitHub. Ačiū!
-status-account-copied = Sąskaitos numeris nukopijuotas: { $account }
 
 settings-title = AI teikėjai
 settings-base-url = Bazinis URL

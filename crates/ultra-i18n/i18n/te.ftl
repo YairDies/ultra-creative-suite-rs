@@ -112,39 +112,11 @@ dialog-filter-all = అన్ని ఫైళ్లు
 dialog-format = ఫార్మాట్
 dialog-save-as = { $format }గా సేవ్ చేయండి
 
-about = గురించి
-about-window-title = Ultra Captions గురించి
-about-close = గురించి విండోను మూసివేయండి
 close = మూసివేయండి
-about-created-by = రూపొందించినవారు: Demir Ajvazi
-about-version = సంస్కరణ 0.1 (ప్రారంభ నిర్మాణం)
-about-description = ప్రవేశించగలిగే సబ్‌టైటిల్ ఎడిటర్: Whisper తో స్వయంచాలక ట్రాన్స్‌క్రిప్షన్ మరియు కీబోర్డ్ నుండి సమయ నిర్ణయం. Ultra ప్రవేశించగలిగే ప్రోగ్రాముల కుటుంబంలో భాగం.
-about-copyright = © 2026 Demir Ajvazi
-about-license = లైసెన్స్: GPL-3.0
 
 language-announce = భాష: { $language }
 language-switch = ఇంటర్‌ఫేస్‌ను { $language } కి మార్చండి
 status-label = స్థితి
-
-support-title = ఈ ప్రాజెక్ట్‌కు ఎలా మద్దతు ఇవ్వాలి
-support-open-kofi = Ko-fi తెరవండి
-support-open-sponsors = GitHub Sponsors తెరవండి
-support-copy-account = బ్యాంక్ ఖాతా నంబర్‌ను కాపీ చేయండి
-support-intro = { $app } ఉచితం మరియు ఉచితంగానే ఉంటుంది. ఇది మీకు సహాయపడితే, అభివృద్ధికి మద్దతు ఇవ్వాలనుకుంటే, మూడు మార్గాలు ఉన్నాయి. మీ మద్దతు మొత్తం Ultra కుటుంబానికి వెళ్తుంది, ఈ ప్రోగ్రామ్‌కు మాత్రమే కాదు.
-support-kofi = 1. KO-FI లో కార్డుతో (ఖాతా అవసరం లేదు — సులభమైనది)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi తెరవండి నొక్కి, మొత్తాన్ని నమోదు చేసి, Donate నొక్కి, మీ కార్డుతో (Visa లేదా Mastercard, క్రెడిట్ లేదా డెబిట్) లేదా PayPal తో చెల్లించండి. ఖాతా అవసరం లేదు.
-support-sponsors = 2. GITHUB SPONSORS (నెలవారీ లేదా ఒకసారి)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub ఖాతా ఉన్నవారికి (లేదా తెరవాలనుకునేవారికి — ఉచితం). సాధారణ కార్డుతో చెల్లింపు, PayPal అవసరం లేదు. GitHub Sponsors తెరవండి నొక్కి, సైన్ ఇన్ చేసి, నెలవారీ మొత్తం లేదా ఒకసారి చెల్లింపు ఎంచుకుని, కార్డు వివరాలను నమోదు చేసి నిర్ధారించండి (బ్యాంక్ దాని యాప్‌లో లేదా SMS కోడ్‌తో నిర్ధారణ కోరవచ్చు). నెలవారీ మద్దతును GitHub సెట్టింగ్‌లలో ఎప్పుడైనా ఆపవచ్చు (Settings > Billing and licensing).
-support-bank = 3. సెర్బియా నుండి బ్యాంక్ బదిలీ
-    స్వీకర్త: Demir Ajvazi
-    ఖాతా: 265-0000006185877-28
-    బ్యాంక్: Raiffeisen banka
-    ఉద్దేశ్యం: Donation for Ultra apps
-    దేశీయ బదిలీల కోసం; అంతర్జాతీయ (SWIFT) బదిలీలలో రుసుము చిన్న విరాళం కంటే ఎక్కువ ఉంటుంది, కాబట్టి విదేశాల నుండి Ko-fi మంచి ఎంపిక.
-support-thanks = ఉచితంగా కూడా సహాయం చేయవచ్చు: ప్రోగ్రామ్ గురించి ఇతరులకు చెప్పండి, సమస్యలను తెలియజేయండి, లేదా GitHub లో ప్రాజెక్ట్‌కు నక్షత్రం ఇవ్వండి. ధన్యవాదాలు!
-status-account-copied = ఖాతా నంబర్ కాపీ అయింది: { $account }
 
 settings-title = AI ప్రదాతలు
 settings-base-url = ఆధార URL

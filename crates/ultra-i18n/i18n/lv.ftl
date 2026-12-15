@@ -117,39 +117,11 @@ dialog-filter-all = Visi faili
 dialog-format = Formāts
 dialog-save-as = Saglabāt kā { $format }
 
-about = Par programmu
-about-window-title = Par Ultra Captions
-about-close = Aizvērt logu Par programmu
 close = Aizvērt
-about-created-by = Izveidoja Demir Ajvazi
-about-version = Versija 0.1 (agrīns karkass)
-about-description = Pieejams subtitru redaktors: automātiska transkripcija ar Whisper un laika iestatīšana no tastatūras. Daļa no Ultra pieejamo programmu saimes.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licence: GPL-3.0
 
 language-announce = Valoda: { $language }
 language-switch = Pārslēgt saskarni uz { $language }
 status-label = Statuss
-
-support-title = Kā atbalstīt šo projektu
-support-open-kofi = Atvērt Ko-fi
-support-open-sponsors = Atvērt GitHub Sponsors
-support-copy-account = Kopēt bankas konta numuru
-support-intro = { $app } ir bezmaksas un tāds paliks. Ja tas tev palīdz un tu vēlies atbalstīt izstrādi, ir trīs veidi. Tavs atbalsts nonāk visai Ultra saimei, ne tikai šai programmai.
-support-kofi = 1. AR KARTI KO-FI (konts nav nepieciešams — visvienkāršākais)
-    https://ko-fi.com/ultracreativesuite
-    Nospied Atvērt Ko-fi, ievadi summu, nospied Donate un samaksā ar savu karti (Visa vai Mastercard, kredīta vai debeta) vai ar PayPal. Konts nav nepieciešams.
-support-sponsors = 2. GITHUB SPONSORS (ikmēneša vai vienreizējs)
-    https://github.com/sponsors/demirajvazi10-max
-    Tiem, kam ir GitHub konts (vai kas vēlas to izveidot — tas ir bezmaksas). Maksā ar parastu karti, PayPal nav nepieciešams. Nospied Atvērt GitHub Sponsors, piesakies, izvēlies ikmēneša summu vai vienreizēju maksājumu, ievadi kartes datus un apstiprini (banka var lūgt apstiprinājumu tās lietotnē vai ar SMS kodu). Ikmēneša atbalstu var pārtraukt jebkurā laikā GitHub iestatījumos (Settings > Billing and licensing).
-support-bank = 3. BANKAS PĀRSKAITĪJUMS NO SERBIJAS
-    Saņēmējs: Demir Ajvazi
-    Konts: 265-0000006185877-28
-    Banka: Raiffeisen banka
-    Mērķis: Donation for Ultra apps
-    Paredzēts iekšzemes pārskaitījumiem; starptautiskie (SWIFT) pārskaitījumi komisiju dēļ bieži maksā vairāk, nekā vērts neliels ziedojums, tāpēc no ārzemēm labāk izvēlēties Ko-fi.
-support-thanks = Palīdzēt vari arī bez maksas: pastāsti par programmu citiem, ziņo par problēmām vai piešķir projektam zvaigzni GitHub. Paldies!
-status-account-copied = Konta numurs nokopēts: { $account }
 
 settings-title = AI pakalpojumu sniedzēji
 settings-base-url = Pamata URL

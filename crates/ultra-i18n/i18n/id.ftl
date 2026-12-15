@@ -112,39 +112,11 @@ dialog-filter-all = Semua berkas
 dialog-format = Format
 dialog-save-as = Simpan sebagai { $format }
 
-about = Tentang
-about-window-title = Tentang Ultra Captions
-about-close = Tutup jendela tentang
 close = Tutup
-about-created-by = Dibuat oleh Demir Ajvazi
-about-version = Versi 0.1 (kerangka awal)
-about-description = Editor subtitle yang aksesibel: transkripsi otomatis dengan Whisper dan pengaturan waktu lewat keyboard. Bagian dari keluarga Ultra, program yang aksesibel.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lisensi: GPL-3.0
 
 language-announce = Bahasa: { $language }
 language-switch = Ubah antarmuka ke { $language }
 status-label = Status
-
-support-title = Cara mendukung proyek ini
-support-open-kofi = Buka Ko-fi
-support-open-sponsors = Buka GitHub Sponsors
-support-copy-account = Salin nomor rekening bank
-support-intro = { $app } gratis dan akan tetap gratis. Jika ini membantu Anda dan Anda ingin mendukung pengembangannya, ada tiga cara. Dukungan Anda untuk seluruh keluarga Ultra, bukan hanya program ini.
-support-kofi = 1. DENGAN KARTU DI KO-FI (tanpa akun — paling mudah)
-    https://ko-fi.com/ultracreativesuite
-    Tekan Buka Ko-fi, masukkan jumlah, tekan Donate, lalu bayar dengan kartu (Visa atau Mastercard, kredit atau debit) atau PayPal. Anda tidak perlu akun.
-support-sponsors = 2. GITHUB SPONSORS (bulanan atau sekali)
-    https://github.com/sponsors/demirajvazi10-max
-    Untuk yang punya akun GitHub (atau ingin membuatnya — gratis). Pembayaran dengan kartu biasa, tanpa PayPal. Tekan Buka GitHub Sponsors, masuk, pilih jumlah bulanan atau pembayaran sekali, masukkan data kartu lalu konfirmasi (bank mungkin meminta konfirmasi di aplikasinya atau lewat kode SMS). Dukungan bulanan bisa dihentikan kapan saja di pengaturan GitHub (Settings > Billing and licensing).
-support-bank = 3. TRANSFER BANK DARI SERBIA
-    Penerima: Demir Ajvazi
-    Rekening: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Keperluan: Donation for Ultra apps
-    Untuk transfer dalam negeri; transfer internasional (SWIFT) biasanya lebih besar biayanya daripada nilainya donasi kecil, jadi dari luar negeri Ko-fi lebih baik.
-support-thanks = Anda juga bisa membantu gratis: ceritakan program ini kepada orang lain, laporkan masalah, atau beri bintang pada proyek di GitHub. Terima kasih!
-status-account-copied = Nomor rekening disalin: { $account }
 
 settings-title = Penyedia AI
 settings-base-url = URL dasar

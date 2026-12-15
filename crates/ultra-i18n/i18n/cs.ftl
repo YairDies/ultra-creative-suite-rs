@@ -116,39 +116,11 @@ dialog-filter-all = Všechny soubory
 dialog-format = Formát
 dialog-save-as = Uložit jako { $format }
 
-about = O aplikaci
-about-window-title = O aplikaci Ultra Captions
-about-close = Zavřít okno O aplikaci
 close = Zavřít
-about-created-by = Vytvořil Demir Ajvazi
-about-version = Verze 0.1 (raný základ)
-about-description = Dostupné editorem titulků: automatický přepis s Whisper a nastavení časování z klávesnice. Součást rodiny Ultra dostupných programů.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licence: GPL-3.0
 
 language-announce = Jazyk: { $language }
 language-switch = Přepnout rozhraní do jazyka { $language }
 status-label = Stav
-
-support-title = Jak tento projekt podpořit
-support-open-kofi = Otevřít Ko-fi
-support-open-sponsors = Otevřít GitHub Sponsors
-support-copy-account = Zkopírovat číslo bankovního účtu
-support-intro = { $app } je zdarma a zůstane zdarma. Pokud vám pomáhá a chcete podpořit jeho vývoj, jsou tři cesty. Vaše podpora jde celé rodině Ultra, ne jen tomuto programu.
-support-kofi = 1. KARTOU NA KO-FI (účet není potřeba — nejjednodušší)
-    https://ko-fi.com/ultracreativesuite
-    Stiskněte Otevřít Ko-fi, zadejte částku, stiskněte Donate a zaplaťte kartou (Visa nebo Mastercard, kreditní nebo debetní) nebo přes PayPal. Účet není potřeba.
-support-sponsors = 2. GITHUB SPONSORS (měsíčně nebo jednorázově)
-    https://github.com/sponsors/demirajvazi10-max
-    Pro ty, kdo mají účet GitHub (nebo si ho chtějí založit — je zdarma). Platí se běžnou kartou, PayPal není potřeba. Stiskněte Otevřít GitHub Sponsors, přihlaste se, vyberte měsíční částku nebo jednorázovou platbu, zadejte údaje karty a potvrďte (banka může požádat o potvrzení v aplikaci nebo kódem z SMS). Měsíční podporu lze kdykoli zrušit v nastavení GitHub (Settings > Billing and licensing).
-support-bank = 3. BANKOVNÍ PŘEVOD ZE SRBSKA
-    Příjemce: Demir Ajvazi
-    Účet: 265-0000006185877-28
-    Banka: Raiffeisen banka
-    Účel: Donation for Ultra apps
-    Určeno pro tuzemské převody; mezinárodní převody (SWIFT) stojí na poplatcích často víc, než kolik má malý dar cenu, takže ze zahraničí je lepší Ko-fi.
-support-thanks = Pomoci můžete i zdarma: řekněte o programu dalším lidem, nahlaste problémy nebo dejte projektu hvězdičku na GitHubu. Děkujeme!
-status-account-copied = Číslo účtu zkopírováno: { $account }
 
 settings-title = Poskytovatelé AI
 settings-base-url = Základní URL

@@ -111,39 +111,11 @@ dialog-filter-all = सभी फ़ाइलें
 dialog-format = प्रारूप
 dialog-save-as = { $format } के रूप में सहेजें
 
-about = बारे में
-about-window-title = Ultra Captions के बारे में
-about-close = बारे में संवाद बंद करें
 close = बंद करें
-about-created-by = निर्माता: Demir Ajvazi
-about-version = संस्करण 0.1 (शुरुआती ढाँचा)
-about-description = एक सुलभ उपशीर्षक संपादक: Whisper से स्वचालित ट्रांसक्रिप्शन और कीबोर्ड से समय निर्धारण। सुलभ कार्यक्रमों की Ultra श्रृंखला का हिस्सा।
-about-copyright = © 2026 Demir Ajvazi
-about-license = लाइसेंस: GPL-3.0
 
 language-announce = भाषा: { $language }
 language-switch = इंटरफ़ेस को { $language } में बदलें
 status-label = स्थिति
-
-support-title = इस परियोजना का समर्थन कैसे करें
-support-open-kofi = Ko-fi खोलें
-support-open-sponsors = GitHub Sponsors खोलें
-support-copy-account = बैंक खाता संख्या कॉपी करें
-support-intro = { $app } मुफ़्त है और मुफ़्त रहेगा। अगर यह आपके काम आता है और आप इसके विकास में मदद करना चाहें, तो तीन तरीके हैं। आपका सहयोग पूरी Ultra श्रृंखला के लिए जाता है, सिर्फ़ इस एक ऐप के लिए नहीं।
-support-kofi = 1. KO-FI पर कार्ड से (खाता ज़रूरी नहीं — सबसे आसान)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi खोलें दबाएँ, राशि लिखें, Donate दबाएँ और अपने कार्ड (Visa या Mastercard, क्रेडिट या डेबिट) या PayPal से भुगतान करें। खाता बनाने की ज़रूरत नहीं।
-support-sponsors = 2. GITHUB SPONSORS (मासिक या एक बार)
-    https://github.com/sponsors/demirajvazi10-max
-    उन लोगों के लिए जिनका GitHub खाता है (या बनाना चाहते हैं — यह मुफ़्त है)। भुगतान सामान्य कार्ड से होता है, PayPal की ज़रूरत नहीं। GitHub Sponsors खोलें दबाएँ, साइन इन करें, मासिक राशि या एक बार का भुगतान चुनें, कार्ड की जानकारी भरें और पुष्टि करें (आपका बैंक ऐप में या SMS कोड से पुष्टि माँग सकता है)। मासिक सहयोग कभी भी GitHub की सेटिंग्स में बंद किया जा सकता है (Settings > Billing and licensing)।
-support-bank = 3. सर्बिया से बैंक ट्रांसफ़र
-    प्राप्तकर्ता: Demir Ajvazi
-    खाता: 265-0000006185877-28
-    बैंक: Raiffeisen banka
-    उद्देश्य: Donation for Ultra apps
-    यह घरेलू ट्रांसफ़र के लिए है; अंतरराष्ट्रीय (SWIFT) ट्रांसफ़र में शुल्क अक्सर छोटे दान से ज़्यादा होता है, इसलिए विदेश से Ko-fi बेहतर है।
-support-thanks = आप मुफ़्त में भी मदद कर सकते हैं: ऐप के बारे में दूसरों को बताएँ, समस्याएँ बताएँ, या GitHub पर प्रोजेक्ट को स्टार दें। धन्यवाद!
-status-account-copied = खाता संख्या कॉपी की गई: { $account }
 
 settings-title = AI प्रदाता
 settings-base-url = बेस URL

@@ -112,39 +112,11 @@ dialog-filter-all = ਸਾਰੀਆਂ ਫਾਈਲਾਂ
 dialog-format = ਫਾਰਮੈਟ
 dialog-save-as = { $format } ਵਜੋਂ ਸੁਰੱਖਿਅਤ ਕਰੋ
 
-about = ਬਾਰੇ
-about-window-title = Ultra Captions ਬਾਰੇ
-about-close = ਬਾਰੇ ਵਿੰਡੋ ਬੰਦ ਕਰੋ
 close = ਬੰਦ ਕਰੋ
-about-created-by = ਬਣਾਉਣ ਵਾਲਾ: Demir Ajvazi
-about-version = ਵਰਜਨ 0.1 (ਸ਼ੁਰੂਆਤੀ ਢਾਂਚਾ)
-about-description = ਪਹੁੰਚਯੋਗ ਸਬਟਾਈਟਲ ਸੰਪਾਦਕ: Whisper ਨਾਲ ਸਵੈਚਾਲਿਤ ਟ੍ਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਤੇ ਕੀਬੋਰਡ ਤੋਂ ਸਮਾਂ ਨਿਰਧਾਰਨ। Ultra ਪਹੁੰਚਯੋਗ ਪ੍ਰੋਗਰਾਮਾਂ ਦੇ ਪਰਿਵਾਰ ਦਾ ਹਿੱਸਾ।
-about-copyright = © 2026 Demir Ajvazi
-about-license = ਲਾਇਸੰਸ: GPL-3.0
 
 language-announce = ਭਾਸ਼ਾ: { $language }
 language-switch = ਇੰਟਰਫੇਸ ਨੂੰ { $language } ਵਿੱਚ ਬਦਲੋ
 status-label = ਸਥਿਤੀ
-
-support-title = ਇਸ ਪ੍ਰੋਜੈਕਟ ਦਾ ਸਮਰਥਨ ਕਿਵੇਂ ਕਰੀਏ
-support-open-kofi = Ko-fi ਖੋਲ੍ਹੋ
-support-open-sponsors = GitHub Sponsors ਖੋਲ੍ਹੋ
-support-copy-account = ਬੈਂਕ ਖਾਤਾ ਨੰਬਰ ਕਾਪੀ ਕਰੋ
-support-intro = { $app } ਮੁਫਤ ਹੈ ਅਤੇ ਮੁਫਤ ਰਹੇਗਾ। ਜੇ ਇਹ ਤੁਹਾਡੀ ਮਦਦ ਕਰਦਾ ਹੈ ਅਤੇ ਤੁਸੀਂ ਵਿਕਾਸ ਦਾ ਸਮਰਥਨ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ, ਤਾਂ ਤਿੰਨ ਤਰੀਕੇ ਹਨ। ਤੁਹਾਡਾ ਸਮਰਥਨ ਪੂਰੇ Ultra ਪਰਿਵਾਰ ਨੂੰ ਜਾਂਦਾ ਹੈ, ਸਿਰਫ ਇਸ ਪ੍ਰੋਗਰਾਮ ਨੂੰ ਨਹੀਂ।
-support-kofi = 1. KO-FI 'ਤੇ ਕਾਰਡ ਨਾਲ (ਖਾਤਾ ਲੋੜੀਂਦਾ ਨਹੀਂ — ਸਭ ਤੋਂ ਸੌਖਾ)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ਖੋਲ੍ਹੋ ਦਬਾਓ, ਰਕਮ ਲਿਖੋ, Donate ਦਬਾਓ ਅਤੇ ਆਪਣੇ ਕਾਰਡ (Visa ਜਾਂ Mastercard, ਕ੍ਰੈਡਿਟ ਜਾਂ ਡੈਬਿਟ) ਜਾਂ PayPal ਨਾਲ ਭੁਗਤਾਨ ਕਰੋ। ਖਾਤਾ ਲੋੜੀਂਦਾ ਨਹੀਂ।
-support-sponsors = 2. GITHUB SPONSORS (ਮਹੀਨਾਵਾਰ ਜਾਂ ਇੱਕ ਵਾਰ)
-    https://github.com/sponsors/demirajvazi10-max
-    ਉਨ੍ਹਾਂ ਲਈ ਜਿਨ੍ਹਾਂ ਕੋਲ GitHub ਖਾਤਾ ਹੈ (ਜਾਂ ਖੋਲ੍ਹਣਾ ਚਾਹੁੰਦੇ ਹਨ — ਮੁਫਤ ਹੈ)। ਭੁਗਤਾਨ ਆਮ ਕਾਰਡ ਨਾਲ ਹੁੰਦਾ ਹੈ, PayPal ਲੋੜੀਂਦਾ ਨਹੀਂ। GitHub Sponsors ਖੋਲ੍ਹੋ ਦਬਾਓ, ਸਾਈਨ ਇਨ ਕਰੋ, ਮਹੀਨਾਵਾਰ ਰਕਮ ਜਾਂ ਇੱਕ ਵਾਰ ਦਾ ਭੁਗਤਾਨ ਚੁਣੋ, ਕਾਰਡ ਦੀ ਜਾਣਕਾਰੀ ਭਰੋ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ (ਤੁਹਾਡਾ ਬੈਂਕ ਆਪਣੀ ਐਪ ਵਿੱਚ ਜਾਂ SMS ਕੋਡ ਨਾਲ ਪੁਸ਼ਟੀ ਮੰਗ ਸਕਦਾ ਹੈ)। ਮਹੀਨਾਵਾਰ ਸਮਰਥਨ GitHub ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਬੰਦ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ (Settings > Billing and licensing)।
-support-bank = 3. ਸਰਬੀਆ ਤੋਂ ਬੈਂਕ ਟ੍ਰਾਂਸਫਰ
-    ਪ੍ਰਾਪਤਕਰਤਾ: Demir Ajvazi
-    ਖਾਤਾ: 265-0000006185877-28
-    ਬੈਂਕ: Raiffeisen banka
-    ਮਕਸਦ: Donation for Ultra apps
-    ਦੇਸੀ ਟ੍ਰਾਂਸਫਰ ਲਈ; ਅੰਤਰਰਾਸ਼ਟਰੀ (SWIFT) ਟ੍ਰਾਂਸਫਰ ਵਿੱਚ ਫੀਸ ਛੋਟੇ ਦਾਨ ਤੋਂ ਵੱਧ ਹੁੰਦੀ ਹੈ, ਇਸ ਲਈ ਵਿਦੇਸ਼ ਤੋਂ Ko-fi ਬਿਹਤਰ ਹੈ।
-support-thanks = ਮੁਫਤ ਵੀ ਮਦਦ ਕਰ ਸਕਦੇ ਹੋ: ਪ੍ਰੋਗਰਾਮ ਬਾਰੇ ਦੂਜਿਆਂ ਨੂੰ ਦੱਸੋ, ਸਮੱਸਿਆਵਾਂ ਦੱਸੋ ਜਾਂ GitHub 'ਤੇ ਪ੍ਰੋਜੈਕਟ ਨੂੰ ਸਟਾਰ ਦਿਓ। ਧੰਨਵਾਦ!
-status-account-copied = ਖਾਤਾ ਨੰਬਰ ਕਾਪੀ ਹੋਇਆ: { $account }
 
 settings-title = AI ਪ੍ਰਦਾਤਾ
 settings-base-url = ਆਧਾਰ URL

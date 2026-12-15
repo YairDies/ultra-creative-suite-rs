@@ -112,39 +112,11 @@ dialog-filter-all = সকলো ফাইল
 dialog-format = বিন্যাস
 dialog-save-as = { $format } হিচাপে সংৰক্ষণ কৰক
 
-about = সম্পৰ্কে
-about-window-title = Ultra Captions সম্পৰ্কে
-about-close = সম্পৰ্কে সংলাপ বন্ধ কৰক
 close = বন্ধ কৰক
-about-created-by = নিৰ্মাতা: Demir Ajvazi
-about-version = সংস্কৰণ 0.1 (প্ৰাৰম্ভিক গাঁথনি)
-about-description = এখন সুলভ উপশিৰোনাম সম্পাদক: Whisper ৰ সৈতে স্বয়ংক্ৰিয় ট্ৰেন্সক্ৰিপশন আৰু কীবৰ্ডৰ জৰিয়তে সময় নিৰ্ধাৰণ। Ultra সুলভ প্ৰগ্ৰামৰ পৰিয়ালৰ অংশ।
-about-copyright = © 2026 Demir Ajvazi
-about-license = অনুজ্ঞাপত্ৰ: GPL-3.0
 
 language-announce = ভাষা: { $language }
 language-switch = ইন্টাৰফেচ { $language } লৈ সলনি কৰক
 status-label = অৱস্থা
-
-support-title = এই প্ৰকল্পক কেনেকৈ সমৰ্থন কৰিব
-support-open-kofi = Ko-fi খোলক
-support-open-sponsors = GitHub Sponsors খোলক
-support-copy-account = বেংক একাউণ্ট নম্বৰ কপি কৰক
-support-intro = { $app } বিনামূলীয়া আৰু বিনামূলীয়াই থাকিব। যদি ই আপোনাক সহায় কৰে আৰু আপুনি বিকাশত সহায় কৰিব বিচাৰে, তিনিটা উপায় আছে। আপোনাৰ সমৰ্থন গোটেই Ultra পৰিয়াললৈ যায়, কেৱল এই প্ৰগ্ৰামলৈ নহয়।
-support-kofi = 1. KO-FI ত কাৰ্ডৰ সৈতে (একাউণ্টৰ প্ৰয়োজন নাই — আটাইতকৈ সহজ)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi খোলক টিপক, এটা পৰিমাণ লিখক, Donate টিপক আৰু আপোনাৰ কাৰ্ডেৰে (Visa বা Mastercard, ক্ৰেডিট বা ডেবিট) বা PayPal ৰে পেমেন্ট কৰক। একাউণ্টৰ প্ৰয়োজন নাই।
-support-sponsors = 2. GITHUB SPONSORS (মাহিলী বা এবাৰ)
-    https://github.com/sponsors/demirajvazi10-max
-    যিসকলৰ GitHub একাউণ্ট আছে (বা খুলিব বিচাৰে — বিনামূলীয়া) তেওঁলোকৰ বাবে। সাধাৰণ কাৰ্ডেৰে পেমেন্ট হয়, PayPal ৰ প্ৰয়োজন নাই। GitHub Sponsors খোলক টিপক, ছাইন ইন কৰক, মাহিলী পৰিমাণ বা এককালীন পেমেন্ট বাছনি কৰক, কাৰ্ডৰ তথ্য দিয়ক আৰু নিশ্চিত কৰক (আপোনাৰ বেংকে এপত বা SMS ক'ডেৰে নিশ্চিতকৰণ বিচাৰিব পাৰে)। মাহিলী সমৰ্থন GitHub ৰ ছেটিংছত যিকোনো সময়ত বন্ধ কৰিব পাৰি (Settings > Billing and licensing)।
-support-bank = 3. ছাৰ্বিয়াৰ পৰা বেংক ট্ৰান্সফাৰ
-    প্ৰাপক: Demir Ajvazi
-    একাউণ্ট: 265-0000006185877-28
-    বেংক: Raiffeisen banka
-    উদ্দেশ্য: Donation for Ultra apps
-    দেশীয় ট্ৰান্সফাৰৰ বাবে; আন্তৰ্জাতিক (SWIFT) ট্ৰান্সফাৰত খৰচ সৰু অনুদানতকৈ বেছি হয়, সেয়ে বিদেশৰ পৰা Ko-fi ভাল।
-support-thanks = বিনামূলীয়াকৈও সহায় কৰিব পাৰে: প্ৰগ্ৰামটোৰ কথা আনক কওক, সমস্যা জনাওক, বা GitHub ত প্ৰকল্পটোক ষ্টাৰ দিয়ক। ধন্যবাদ!
-status-account-copied = একাউণ্ট নম্বৰ কপি কৰা হৈছে: { $account }
 
 settings-title = AI যোগানকৰ্তা
 settings-base-url = ভিত্তি URL

@@ -111,39 +111,11 @@ dialog-filter-all = Tots els fitxers
 dialog-format = Format
 dialog-save-as = Desa com a { $format }
 
-about = Quant a
-about-window-title = Quant a l'Ultra Captions
-about-close = Tanca la finestra Quant a
 close = Tanca
-about-created-by = Creat per Demir Ajvazi
-about-version = Versió 0.1 (esbós inicial)
-about-description = Un editor de subtítols accessible: transcripció automàtica amb Whisper i ajust dels temps amb el teclat. Forma part de la família Ultra de programari accessible.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Llicència: GPL-3.0
 
 language-announce = Llengua: { $language }
 language-switch = Canvia la interfície a { $language }
 status-label = Estat
-
-support-title = Com donar suport a aquest projecte
-support-open-kofi = Obre Ko-fi
-support-open-sponsors = Obre GitHub Sponsors
-support-copy-account = Copia el número de compte bancari
-support-intro = { $app } és gratuït i ho seguirà sent. Si t'ajuda i vols donar suport al desenvolupament, hi ha tres maneres. El teu suport va a tota la família Ultra, no només a aquest programa.
-support-kofi = 1. AMB TARGETA A KO-FI (no cal compte — el més fàcil)
-    https://ko-fi.com/ultracreativesuite
-    Prem Obre Ko-fi, escriu un import, prem Donate i paga amb la teva targeta (Visa o Mastercard, crèdit o dèbit) o amb PayPal. No cal cap compte.
-support-sponsors = 2. GITHUB SPONSORS (mensual o una sola vegada)
-    https://github.com/sponsors/demirajvazi10-max
-    Per a qui té compte de GitHub (o en vol fer un — és gratuït). El pagament es fa amb una targeta normal, sense PayPal. Prem Obre GitHub Sponsors, inicia sessió, tria un import mensual o un pagament únic, introdueix les dades de la targeta i confirma (el banc pot demanar confirmació a la seva aplicació o amb un codi SMS). El suport mensual es pot aturar en qualsevol moment a la configuració de GitHub (Settings > Billing and licensing).
-support-bank = 3. TRANSFERÈNCIA BANCÀRIA DES DE SÈRBIA
-    Beneficiari: Demir Ajvazi
-    Compte: 265-0000006185877-28
-    Banc: Raiffeisen banka
-    Concepte: Donation for Ultra apps
-    Pensat per a transferències nacionals; les internacionals (SWIFT) solen costar en comissions més del que val una donació petita, així que des de l'estranger Ko-fi és millor opció.
-support-thanks = També pots ajudar gratis: explica el programa a altres persones, informa de problemes o posa una estrella al projecte a GitHub. Gràcies!
-status-account-copied = Número de compte copiat: { $account }
 
 settings-title = Proveïdors d'IA
 settings-base-url = URL base

@@ -111,39 +111,11 @@ dialog-filter-all = Всички файлове
 dialog-format = формат
 dialog-save-as = Запазете като { $format }
 
-about = Относно
-about-window-title = Относно Ultra Captions
-about-close = Затвори прозореца „Относно“
 close = Затвори
-about-created-by = Създадено от Demir Ajvazi
-about-version = Версия 0.1 (ранна рамка)
-about-description = Достъпен редактор на субтитри: автоматично транскрибиране с Whisper и задаване на времената от клавиатурата. Част от семейството Ultra достъпни програми.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Лиценз: GPL-3.0
 
 language-announce = Език: { $language }
 language-switch = Превключи интерфейса на { $language }
 status-label = Състояние
-
-support-title = Как да подкрепите този проект
-support-open-kofi = Отвори Ko-fi
-support-open-sponsors = Отвори GitHub Sponsors
-support-copy-account = Копирай номера на банковата сметка
-support-intro = { $app } е безплатна и ще остане безплатна. Ако ви помага и искате да подкрепите развитието ѝ, има три начина. Подкрепата ви отива за цялото семейство Ultra, не само за тази програма.
-support-kofi = 1. С КАРТА В KO-FI (не е нужен профил — най-лесно)
-    https://ko-fi.com/ultracreativesuite
-    Натиснете Отвори Ko-fi, въведете сума, натиснете Donate и платете с карта (Visa или Mastercard, кредитна или дебитна) или чрез PayPal. Не е нужен профил.
-support-sponsors = 2. GITHUB SPONSORS (месечно или еднократно)
-    https://github.com/sponsors/demirajvazi10-max
-    За тези с профил в GitHub (или които искат да си направят — безплатно е). Плащането е с обикновена карта, без PayPal. Натиснете Отвори GitHub Sponsors, влезте, изберете месечна сума или еднократно плащане, въведете данните на картата и потвърдете (банката може да поиска потвърждение в приложението си или с SMS код). Месечната подкрепа може да се спре по всяко време в настройките на GitHub (Settings > Billing and licensing).
-support-bank = 3. БАНКОВ ПРЕВОД ОТ СЪРБИЯ
-    Получател: Demir Ajvazi
-    Сметка: 265-0000006185877-28
-    Банка: Raiffeisen banka
-    Основание: Donation for Ultra apps
-    За вътрешни преводи; международните (SWIFT) често струват в такси повече, отколкото едно малко дарение, затова от чужбина Ko-fi е по-добрият избор.
-support-thanks = Можете да помогнете и безплатно: разкажете за програмата на други, съобщете за проблеми или дайте звезда на проекта в GitHub. Благодарим!
-status-account-copied = Номерът на сметката е копиран: { $account }
 
 settings-title = Доставчици на AI
 settings-base-url = Базов URL

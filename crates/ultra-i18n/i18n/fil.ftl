@@ -112,39 +112,11 @@ dialog-filter-all = Lahat ng file
 dialog-format = Format
 dialog-save-as = I-save bilang { $format }
 
-about = Tungkol
-about-window-title = Tungkol sa Ultra Captions
-about-close = Isara ang bintana ng Tungkol
 close = Isara
-about-created-by = Ginawa ni Demir Ajvazi
-about-version = Bersyon 0.1 (maagang balangkas)
-about-description = Isang naa-access na editor ng subtitle: awtomatikong transkripsyon gamit ang Whisper at pagtatakda ng oras mula sa keyboard. Bahagi ng pamilyang Ultra ng mga naa-access na programa.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lisensya: GPL-3.0
 
 language-announce = Wika: { $language }
 language-switch = Ilipat ang interface sa { $language }
 status-label = Katayuan
-
-support-title = Paano suportahan ang proyektong ito
-support-open-kofi = Buksan ang Ko-fi
-support-open-sponsors = Buksan ang GitHub Sponsors
-support-copy-account = Kopyahin ang numero ng bank account
-support-intro = Ang { $app } ay libre at mananatiling libre. Kung nakakatulong ito sa iyo at gusto mong suportahan ang pagpapaunlad, may tatlong paraan. Ang suporta mo ay napupunta sa buong pamilyang Ultra, hindi lamang sa programang ito.
-support-kofi = 1. SA CARD SA KO-FI (hindi kailangan ng account — pinakamadali)
-    https://ko-fi.com/ultracreativesuite
-    Pindutin ang Buksan ang Ko-fi, maglagay ng halaga, pindutin ang Donate at magbayad gamit ang iyong card (Visa o Mastercard, credit o debit) o sa pamamagitan ng PayPal. Hindi kailangan ng account.
-support-sponsors = 2. GITHUB SPONSORS (buwanan o isang beses)
-    https://github.com/sponsors/demirajvazi10-max
-    Para sa mga may GitHub account (o gustong gumawa — libre ito). Ang bayad ay sa ordinaryong card, hindi kailangan ang PayPal. Pindutin ang Buksan ang GitHub Sponsors, mag-sign in, pumili ng buwanang halaga o isang beses na bayad, ilagay ang detalye ng card at kumpirmahin (maaaring humiling ang iyong bangko ng kumpirmasyon sa app nito o sa SMS code). Ang buwanang suporta ay maaaring ihinto anumang oras sa mga setting ng GitHub (Settings > Billing and licensing).
-support-bank = 3. BANK TRANSFER MULA SERBIA
-    Tatanggap: Demir Ajvazi
-    Account: 265-0000006185877-28
-    Bangko: Raiffeisen banka
-    Layunin: Donation for Ultra apps
-    Para sa mga lokal na transfer; ang mga internasyonal (SWIFT) na transfer ay kadalasang mas malaki ang bayarin kaysa halaga ng maliit na donasyon, kaya mula sa ibang bansa ang Ko-fi ang mas mabuting pagpipilian.
-support-thanks = Makakatulong ka rin nang libre: sabihin sa iba ang tungkol sa programa, iulat ang mga problema o bigyan ng bituin ang proyekto sa GitHub. Salamat!
-status-account-copied = Nakopya ang numero ng account: { $account }
 
 settings-title = Mga provider ng AI
 settings-base-url = Batayang URL

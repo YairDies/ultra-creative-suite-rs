@@ -112,39 +112,11 @@ dialog-filter-all = Tất cả tệp
 dialog-format = Định dạng
 dialog-save-as = Lưu dưới dạng { $format }
 
-about = Giới thiệu
-about-window-title = Giới thiệu về Ultra Captions
-about-close = Đóng cửa sổ giới thiệu
 close = Đóng
-about-created-by = Tạo bởi Demir Ajvazi
-about-version = Phiên bản 0.1 (bản khung ban đầu)
-about-description = Trình biên tập phụ đề dễ tiếp cận: phiên âm tự động bằng Whisper và đặt thời gian bằng bàn phím. Thuộc bộ Ultra các phần mềm dễ tiếp cận.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Giấy phép: GPL-3.0
 
 language-announce = Ngôn ngữ: { $language }
 language-switch = Chuyển giao diện sang { $language }
 status-label = Trạng thái
-
-support-title = Cách ủng hộ dự án này
-support-open-kofi = Mở Ko-fi
-support-open-sponsors = Mở GitHub Sponsors
-support-copy-account = Sao chép số tài khoản ngân hàng
-support-intro = { $app } miễn phí và sẽ luôn miễn phí. Nếu nó giúp ích cho bạn và bạn muốn ủng hộ việc phát triển, có ba cách. Sự ủng hộ của bạn dành cho cả bộ Ultra, không chỉ riêng chương trình này.
-support-kofi = 1. BẰNG THẺ TRÊN KO-FI (không cần tài khoản — dễ nhất)
-    https://ko-fi.com/ultracreativesuite
-    Nhấn Mở Ko-fi, nhập số tiền, nhấn Donate và thanh toán bằng thẻ (Visa hoặc Mastercard, tín dụng hoặc ghi nợ) hay PayPal. Bạn không cần tài khoản.
-support-sponsors = 2. GITHUB SPONSORS (hàng tháng hoặc một lần)
-    https://github.com/sponsors/demirajvazi10-max
-    Dành cho những ai có tài khoản GitHub (hoặc muốn tạo — miễn phí). Thanh toán bằng thẻ thường, không cần PayPal. Nhấn Mở GitHub Sponsors, đăng nhập, chọn số tiền hàng tháng hoặc thanh toán một lần, nhập thông tin thẻ và xác nhận (ngân hàng có thể yêu cầu xác nhận trong ứng dụng hoặc bằng mã SMS). Có thể dừng ủng hộ hàng tháng bất cứ lúc nào trong cài đặt GitHub (Settings > Billing and licensing).
-support-bank = 3. CHUYỂN KHOẢN NGÂN HÀNG TỪ SERBIA
-    Người nhận: Demir Ajvazi
-    Tài khoản: 265-0000006185877-28
-    Ngân hàng: Raiffeisen banka
-    Nội dung: Donation for Ultra apps
-    Dành cho chuyển khoản trong nước; chuyển khoản quốc tế (SWIFT) thường tốn phí nhiều hơn giá trị một khoản ủng hộ nhỏ, nên từ nước ngoài Ko-fi là lựa chọn tốt hơn.
-support-thanks = Bạn cũng có thể giúp miễn phí: giới thiệu chương trình với người khác, báo lỗi hoặc gắn sao cho dự án trên GitHub. Cảm ơn bạn!
-status-account-copied = Đã sao chép số tài khoản: { $account }
 
 settings-title = Nhà cung cấp AI
 settings-base-url = URL cơ sở

@@ -113,39 +113,11 @@ dialog-filter-all = Tutti i file
 dialog-format = Formato
 dialog-save-as = Salva come { $format }
 
-about = Informazioni
-about-window-title = Informazioni su Ultra Captions
-about-close = Chiudi la finestra Informazioni
 close = Chiudi
-about-created-by = Creato da Demir Ajvazi
-about-version = Versione 0.1 (bozza iniziale)
-about-description = Un editor di sottotitoli accessibile: trascrizione automatica con Whisper e regolazione dei tempi da tastiera. Fa parte della famiglia Ultra di programmi accessibili.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licenza: GPL-3.0
 
 language-announce = Lingua: { $language }
 language-switch = Passa l’interfaccia a { $language }
 status-label = Stato
-
-support-title = Come sostenere questo progetto
-support-open-kofi = Apri Ko-fi
-support-open-sponsors = Apri GitHub Sponsors
-support-copy-account = Copia il numero di conto bancario
-support-intro = { $app } è gratuito e resterà gratuito. Se ti è utile e vuoi sostenere lo sviluppo, ci sono tre modi. Il tuo sostegno va a tutta la famiglia Ultra, non solo a questo programma.
-support-kofi = 1. CON CARTA SU KO-FI (nessun account richiesto — il più semplice)
-    https://ko-fi.com/ultracreativesuite
-    Premi «Apri Ko-fi», inserisci un importo, premi «Donate» e paga con la carta (Visa o Mastercard, credito o debito) o con PayPal. Non serve alcun account.
-support-sponsors = 2. GITHUB SPONSORS (mensile o una volta sola)
-    https://github.com/sponsors/demirajvazi10-max
-    Per chi ha un account GitHub (o vuole crearne uno — è gratuito). Si paga con una carta normale, senza PayPal. Premi «Apri GitHub Sponsors», accedi, scegli un importo mensile o un pagamento unico, inserisci i dati della carta e conferma (la banca può chiedere conferma nella sua app o con un codice SMS). Il sostegno mensile si può interrompere in qualsiasi momento nelle impostazioni di GitHub (Settings > Billing and licensing).
-support-bank = 3. BONIFICO BANCARIO DALLA SERBIA
-    Beneficiario: Demir Ajvazi
-    Conto: 265-0000006185877-28
-    Banca: Raiffeisen banka
-    Causale: Donation for Ultra apps
-    Pensato per i bonifici nazionali; i bonifici internazionali (SWIFT) costano spesso in commissioni più di quanto valga una piccola donazione, quindi dall’estero è meglio Ko-fi.
-support-thanks = Puoi aiutare anche gratis: parla del programma ad altre persone, segnala i problemi o metti una stella al progetto su GitHub. Grazie!
-status-account-copied = Numero di conto copiato: { $account }
 
 settings-title = Provider di IA
 settings-base-url = URL di base

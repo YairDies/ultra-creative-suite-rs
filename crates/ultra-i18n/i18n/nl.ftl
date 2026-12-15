@@ -111,39 +111,11 @@ dialog-filter-all = Alle bestanden
 dialog-format = Formaat
 dialog-save-as = Opslaan als { $format }
 
-about = Over
-about-window-title = Over Ultra Captions
-about-close = Venster Over sluiten
 close = Sluiten
-about-created-by = Gemaakt door Demir Ajvazi
-about-version = Versie 0.1 (vroege opzet)
-about-description = Een toegankelijke ondertitelaar: automatische transcriptie met Whisper en tijdsinstelling via het toetsenbord. Onderdeel van de Ultra-familie van toegankelijke programma's.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licentie: GPL-3.0
 
 language-announce = Taal: { $language }
 language-switch = De interface omzetten naar { $language }
 status-label = Status
-
-support-title = Hoe u dit project kunt steunen
-support-open-kofi = Ko-fi openen
-support-open-sponsors = GitHub Sponsors openen
-support-copy-account = Bankrekeningnummer kopiëren
-support-intro = { $app } is gratis en blijft dat. Als het u helpt en u de ontwikkeling wilt steunen, zijn er drie manieren. Uw steun gaat naar de hele Ultra-familie, niet alleen naar dit programma.
-support-kofi = 1. MET KAART OP KO-FI (geen account nodig — het eenvoudigst)
-    https://ko-fi.com/ultracreativesuite
-    Druk op Ko-fi openen, vul een bedrag in, druk op Donate en betaal met uw kaart (Visa of Mastercard, credit of debet) of via PayPal. Een account is niet nodig.
-support-sponsors = 2. GITHUB SPONSORS (maandelijks of eenmalig)
-    https://github.com/sponsors/demirajvazi10-max
-    Voor wie een GitHub-account heeft (of er een wil maken — gratis). Betalen gaat met een gewone kaart, zonder PayPal. Druk op GitHub Sponsors openen, meld u aan, kies een maandbedrag of een eenmalige betaling, vul uw kaartgegevens in en bevestig (uw bank kan om bevestiging vragen in haar app of met een sms-code). Maandelijkse steun kunt u altijd stopzetten in de GitHub-instellingen (Settings > Billing and licensing).
-support-bank = 3. BANKOVERSCHRIJVING VANUIT SERVIË
-    Ontvanger: Demir Ajvazi
-    Rekening: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Omschrijving: Donation for Ultra apps
-    Bedoeld voor binnenlandse overschrijvingen; internationale (SWIFT) overschrijvingen kosten vaak meer aan kosten dan een kleine gift waard is, dus vanuit het buitenland is Ko-fi de betere keuze.
-support-thanks = U kunt ook gratis helpen: vertel anderen over het programma, meld problemen of geef het project een ster op GitHub. Dank u wel!
-status-account-copied = Rekeningnummer gekopieerd: { $account }
 
 settings-title = AI-aanbieders
 settings-base-url = Basis-URL

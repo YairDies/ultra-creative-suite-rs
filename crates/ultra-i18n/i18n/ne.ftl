@@ -112,39 +112,11 @@ dialog-filter-all = सबै फाइल
 dialog-format = ढाँचा
 dialog-save-as = { $format } को रूपमा बचत गर्नुहोस्
 
-about = बारेमा
-about-window-title = Ultra Captions बारेमा
-about-close = बारेमा विन्डो बन्द गर्नुहोस्
 close = बन्द गर्नुहोस्
-about-created-by = निर्माता: Demir Ajvazi
-about-version = संस्करण 0.1 (प्रारम्भिक ढाँचा)
-about-description = पहुँचयोग्य उपशीर्षक सम्पादक: Whisper सँग स्वचालित ट्रान्स्क्रिप्शन र किबोर्डबाट समय निर्धारण। Ultra पहुँचयोग्य कार्यक्रमहरूको परिवारको भाग।
-about-copyright = © 2026 Demir Ajvazi
-about-license = इजाजतपत्र: GPL-3.0
 
 language-announce = भाषा: { $language }
 language-switch = इन्टरफेस { $language } मा बदल्नुहोस्
 status-label = स्थिति
-
-support-title = यो परियोजनालाई कसरी सहयोग गर्ने
-support-open-kofi = Ko-fi खोल्नुहोस्
-support-open-sponsors = GitHub Sponsors खोल्नुहोस्
-support-copy-account = बैंक खाता नम्बर प्रतिलिपि गर्नुहोस्
-support-intro = { $app } निःशुल्क छ र निःशुल्क रहनेछ। यदि यसले तपाईंलाई सहयोग गर्छ र विकासलाई सहयोग गर्न चाहनुहुन्छ भने तीन तरिका छन्। तपाईंको सहयोग सम्पूर्ण Ultra परिवारमा जान्छ, यो कार्यक्रममा मात्र होइन।
-support-kofi = 1. KO-FI मा कार्डबाट (खाता चाहिँदैन — सबैभन्दा सजिलो)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi खोल्नुहोस् थिच्नुहोस्, रकम लेख्नुहोस्, Donate थिच्नुहोस् र आफ्नो कार्ड (Visa वा Mastercard, क्रेडिट वा डेबिट) वा PayPal बाट भुक्तानी गर्नुहोस्। खाता चाहिँदैन।
-support-sponsors = 2. GITHUB SPONSORS (मासिक वा एकपटक)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub खाता भएकाहरूका लागि (वा खोल्न चाहनेहरूका लागि — निःशुल्क छ)। सामान्य कार्डबाट भुक्तानी हुन्छ, PayPal चाहिँदैन। GitHub Sponsors खोल्नुहोस् थिच्नुहोस्, साइन इन गर्नुहोस्, मासिक रकम वा एकपटकको भुक्तानी छान्नुहोस्, कार्डको जानकारी भर्नुहोस् र पुष्टि गर्नुहोस् (तपाईंको बैंकले आफ्नो एपमा वा SMS कोडबाट पुष्टि माग्न सक्छ)। मासिक सहयोग GitHub को सेटिङमा जहिले पनि रोक्न सकिन्छ (Settings > Billing and licensing)।
-support-bank = 3. सर्बियाबाट बैंक ट्रान्सफर
-    प्राप्तकर्ता: Demir Ajvazi
-    खाता: 265-0000006185877-28
-    बैंक: Raiffeisen banka
-    उद्देश्य: Donation for Ultra apps
-    स्वदेशी ट्रान्सफरका लागि; अन्तर्राष्ट्रिय (SWIFT) ट्रान्सफरमा शुल्क सानो दानभन्दा बढी हुन्छ, त्यसैले विदेशबाट Ko-fi राम्रो विकल्प हो।
-support-thanks = निःशुल्क पनि सहयोग गर्न सकिन्छ: कार्यक्रमबारे अरूलाई भन्नुहोस्, समस्या जानकारी गराउनुहोस् वा GitHub मा परियोजनालाई तारा दिनुहोस्। धन्यवाद!
-status-account-copied = खाता नम्बर प्रतिलिपि भयो: { $account }
 
 settings-title = AI आपूर्तिकर्ता
 settings-base-url = आधार URL

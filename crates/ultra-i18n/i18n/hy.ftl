@@ -113,39 +113,11 @@ dialog-filter-all = Բոլոր ֆայլերը
 dialog-format = Ձևաչափ
 dialog-save-as = Պահպանել որպես { $format }
 
-about = Ծրագրի մասին
-about-window-title = Ultra Captions-ի մասին
-about-close = Փակել «Ծրագրի մասին» պատուհանը
 close = Փակել
-about-created-by = Ստեղծող՝ Demir Ajvazi
-about-version = Տարբերակ 0.1 (վաղ կմախք)
-about-description = Մատչելի ենթագրերի խմբագրիչ՝ ավտոմատ արտագրում Whisper-ով և ժամանակների սահմանում ստեղնաշարից։ Ultra մատչելի ծրագրերի ընտանիքի մաս։
-about-copyright = © 2026 Demir Ajvazi
-about-license = Արտոնագիր՝ GPL-3.0
 
 language-announce = Լեզու՝ { $language }
 language-switch = Փոխել ինտերֆեյսը { $language }-ի
 status-label = Կարգավիճակ
-
-support-title = Ինչպես աջակցել այս նախագծին
-support-open-kofi = Բացել Ko-fi
-support-open-sponsors = Բացել GitHub Sponsors
-support-copy-account = Պատճենել բանկային հաշվի համարը
-support-intro = { $app }-ը անվճար է և կմնա անվճար։ Եթե այն օգնում է ձեզ և դուք ցանկանում եք աջակցել զարգացմանը, կա երեք եղանակ։ Ձեր աջակցությունը գնում է ողջ Ultra ընտանիքին, ոչ միայն այս ծրագրին։
-support-kofi = 1. ՔԱՐՏՈՎ KO-FI-ՈՒՄ (հաշիվ պետք չէ — ամենահեշտը)
-    https://ko-fi.com/ultracreativesuite
-    Սեղմեք Բացել Ko-fi, մուտքագրեք գումարը, սեղմեք Donate և վճարեք ձեր քարտով (Visa կամ Mastercard, կրեդիտ կամ դեբիտ) կամ PayPal-ով։ Հաշիվ պետք չէ։
-support-sponsors = 2. GITHUB SPONSORS (ամսական կամ մեկանգամյա)
-    https://github.com/sponsors/demirajvazi10-max
-    Նրանց համար, ովքեր ունեն GitHub հաշիվ (կամ ուզում են բացել — անվճար է)։ Վճարումը սովորական քարտով է, PayPal պետք չէ։ Սեղմեք Բացել GitHub Sponsors, մուտք գործեք, ընտրեք ամսական գումար կամ մեկանգամյա վճարում, լրացրեք քարտի տվյալները և հաստատեք (բանկը կարող է հաստատում պահանջել իր հավելվածում կամ SMS կոդով)։ Ամսական աջակցությունը կարելի է ցանկացած պահի դադարեցնել GitHub-ի կարգավորումներում (Settings > Billing and licensing)։
-support-bank = 3. ԲԱՆԿԱՅԻՆ ՓՈԽԱՆՑՈՒՄ ՍԵՐԲԻԱՅԻՑ
-    Ստացող՝ Demir Ajvazi
-    Հաշիվ՝ 265-0000006185877-28
-    Բանկ՝ Raiffeisen banka
-    Նպատակ՝ Donation for Ultra apps
-    Նախատեսված է ներքին փոխանցումների համար. միջազգային (SWIFT) փոխանցումները հաճախ միջնորդավճարներով ավելի թանկ են, քան փոքր նվիրատվությունը, ուստի արտերկրից Ko-fi-ն ավելի լավ ընտրություն է։
-support-thanks = Կարող եք օգնել նաև անվճար՝ պատմեք ծրագրի մասին ուրիշներին, հայտնեք խնդիրների մասին կամ աստղ դրեք նախագծին GitHub-ում։ Շնորհակալություն։
-status-account-copied = Հաշվի համարը պատճենված է՝ { $account }
 
 settings-title = AI մատակարարներ
 settings-base-url = Հիմնական URL

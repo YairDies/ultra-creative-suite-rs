@@ -112,39 +112,11 @@ dialog-filter-all = ସମସ୍ତ ଫାଇଲ
 dialog-format = ଫର୍ମାଟ୍ |
 dialog-save-as = { $format } ଭାବରେ ସଞ୍ଚୟ କରନ୍ତୁ |
 
-about = ବିଷୟରେ
-about-window-title = Ultra Captions ବିଷୟରେ
-about-close = ବିଷୟରେ ୱିଣ୍ଡୋ ବନ୍ଦ କରନ୍ତୁ
 close = ବନ୍ଦ କରନ୍ତୁ
-about-created-by = ନିର୍ମାତା: Demir Ajvazi
-about-version = ସଂସ୍କରଣ 0.1 (ପ୍ରାରମ୍ଭିକ ଢାଞ୍ଚା)
-about-description = ସୁଲଭ ସବଟାଇଟଲ ସମ୍ପାଦକ: Whisper ସହିତ ସ୍ୱଚାଳିତ ଟ୍ରାନ୍ସକ୍ରିପସନ ଏବଂ କୀବୋର୍ଡରୁ ସମୟ ନିର୍ଧାରଣ। Ultra ସୁଲଭ କାର୍ଯ୍ୟକ୍ରମ ପରିବାରର ଅଂଶ।
-about-copyright = © 2026 Demir Ajvazi
-about-license = ଲାଇସେନ୍ସ: GPL-3.0
 
 language-announce = ଭାଷା: { $language }
 language-switch = ଇଣ୍ଟରଫେସ { $language } କୁ ବଦଳାନ୍ତୁ
 status-label = ସ୍ଥିତି
-
-support-title = ଏହି ପ୍ରକଳ୍ପକୁ କିପରି ସମର୍ଥନ କରିବେ
-support-open-kofi = Ko-fi ଖୋଲନ୍ତୁ
-support-open-sponsors = GitHub Sponsors ଖୋଲନ୍ତୁ
-support-copy-account = ବ୍ୟାଙ୍କ ଖାତା ନମ୍ବର କପି କରନ୍ତୁ
-support-intro = { $app } ମାଗଣା ଏବଂ ମାଗଣା ରହିବ। ଯଦି ଏହା ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରେ ଏବଂ ଆପଣ ବିକାଶକୁ ସମର୍ଥନ କରିବାକୁ ଚାହାନ୍ତି, ତିନୋଟି ଉପାୟ ଅଛି। ଆପଣଙ୍କ ସମର୍ଥନ ସମଗ୍ର Ultra ପରିବାରକୁ ଯାଏ, କେବଳ ଏହି କାର୍ଯ୍ୟକ୍ରମକୁ ନୁହେଁ।
-support-kofi = 1. KO-FI ରେ କାର୍ଡ ସହିତ (ଖାତା ଦରକାର ନାହିଁ — ସବୁଠାରୁ ସହଜ)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ଖୋଲନ୍ତୁ ଦବାନ୍ତୁ, ରାଶି ଲେଖନ୍ତୁ, Donate ଦବାନ୍ତୁ ଏବଂ ଆପଣଙ୍କ କାର୍ଡ (Visa କିମ୍ବା Mastercard, କ୍ରେଡିଟ କିମ୍ବା ଡେବିଟ) କିମ୍ବା PayPal ରେ ଦେୟ କରନ୍ତୁ। ଖାତା ଦରକାର ନାହିଁ।
-support-sponsors = 2. GITHUB SPONSORS (ମାସିକ କିମ୍ବା ଥରେ)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub ଖାତା ଥିବା ଲୋକଙ୍କ ପାଇଁ (କିମ୍ବା ଖୋଲିବାକୁ ଚାହୁଁଥିବା ଲୋକଙ୍କ ପାଇଁ — ମାଗଣା)। ସାଧାରଣ କାର୍ଡରେ ଦେୟ ହୁଏ, PayPal ଦରକାର ନାହିଁ। GitHub Sponsors ଖୋଲନ୍ତୁ ଦବାନ୍ତୁ, ସାଇନ ଇନ କରନ୍ତୁ, ମାସିକ ରାଶି କିମ୍ବା ଥରେ ଦେୟ ବାଛନ୍ତୁ, କାର୍ଡର ସୂଚନା ଦିଅନ୍ତୁ ଏବଂ ନିଶ୍ଚିତ କରନ୍ତୁ (ଆପଣଙ୍କ ବ୍ୟାଙ୍କ ଏହାର ଆପରେ କିମ୍ବା SMS କୋଡରେ ନିଶ୍ଚିତକରଣ ମାଗିପାରେ)। ମାସିକ ସମର୍ଥନ GitHub ସେଟିଂସରେ ଯେକୌଣସି ସମୟରେ ବନ୍ଦ କରାଯାଇପାରିବ (Settings > Billing and licensing)।
-support-bank = 3. ସର୍ବିଆରୁ ବ୍ୟାଙ୍କ ଟ୍ରାନ୍ସଫର
-    ପ୍ରାପ୍ତକର୍ତ୍ତା: Demir Ajvazi
-    ଖାତା: 265-0000006185877-28
-    ବ୍ୟାଙ୍କ: Raiffeisen banka
-    ଉଦ୍ଦେଶ୍ୟ: Donation for Ultra apps
-    ଘରୋଇ ଟ୍ରାନ୍ସଫର ପାଇଁ; ଆନ୍ତର୍ଜାତୀୟ (SWIFT) ଟ୍ରାନ୍ସଫରରେ ଶୁଳ୍କ ଛୋଟ ଦାନଠାରୁ ଅଧିକ ହୁଏ, ତେଣୁ ବିଦେଶରୁ Ko-fi ଭଲ ବିକଳ୍ପ।
-support-thanks = ମାଗଣାରେ ମଧ୍ୟ ସାହାଯ୍ୟ କରିପାରିବେ: କାର୍ଯ୍ୟକ୍ରମ ବିଷୟରେ ଅନ୍ୟମାନଙ୍କୁ କୁହନ୍ତୁ, ସମସ୍ୟା ଜଣାନ୍ତୁ କିମ୍ବା GitHub ରେ ପ୍ରକଳ୍ପକୁ ତାରା ଦିଅନ୍ତୁ। ଧନ୍ୟବାଦ!
-status-account-copied = ଖାତା ନମ୍ବର କପି ହେଲା: { $account }
 
 settings-title = AI ଯୋଗାଣକର୍ତ୍ତା
 settings-base-url = ମୂଳ URL

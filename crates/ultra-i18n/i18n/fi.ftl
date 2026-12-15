@@ -111,39 +111,11 @@ dialog-filter-all = Kaikki tiedostot
 dialog-format = Muoto
 dialog-save-as = Tallenna nimellä { $format }
 
-about = Tietoja
-about-window-title = Tietoja: Ultra Captions
-about-close = Sulje Tietoja-ikkuna
 close = Sulje
-about-created-by = Tekijä: Demir Ajvazi
-about-version = Versio 0.1 (varhainen runko)
-about-description = Saavutettava tekstityksen muokkain: automaattinen litterointi Whisperillä ja ajoituksen asettaminen näppäimistöllä. Osa Ultra-saavutettavien ohjelmien perhettä.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lisenssi: GPL-3.0
 
 language-announce = Kieli: { $language }
 language-switch = Vaihda käyttöliittymä kieleen { $language }
 status-label = Tila
-
-support-title = Näin voit tukea tätä hanketta
-support-open-kofi = Avaa Ko-fi
-support-open-sponsors = Avaa GitHub Sponsors
-support-copy-account = Kopioi tilinumero
-support-intro = { $app } on ilmainen ja pysyy ilmaisena. Jos siitä on sinulle hyötyä ja haluat tukea kehitystä, tapoja on kolme. Tukesi menee koko Ultra-perheelle, ei vain tälle ohjelmalle.
-support-kofi = 1. KORTILLA KO-FISSA (tiliä ei tarvita — helpoin)
-    https://ko-fi.com/ultracreativesuite
-    Paina Avaa Ko-fi, kirjoita summa, paina Donate ja maksa kortillasi (Visa tai Mastercard, luotto tai debit) tai PayPalilla. Tiliä ei tarvita.
-support-sponsors = 2. GITHUB SPONSORS (kuukausittain tai kerran)
-    https://github.com/sponsors/demirajvazi10-max
-    Niille, joilla on GitHub-tili (tai jotka haluavat tehdä — se on ilmainen). Maksu tavallisella kortilla, ilman PayPalia. Paina Avaa GitHub Sponsors, kirjaudu sisään, valitse kuukausisumma tai kertamaksu, syötä korttitiedot ja vahvista (pankkisi voi pyytää vahvistusta sovelluksessaan tai SMS-koodilla). Kuukausituen voi lopettaa milloin tahansa GitHubin asetuksissa (Settings > Billing and licensing).
-support-bank = 3. PANKKISIIRTO SERBIASTA
-    Saaja: Demir Ajvazi
-    Tili: 265-0000006185877-28
-    Pankki: Raiffeisen banka
-    Viite: Donation for Ultra apps
-    Tarkoitettu kotimaisiin siirtoihin; kansainväliset (SWIFT) siirrot maksavat usein kuluissa enemmän kuin pieni lahjoitus on arvoinen, joten ulkomailta Ko-fi on parempi valinta.
-support-thanks = Voit auttaa myös ilmaiseksi: kerro ohjelmasta muille, ilmoita ongelmista tai anna hankkeelle tähti GitHubissa. Kiitos!
-status-account-copied = Tilinumero kopioitu: { $account }
 
 settings-title = AI-palveluntarjoajat
 settings-base-url = Perus-URL

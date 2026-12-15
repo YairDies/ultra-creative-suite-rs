@@ -112,39 +112,11 @@ dialog-filter-all = Барлык файллар
 dialog-format = Формат
 dialog-save-as = { $format } итеп саклагыз
 
-about = Программа турында
-about-window-title = Ultra Captions турында
-about-close = «Программа турында» тәрәзәсен ябу
 close = Ябу
-about-created-by = Ясаучы: Demir Ajvazi
-about-version = Версия 0.1 (иртә нигез)
-about-description = Керү мөмкинлеге булган субтитр редакторы: Whisper белән автоматик транскрипция һәм клавиатурадан вакыт билгеләү. Ultra керү мөмкинлеге булган программалар гаиләсенең бер өлеше.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Лицензия: GPL-3.0
 
 language-announce = Тел: { $language }
 language-switch = Интерфейсны { $language } теленә күчерү
 status-label = Хәл
-
-support-title = Бу проектны ничек якларга
-support-open-kofi = Ko-fi ачу
-support-open-sponsors = GitHub Sponsors ачу
-support-copy-account = Банк счеты номерын күчерү
-support-intro = { $app } бушлай һәм бушлай булып калачак. Ул сезгә ярдәм итсә һәм сез үсешне якларга теләсәгез, өч юл бар. Ярдәмегез бөтен Ultra гаиләсенә китә, бары тик бу программага гына түгел.
-support-kofi = 1. KO-FI ДА КАРТА БЕЛӘН (аккаунт кирәкми — иң җиңеле)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ачу төймәсен басыгыз, сумманы языгыз, Donate төймәсен басыгыз һәм картагыз белән (Visa яки Mastercard, кредит яки дебет) яки PayPal аша түләгез. Аккаунт кирәкми.
-support-sponsors = 2. GITHUB SPONSORS (ай саен яки бер тапкыр)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub аккаунты булганнарга (яки ачарга теләүчеләргә — бушлай). Түләү гадәти карта белән, PayPal кирәкми. GitHub Sponsors ачу төймәсен басыгыз, керегез, айлык сумманы яки бер тапкыр түләүне сайлагыз, карта мәгълүматларын кертегез һәм раслагыз (банкыгыз кушымтасында яки SMS коды белән раслау сорарга мөмкин). Айлык ярдәмне GitHub көйләүләрендә теләсә кайчан туктатырга мөмкин (Settings > Billing and licensing).
-support-bank = 3. СЕРБИЯДӘН БАНК КҮЧЕРЕМЕ
-    Алучы: Demir Ajvazi
-    Счет: 265-0000006185877-28
-    Банк: Raiffeisen banka
-    Максат: Donation for Ultra apps
-    Эчке күчермәләр өчен; халыкара (SWIFT) күчермәләрдә комиссия кечкенә иганәдән кыйммәтрәк төшә, шуңа күрә чит илләрдән Ko-fi яхшырак.
-support-thanks = Бушлай да ярдәм итә аласыз: программа турында башкаларга сөйләгез, проблемалар турында хәбәр итегез яки GitHub та проекткa йолдыз куегыз. Рәхмәт!
-status-account-copied = Счет номеры күчерелде: { $account }
 
 settings-title = AI тәэмин итүчеләр
 settings-base-url = Нигез URL

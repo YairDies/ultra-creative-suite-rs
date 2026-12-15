@@ -130,39 +130,11 @@ dialog-filter-all = Pob ffeil
 dialog-format = Fformat
 dialog-save-as = Arbedwch fel { $format }
 
-about = Ynghylch
-about-window-title = Ynghylch Ultra Captions
-about-close = Cau'r ffenestr Ynghylch
 close = Cau
-about-created-by = Crëwyd gan Demir Ajvazi
-about-version = Fersiwn 0.1 (fframwaith cynnar)
-about-description = Golygydd is-deitlau hygyrch: trawsgrifio awtomatig â Whisper a gosod amser o'r bysellfwrdd. Rhan o deulu Ultra o raglenni hygyrch.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Trwydded: GPL-3.0
 
 language-announce = Iaith: { $language }
 language-switch = Newid y rhyngwyneb i { $language }
 status-label = Statws
-
-support-title = Sut i gefnogi'r prosiect hwn
-support-open-kofi = Agor Ko-fi
-support-open-sponsors = Agor GitHub Sponsors
-support-copy-account = Copïo rhif y cyfrif banc
-support-intro = Mae { $app } yn rhad ac am ddim ac yn aros felly. Os yw'n helpu, ac os hoffech gefnogi'r datblygiad, mae tair ffordd. Mae eich cefnogaeth yn mynd i deulu Ultra cyfan, nid yn unig y rhaglen hon.
-support-kofi = 1. Â CHARD AR KO-FI (does dim angen cyfrif — yr hawsaf)
-    https://ko-fi.com/ultracreativesuite
-    Pwyswch Agor Ko-fi, nodwch swm, pwyswch Donate a thalwch â'ch cerdyn (Visa neu Mastercard, credyd neu ddebyd) neu drwy PayPal. Does dim angen cyfrif.
-support-sponsors = 2. GITHUB SPONSORS (misol neu unwaith)
-    https://github.com/sponsors/demirajvazi10-max
-    Ar gyfer y rhai sydd â chyfrif GitHub (neu eisiau un — mae'n rhad ac am ddim). Telir â cherdyn arferol, heb PayPal. Pwyswch Agor GitHub Sponsors, mewngofnodwch, dewiswch swm misol neu daliad unwaith, nodwch fanylion y cerdyn a chadarnhewch (efallai y bydd eich banc yn gofyn am gadarnhad yn ei ap neu gyda chod SMS). Gellir stopio'r gefnogaeth fisol ar unrhyw adeg yng ngosodiadau GitHub (Settings > Billing and licensing).
-support-bank = 3. TROSGLWYDIAD BANC O SERBIA
-    Derbynnydd: Demir Ajvazi
-    Cyfrif: 265-0000006185877-28
-    Banc: Raiffeisen banka
-    Pwrpas: Donation for Ultra apps
-    Ar gyfer trosglwyddiadau cartref; mae trosglwyddiadau rhyngwladol (SWIFT) yn aml yn costio mwy mewn ffioedd nag y mae rhodd fach yn werth, felly o dramor Ko-fi yw'r dewis gwell.
-support-thanks = Gallwch helpu am ddim hefyd: dywedwch wrth eraill am y rhaglen, adroddwch broblemau neu rhowch seren i'r prosiect ar GitHub. Diolch!
-status-account-copied = Copïwyd rhif y cyfrif: { $account }
 
 settings-title = Darparwyr AI
 settings-base-url = URL sylfaenol

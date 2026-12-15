@@ -111,39 +111,11 @@ dialog-filter-all = ሁሉም ፋይሎች
 dialog-format = ቅርጸት
 dialog-save-as = እንደ { $format } አስቀምጥ
 
-about = ስለ ፕሮግራሙ
-about-window-title = ስለ Ultra Captions
-about-close = የስለ ፕሮግራሙ መስኮቱን ዝጋ
 close = ዝጋ
-about-created-by = የተፈጠረው በDemir Ajvazi
-about-version = ስሪት 0.1 (የመጀመሪያ ማዕቀፍ)
-about-description = ተደራሽ የንዑስ ጽሑፍ አርታዒ: በWhisper ራስ-ሰር ግልባጭ እና በቁልፍ ሰሌዳ የጊዜ ማስተካከያ። የUltra ተደራሽ ፕሮግራሞች ቤተሰብ አካል።
-about-copyright = © 2026 Demir Ajvazi
-about-license = ፈቃድ: GPL-3.0
 
 language-announce = ቋንቋ: { $language }
 language-switch = ገጽታውን ወደ { $language } ቀይር
 status-label = ሁኔታ
-
-support-title = ይህን ፕሮጀክት እንዴት መደገፍ ይቻላል
-support-open-kofi = Ko-fi ክፈት
-support-open-sponsors = GitHub Sponsors ክፈት
-support-copy-account = የባንክ ሂሳብ ቁጥር ቅዳ
-support-intro = { $app } ነፃ ነው እና ነፃ ሆኖ ይቆያል። ከረዳዎት እና ልማቱን መደገፍ ከፈለጉ ሦስት መንገዶች አሉ። ድጋፍዎ ለዚህ ፕሮግራም ብቻ ሳይሆን ለጠቅላላው የUltra ቤተሰብ ነው።
-support-kofi = 1. በKO-FI በካርድ (ሂሳብ አያስፈልግም — በጣም ቀላሉ)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ክፈት የሚለውን ይጫኑ፣ መጠን ይጻፉ፣ Donate የሚለውን ይጫኑ እና በካርድዎ (Visa ወይም Mastercard፣ ክሬዲት ወይም ዴቢት) ወይም በPayPal ይክፈሉ። ሂሳብ አያስፈልግም።
-support-sponsors = 2. GITHUB SPONSORS (በየወሩ ወይም አንድ ጊዜ)
-    https://github.com/sponsors/demirajvazi10-max
-    የGitHub ሂሳብ ላላቸው (ወይም ለመክፈት ለሚፈልጉ — ነፃ ነው)። ክፍያው በተለመደ ካርድ ነው፣ PayPal አያስፈልግም። GitHub Sponsors ክፈት የሚለውን ይጫኑ፣ ይግቡ፣ ወርሃዊ መጠን ወይም የአንድ ጊዜ ክፍያ ይምረጡ፣ የካርድ መረጃዎን ያስገቡ እና ያረጋግጡ (ባንክዎ በመተግበሪያው ወይም በSMS ኮድ ማረጋገጫ ሊጠይቅ ይችላል)። ወርሃዊ ድጋፍን በማንኛውም ጊዜ በGitHub ቅንብሮች ማቆም ይቻላል (Settings > Billing and licensing)።
-support-bank = 3. ከሰርቢያ በባንክ ዝውውር
-    ተቀባይ: Demir Ajvazi
-    ሂሳብ: 265-0000006185877-28
-    ባንክ: Raiffeisen banka
-    ዓላማ: Donation for Ultra apps
-    ለአገር ውስጥ ዝውውሮች የተዘጋጀ ነው፤ ዓለም አቀፍ (SWIFT) ዝውውሮች በክፍያ ረገድ ከትንሽ ልገሳ የበለጠ ያስከፍላሉ፣ ስለዚህ ከውጭ አገር Ko-fi የተሻለ ምርጫ ነው።
-support-thanks = በነፃም ማገዝ ይችላሉ: ስለ ፕሮግራሙ ለሌሎች ይንገሩ፣ ችግሮችን ያሳውቁ ወይም በGitHub ለፕሮጀክቱ ኮከብ ይስጡ። አመሰግናለሁ!
-status-account-copied = የሂሳብ ቁጥር ተቀድቷል: { $account }
 
 settings-title = የAI አቅራቢዎች
 settings-base-url = መሠረታዊ URL

@@ -111,39 +111,11 @@ dialog-filter-all = Faili zote
 dialog-format = Umbizo
 dialog-save-as = Hifadhi kama { $format }
 
-about = Kuhusu
-about-window-title = Kuhusu Ultra Captions
-about-close = Funga dirisha la Kuhusu
 close = Funga
-about-created-by = Imeundwa na Demir Ajvazi
-about-version = Toleo 0.1 (muundo wa awali)
-about-description = Kihariri cha manukuu kinachopatikana: unukuzi wa kiotomatiki kwa Whisper na kuweka nyakati kwa kibodi. Sehemu ya familia ya Ultra ya programu zinazopatikana.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Leseni: GPL-3.0
 
 language-announce = Lugha: { $language }
 language-switch = Badilisha kiolesura kuwa { $language }
 status-label = Hali
-
-support-title = Jinsi ya kusaidia mradi huu
-support-open-kofi = Fungua Ko-fi
-support-open-sponsors = Fungua GitHub Sponsors
-support-copy-account = Nakili namba ya akaunti ya benki
-support-intro = { $app } ni bure na itabaki kuwa bure. Ikiwa inakusaidia na unataka kusaidia maendeleo, kuna njia tatu. Msaada wako unaenda kwa familia yote ya Ultra, sio programu hii pekee.
-support-kofi = 1. KWA KADI KWENYE KO-FI (hakuna akaunti inayohitajika — rahisi zaidi)
-    https://ko-fi.com/ultracreativesuite
-    Bonyeza Fungua Ko-fi, andika kiasi, bonyeza Donate na lipa kwa kadi yako (Visa au Mastercard, mikopo au debit) au kwa PayPal. Huhitaji akaunti.
-support-sponsors = 2. GITHUB SPONSORS (kila mwezi au mara moja)
-    https://github.com/sponsors/demirajvazi10-max
-    Kwa wale walio na akaunti ya GitHub (au wanaotaka kufungua — ni bure). Malipo hufanywa kwa kadi ya kawaida, PayPal haihitajiki. Bonyeza Fungua GitHub Sponsors, ingia, chagua kiasi cha kila mwezi au malipo ya mara moja, weka taarifa za kadi na thibitisha (benki yako inaweza kuomba uthibitisho katika programu yake au kwa msimbo wa SMS). Msaada wa kila mwezi unaweza kusimamishwa wakati wowote katika mipangilio ya GitHub (Settings > Billing and licensing).
-support-bank = 3. UHAMISHAJI WA BENKI KUTOKA SERBIA
-    Mpokeaji: Demir Ajvazi
-    Akaunti: 265-0000006185877-28
-    Benki: Raiffeisen banka
-    Madhumuni: Donation for Ultra apps
-    Kwa uhamishaji wa ndani; uhamishaji wa kimataifa (SWIFT) mara nyingi hugharimu zaidi kwa ada kuliko thamani ya mchango mdogo, kwa hivyo kutoka nje ya nchi Ko-fi ni chaguo bora.
-support-thanks = Unaweza kusaidia bure pia: waambie wengine kuhusu programu, ripoti matatizo au ipe mradi nyota kwenye GitHub. Asante!
-status-account-copied = Namba ya akaunti imenakiliwa: { $account }
 
 settings-title = Watoa huduma wa AI
 settings-base-url = URL ya msingi

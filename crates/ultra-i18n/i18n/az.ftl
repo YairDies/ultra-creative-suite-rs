@@ -113,39 +113,11 @@ dialog-filter-all = Bütün fayllar
 dialog-format = Format
 dialog-save-as = { $format } kimi yadda saxlayın
 
-about = Haqqında
-about-window-title = Ultra Captions haqqında
-about-close = Haqqında pəncərəsini bağla
 close = Bağla
-about-created-by = Yaradan: Demir Ajvazi
-about-version = Versiya 0.1 (erkən skelet)
-about-description = Əlçatan altyazı redaktoru: Whisper ilə avtomatik transkripsiya və klaviaturadan vaxt təyini. Ultra əlçatan proqramlar ailəsinin bir hissəsi.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lisenziya: GPL-3.0
 
 language-announce = Dil: { $language }
 language-switch = İnterfeysi { $language } dilinə keçir
 status-label = Vəziyyət
-
-support-title = Bu layihəni necə dəstəkləmək olar
-support-open-kofi = Ko-fi aç
-support-open-sponsors = GitHub Sponsors aç
-support-copy-account = Bank hesab nömrəsini kopyala
-support-intro = { $app } pulsuzdur və pulsuz qalacaq. Əgər sizə kömək edirsə və inkişafı dəstəkləmək istəyirsinizsə, üç yol var. Dəstəyiniz yalnız bu proqrama deyil, bütün Ultra ailəsinə gedir.
-support-kofi = 1. KO-FI-DA KARTLA (hesab lazım deyil — ən asan)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi aç düyməsini basın, məbləği yazın, Donate düyməsini basın və kartınızla (Visa və ya Mastercard, kredit və ya debet) və ya PayPal ilə ödəyin. Hesab lazım deyil.
-support-sponsors = 2. GITHUB SPONSORS (aylıq və ya birdəfəlik)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub hesabı olanlar (və ya açmaq istəyənlər — pulsuzdur) üçün. Ödəniş adi kartla edilir, PayPal lazım deyil. GitHub Sponsors aç düyməsini basın, daxil olun, aylıq məbləğ və ya birdəfəlik ödəniş seçin, kart məlumatlarını daxil edin və təsdiqləyin (bankınız tətbiqində və ya SMS kodu ilə təsdiq istəyə bilər). Aylıq dəstəyi istənilən vaxt GitHub ayarlarında dayandırmaq olar (Settings > Billing and licensing).
-support-bank = 3. SERBİYADAN BANK KÖÇÜRMƏSİ
-    Alıcı: Demir Ajvazi
-    Hesab: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Təyinat: Donation for Ultra apps
-    Daxili köçürmələr üçündür; beynəlxalq (SWIFT) köçürmələr komissiyalarda kiçik ianənin dəyərindən çox olur, ona görə xaricdən Ko-fi daha yaxşı seçimdir.
-support-thanks = Pulsuz da kömək edə bilərsiniz: proqramı başqalarına danışın, problemləri bildirin və ya GitHub-da layihəyə ulduz verin. Təşəkkürlər!
-status-account-copied = Hesab nömrəsi kopyalandı: { $account }
 
 settings-title = AI təchizatçıları
 settings-base-url = Əsas URL

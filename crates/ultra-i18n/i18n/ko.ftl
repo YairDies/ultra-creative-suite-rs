@@ -112,39 +112,11 @@ dialog-filter-all = 모든 파일
 dialog-format = 체재
 dialog-save-as = { $format }로 저장
 
-about = 정보
-about-window-title = Ultra Captions 정보
-about-close = 정보 창 닫기
 close = 닫기
-about-created-by = 만든 사람: Demir Ajvazi
-about-version = 버전 0.1 (초기 골격)
-about-description = 접근성 있는 자막 편집기: Whisper로 자동 전사하고 키보드로 시간을 지정합니다. 접근성 프로그램 Ultra 제품군의 일부입니다.
-about-copyright = © 2026 Demir Ajvazi
-about-license = 라이선스: GPL-3.0
 
 language-announce = 언어: { $language }
 language-switch = 인터페이스를 { $language }(으)로 변경
 status-label = 상태
-
-support-title = 이 프로젝트를 후원하는 방법
-support-open-kofi = Ko-fi 열기
-support-open-sponsors = GitHub Sponsors 열기
-support-copy-account = 은행 계좌 번호 복사
-support-intro = { $app }는 무료이며 계속 무료입니다. 도움이 되었고 개발을 후원하고 싶다면 세 가지 방법이 있습니다. 후원은 이 프로그램뿐 아니라 Ultra 제품군 전체에 쓰입니다.
-support-kofi = 1. KO-FI에서 카드로 (계정 필요 없음 — 가장 쉬움)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi 열기를 누르고 금액을 입력한 뒤 Donate를 누르고 카드(Visa 또는 Mastercard, 신용 또는 체크)나 PayPal로 결제하세요. 계정은 필요 없습니다.
-support-sponsors = 2. GITHUB SPONSORS (월간 또는 일회)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub 계정이 있는 분(또는 만들고 싶은 분 — 무료)을 위한 방법입니다. 일반 카드로 결제하며 PayPal은 필요 없습니다. GitHub Sponsors 열기를 누르고 로그인한 뒤 월간 금액이나 일회 결제를 선택하고 카드 정보를 입력해 확인하세요(은행이 앱이나 SMS 코드로 확인을 요청할 수 있습니다). 월간 후원은 GitHub 설정(Settings > Billing and licensing)에서 언제든지 중단할 수 있습니다.
-support-bank = 3. 세르비아에서 은행 송금
-    받는 사람: Demir Ajvazi
-    계좌: 265-0000006185877-28
-    은행: Raiffeisen banka
-    용도: Donation for Ultra apps
-    국내 송금용입니다. 국제(SWIFT) 송금은 소액 후원보다 수수료가 큰 경우가 많아 해외에서는 Ko-fi가 더 낫습니다.
-support-thanks = 무료로도 도울 수 있습니다: 이 프로그램을 다른 사람에게 알리거나, 문제를 알리거나, GitHub에서 프로젝트에 별을 주세요. 감사합니다!
-status-account-copied = 계좌 번호를 복사했습니다: { $account }
 
 settings-title = AI 제공자
 settings-base-url = 기본 URL

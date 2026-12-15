@@ -112,39 +112,11 @@ dialog-filter-all = ಎಲ್ಲಾ ಫೈಲ್‌ಗಳು
 dialog-format = ಫಾರ್ಮ್ಯಾಟ್
 dialog-save-as = { $format } ಎಂದು ಉಳಿಸಿ
 
-about = ಬಗ್ಗೆ
-about-window-title = Ultra Captions ಬಗ್ಗೆ
-about-close = ಬಗ್ಗೆ ವಿಂಡೋ ಮುಚ್ಚಿ
 close = ಮುಚ್ಚಿ
-about-created-by = ರಚಿಸಿದವರು: Demir Ajvazi
-about-version = ಆವೃತ್ತಿ 0.1 (ಆರಂಭಿಕ ಚೌಕಟ್ಟು)
-about-description = ಸುಲಭಗಮ್ಯ ಉಪಶೀರ್ಷಿಕೆ ಸಂಪಾದಕ: Whisper ನೊಂದಿಗೆ ಸ್ವಯಂಚಾಲಿತ ಲಿಪ್ಯಂತರಣ ಮತ್ತು ಕೀಬೋರ್ಡ್‌ನಿಂದ ಸಮಯ ನಿಗದಿ. Ultra ಸುಲಭಗಮ್ಯ ಕಾರ್ಯಕ್ರಮಗಳ ಕುಟುಂಬದ ಭಾಗ.
-about-copyright = © 2026 Demir Ajvazi
-about-license = ಪರವಾನಗಿ: GPL-3.0
 
 language-announce = ಭಾಷೆ: { $language }
 language-switch = ಇಂಟರ್ಫೇಸ್ ಅನ್ನು { $language } ಗೆ ಬದಲಿಸಿ
 status-label = ಸ್ಥಿತಿ
-
-support-title = ಈ ಯೋಜನೆಯನ್ನು ಹೇಗೆ ಬೆಂಬಲಿಸುವುದು
-support-open-kofi = Ko-fi ತೆರೆಯಿರಿ
-support-open-sponsors = GitHub Sponsors ತೆರೆಯಿರಿ
-support-copy-account = ಬ್ಯಾಂಕ್ ಖಾತೆ ಸಂಖ್ಯೆ ನಕಲಿಸಿ
-support-intro = { $app } ಉಚಿತವಾಗಿದೆ ಮತ್ತು ಉಚಿತವಾಗಿಯೇ ಇರುತ್ತದೆ. ಅದು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಿದರೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿಯನ್ನು ಬೆಂಬಲಿಸಲು ಬಯಸಿದರೆ, ಮೂರು ಮಾರ್ಗಗಳಿವೆ. ನಿಮ್ಮ ಬೆಂಬಲ ಇಡೀ Ultra ಕುಟುಂಬಕ್ಕೆ ಹೋಗುತ್ತದೆ, ಈ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಮಾತ್ರವಲ್ಲ.
-support-kofi = 1. KO-FI ನಲ್ಲಿ ಕಾರ್ಡ್‌ನಿಂದ (ಖಾತೆ ಬೇಕಿಲ್ಲ — ಅತ್ಯಂತ ಸುಲಭ)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ತೆರೆಯಿರಿ ಒತ್ತಿ, ಮೊತ್ತ ಬರೆಯಿರಿ, Donate ಒತ್ತಿ ಮತ್ತು ನಿಮ್ಮ ಕಾರ್ಡ್ (Visa ಅಥವಾ Mastercard, ಕ್ರೆಡಿಟ್ ಅಥವಾ ಡೆಬಿಟ್) ಅಥವಾ PayPal ನಿಂದ ಪಾವತಿಸಿ. ಖಾತೆ ಬೇಕಿಲ್ಲ.
-support-sponsors = 2. GITHUB SPONSORS (ಮಾಸಿಕ ಅಥವಾ ಒಮ್ಮೆ)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub ಖಾತೆ ಇರುವವರಿಗೆ (ಅಥವಾ ತೆರೆಯಲು ಬಯಸುವವರಿಗೆ — ಉಚಿತ). ಸಾಮಾನ್ಯ ಕಾರ್ಡ್‌ನಿಂದ ಪಾವತಿ, PayPal ಬೇಕಿಲ್ಲ. GitHub Sponsors ತೆರೆಯಿರಿ ಒತ್ತಿ, ಸೈನ್ ಇನ್ ಮಾಡಿ, ಮಾಸಿಕ ಮೊತ್ತ ಅಥವಾ ಒಂದು ಬಾರಿಯ ಪಾವತಿ ಆಯ್ಕೆ ಮಾಡಿ, ಕಾರ್ಡ್ ವಿವರ ನಮೂದಿಸಿ ಮತ್ತು ದೃಢೀಕರಿಸಿ (ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಅದರ ಆಪ್‌ನಲ್ಲಿ ಅಥವಾ SMS ಕೋಡ್‌ನಿಂದ ದೃಢೀಕರಣ ಕೇಳಬಹುದು). ಮಾಸಿಕ ಬೆಂಬಲವನ್ನು GitHub ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ನಿಲ್ಲಿಸಬಹುದು (Settings > Billing and licensing).
-support-bank = 3. ಸೆರ್ಬಿಯಾದಿಂದ ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ
-    ಸ್ವೀಕರಿಸುವವರು: Demir Ajvazi
-    ಖಾತೆ: 265-0000006185877-28
-    ಬ್ಯಾಂಕ್: Raiffeisen banka
-    ಉದ್ದೇಶ: Donation for Ultra apps
-    ದೇಶೀಯ ವರ್ಗಾವಣೆಗಳಿಗೆ; ಅಂತಾರಾಷ್ಟ್ರೀಯ (SWIFT) ವರ್ಗಾವಣೆಗಳಲ್ಲಿ ಶುಲ್ಕ ಸಣ್ಣ ದೇಣಿಗೆಗಿಂತ ಹೆಚ್ಚಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ವಿದೇಶದಿಂದ Ko-fi ಉತ್ತಮ ಆಯ್ಕೆ.
-support-thanks = ಉಚಿತವಾಗಿಯೂ ಸಹಾಯ ಮಾಡಬಹುದು: ಕಾರ್ಯಕ್ರಮದ ಬಗ್ಗೆ ಇತರರಿಗೆ ಹೇಳಿ, ಸಮಸ್ಯೆಗಳನ್ನು ತಿಳಿಸಿ, ಅಥವಾ GitHub ನಲ್ಲಿ ಯೋಜನೆಗೆ ಸ್ಟಾರ್ ನೀಡಿ. ಧನ್ಯವಾದಗಳು!
-status-account-copied = ಖಾತೆ ಸಂಖ್ಯೆ ನಕಲಿಸಲಾಗಿದೆ: { $account }
 
 settings-title = AI ಪೂರೈಕೆದಾರರು
 settings-base-url = ಮೂಲ URL

@@ -111,39 +111,11 @@ dialog-filter-all = すべてのファイル
 dialog-format = 形式
 dialog-save-as = { $format } として保存
 
-about = このアプリについて
-about-window-title = Ultra Captions について
-about-close = 「このアプリについて」を閉じる
 close = 閉じる
-about-created-by = 制作：Demir Ajvazi
-about-version = バージョン 0.1（初期段階）
-about-description = アクセシブルな字幕エディター：Whisper による自動文字起こしと、キーボードでのタイミング設定。アクセシブルプログラム Ultra シリーズのひとつです。
-about-copyright = © 2026 Demir Ajvazi
-about-license = ライセンス：GPL-3.0
 
 language-announce = 言語：{ $language }
 language-switch = インターフェースを { $language } に切り替える
 status-label = 状態
-
-support-title = このプロジェクトを支援する方法
-support-open-kofi = Ko-fi を開く
-support-open-sponsors = GitHub Sponsors を開く
-support-copy-account = 銀行口座番号をコピー
-support-intro = { $app } は無料で、これからも無料です。お役に立ち、開発を支援したいと思われたら、三つの方法があります。ご支援はこのアプリだけでなく、Ultra シリーズ全体に使われます。
-support-kofi = 1. KO-FI でカード払い（アカウント不要 — いちばん簡単）
-    https://ko-fi.com/ultracreativesuite
-    「Ko-fi を開く」を押し、金額を入力し、「Donate」を押して、カード（Visa または Mastercard、クレジットまたはデビット）か PayPal で支払います。アカウントは必要ありません。
-support-sponsors = 2. GITHUB SPONSORS（毎月または一度だけ）
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub アカウントをお持ちの方（または作りたい方 — 無料です）向けです。通常のカードで支払え、PayPal は不要です。「GitHub Sponsors を開く」を押してサインインし、毎月の金額か一度だけの支払いを選び、カード情報を入力して確定します（銀行がアプリや SMS コードでの確認を求めることがあります）。毎月の支援は GitHub の設定（Settings > Billing and licensing）でいつでも停止できます。
-support-bank = 3. セルビアからの銀行振込
-    受取人：Demir Ajvazi
-    口座：265-0000006185877-28
-    銀行：Raiffeisen banka
-    目的：Donation for Ultra apps
-    国内振込用です。国際送金（SWIFT）は手数料が少額の寄付より高くつくことが多いので、国外からは Ko-fi のほうが適しています。
-support-thanks = 無料でできる応援もあります：このアプリを他の人に紹介する、問題を報告する、GitHub でプロジェクトにスターを付ける。ありがとうございます！
-status-account-copied = 口座番号をコピーしました：{ $account }
 
 settings-title = AI プロバイダー
 settings-base-url = ベース URL

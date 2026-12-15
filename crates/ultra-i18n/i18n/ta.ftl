@@ -112,39 +112,11 @@ dialog-filter-all = அனைத்து கோப்புகள்
 dialog-format = வடிவம்
 dialog-save-as = { $format } ஆக சேமிக்கவும்
 
-about = பற்றி
-about-window-title = Ultra Captions பற்றி
-about-close = பற்றி சாளரத்தை மூடு
 close = மூடு
-about-created-by = உருவாக்கியவர்: Demir Ajvazi
-about-version = பதிப்பு 0.1 (ஆரம்ப வடிவம்)
-about-description = அணுகக்கூடிய வசன வரி தொகுப்பான்: Whisper மூலம் தானியங்கி படியெடுப்பு மற்றும் விசைப்பலகையிலிருந்து நேர அமைப்பு. Ultra அணுகக்கூடிய நிரல்கள் குடும்பத்தின் ஒரு பகுதி.
-about-copyright = © 2026 Demir Ajvazi
-about-license = உரிமம்: GPL-3.0
 
 language-announce = மொழி: { $language }
 language-switch = இடைமுகத்தை { $language } க்கு மாற்று
 status-label = நிலை
-
-support-title = இந்த திட்டத்தை எப்படி ஆதரிக்கலாம்
-support-open-kofi = Ko-fi திற
-support-open-sponsors = GitHub Sponsors திற
-support-copy-account = வங்கிக் கணக்கு எண்ணை நகலெடு
-support-intro = { $app } இலவசம், இலவசமாகவே இருக்கும். அது உங்களுக்கு உதவினால், வளர்ச்சியை ஆதரிக்க விரும்பினால், மூன்று வழிகள் உள்ளன. உங்கள் ஆதரவு முழு Ultra குடும்பத்திற்கும் செல்கிறது, இந்த நிரலுக்கு மட்டுமல்ல.
-support-kofi = 1. KO-FI இல் அட்டை மூலம் (கணக்கு தேவையில்லை — எளிதானது)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi திற என்பதை அழுத்தி, தொகையை உள்ளிட்டு, Donate அழுத்தி, உங்கள் அட்டையில் (Visa அல்லது Mastercard, கடன் அல்லது பற்று) அல்லது PayPal மூலம் செலுத்துங்கள். கணக்கு தேவையில்லை.
-support-sponsors = 2. GITHUB SPONSORS (மாதம் அல்லது ஒருமுறை)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub கணக்கு உள்ளவர்களுக்கு (அல்லது தொடங்க விரும்புவோருக்கு — இலவசம்). சாதாரண அட்டையில் பணம் செலுத்தப்படும், PayPal தேவையில்லை. GitHub Sponsors திற என்பதை அழுத்தி, உள்நுழைந்து, மாதத் தொகை அல்லது ஒருமுறை பணம் தேர்ந்தெடுத்து, அட்டை விவரங்களை உள்ளிட்டு உறுதிப்படுத்துங்கள் (வங்கி அதன் செயலியில் அல்லது SMS குறியீட்டில் உறுதிப்படுத்தல் கேட்கலாம்). மாத ஆதரவை GitHub அமைப்புகளில் எப்போது வேண்டுமானாலும் நிறுத்தலாம் (Settings > Billing and licensing).
-support-bank = 3. செர்பியாவிலிருந்து வங்கிப் பணப்பரிமாற்றம்
-    பெறுநர்: Demir Ajvazi
-    கணக்கு: 265-0000006185877-28
-    வங்கி: Raiffeisen banka
-    நோக்கம்: Donation for Ultra apps
-    உள்நாட்டு பணப்பரிமாற்றங்களுக்கு; சர்வதேச (SWIFT) பரிமாற்றங்களில் கட்டணம் சிறிய நன்கொடையை விட அதிகமாக இருக்கும், எனவே வெளிநாட்டிலிருந்து Ko-fi சிறந்த தேர்வு.
-support-thanks = இலவசமாகவும் உதவலாம்: நிரலைப் பற்றி மற்றவர்களிடம் சொல்லுங்கள், சிக்கல்களைத் தெரிவியுங்கள், அல்லது GitHub இல் திட்டத்திற்கு நட்சத்திரம் கொடுங்கள். நன்றி!
-status-account-copied = கணக்கு எண் நகலெடுக்கப்பட்டது: { $account }
 
 settings-title = AI வழங்குநர்கள்
 settings-base-url = அடிப்படை URL

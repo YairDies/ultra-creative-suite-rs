@@ -111,39 +111,11 @@ dialog-filter-all = 所有文件
 dialog-format = 格式
 dialog-save-as = 另存为 { $format }
 
-about = 关于
-about-window-title = 关于 Ultra Captions
-about-close = 关闭关于对话框
 close = 关闭
-about-created-by = 作者：Demir Ajvazi
-about-version = 版本 0.1（早期框架）
-about-description = 一款无障碍字幕编辑器：用 Whisper 自动转录，并可通过键盘设置时间。属于无障碍程序 Ultra 系列。
-about-copyright = © 2026 Demir Ajvazi
-about-license = 许可证：GPL-3.0
 
 language-announce = 语言：{ $language }
 language-switch = 将界面切换到 { $language }
 status-label = 状态
-
-support-title = 如何支持本项目
-support-open-kofi = 打开 Ko-fi
-support-open-sponsors = 打开 GitHub Sponsors
-support-copy-account = 复制银行账号
-support-intro = { $app } 是免费的，并将一直免费。如果它对你有帮助，你也愿意支持它的开发，这里有三种方式。你的支持用于整个 Ultra 系列应用，而不只是这一个。
-support-kofi = 1. 用银行卡在 KO-FI 上支持（无需注册账号——最简单）
-    https://ko-fi.com/ultracreativesuite
-    点击“打开 Ko-fi”，输入金额，点击“Donate”，然后用银行卡（Visa 或 Mastercard，信用卡或借记卡）或 PayPal 付款。无需注册账号。
-support-sponsors = 2. GITHUB SPONSORS（按月或一次性）
-    https://github.com/sponsors/demirajvazi10-max
-    适合拥有 GitHub 账号的人（或者想注册一个——免费）。可用普通银行卡付款，不需要 PayPal。点击“打开 GitHub Sponsors”，登录，选择按月金额或一次性付款，填写银行卡信息并确认（银行可能要求你在它的应用里或用短信验证码确认）。按月支持可随时在 GitHub 设置中取消（Settings > Billing and licensing）。
-support-bank = 3. 从塞尔维亚银行转账
-    收款人：Demir Ajvazi
-    账号：265-0000006185877-28
-    银行：Raiffeisen banka
-    用途：Donation for Ultra apps
-    适用于塞尔维亚国内转账；国际（SWIFT）转账的手续费通常比小额捐赠还高，所以在国外用 Ko-fi 更合适。
-support-thanks = 你也可以免费帮忙：向别人介绍这个应用、报告问题，或者在 GitHub 上给项目加星。谢谢！
-status-account-copied = 已复制账号：{ $account }
 
 settings-title = AI 服务商
 settings-base-url = 基础 URL

@@ -111,39 +111,11 @@ dialog-filter-all = সব ফাইল
 dialog-format = বিন্যাস
 dialog-save-as = { $format } হিসাবে সংরক্ষণ করুন
 
-about = সম্পর্কে
-about-window-title = Ultra Captions সম্পর্কে
-about-close = সম্পর্কে জানানোর উইন্ডো বন্ধ করুন
 close = বন্ধ করুন
-about-created-by = তৈরি করেছেন: Demir Ajvazi
-about-version = সংস্করণ 0.1 (প্রাথমিক কাঠামো)
-about-description = একটি অ্যাক্সেসযোগ্য সাবটাইটেল সম্পাদক: Whisper দিয়ে স্বয়ংক্রিয় ট্রান্সক্রিপশন এবং কীবোর্ড দিয়ে সময় নির্ধারণ। অ্যাক্সেসযোগ্য প্রোগ্রামের Ultra পরিবারের অংশ।
-about-copyright = © 2026 Demir Ajvazi
-about-license = লাইসেন্স: GPL-3.0
 
 language-announce = ভাষা: { $language }
 language-switch = ইন্টারফেস { $language }-এ বদলান
 status-label = অবস্থা
-
-support-title = এই প্রকল্পকে কীভাবে সমর্থন করবেন
-support-open-kofi = Ko-fi খুলুন
-support-open-sponsors = GitHub Sponsors খুলুন
-support-copy-account = ব্যাঙ্ক অ্যাকাউন্ট নম্বর কপি করুন
-support-intro = { $app } বিনামূল্যে এবং বিনামূল্যেই থাকবে। এটি যদি আপনার কাজে লাগে এবং আপনি এর উন্নয়নে সাহায্য করতে চান, তিনটি উপায় আছে। আপনার সমর্থন গোটা Ultra পরিবারের জন্য, শুধু এই অ্যাপের জন্য নয়।
-support-kofi = 1. KO-FI-তে কার্ড দিয়ে (অ্যাকাউন্ট লাগে না — সবচেয়ে সহজ)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi খুলুন চাপুন, টাকার পরিমাণ লিখুন, Donate চাপুন এবং আপনার কার্ড (Visa বা Mastercard, ক্রেডিট বা ডেবিট) অথবা PayPal দিয়ে পেমেন্ট করুন। অ্যাকাউন্ট খোলার দরকার নেই।
-support-sponsors = 2. GITHUB SPONSORS (মাসিক বা এককালীন)
-    https://github.com/sponsors/demirajvazi10-max
-    যাঁদের GitHub অ্যাকাউন্ট আছে (বা খুলতে চান — এটি বিনামূল্যে) তাঁদের জন্য। সাধারণ কার্ড দিয়েই পেমেন্ট হয়, PayPal লাগে না। GitHub Sponsors খুলুন চাপুন, সাইন ইন করুন, মাসিক অঙ্ক বা এককালীন পেমেন্ট বেছে নিন, কার্ডের তথ্য দিন এবং নিশ্চিত করুন (আপনার ব্যাঙ্ক অ্যাপে বা SMS কোড দিয়ে নিশ্চিত করতে বলতে পারে)। মাসিক সমর্থন GitHub-এর সেটিংসে যেকোনো সময় বন্ধ করা যায় (Settings > Billing and licensing)।
-support-bank = 3. সার্বিয়া থেকে ব্যাঙ্ক ট্রান্সফার
-    প্রাপক: Demir Ajvazi
-    অ্যাকাউন্ট: 265-0000006185877-28
-    ব্যাঙ্ক: Raiffeisen banka
-    উদ্দেশ্য: Donation for Ultra apps
-    এটি দেশীয় ট্রান্সফারের জন্য; আন্তর্জাতিক (SWIFT) ট্রান্সফারে খরচ ছোট অনুদানের চেয়ে বেশি হয়ে যায়, তাই বিদেশ থেকে Ko-fi ভালো।
-support-thanks = বিনামূল্যেও সাহায্য করতে পারেন: অ্যাপটির কথা অন্যদের বলুন, সমস্যা জানান, বা GitHub-এ প্রকল্পে স্টার দিন। ধন্যবাদ!
-status-account-copied = অ্যাকাউন্ট নম্বর কপি করা হয়েছে: { $account }
 
 settings-title = AI প্রদানকারী
 settings-base-url = বেস URL

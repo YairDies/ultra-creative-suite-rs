@@ -112,39 +112,11 @@ dialog-filter-all = Barcha fayllar
 dialog-format = Format
 dialog-save-as = { $format } sifatida saqlang
 
-about = Dastur haqida
-about-window-title = Ultra Captions haqida
-about-close = «Dastur haqida» oynasini yopish
 close = Yopish
-about-created-by = Yaratgan: Demir Ajvazi
-about-version = Versiya 0.1 (dastlabki karkas)
-about-description = Kirish mumkin bo'lgan subtitr muharriri: Whisper bilan avtomatik transkripsiya va klaviaturadan vaqt belgilash. Ultra kirish mumkin bo'lgan dasturlar oilasining bir qismi.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Litsenziya: GPL-3.0
 
 language-announce = Til: { $language }
 language-switch = Interfeysni { $language } tiliga o'zgartirish
 status-label = Holat
-
-support-title = Bu loyihani qanday qo'llab-quvvatlash mumkin
-support-open-kofi = Ko-fi ochish
-support-open-sponsors = GitHub Sponsors ochish
-support-copy-account = Bank hisob raqamini nusxalash
-support-intro = { $app } bepul va bepul qoladi. Agar u sizga yordam bersa va rivojlanishni qo'llab-quvvatlashni xohlasangiz, uchta yo'l bor. Yordamingiz butun Ultra oilasiga ketadi, faqat shu dasturga emas.
-support-kofi = 1. KO-FI DA KARTA BILAN (hisob kerak emas — eng osoni)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ochish tugmasini bosing, summani kiriting, Donate tugmasini bosing va kartangiz bilan (Visa yoki Mastercard, kredit yoki debet) yoki PayPal orqali to'lang. Hisob kerak emas.
-support-sponsors = 2. GITHUB SPONSORS (har oy yoki bir marta)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub hisobi bo'lganlar uchun (yoki ochmoqchi bo'lganlar uchun — bepul). To'lov oddiy karta bilan, PayPal kerak emas. GitHub Sponsors ochish tugmasini bosing, kiring, oylik summani yoki bir martalik to'lovni tanlang, karta ma'lumotlarini kiriting va tasdiqlang (bankingiz ilovasida yoki SMS kodi bilan tasdiqlashni so'rashi mumkin). Oylik yordamni GitHub sozlamalarida istalgan vaqtda to'xtatish mumkin (Settings > Billing and licensing).
-support-bank = 3. SERBIYADAN BANK O'TKAZMASI
-    Oluvchi: Demir Ajvazi
-    Hisob: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Maqsad: Donation for Ultra apps
-    Ichki o'tkazmalar uchun; xalqaro (SWIFT) o'tkazmalarda komissiya kichik xayriyadan qimmatroq tushadi, shuning uchun chet eldan Ko-fi yaxshiroq.
-support-thanks = Bepul ham yordam bera olasiz: dastur haqida boshqalarga ayting, muammolar haqida xabar bering yoki GitHub da loyihaga yulduzcha bering. Rahmat!
-status-account-copied = Hisob raqami nusxalandi: { $account }
 
 settings-title = AI ta'minotchilari
 settings-base-url = Asosiy URL

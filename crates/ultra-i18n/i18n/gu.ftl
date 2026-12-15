@@ -112,39 +112,11 @@ dialog-filter-all = બધી ફાઇલો
 dialog-format = ફોર્મેટ
 dialog-save-as = { $format } તરીકે સાચવો
 
-about = વિશે
-about-window-title = Ultra Captions વિશે
-about-close = વિશે વિન્ડો બંધ કરો
 close = બંધ કરો
-about-created-by = બનાવનાર: Demir Ajvazi
-about-version = આવૃત્તિ 0.1 (શરૂઆતી ઢાંચો)
-about-description = સુલભ સબટાઇટલ સંપાદક: Whisper સાથે સ્વચાલિત ટ્રાન્સક્રિપ્શન અને કીબોર્ડથી સમય નિર્ધારણ. Ultra સુલભ પ્રોગ્રામ પરિવારનો ભાગ.
-about-copyright = © 2026 Demir Ajvazi
-about-license = લાઇસન્સ: GPL-3.0
 
 language-announce = ભાષા: { $language }
 language-switch = ઇન્ટરફેસ { $language } માં બદલો
 status-label = સ્થિતિ
-
-support-title = આ પ્રોજેક્ટને કેવી રીતે ટેકો આપવો
-support-open-kofi = Ko-fi ખોલો
-support-open-sponsors = GitHub Sponsors ખોલો
-support-copy-account = બેંક ખાતા નંબરની નકલ કરો
-support-intro = { $app } મફત છે અને મફત રહેશે. જો તે તમને મદદ કરે અને તમે વિકાસને ટેકો આપવા માંગો, તો ત્રણ રસ્તા છે. તમારો ટેકો આખા Ultra પરિવારને જાય છે, ફક્ત આ પ્રોગ્રામને નહીં.
-support-kofi = 1. KO-FI પર કાર્ડથી (એકાઉન્ટ જરૂરી નથી — સૌથી સહેલું)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ખોલો દબાવો, રકમ લખો, Donate દબાવો અને તમારા કાર્ડ (Visa અથવા Mastercard, ક્રેડિટ અથવા ડેબિટ) અથવા PayPal થી ચૂકવો. એકાઉન્ટની જરૂર નથી.
-support-sponsors = 2. GITHUB SPONSORS (માસિક અથવા એક વાર)
-    https://github.com/sponsors/demirajvazi10-max
-    જેમની પાસે GitHub એકાઉન્ટ છે (અથવા ખોલવું છે — તે મફત છે) તેમના માટે. સામાન્ય કાર્ડથી ચુકવણી થાય છે, PayPal જરૂરી નથી. GitHub Sponsors ખોલો દબાવો, સાઇન ઇન કરો, માસિક રકમ અથવા એક વખતની ચુકવણી પસંદ કરો, કાર્ડની માહિતી ભરો અને પુષ્ટિ કરો (તમારી બેંક તેના એપમાં અથવા SMS કોડથી પુષ્ટિ માંગી શકે છે). માસિક ટેકો GitHub ની સેટિંગ્સમાં ગમે ત્યારે બંધ કરી શકાય (Settings > Billing and licensing).
-support-bank = 3. સર્બિયાથી બેંક ટ્રાન્સફર
-    પ્રાપ્તકર્તા: Demir Ajvazi
-    ખાતું: 265-0000006185877-28
-    બેંક: Raiffeisen banka
-    હેતુ: Donation for Ultra apps
-    દેશાંતર માટે; આંતરરાષ્ટ્રીય (SWIFT) ટ્રાન્સફરમાં ફી નાના દાન કરતાં વધુ થાય છે, તેથી વિદેશથી Ko-fi સારો વિકલ્પ છે.
-support-thanks = મફતમાં પણ મદદ કરી શકો: પ્રોગ્રામ વિશે બીજાને કહો, સમસ્યાઓ જણાવો, અથવા GitHub પર પ્રોજેક્ટને સ્ટાર આપો. આભાર!
-status-account-copied = ખાતા નંબરની નકલ થઈ: { $account }
 
 settings-title = AI પ્રદાતાઓ
 settings-base-url = આધાર URL

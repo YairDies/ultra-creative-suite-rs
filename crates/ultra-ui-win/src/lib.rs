@@ -27,8 +27,6 @@
 
 #![cfg(windows)]
 
-mod clipboard;
-
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -38,7 +36,7 @@ use ultra_ai::build;
 use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
-use ultra_ui_model::{Document, Edge, support};
+use ultra_ui_model::{Document, Edge};
 use windows_reactor::*;
 
 /// Cada cuánto se refresca la posición mientras suena.
@@ -105,18 +103,6 @@ enum Message {
     ///
     /// `Primary` es el botón de guardar; el resto es cerrar sin guardar.
     FormatClosed(ContentDialogResult),
-    /// Abrir el diálogo «Acerca de».
-    OpenAbout,
-    /// Se ha cerrado el diálogo «Acerca de», y con qué resultado.
-    ///
-    /// `Primary` es el botón de copiar el número de cuenta; el resto —el botón de cerrar,
-    /// `None` y el clic fuera— es cerrar sin más.
-    AboutClosed(ContentDialogResult),
-    /// Abrir una dirección de la guía de apoyo en el navegador.
-    ///
-    /// Lleva la dirección en el mensaje porque son constantes: así hay un solo manejador
-    /// para las dos y no hace falta distinguirlas.
-    OpenUrl(&'static str),
     /// El usuario ha elegido otra línea.
     Select(Option<usize>),
     /// Ha cambiado el texto de la línea seleccionada.
@@ -171,12 +157,6 @@ struct CaptionsWindow {
     /// La transcripción en curso, si la hay. Al soltarla, se cancela.
     task: Option<ComponentTask>,
 
-    /// Si el diálogo «Acerca de» está abierto.
-    ///
-    /// La visibilidad se controla con estado, como todo lo demás en esta interfaz: el
-    /// diálogo vive en el árbol siempre y esto es lo que lo abre y lo cierra.
-    about_open: bool,
-
     /// La tarea de describir el fotograma, para poder dejarla en curso.
     describing: Option<ComponentTask>,
 
@@ -189,7 +169,7 @@ struct CaptionsWindow {
 
     /// Si el diálogo de formato está abierto.
     ///
-    /// Igual que el «Acerca de»: el diálogo vive en el árbol y esto lo abre. El formato
+    /// Como el del idioma del audio: el diálogo vive en el árbol y esto lo abre. El formato
     /// elegido se guarda aparte, porque el botón de guardar tiene que decir cuál es.
     format_open: bool,
     /// El formato elegido en el diálogo, por su índice en el catálogo.
@@ -379,7 +359,6 @@ impl Component for CaptionsWindow {
             ticker: None,
             task: None,
 
-            about_open: false,
             describing: None,
             frame_bytes: None,
             format_open: false,
@@ -643,30 +622,6 @@ impl Component for CaptionsWindow {
             Message::ToggleWords(indice) => {
                 self.document.toggle_words(indice);
                 self.sync_status();
-            }
-
-            Message::OpenAbout => self.about_open = true,
-            Message::AboutClosed(result) => {
-                self.about_open = false;
-                // El botón de copiar del diálogo. Se copia **sin guiones**, que es lo que
-                // una aplicación bancaria acepta al pegar; lo que se anuncia lleva los
-                // guiones, porque es el número tal como se enseña.
-                if result == ContentDialogResult::Primary
-                    && clipboard::copy_to_clipboard(support::BANK_ACCOUNT_DIGITS)
-                {
-                    self.document.announce_account_copied();
-                    self.sync_status();
-                }
-            }
-            // Con `explorer.exe` y no con `ShellExecute`, y no es un capricho: es lo que
-            // hace la aplicación original, porque `explorer` entrega el enlace al
-            // navegador a nivel de usuario y eso sigue funcionando cuando el programa
-            // corre como administrador, donde un `ShellExecute` directo puede fallar en
-            // silencio.
-            Message::OpenUrl(url) => {
-                if let Err(error) = std::process::Command::new("explorer").arg(url).spawn() {
-                    eprintln!("no se pudo abrir {url}: {error}");
-                }
             }
 
             Message::EditText(text) => {
@@ -959,13 +914,6 @@ impl Component for CaptionsWindow {
                             .position(|idioma| *idioma == self.document.language()),
                     )
                     .on_selection_changed(context.callback(Message::LanguageChanged)),
-                // «Acerca de» va detrás del idioma, como en la aplicación original. Se ve
-                // corto y se anuncia entero: el nombre accesible dice de qué aplicación
-                // es, aunque el botón diga solo «Acerca de».
-                Button::new()
-                    .automation_name(texts.about_window_title.clone())
-                    .on_click(context.message(Message::OpenAbout))
-                    .content(texts.about.clone()),
             ));
 
         // La configuración de proveedores ya no se edita aquí: es del servicio central,
@@ -1053,59 +1001,7 @@ impl Component for CaptionsWindow {
                 .text(self.status.clone()),
         ));
 
-        // El diálogo «Acerca de», con la guía de apoyo. Vive en el árbol siempre y se abre con
-        // estado, que es como funciona `ContentDialog` en Reactor: no se llama para
-        // abrirlo, se declara.
-        //
-        // La guía va en una caja de texto de **solo lectura**, y no en un `TextBlock`:
-        // así se recorre línea a línea con las flechas y se puede seleccionar y copiar,
-        // que es lo que hace falta para una transferencia. Es lo que hace el original, por
-        // ese mismo motivo.
-        //
-        // `accepts_return` y `text_wrapping` van **antes** de `text`: declarado al revés,
-        // una caja de varias líneas se queda con la primera y pierde el resto
-        // (windows-rs #5358).
-        let guia = TextBox::new()
-            .accepts_return(true)
-            .text_wrapping(TextWrapping::Wrap)
-            .is_read_only(true)
-            // Con altura acotada: sin ella la caja se come el alto del diálogo y los dos
-            // botones de enlace quedan por debajo, fuera de la vista. Se vio al abrirlo.
-            .height(300.0)
-            .text(self.document.support_guide());
-
-        let enlaces = StackPanel::new()
-            .orientation(Orientation::Horizontal)
-            .spacing(8.0)
-            .children((
-                Button::new()
-                    .automation_name(texts.support_open_kofi.clone())
-                    .on_click(context.message(Message::OpenUrl(support::KOFI_URL)))
-                    .content(texts.support_open_kofi.clone()),
-                Button::new()
-                    .automation_name(texts.support_open_sponsors.clone())
-                    .on_click(context.message(Message::OpenUrl(support::SPONSORS_URL)))
-                    .content(texts.support_open_sponsors.clone()),
-            ));
-
-        let about = ContentDialog::new()
-            .title(texts.about_window_title.clone())
-            .content(StackPanel::new().spacing(12.0).children((
-                TextBlock::new().text(texts.about_version.clone()),
-                TextBlock::new().text(texts.about_description.clone()),
-                TextBlock::new().text(texts.about_created_by.clone()),
-                TextBlock::new().text(texts.about_copyright.clone()),
-                TextBlock::new().text(texts.about_license.clone()),
-                guia,
-                enlaces,
-            )))
-            .is_open(self.about_open)
-            .primary_button_text(texts.support_copy_account.clone())
-            .close_button_text(texts.close.clone())
-            .default_button(ContentDialogButton::Close)
-            .on_closed(context.callback(Message::AboutClosed));
-
-        // El diálogo de formato: se declara y se abre con estado, como el «Acerca de». El
+        // El diálogo de formato: se declara y se abre con estado, como el del idioma. El
         // desplegable lleva los nombres del catálogo y su nombre accesible dice qué es, no
         // solo el valor. El botón de guardar dice el formato que se va a escribir.
         let formato = Formato::TODOS
@@ -1130,7 +1026,7 @@ impl Component for CaptionsWindow {
             .default_button(ContentDialogButton::Primary)
             .on_closed(context.callback(Message::FormatClosed));
 
-        // El diálogo del idioma del audio. Como los otros dos: vive en el árbol y se abre con
+        // El diálogo del idioma del audio. Como el del formato: vive en el árbol y se abre con
         // estado, así que la transcripción **no empieza** hasta que se confirma.
         //
         // El desplegable lleva los mismos idiomas que el de la interfaz, con sus nombres
@@ -1167,27 +1063,23 @@ impl Component for CaptionsWindow {
         //
         // **Esto no es cosmético y no se puede «simplificar» volviendo a colgarlos de la
         // rejilla.** content_dialog es una sola ranura por dueño: cada llamada sobre el mismo
-        // contenedor sobrescribe la anterior, así que encadenar los tres en la rejilla dejaba
-        // **solo el último** —el del idioma— y los de «Acerca de» y el formato no abrían
-        // nunca, sin error y sin nada que lo dijera. Es el mismo motivo por el que
-        // ultra-ai-settings reparte los suyos.
+        // contenedor sobrescribe la anterior, así que encadenar los dos en la rejilla dejaba
+        // **solo el último** —el del idioma— y el del formato no abría nunca, sin error y sin
+        // nada que lo dijera. Es el mismo motivo por el que ultra-ai-settings reparte los suyos.
         //
         // El dueño es solo el ancla del diálogo —de él saca el Reactor la raíz de XAML y el
         // tema—, y no decide cuándo se abre: eso lo decide su propio is_open. Por eso vale con
         // que cada uno cuelgue de una fila distinta, y por eso importa que sean **distintas**.
         //
         // El del formato cuelga de la fila de edición, que es donde vive el botón que lo abre;
-        // el del idioma, de la fila del medio, que es donde está el de transcribir. Los dos
-        // botones que abren «Acerca de» y la ventana de proveedores caen los dos fuera de esas
-        // filas, así que el tercero cuelga del de proveedores: es el que está más cerca y el
-        // ancla da igual mientras sea única.
+        // el del idioma, de la fila del medio, que es donde está el de transcribir.
         let arriba = StackPanel::new().spacing(12.0).children((
             TextBlock::new().text(texts.app_name.clone()),
             media_row.content_dialog(dialogo_idioma),
             timeline,
             frame_row,
             edit_row.content_dialog(dialogo_formato),
-            settings.content_dialog(about),
+            settings,
             detail,
         ));
 

@@ -225,7 +225,6 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "list-line-shortened",
     "error-open-media",
     "error-settings",
-    "status-account-copied",
     "status-line-count",
     "language-announce",
     "language-switch",
@@ -244,7 +243,6 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // La ventana de configuración del servicio de IA: lleva el motivo del fallo.
     "status-transcription-done",
     "status-transcription-failed",
-    "support-intro",
     "settings-unavailable",
     // La ruta donde quedó instalada una herramienta: se anuncia, así que lleva el valor
     // dentro y no se puede pedir sin argumento.

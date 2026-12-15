@@ -112,39 +112,11 @@ dialog-filter-all = ໄຟລ໌ທັງຫມົດ
 dialog-format = ຮູບແບບ
 dialog-save-as = ບັນທຶກເປັນ { $format }
 
-about = ກ່ຽວກັບ
-about-window-title = ກ່ຽວກັບ Ultra Captions
-about-close = ປິດຫນ້າຕ່າງກ່ຽວກັບ
 close = ປິດ
-about-created-by = ສ້າງໂດຍ Demir Ajvazi
-about-version = ສະບັບ 0.1 (ໂຄງຮ່າງເບື້ອງຕົ້ນ)
-about-description = ໂປແກຼມແກ້ໄຂຄໍາບັນຍາຍທີ່ເຂົ້າເຖິງໄດ້: ການຖອດຂໍ້ຄວາມອັດຕະໂນມັດດ້ວຍ Whisper ແລະ ການກໍານົດເວລາຈາກແປ້ນພິມ. ເປັນສ່ວນຫນຶ່ງຂອງຄອບຄົວ Ultra.
-about-copyright = © 2026 Demir Ajvazi
-about-license = ສັນຍາອະນຸຍາດ: GPL-3.0
 
 language-announce = ພາສາ: { $language }
 language-switch = ປ່ຽນອິນເຕີເຟສເປັນ { $language }
 status-label = ສະຖານະ
-
-support-title = ວິທີສະຫນັບສະຫນູນໂຄງການນີ້
-support-open-kofi = ເປີດ Ko-fi
-support-open-sponsors = ເປີດ GitHub Sponsors
-support-copy-account = ສໍາເນົາເລກບັນຊີທະນາຄານ
-support-intro = { $app } ຟຣີ ແລະ ຈະຟຣີຕໍ່ໄປ. ຖ້າມັນຊ່ວຍທ່ານ ແລະ ທ່ານຢາກສະຫນັບສະຫນູນການພັດທະນາ, ມີສາມວິທີ. ການສະຫນັບສະຫນູນຂອງທ່ານໄປຫາຄອບຄົວ Ultra ທັງຫມົດ ບໍ່ພຽງແຕ່ໂປແກຼມນີ້.
-support-kofi = 1. ດ້ວຍບັດໃນ KO-FI (ບໍ່ຕ້ອງມີບັນຊີ — ງ່າຍທີ່ສຸດ)
-    https://ko-fi.com/ultracreativesuite
-    ກົດເປີດ Ko-fi ໃສ່ຈໍານວນ ກົດ Donate ແລະ ຈ່າຍດ້ວຍບັດຂອງທ່ານ (Visa ຫຼື Mastercard ເຄຣດິດ ຫຼື ເດບິດ) ຫຼື PayPal. ບໍ່ຕ້ອງມີບັນຊີ.
-support-sponsors = 2. GITHUB SPONSORS (ລາຍເດືອນ ຫຼື ຄັ້ງດຽວ)
-    https://github.com/sponsors/demirajvazi10-max
-    ສໍາລັບຜູ້ທີ່ມີບັນຊີ GitHub (ຫຼື ຢາກເປີດ — ຟຣີ). ຈ່າຍດ້ວຍບັດປົກກະຕິ ບໍ່ຕ້ອງໃຊ້ PayPal. ກົດເປີດ GitHub Sponsors ເຂົ້າສູ່ລະບົບ ເລືອກຈໍານວນລາຍເດືອນ ຫຼື ຈ່າຍຄັ້ງດຽວ ໃສ່ຂໍ້ມູນບັດ ແລະ ຢືນຢັນ (ທະນາຄານອາດຂໍໃຫ້ຢືນຢັນໃນແອັບ ຫຼື ດ້ວຍລະຫັດ SMS). ການສະຫນັບສະຫນູນລາຍເດືອນສາມາດຢຸດໄດ້ທຸກເວລາໃນການຕັ້ງຄ່າ GitHub (Settings > Billing and licensing).
-support-bank = 3. ໂອນຜ່ານທະນາຄານຈາກເຊີເບຍ
-    ຜູ້ຮັບ: Demir Ajvazi
-    ບັນຊີ: 265-0000006185877-28
-    ທະນາຄານ: Raiffeisen banka
-    ຈຸດປະສົງ: Donation for Ultra apps
-    ສໍາລັບການໂອນໃນປະເທດ; ການໂອນສາກົນ (SWIFT) ມັກມີຄ່າທໍານຽມສູງກວ່າເງິນບໍລິຈາກນ້ອຍໆ ດັ່ງນັ້ນຈາກຕ່າງປະເທດ Ko-fi ດີກວ່າ.
-support-thanks = ທ່ານສາມາດຊ່ວຍຟຣີໄດ້ເຊັ່ນກັນ: ບອກຄົນອື່ນກ່ຽວກັບໂປແກຼມ ລາຍງານບັນຫາ ຫຼື ໃຫ້ດາວແກ່ໂຄງການໃນ GitHub. ຂອບໃຈ!
-status-account-copied = ສໍາເນົາເລກບັນຊີແລ້ວ: { $account }
 
 settings-title = ຜູ້ໃຫ້ບໍລິການ AI
 settings-base-url = URL ພື້ນຖານ

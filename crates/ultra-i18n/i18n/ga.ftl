@@ -124,39 +124,11 @@ dialog-filter-all = Gach comhad
 dialog-format = Formáid
 dialog-save-as = Sábháil mar { $format }
 
-about = Maidir le
-about-window-title = Maidir le Ultra Captions
-about-close = Dún fuinneog Maidir le
 close = Dún
-about-created-by = Cruthaithe ag Demir Ajvazi
-about-version = Leagan 0.1 (creatlach luath)
-about-description = Eagarthóir fotheideal inrochtana: trascríobh uathoibríoch le Whisper agus socruithe ama ón méarchlár. Cuid de theaghlach Ultra de bhogearraí inrochtana.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Ceadúnas: GPL-3.0
 
 language-announce = Teanga: { $language }
 language-switch = Athraigh an comhéadan go { $language }
 status-label = Stádas
-
-support-title = Conas tacú leis an tionscadal seo
-support-open-kofi = Oscail Ko-fi
-support-open-sponsors = Oscail GitHub Sponsors
-support-copy-account = Cóipeáil uimhir an chuntais bhainc
-support-intro = Tá { $app } saor in aisce agus fanfaidh sé amhlaidh. Má chabhraíonn sé leat agus más mian leat tacú leis an bhforbairt, tá trí bhealach ann. Téann do thacaíocht chuig teaghlach iomlán Ultra, ní hamháin an clár seo.
-support-kofi = 1. LE CÁRTA AR KO-FI (níl cuntas ag teastáil — an ceann is éasca)
-    https://ko-fi.com/ultracreativesuite
-    Brúigh Oscail Ko-fi, cuir isteach méid, brúigh Donate agus íoc le do chárta (Visa nó Mastercard, creidmheas nó dochair) nó le PayPal. Níl cuntas ag teastáil.
-support-sponsors = 2. GITHUB SPONSORS (míosúil nó uair amháin)
-    https://github.com/sponsors/demirajvazi10-max
-    Dóibh siúd a bhfuil cuntas GitHub acu (nó ar mian leo ceann a chruthú — tá sé saor in aisce). Íoctar le cárta rialta, gan PayPal. Brúigh Oscail GitHub Sponsors, sínigh isteach, roghnaigh méid míosúil nó íocaíocht aonuaire, cuir isteach sonraí an chárta agus deimhnigh (féadfaidh do bhanc deimhniú a iarraidh ina aip nó le cód SMS). Is féidir an tacaíocht mhíosúil a stopadh am ar bith i socruithe GitHub (Settings > Billing and licensing).
-support-bank = 3. AISTRIÚ BANCA ÓN SEIRBIA
-    Faighteoir: Demir Ajvazi
-    Cuntas: 265-0000006185877-28
-    Banc: Raiffeisen banka
-    Cuspóir: Donation for Ultra apps
-    Le haghaidh aistrithe baile; is minic a chosnaíonn aistrithe idirnáisiúnta (SWIFT) níos mó i dtáillí ná mar is fiú síntiús beag, mar sin ó thar lear is fearr Ko-fi.
-support-thanks = Is féidir leat cabhrú saor in aisce freisin: inis do dhaoine eile faoin gclár, tuairiscigh fadhbanna nó tabhair réalta don tionscadal ar GitHub. Go raibh maith agat!
-status-account-copied = Cóipeáladh uimhir an chuntais: { $account }
 
 settings-title = Soláthraithe AI
 settings-base-url = URL bonn

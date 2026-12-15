@@ -112,39 +112,11 @@ dialog-filter-all = Semua fail
 dialog-format = Format
 dialog-save-as = Simpan sebagai { $format }
 
-about = Perihal
-about-window-title = Perihal Ultra Captions
-about-close = Tutup tetingkap Perihal
 close = Tutup
-about-created-by = Dicipta oleh Demir Ajvazi
-about-version = Versi 0.1 (rangka awal)
-about-description = Penyunting sari kata yang boleh diakses: transkripsi automatik dengan Whisper dan penetapan masa melalui papan kekunci. Sebahagian daripada keluarga Ultra program boleh diakses.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lesen: GPL-3.0
 
 language-announce = Bahasa: { $language }
 language-switch = Tukar antara muka kepada { $language }
 status-label = Status
-
-support-title = Cara menyokong projek ini
-support-open-kofi = Buka Ko-fi
-support-open-sponsors = Buka GitHub Sponsors
-support-copy-account = Salin nombor akaun bank
-support-intro = { $app } percuma dan akan kekal percuma. Jika ia membantu anda dan anda ingin menyokong pembangunannya, ada tiga cara. Sokongan anda pergi kepada seluruh keluarga Ultra, bukan hanya program ini.
-support-kofi = 1. DENGAN KAD DI KO-FI (tiada akaun diperlukan — paling mudah)
-    https://ko-fi.com/ultracreativesuite
-    Tekan Buka Ko-fi, masukkan jumlah, tekan Donate dan bayar dengan kad anda (Visa atau Mastercard, kredit atau debit) atau melalui PayPal. Anda tidak perlu akaun.
-support-sponsors = 2. GITHUB SPONSORS (bulanan atau sekali)
-    https://github.com/sponsors/demirajvazi10-max
-    Untuk mereka yang mempunyai akaun GitHub (atau ingin membuka — ia percuma). Bayaran dibuat dengan kad biasa, tanpa PayPal. Tekan Buka GitHub Sponsors, log masuk, pilih jumlah bulanan atau bayaran sekali, masukkan maklumat kad dan sahkan (bank anda mungkin meminta pengesahan dalam aplikasinya atau dengan kod SMS). Sokongan bulanan boleh dihentikan bila-bila masa dalam tetapan GitHub (Settings > Billing and licensing).
-support-bank = 3. PINDAHAN BANK DARI SERBIA
-    Penerima: Demir Ajvazi
-    Akaun: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Tujuan: Donation for Ultra apps
-    Untuk pindahan domestik; pindahan antarabangsa (SWIFT) selalunya lebih mahal dari segi caj daripada nilai sumbangan kecil, jadi dari luar negara Ko-fi lebih baik.
-support-thanks = Anda juga boleh membantu secara percuma: beritahu orang lain tentang program ini, laporkan masalah atau beri bintang kepada projek di GitHub. Terima kasih!
-status-account-copied = Nombor akaun disalin: { $account }
 
 settings-title = Penyedia AI
 settings-base-url = URL asas

@@ -19,118 +19,10 @@ consultar); lo que se porta se escribe de nuevo en Rust, no se traduce línea a 
 | Abrir un `.srt` por la línea de órdenes | las dos interfaces, por extensión |
 | Idioma: inglés, serbio y español, con detección del sistema | `ultra-i18n` |
 | Anuncios sin mover el foco, y con su urgencia | `ultra-a11y`, `ultra-ui-model` |
-| **Acerca de** con la guía de apoyo | interfaz de GTK (falta la de Windows) |
 
 ## Lo que falta
 
-### 1. El diálogo «Acerca de» en la interfaz de Windows — **hecho**
-
-Ya está en las dos interfaces: GTK en `f468c91` y Windows después. La guía se abre con un
-`ContentDialog` controlado, la caja de solo lectura recorre las tres vías y los dos
-enlaces, y «Cerrar» cierra. Lo que queda de este apartado es solo el botón de copiar, que
-es el punto 2.
-
-#### Lo que costó, para no repetirlo
-
-- Los controles de WinUI 3 no son ventanas: **ignoran los `WM_KEYDOWN` en cola**. Por eso
-  el tabulador funciona y el Intro mandado con `PostMessage` no llega nunca. Este diálogo
-  se dio por roto una vuelta entera por eso, y no lo estaba. Para comprobarlo se invoca el
-  botón con el patrón `Invoke` de UI Automation
-  (`GetCurrentPattern(InvokePattern.Pattern)`), que no necesita foco ni teclas.
-- En un `TextBox` de varias líneas, `accepts_return` y `text_wrapping` van **antes** de
-  `text`; al revés se queda con la primera línea (windows-rs #5358).
-- La caja de la guía necesita **altura acotada**: sin ella se come el alto del diálogo y
-  los dos botones de enlace quedan por debajo, fuera de la vista. Se vio al abrirlo.
-
-Lo que se averiguó y no hay que volver a mirar:
-
-- Reactor **sí** tiene `ContentDialog`, y es controlado: el diálogo vive en el árbol y se
-  abre con estado, no llamándolo. La superficie exacta de la revisión que usamos
-  (`c614bab`) es:
-
-  ```rust
-  ContentDialog::new()
-      .title(textos.about_window_title)
-      .content(vista)
-      .is_open(self.about_open)              // la visibilidad es estado
-      .primary_button_text(textos.support_copy_account)
-      .close_button_text(textos.close)
-      .default_button(ContentDialogButton::Close)
-      .on_closed(context.callback(Message::CloseAbout))
-  ```
-
-  y se cuelga de una vista con la extensión `content_dialog()`, que la convierte en la
-  raíz que se le pasa a `window_frame`.
-
-- La guía va en un `TextBox` de solo lectura, que es lo que hace el original: así se
-  recorre línea a línea con las flechas y se puede copiar con `Ctrl+C`.
-- Abrir una dirección: el original usa `explorer.exe <url>` a propósito, porque funciona
-  a nivel de usuario aunque la aplicación corra como administrador. En Rust es
-  `std::process::Command::new("explorer").arg(url)`, sin dependencias.
-
-#### Ya se intentó una vez, y esto es lo que pasó
-
-Se escribió entero —estado, mensajes, botón, diálogo con la guía en una caja de solo
-lectura y los dos botones de enlace— y **compila** (`cargo check -p ultra-ui-win` limpio).
-No se quedó, porque no se pudo comprobar que el diálogo se abra: al pulsar Intro sobre el
-botón desde fuera, la ventana se quedó igual.
-
-Lo que sí se comprobó, y sirve para la próxima:
-
-- El botón **está y recibe el foco**: se ve en la captura y lo dice UI Automation
-  (`Button : Acerca de Ultra Captions`). El tabulador llega; lo que no llegó fue el Intro.
-- Ese Intro se mandó con `PostMessage(WM_KEYDOWN, VK_RETURN)` al HWND principal, que es
-  como se tabula con éxito en la interfaz de GTK. **Y ahí está el error, ya explicado**:
-  los controles de WinUI 3 no son ventanas, así que **ignoran `WM_KEYDOWN` en cola**; el
-  tabulador funcionó porque lo atiende el gestor de foco, no el control. No es que el
-  Intro llegara y el diálogo no se abriera: el Intro no llegó nunca. Ver
-  [la respuesta de Microsoft sobre WinUI 3 y `PostMessage`](https://learn.microsoft.com/en-us/answers/questions/5559327/in-winui3-desktop-application-postmessage-of-wm-ke)
-  y [«You can't simulate keyboard input with PostMessage»](https://devblogs.microsoft.com/oldnewthing/20250319-00/?p=110979%2F).
-- Así que lo primero **no** es dudar del montaje. Para comprobarlo hay dos caminos, y el
-  bueno es el primero:
-  1. **UI Automation**, que es el método preferido: buscar el botón por su nombre y
-     invocarlo con el patrón `Invoke`. Sin foco, sin teclas y sin depender de qué ventana
-     esté delante. `scripts/verificar-accesibilidad.ps1` ya recorre el árbol así, y de
-     hecho encuentra el botón (`Button : Acerca de Ultra Captions`), o sea que solo falta
-     invocarlo.
-  2. `SendInput`, que inyecta la tecla a nivel del sistema pero va a la ventana que esté
-     delante, así que exige traerla al frente (y quitársela a quien la tenga).
-- Y conviene saber que `TextBox::is_read_only` **sí existe** en nuestra revisión, y que
-  `accepts_return` y `text_wrapping` tienen que ir **antes** de `text`: al revés, una caja
-  de varias líneas se queda con la primera y pierde el resto (windows-rs #5358).
-
-### 2. El botón de copiar el número de cuenta — **hecho**
-
-En GTK lo hace el portapapeles de GTK, sin dependencias. En Windows está en
-`crates/ultra-ui-win/src/clipboard.rs`, sobre `windows-sys`. Lo que sigue es lo que hizo
-falta saber; se deja escrito porque la parte delicada no es el código, es la regla. **No hace falta añadir ninguna crate nueva**: `windows-sys` 0.61.2 ya
-está en `Cargo.lock` (lo usa `ultra-a11y`), así que basta con pedir las características
-en `ultra-ui-win` y no cambia el `cargo-sources.json` del Flatpak:
-
-```toml
-windows-sys = { version = "0.61.2", features = [
-    "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory"] }
-```
-
-Las firmas, ya comprobadas en la crate instalada:
-
-```
-OpenClipboard(hwndnewowner: HWND) -> BOOL
-EmptyClipboard() -> BOOL
-SetClipboardData(uformat: u32, hmem: HANDLE) -> HANDLE
-CloseClipboard() -> BOOL
-GlobalAlloc(uflags: GLOBAL_ALLOC_FLAGS, dwbytes: usize) -> HGLOBAL
-GlobalLock(hmem: HGLOBAL) -> *mut c_void
-GlobalUnlock(hmem: HGLOBAL) -> BOOL
-GMEM_MOVEABLE: GLOBAL_ALLOC_FLAGS = 2
-```
-
-`CF_UNICODETEXT` vale **13**; conviene declararlo en el código en vez de depender de que
-la crate lo exponga. Dos trampas: hay que pasar el texto en UTF-16 **con terminador
-nulo**, y una vez que `SetClipboardData` acepta el bloque la memoria es del sistema — si
-se libera, el portapapeles queda apuntando a memoria liberada.
-
-### 3. El tema
+### 1. El tema
 
 Las cadenas `theme-light`, `theme-dark` y `theme-high-contrast` están en los tres idiomas y
 **no las usa nadie**. `ultra-a11y` ya detecta el tema del sistema y el alto contraste
@@ -160,12 +52,22 @@ manda: sería un control que a veces no hace nada.
 
 ---
 
+## Lo que se quitó a propósito
+
+| Qué | Por qué |
+|---|---|
+| **«Acerca de»** con la guía de apoyo, y el botón de copiar la cuenta | Se retiró de las dos interfaces: el botón, el diálogo, sus textos, la guía de apoyo y la copia al portapapeles ya no existen. El original en C# sí lo tiene, así que aquí la paridad se rompe a propósito. |
+
+---
+
 ## La prueba con lector de pantalla: primera pasada hecha
 
 Se hizo con NVDA, siguiendo `docs/prueba-manual-accesibilidad.md`. Resultado:
 
 - **Pasan** los pasos 1 a 4 y 9 a 14, incluido el diálogo «Acerca de» entero: la guía se
-  recorre con las flechas, cada botón dice lo que hace y copiar la cuenta se anuncia.
+  recorría con las flechas, cada botón decía lo que hacía y copiar la cuenta se anunciaba.
+  Ese diálogo se retiró después —está arriba, en «Lo que se quitó a propósito»—, así que esa
+  parte ya no se puede repetir.
 - **Fallaban los anuncios** (pasos 5 y 8): la región viva decía «Estado» en vez del
   mensaje, porque el nombre accesible del control lo sustituía. Arreglado y comprobado
   leyendo el árbol con UI Automation.

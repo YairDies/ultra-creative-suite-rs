@@ -116,39 +116,11 @@ dialog-filter-all = Sve datoteke
 dialog-format = Format
 dialog-save-as = Sačuvaj kao { $format }
 
-about = O programu
-about-window-title = O programu Ultra Captions
-about-close = Zatvori prozor O programu
 close = Zatvori
-about-created-by = Napravio Demir Ajvazi
-about-version = Verzija 0.1 (rani kostur)
-about-description = Dostupan uređivač titlova: automatska transkripcija Whisperom i postavljanje vremena sa tastature. Dio porodice Ultra dostupnih programa.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licenca: GPL-3.0
 
 language-announce = Jezik: { $language }
 language-switch = Prebaci interfejs na { $language }
 status-label = Stanje
-
-support-title = Kako podržati ovaj projekat
-support-open-kofi = Otvori Ko-fi
-support-open-sponsors = Otvori GitHub Sponsors
-support-copy-account = Kopiraj broj bankovnog računa
-support-intro = { $app } je besplatan i takav će ostati. Ako vam pomaže i želite podržati razvoj, postoje tri načina. Vaša podrška ide cijeloj porodici Ultra, ne samo ovom programu.
-support-kofi = 1. KARTOM NA KO-FI (račun nije potreban — najjednostavnije)
-    https://ko-fi.com/ultracreativesuite
-    Pritisnite Otvori Ko-fi, upišite iznos, pritisnite Donate i platite karticom (Visa ili Mastercard, kreditna ili debitna) ili preko PayPala. Račun nije potreban.
-support-sponsors = 2. GITHUB SPONSORS (mjesečno ili jednokratno)
-    https://github.com/sponsors/demirajvazi10-max
-    Za one koji imaju GitHub račun (ili ga žele otvoriti — besplatno je). Plaća se običnom karticom, bez PayPala. Pritisnite Otvori GitHub Sponsors, prijavite se, odaberite mjesečni iznos ili jednokratno plaćanje, unesite podatke kartice i potvrdite (banka može zatražiti potvrdu u svojoj aplikaciji ili SMS kodom). Mjesečna podrška može se zaustaviti u svakom trenutku u GitHub postavkama (Settings > Billing and licensing).
-support-bank = 3. BANKOVNI PRENOS IZ SRBIJE
-    Primalac: Demir Ajvazi
-    Račun: 265-0000006185877-28
-    Banka: Raiffeisen banka
-    Svrha: Donation for Ultra apps
-    Za domaće prenose; međunarodni (SWIFT) prenosi često u naknadama koštaju više nego što vrijedi mala donacija, pa je iz inostranstva Ko-fi bolji izbor.
-support-thanks = Možete pomoći i besplatno: recite drugima za program, prijavite probleme ili dajte projektu zvjezdicu na GitHubu. Hvala!
-status-account-copied = Broj računa kopiran: { $account }
 
 settings-title = AI provajderi
 settings-base-url = Osnovni URL

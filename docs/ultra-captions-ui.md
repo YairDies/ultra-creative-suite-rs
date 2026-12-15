@@ -202,7 +202,7 @@ tiempos, con las etiquetas `{\...}` ya quitadas, que es lo que el programa edita
 fichero y no sabe leer un desplegable. En GTK está hecho con `Window` y `DropDown` y no con
 `Dialog` y `ComboBoxText`, que están deprecados desde GTK 4.10 y el proyecto compila con los
 avisos como errores. En WinUI es un `ContentDialog` con un `ComboBox`, declarado en el árbol y
-abierto con estado, como el «Acerca de».
+abierto con estado, como el del idioma del audio.
 
 **El botón de guardar dice el formato** —«Guardar como VTT»— y cambia con el desplegable. Es lo
 que se oye al llegar al botón, y lo que evita guardar en SubRip creyendo que se guarda en

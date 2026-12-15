@@ -111,39 +111,11 @@ dialog-filter-all = All Dateien
 dialog-format = Format
 dialog-save-as = Späicheren als { $format }
 
-about = Iwwer
-about-window-title = Iwwer Ultra Captions
-about-close = D'Iwwer-Fënster zoumaachen
 close = Zoumaachen
-about-created-by = Erschaaft vum Demir Ajvazi
-about-version = Versioun 0.1 (fréien Entworf)
-about-description = En zougänglechen Ënnertitel-Editeur: automatesch Transkriptioun mam Whisper an Zäitsetze vun der Tastatur. Deel vun der Ultra-Famill vun zougängleche Programmer.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lizenz: GPL-3.0
 
 language-announce = Sprooch: { $language }
 language-switch = D'Interface op { $language } ëmstellen
 status-label = Status
-
-support-title = Wéi dëse Projet ënnerstëtzen
-support-open-kofi = Ko-fi opmaachen
-support-open-sponsors = GitHub Sponsors opmaachen
-support-copy-account = Bankkontonummer kopéieren
-support-intro = { $app } ass gratis a bleift et. Wann et Iech hëlleft a Dir wëllt d'Entwécklung ënnerstëtzen, gëtt et dräi Weeër. Är Ënnerstëtzung geet un déi ganz Ultra-Famill, net nëmmen un dëse Programm.
-support-kofi = 1. MAT KAART OP KO-FI (kee Kont néideg — am einfachsten)
-    https://ko-fi.com/ultracreativesuite
-    Dréckt Ko-fi opmaachen, gitt e Betrag an, dréckt Donate a bezuelt mat Ärer Kaart (Visa oder Mastercard, Kredit oder Debit) oder iwwer PayPal. Dir braucht kee Kont.
-support-sponsors = 2. GITHUB SPONSORS (monatlech oder eng Kéier)
-    https://github.com/sponsors/demirajvazi10-max
-    Fir déi mat engem GitHub-Kont (oder déi een uleeë wëllen — et ass gratis). Bezuelt gëtt mat enger normaler Kaart, ouni PayPal. Dréckt GitHub Sponsors opmaachen, meldt Iech un, wielt e monatleche Betrag oder eng eenzeg Bezuelung, gitt Är Kaartendaten an a bestätegt (Är Bank kann eng Bestätegung an hirer App oder mat engem SMS-Code froen). D'monatlech Ënnerstëtzung kann zu all Moment an den GitHub-Astellungen agestoppt ginn (Settings > Billing and licensing).
-support-bank = 3. BANKIWWERWEISUNG VU SERBIEN
-    Empfänger: Demir Ajvazi
-    Kont: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Zweck: Donation for Ultra apps
-    Fir Banneslandsiwwerweisungen; international (SWIFT) Iwwerweisunge kaschten oft méi u Gebühren wéi eng kleng Spend wäert ass, dofir ass vu baussen Ko-fi déi besser Wiel.
-support-thanks = Dir kënnt och gratis hëllefen: erzielt aneren vum Programm, mellt Problemer oder gitt dem Projet en Härzchen op GitHub. Merci!
-status-account-copied = Kontonummer kopéiert: { $account }
 
 settings-title = AI-Ubidder
 settings-base-url = Basis-URL

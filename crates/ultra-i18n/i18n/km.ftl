@@ -112,39 +112,11 @@ dialog-filter-all = ឯកសារទាំងអស់
 dialog-format = ទម្រង់
 dialog-save-as = រក្សាទុកជា { $format }
 
-about = អំពី
-about-window-title = អំពី Ultra Captions
-about-close = បិទវិនដូអំពី
 close = បិទ
-about-created-by = បង្កើតដោយ Demir Ajvazi
-about-version = កំណែ 0.1 (គ្រោងដំបូង)
-about-description = កម្មវិធីកែសម្រួលចំណងជើងរងដែលអាចចូលប្រើបាន: ការចម្លងសំឡេងស្វ័យប្រវត្តិជាមួយ Whisper និងការកំណត់ពេលវេលាពីក្តារចុច។ ជាផ្នែកនៃគ្រួសារ Ultra នៃកម្មវិធីដែលអាចចូលប្រើបាន។
-about-copyright = © 2026 Demir Ajvazi
-about-license = អាជ្ញាបណ្ណ: GPL-3.0
 
 language-announce = ភាសា: { $language }
 language-switch = ប្តូរចំណុចប្រទាក់ទៅ { $language }
 status-label = ស្ថានភាព
-
-support-title = របៀបគាំទ្រគម្រោងនេះ
-support-open-kofi = បើក Ko-fi
-support-open-sponsors = បើក GitHub Sponsors
-support-copy-account = ចម្លងលេខគណនីធនាគារ
-support-intro = { $app } គឺឥតគិតថ្លៃ ហើយនឹងបន្តឥតគិតថ្លៃ។ ប្រសិនបើវាជួយអ្នក ហើយអ្នកចង់គាំទ្រការអភិវឌ្ឍន៍ មានវិធីបី។ ការគាំទ្ររបស់អ្នកទៅគ្រួសារ Ultra ទាំងមូល មិនត្រឹមតែកម្មវិធីនេះទេ។
-support-kofi = 1. ដោយកាតលើ KO-FI (មិនត្រូវការគណនី — ងាយបំផុត)
-    https://ko-fi.com/ultracreativesuite
-    ចុចបើក Ko-fi បញ្ចូលចំនួន ចុច Donate ហើយបង់ដោយកាតរបស់អ្នក (Visa ឬ Mastercard ឥណទាន ឬឥណពន្ធ) ឬតាម PayPal។ មិនត្រូវការគណនីទេ។
-support-sponsors = 2. GITHUB SPONSORS (ប្រចាំខែ ឬម្តង)
-    https://github.com/sponsors/demirajvazi10-max
-    សម្រាប់អ្នកដែលមានគណនី GitHub (ឬចង់បើក — ឥតគិតថ្លៃ)។ បង់ដោយកាតធម្មតា មិនត្រូវការ PayPal។ ចុចបើក GitHub Sponsors ចូល ជ្រើសចំនួនប្រចាំខែ ឬការបង់ម្តង បញ្ចូលព័ត៌មានកាត ហើយបញ្ជាក់ (ធនាគារអាចសុំការបញ្ជាក់ក្នុងកម្មវិធី ឬដោយកូដ SMS)។ ការគាំទ្រប្រចាំខែអាចបញ្ឈប់បានគ្រប់ពេលក្នុងការកំណត់ GitHub (Settings > Billing and licensing)។
-support-bank = 3. ការផ្ទេរប្រាក់តាមធនាគារពីស៊ែប៊ី
-    អ្នកទទួល: Demir Ajvazi
-    គណនី: 265-0000006185877-28
-    ធនាគារ: Raiffeisen banka
-    គោលបំណង: Donation for Ultra apps
-    សម្រាប់ការផ្ទេរក្នុងស្រុក; ការផ្ទេរអន្តរជាតិ (SWIFT) ច្រើនតែថ្លៃជាងអំណោយតូច ដូច្នេះពីក្រៅប្រទេស Ko-fi ប្រសើរជាង។
-support-thanks = អ្នកក៏អាចជួយឥតគិតថ្លៃ: ប្រាប់អ្នកផ្សេងអំពីកម្មវិធី រាយការណ៍បញ្ហា ឬផ្តល់ផ្កាយដល់គម្រោងនៅ GitHub។ សូមអរគុណ!
-status-account-copied = បានចម្លងលេខគណនី: { $account }
 
 settings-title = អ្នកផ្តល់សេវា AI
 settings-base-url = URL មូលដ្ឋាន

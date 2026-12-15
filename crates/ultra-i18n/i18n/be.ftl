@@ -116,39 +116,11 @@ dialog-filter-all = Усе файлы
 dialog-format = фармат
 dialog-save-as = Захаваць як { $format }
 
-about = Пра праграму
-about-window-title = Пра Ultra Captions
-about-close = Закрыць акно «Пра праграму»
 close = Закрыць
-about-created-by = Стварыў Demir Ajvazi
-about-version = Версія 0.1 (ранні каркас)
-about-description = Даступны рэдактар субтытраў: аўтаматычная транскрыпцыя з Whisper і ўсталяванне часу з клавіятуры. Частка сям'і Ultra даступных праграм.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Ліцэнзія: GPL-3.0
 
 language-announce = Мова: { $language }
 language-switch = Пераключыць інтэрфейс на { $language }
 status-label = Стан
-
-support-title = Як падтрымаць гэты праект
-support-open-kofi = Адкрыць Ko-fi
-support-open-sponsors = Адкрыць GitHub Sponsors
-support-copy-account = Скапіраваць нумар банкаўскага рахунку
-support-intro = { $app } бясплатны і такім застанецца. Калі ён дапамагае і вы хочаце падтрымаць распрацоўку, ёсць тры спосабы. Ваша падтрымка ідзе ўсёй сям'і Ultra, а не толькі гэтай праграме.
-support-kofi = 1. КАРТКАЙ НА KO-FI (акаўнт не патрэбны — найпрасцей)
-    https://ko-fi.com/ultracreativesuite
-    Націсніце «Адкрыць Ko-fi», увядзіце суму, націсніце «Donate» і аплаціце карткай (Visa або Mastercard, крэдытная ці дэбетавая) або праз PayPal. Акаўнт не патрэбны.
-support-sponsors = 2. GITHUB SPONSORS (штомесяц або аднаразова)
-    https://github.com/sponsors/demirajvazi10-max
-    Для тых, хто мае акаўнт GitHub (або хоча стварыць — гэта бясплатна). Аплата звычайнай карткай, PayPal не патрэбны. Націсніце «Адкрыць GitHub Sponsors», увайдзіце, выберыце штомесячную суму або аднаразовы плацёж, увядзіце даныя карткі і пацвердзіце (банк можа запытаць пацверджанне ў сваёй праграме або кодам з SMS). Штомесячную падтрымку можна спыніць у любой момант у наладах GitHub (Settings > Billing and licensing).
-support-bank = 3. БАНКАЎСКІ ПЕРАКІД З СЕРБІІ
-    Атрымальнік: Demir Ajvazi
-    Рахунак: 265-0000006185877-28
-    Банк: Raiffeisen banka
-    Прызначэнне: Donation for Ultra apps
-    Для перакідаў унутры краіны; міжнародныя (SWIFT) перакіды часта каштуюць у камісіях больш, чым невялікае ахвяраванне, таму з-за мяжы лепш Ko-fi.
-support-thanks = Дапамагчы можна і бясплатна: раскажыце пра праграму іншым, паведаміце пра праблемы або пастаўце праекту зорку на GitHub. Дзякуй!
-status-account-copied = Нумар рахунку скапіраваны: { $account }
 
 settings-title = Пастаўшчыкі ШІ
 settings-base-url = Базавы URL

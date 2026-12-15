@@ -112,39 +112,11 @@ dialog-filter-all = Барлық файлдар
 dialog-format = Формат
 dialog-save-as = { $format } ретінде сақтаңыз
 
-about = Бағдарлама туралы
-about-window-title = Ultra Captions туралы
-about-close = «Бағдарлама туралы» терезесін жабу
 close = Жабу
-about-created-by = Жасаған: Demir Ajvazi
-about-version = Нұсқа 0.1 (ерте қаңқа)
-about-description = Қолжетімді субтитр редакторы: Whisper-мен автоматты транскрипция және пернетақтадан уақыт белгілеу. Ultra қолжетімді бағдарламалар отбасының бөлігі.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Лицензия: GPL-3.0
 
 language-announce = Тіл: { $language }
 language-switch = Интерфейсті { $language } тіліне ауыстыру
 status-label = Күйі
-
-support-title = Бұл жобаны қалай қолдауға болады
-support-open-kofi = Ko-fi ашу
-support-open-sponsors = GitHub Sponsors ашу
-support-copy-account = Банк шот нөмірін көшіру
-support-intro = { $app } тегін және тегін болып қалады. Егер ол сізге көмектессе және дамуды қолдағыңыз келсе, үш жол бар. Қолдауыңыз бүкіл Ultra отбасына барады, тек осы бағдарламаға емес.
-support-kofi = 1. KO-FI-ДА КАРТАМЕН (аккаунт қажет емес — ең оңайы)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi ашу түймесін басыңыз, соманы жазыңыз, Donate түймесін басыңыз және картаңызбен (Visa немесе Mastercard, кредит немесе дебет) немесе PayPal арқылы төлеңіз. Аккаунт қажет емес.
-support-sponsors = 2. GITHUB SPONSORS (ай сайын немесе бір рет)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub аккаунты барларға (немесе ашқысы келетіндерге — тегін). Төлем кәдімгі картамен, PayPal қажет емес. GitHub Sponsors ашу түймесін басыңыз, кіріңіз, айлық соманы немесе біржолғы төлемді таңдаңыз, карта деректерін енгізіп, растаңыз (банкіңіз қолданбасында немесе SMS кодымен растауды сұрауы мүмкін). Айлық қолдауды GitHub параметрлерінде кез келген уақытта тоқтатуға болады (Settings > Billing and licensing).
-support-bank = 3. СЕРБИЯДАН БАНК АУДАРЫМЫ
-    Алушы: Demir Ajvazi
-    Шот: 265-0000006185877-28
-    Банк: Raiffeisen banka
-    Мақсаты: Donation for Ultra apps
-    Ішкі аударымдарға арналған; халықаралық (SWIFT) аударымдар комиссияда шағын қайырымдылықтан қымбат түседі, сондықтан шетелден Ko-fi жақсырақ.
-support-thanks = Тегін де көмектесе аласыз: бағдарлама туралы басқаларға айтыңыз, мәселелерді хабарлаңыз немесе GitHub-та жобаға жұлдыз қойыңыз. Рахмет!
-status-account-copied = Шот нөмірі көшірілді: { $account }
 
 settings-title = AI жеткізушілері
 settings-base-url = Негізгі URL

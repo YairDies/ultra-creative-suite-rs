@@ -113,39 +113,11 @@ dialog-filter-all = Kõik failid
 dialog-format = Vorming
 dialog-save-as = Salvesta kui { $format }
 
-about = Teave
-about-window-title = Teave: Ultra Captions
-about-close = Sulge teabe aken
 close = Sulge
-about-created-by = Loonud Demir Ajvazi
-about-version = Versioon 0.1 (varane karkass)
-about-description = Juurdepääsetav subtiitrite redaktor: automaatne transkribeerimine Whisperiga ja aja seadmine klaviatuurilt. Osa Ultra juurdepääsetavate programmide perest.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Litsents: GPL-3.0
 
 language-announce = Keel: { $language }
 language-switch = Vaheta liides keelele { $language }
 status-label = Olek
-
-support-title = Kuidas seda projekti toetada
-support-open-kofi = Ava Ko-fi
-support-open-sponsors = Ava GitHub Sponsors
-support-copy-account = Kopeeri pangakonto number
-support-intro = { $app } on tasuta ja jääb tasuta. Kui see aitab sind ja soovid arendust toetada, on kolm võimalust. Sinu toetus läheb kogu Ultra perele, mitte ainult sellele programmile.
-support-kofi = 1. KAARDIGA KO-FIS (kontot pole vaja — kõige lihtsam)
-    https://ko-fi.com/ultracreativesuite
-    Vajuta Ava Ko-fi, sisesta summa, vajuta Donate ja maksa oma kaardiga (Visa või Mastercard, krediit või deebet) või PayPaliga. Kontot pole vaja.
-support-sponsors = 2. GITHUB SPONSORS (igakuiselt või ühekordselt)
-    https://github.com/sponsors/demirajvazi10-max
-    Neile, kellel on GitHubi konto (või kes soovivad teha — see on tasuta). Makse toimub tavalise kaardiga, PayPal pole vajalik. Vajuta Ava GitHub Sponsors, logi sisse, vali igakuine summa või ühekordne makse, sisesta kaardiandmed ja kinnita (pank võib küsida kinnitust oma rakenduses või SMS-koodiga). Igakuise toetuse saab igal ajal peatada GitHubi seadetes (Settings > Billing and licensing).
-support-bank = 3. PANGAGE ÜLEKANNE SERBIAST
-    Saaja: Demir Ajvazi
-    Konto: 265-0000006185877-28
-    Pank: Raiffeisen banka
-    Selgitus: Donation for Ultra apps
-    Mõeldud riigisisesteks ülekanneteks; rahvusvahelised (SWIFT) ülekanded maksavad tasudes sageli rohkem, kui väike annetus väärt on, seega välismaalt on Ko-fi parem valik.
-support-thanks = Saad aidata ka tasuta: räägi programmist teistele, teata probleemidest või anna projektile GitHubis täht. Aitäh!
-status-account-copied = Kontonumber kopeeritud: { $account }
 
 settings-title = AI-teenusepakkujad
 settings-base-url = Baas-URL

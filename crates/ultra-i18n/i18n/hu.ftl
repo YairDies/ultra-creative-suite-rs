@@ -113,39 +113,11 @@ dialog-filter-all = Minden fájl
 dialog-format = Formátum
 dialog-save-as = Mentés { $format } néven
 
-about = Névjegy
-about-window-title = Névjegy – Ultra Captions
-about-close = A névjegy ablak bezárása
 close = Bezárás
-about-created-by = Készítette: Demir Ajvazi
-about-version = 0.1-es verzió (korai váz)
-about-description = Akadálymentes felirat-szerkesztő: automatikus átírás Whisperrel és időzítés billentyűzetről. Az akadálymentes Ultra programsalád része.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Licenc: GPL-3.0
 
 language-announce = Nyelv: { $language }
 language-switch = A felület átváltása erre: { $language }
 status-label = Állapot
-
-support-title = Hogyan támogathatja ezt a projektet
-support-open-kofi = Ko-fi megnyitása
-support-open-sponsors = GitHub Sponsors megnyitása
-support-copy-account = Bankszámlaszám másolása
-support-intro = A(z) { $app } ingyenes, és az is marad. Ha segít Önnek, és szeretné támogatni a fejlesztést, három mód van rá. A támogatás a teljes Ultra családhoz kerül, nem csak ehhez a programhoz.
-support-kofi = 1. KÁRTYÁVAL A KO-FI-N (nem kell fiók — a legegyszerűbb)
-    https://ko-fi.com/ultracreativesuite
-    Nyomja meg a Ko-fi megnyitása gombot, írjon be egy összeget, nyomja meg a Donate gombot, és fizessen kártyával (Visa vagy Mastercard, hitel vagy betéti) vagy PayPal-lal. Nem kell fiók.
-support-sponsors = 2. GITHUB SPONSORS (havi vagy egyszeri)
-    https://github.com/sponsors/demirajvazi10-max
-    Azoknak, akiknek van GitHub-fiókjuk (vagy szeretnének — ingyenes). Fizetés hagyományos kártyával, PayPal nélkül. Nyomja meg a GitHub Sponsors megnyitása gombot, jelentkezzen be, válasszon havi összeget vagy egyszeri befizetést, adja meg a kártyaadatait, és erősítse meg (a bank kérhet megerősítést az alkalmazásában vagy SMS-kóddal). A havi támogatás bármikor leállítható a GitHub beállításaiban (Settings > Billing and licensing).
-support-bank = 3. BANKI ÁTUTALÁS SZERBIÁBÓL
-    Kedvezményezett: Demir Ajvazi
-    Számlaszám: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Közlemény: Donation for Ultra apps
-    Belföldi átutalásokhoz; a nemzetközi (SWIFT) átutalások díja gyakran több, mint amit egy kis adomány ér, ezért külföldről a Ko-fi a jobb választás.
-support-thanks = Ingyenesen is segíthet: meséljen a programról másoknak, jelentsen hibákat, vagy adjon csillagot a projektnek a GitHubon. Köszönjük!
-status-account-copied = Számlaszám másolva: { $account }
 
 settings-title = AI-szolgáltatók
 settings-base-url = Alap URL

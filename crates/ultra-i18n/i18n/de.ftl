@@ -114,39 +114,11 @@ dialog-filter-all = Alle Dateien
 dialog-format = Format
 dialog-save-as = Speichern als { $format }
 
-about = Über
-about-window-title = Über Ultra Captions
-about-close = Fenster „Über“ schließen
 close = Schließen
-about-created-by = Erstellt von Demir Ajvazi
-about-version = Version 0.1 (früher Entwurf)
-about-description = Ein barrierefreier Untertitel-Editor: automatische Transkription mit Whisper und Zeitsteuerung über die Tastatur. Teil der Ultra-Familie barrierefreier Programme.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lizenz: GPL-3.0
 
 language-announce = Sprache: { $language }
 language-switch = Oberfläche auf { $language } umstellen
 status-label = Status
-
-support-title = So können Sie dieses Projekt unterstützen
-support-open-kofi = Ko-fi öffnen
-support-open-sponsors = GitHub Sponsors öffnen
-support-copy-account = Bankkontonummer kopieren
-support-intro = { $app } ist kostenlos und bleibt es. Wenn es Ihnen hilft und Sie die Entwicklung unterstützen möchten, gibt es drei Wege. Ihre Unterstützung kommt der ganzen Ultra-Familie zugute, nicht nur diesem Programm.
-support-kofi = 1. MIT KARTE ÜBER KO-FI (kein Konto nötig — am einfachsten)
-    https://ko-fi.com/ultracreativesuite
-    „Ko-fi öffnen“ drücken, einen Betrag eingeben, „Donate“ drücken und mit Karte (Visa oder Mastercard, Kredit oder Debit) oder PayPal bezahlen. Ein Konto ist nicht nötig.
-support-sponsors = 2. GITHUB SPONSORS (monatlich oder einmalig)
-    https://github.com/sponsors/demirajvazi10-max
-    Für alle mit GitHub-Konto (oder die eines anlegen möchten — kostenlos). Bezahlt wird mit einer gewöhnlichen Karte, PayPal ist nicht nötig. „GitHub Sponsors öffnen“ drücken, anmelden, einen monatlichen Betrag oder eine einmalige Zahlung wählen, Kartendaten eingeben und bestätigen (die Bank fragt dafür eventuell in ihrer App oder per SMS-Code nach). Die monatliche Unterstützung lässt sich jederzeit in den GitHub-Einstellungen beenden (Settings > Billing and licensing).
-support-bank = 3. BANKÜBERWEISUNG AUS SERBIEN
-    Empfänger: Demir Ajvazi
-    Konto: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Verwendungszweck: Donation for Ultra apps
-    Für Inlandsüberweisungen gedacht; internationale Überweisungen (SWIFT) kosten in Gebühren meist mehr, als eine kleine Spende wert ist — aus dem Ausland ist Ko-fi daher die bessere Wahl.
-support-thanks = Sie können auch kostenlos helfen: erzählen Sie anderen von dem Programm, melden Sie Probleme oder geben Sie dem Projekt auf GitHub einen Stern. Danke!
-status-account-copied = Kontonummer kopiert: { $account }
 
 settings-title = KI-Anbieter
 settings-base-url = Basis-URL

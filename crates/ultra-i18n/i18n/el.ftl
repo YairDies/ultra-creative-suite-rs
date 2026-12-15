@@ -111,39 +111,11 @@ dialog-filter-all = Όλα τα αρχεία
 dialog-format = Σχήμα και διάταξις βιβλίου
 dialog-save-as = Αποθήκευση ως { $format }
 
-about = Σχετικά
-about-window-title = Σχετικά με το Ultra Captions
-about-close = Κλείσιμο παραθύρου Σχετικά
 close = Κλείσιμο
-about-created-by = Δημιουργήθηκε από τον Demir Ajvazi
-about-version = Έκδοση 0.1 (πρώιμος σκελετός)
-about-description = Ένας προσβάσιμος επεξεργαστής υποτίτλων: αυτόματη μεταγραφή με Whisper και ρύθμιση χρόνων από το πληκτρολόγιο. Μέρος της οικογένειας Ultra προσβάσιμων προγραμμάτων.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Άδεια: GPL-3.0
 
 language-announce = Γλώσσα: { $language }
 language-switch = Αλλαγή διεπαφής σε { $language }
 status-label = Κατάσταση
-
-support-title = Πώς να στηρίξετε αυτό το έργο
-support-open-kofi = Άνοιγμα Ko-fi
-support-open-sponsors = Άνοιγμα GitHub Sponsors
-support-copy-account = Αντιγραφή αριθμού τραπεζικού λογαριασμού
-support-intro = Το { $app } είναι δωρεάν και θα παραμείνει. Αν σε βοηθά και θέλεις να στηρίξεις την ανάπτυξη, υπάρχουν τρεις τρόποι. Η στήριξή σου πηγαίνει σε όλη την οικογένεια Ultra, όχι μόνο σε αυτό το πρόγραμμα.
-support-kofi = 1. ΜΕ ΚΑΡΤΑ ΣΤΟ KO-FI (δεν χρειάζεται λογαριασμός — το πιο απλό)
-    https://ko-fi.com/ultracreativesuite
-    Πάτησε Άνοιγμα Ko-fi, γράψε ένα ποσό, πάτησε Donate και πλήρωσε με την κάρτα σου (Visa ή Mastercard, πιστωτική ή χρεωστική) ή με PayPal. Δεν χρειάζεται λογαριασμός.
-support-sponsors = 2. GITHUB SPONSORS (μηνιαία ή μία φορά)
-    https://github.com/sponsors/demirajvazi10-max
-    Για όσους έχουν λογαριασμό GitHub (ή θέλουν να φτιάξουν — είναι δωρεάν). Η πληρωμή γίνεται με συνηθισμένη κάρτα, χωρίς PayPal. Πάτησε Άνοιγμα GitHub Sponsors, συνδέσου, διάλεξε μηνιαίο ποσό ή εφάπαξ πληρωμή, βάλε τα στοιχεία της κάρτας και επιβεβαίωσε (η τράπεζα μπορεί να ζητήσει επιβεβαίωση στην εφαρμογή της ή με κωδικό SMS). Η μηνιαία στήριξη σταματά οποτεδήποτε από τις ρυθμίσεις του GitHub (Settings > Billing and licensing).
-support-bank = 3. ΤΡΑΠΕΖΙΚΟ ΕΜΒΑΣΜΑ ΑΠΟ ΤΗ ΣΕΡΒΙΑ
-    Δικαιούχος: Demir Ajvazi
-    Λογαριασμός: 265-0000006185877-28
-    Τράπεζα: Raiffeisen banka
-    Αιτιολογία: Donation for Ultra apps
-    Για εγχώρια εμβάσματα· τα διεθνή (SWIFT) κοστίζουν συχνά σε προμήθειες περισσότερο απ' όσο αξίζει μια μικρή δωρεά, οπότε από το εξωτερικό το Ko-fi είναι καλύτερη επιλογή.
-support-thanks = Μπορείς να βοηθήσεις και δωρεάν: πες για το πρόγραμμα σε άλλους, ανάφερε προβλήματα ή δώσε αστέρι στο έργο στο GitHub. Ευχαριστούμε!
-status-account-copied = Ο αριθμός λογαριασμού αντιγράφηκε: { $account }
 
 settings-title = Πάροχοι AI
 settings-base-url = Βασικό URL

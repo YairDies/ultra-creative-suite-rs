@@ -112,39 +112,11 @@ dialog-filter-all = सर्व फाइल्स
 dialog-format = स्वरूप
 dialog-save-as = { $format } म्हणून सेव्ह करा
 
-about = विषयी
-about-window-title = Ultra Captions विषयी
-about-close = विषयी विंडो बंद करा
 close = बंद करा
-about-created-by = तयार करणारे: Demir Ajvazi
-about-version = आवृत्ती 0.1 (सुरुवातीचा सांगाडा)
-about-description = प्रवेशयोग्य उपशीर्षक संपादक: Whisper ने स्वयंचलित लिप्यंतरण आणि कीबोर्डवरून वेळ निश्चित करणे. Ultra प्रवेशयोग्य कार्यक्रमांच्या कुटुंबाचा भाग.
-about-copyright = © 2026 Demir Ajvazi
-about-license = परवाना: GPL-3.0
 
 language-announce = भाषा: { $language }
 language-switch = इंटरफेस { $language } वर बदला
 status-label = स्थिती
-
-support-title = या प्रकल्पाला कसा आधार द्यावा
-support-open-kofi = Ko-fi उघडा
-support-open-sponsors = GitHub Sponsors उघडा
-support-copy-account = बँक खाते क्रमांक कॉपी करा
-support-intro = { $app } मोफत आहे आणि मोफतच राहील. जर ते तुम्हाला उपयुक्त वाटते आणि तुम्हाला विकासाला आधार द्यायचा असेल, तर तीन मार्ग आहेत. तुमचा आधार संपूर्ण Ultra कुटुंबाला जातो, केवळ या कार्यक्रमाला नाही.
-support-kofi = 1. KO-FI वर कार्डने (खाते लागत नाही — सर्वात सोपे)
-    https://ko-fi.com/ultracreativesuite
-    Ko-fi उघडा दाबा, रक्कम लिहा, Donate दाबा आणि तुमच्या कार्डने (Visa किंवा Mastercard, क्रेडिट किंवा डेबिट) किंवा PayPal ने पैसे द्या. खाते लागत नाही.
-support-sponsors = 2. GITHUB SPONSORS (मासिक किंवा एकदा)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub खाते असलेल्यांसाठी (किंवा उघडू इच्छिणाऱ्यांसाठी — मोफत आहे). सामान्य कार्डने पैसे दिले जातात, PayPal लागत नाही. GitHub Sponsors उघडा दाबा, साइन इन करा, मासिक रक्कम किंवा एकवेळ पेमेंट निवडा, कार्डची माहिती भरा आणि पुष्टी करा (तुमची बँक तिच्या ॲपमध्ये किंवा SMS कोडने पुष्टी मागू शकते). मासिक आधार GitHub च्या सेटिंग्जमध्ये कधीही थांबवता येतो (Settings > Billing and licensing).
-support-bank = 3. सर्बियाहून बँक ट्रान्सफर
-    प्राप्तकर्ता: Demir Ajvazi
-    खाते: 265-0000006185877-28
-    बँक: Raiffeisen banka
-    हेतू: Donation for Ultra apps
-    देशांतर्गत ट्रान्सफरसाठी; आंतरराष्ट्रीय (SWIFT) ट्रान्सफरचे शुल्क लहान देणगीपेक्षा जास्त असते, म्हणून परदेशातून Ko-fi चांगला पर्याय आहे.
-support-thanks = मोफतही मदत करता येते: कार्यक्रमाबद्दल इतरांना सांगा, समस्या कळवा किंवा GitHub वर प्रकल्पाला स्टार द्या. धन्यवाद!
-status-account-copied = खाते क्रमांक कॉपी झाला: { $account }
 
 settings-title = AI पुरवठादार
 settings-base-url = मूळ URL

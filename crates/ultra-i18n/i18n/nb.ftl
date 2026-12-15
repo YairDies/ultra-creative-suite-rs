@@ -111,39 +111,11 @@ dialog-filter-all = Alle filer
 dialog-format = Format
 dialog-save-as = Lagre som { $format }
 
-about = Om
-about-window-title = Om Ultra Captions
-about-close = Lukk Om-vinduet
 close = Lukk
-about-created-by = Laget av Demir Ajvazi
-about-version = Versjon 0.1 (tidlig skjelett)
-about-description = En tilgjengelig undertekstredigering: automatisk transkripsjon med Whisper og tidsinnstilling fra tastaturet. Del av Ultra-familien av tilgjengelige programmer.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lisens: GPL-3.0
 
 language-announce = Språk: { $language }
 language-switch = Bytt grensesnittet til { $language }
 status-label = Status
-
-support-title = Hvordan støtte dette prosjektet
-support-open-kofi = Åpne Ko-fi
-support-open-sponsors = Åpne GitHub Sponsors
-support-copy-account = Kopier bankkontonummer
-support-intro = { $app } er gratis og forblir gratis. Hvis det hjelper deg og du vil støtte utviklingen, finnes det tre måter. Støtten din går til hele Ultra-familien, ikke bare dette programmet.
-support-kofi = 1. MED KORT PÅ KO-FI (ingen konto nødvendig — enklest)
-    https://ko-fi.com/ultracreativesuite
-    Trykk Åpne Ko-fi, skriv inn et beløp, trykk Donate og betal med kortet ditt (Visa eller Mastercard, kreditt eller debet) eller via PayPal. Du trenger ingen konto.
-support-sponsors = 2. GITHUB SPONSORS (månedlig eller én gang)
-    https://github.com/sponsors/demirajvazi10-max
-    For dem med GitHub-konto (eller som vil opprette en — det er gratis). Betaling skjer med et vanlig kort, uten PayPal. Trykk Åpne GitHub Sponsors, logg inn, velg et månedlig beløp eller en engangsbetaling, skriv inn kortopplysningene og bekreft (banken din kan be om bekreftelse i appen sin eller med en SMS-kode). Månedlig støtte kan stoppes når som helst i GitHub-innstillingene (Settings > Billing and licensing).
-support-bank = 3. BANKOVERFØRING FRA SERBIA
-    Mottaker: Demir Ajvazi
-    Konto: 265-0000006185877-28
-    Bank: Raiffeisen banka
-    Formål: Donation for Ultra apps
-    Beregnet på innenlandske overføringer; internasjonale (SWIFT) overføringer koster ofte mer i gebyrer enn en liten donasjon er verdt, så fra utlandet er Ko-fi det bedre valget.
-support-thanks = Du kan også hjelpe gratis: fortell andre om programmet, rapporter problemer eller gi prosjektet en stjerne på GitHub. Takk!
-status-account-copied = Kontonummer kopiert: { $account }
 
 settings-title = AI-leverandører
 settings-base-url = Basis-URL

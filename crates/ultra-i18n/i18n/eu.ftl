@@ -112,39 +112,11 @@ dialog-filter-all = Fitxategi guztiak
 dialog-format = Formatua
 dialog-save-as = Gorde { $format } gisa
 
-about = Honi buruz
-about-window-title = Ultra Captions-i buruz
-about-close = Itxi Honi buruz leihoa
 close = Itxi
-about-created-by = Sortzailea: Demir Ajvazi
-about-version = 0.1 bertsioa (hasierako eskema)
-about-description = Azpititulu editore eskuragarria: transkripzio automatikoa Whisper-ekin eta denbora-doikuntza teklatu bidez. Ultra programa eskuragarrien familiaren parte da.
-about-copyright = © 2026 Demir Ajvazi
-about-license = Lizentzia: GPL-3.0
 
 language-announce = Hizkuntza: { $language }
 language-switch = Aldatu interfazea { $language } hizkuntzara
 status-label = Egoera
-
-support-title = Nola lagundu proiektu hau
-support-open-kofi = Ireki Ko-fi
-support-open-sponsors = Ireki GitHub Sponsors
-support-copy-account = Kopiatu banku-kontuaren zenbakia
-support-intro = { $app } doakoa da eta doakoa izaten jarraituko du. Lagungarria bazaizu eta garapena lagundu nahi baduzu, hiru bide daude. Zure laguntza Ultra familia osora doa, ez programa honetara bakarrik.
-support-kofi = 1. TXARTELAREKIN KO-FI-N (konturik ez da behar — errazena)
-    https://ko-fi.com/ultracreativesuite
-    Sakatu Ireki Ko-fi, idatzi zenbatekoa, sakatu Donate eta ordaindu txartelarekin (Visa edo Mastercard, kreditua edo debitua) edo PayPal bidez. Ez da konturik behar.
-support-sponsors = 2. GITHUB SPONSORS (hilekoa edo behin bakarrekoa)
-    https://github.com/sponsors/demirajvazi10-max
-    GitHub kontua dutenentzat (edo ireki nahi dutenentzat — doakoa da). Ordainketa txartel arruntarekin egiten da, PayPal behar gabe. Sakatu Ireki GitHub Sponsors, hasi saioa, aukeratu hileko zenbatekoa edo ordainketa bakarra, sartu txartelaren datuak eta berretsi (bankuak berrespena eska dezake bere aplikazioan edo SMS kode baten bidez). Hileko laguntza edozein unetan eten daiteke GitHub-en ezarpenetan (Settings > Billing and licensing).
-support-bank = 3. BANKU TRANSFERENTZIA SERBIATIK
-    Hartzailea: Demir Ajvazi
-    Kontua: 265-0000006185877-28
-    Bankua: Raiffeisen banka
-    Xedea: Donation for Ultra apps
-    Barne transferentzietarako pentsatuta; nazioarteko (SWIFT) transferentziek komisioetan donazio txiki batek baino gehiago kostatzen dute sarritan, beraz atzerritik Ko-fi da aukera hobea.
-support-thanks = Doan ere lagun dezakezu: hitz egin besteei programari buruz, jakinarazi arazoak edo eman proiektuari izar bat GitHub-en. Eskerrik asko!
-status-account-copied = Kontu-zenbakia kopiatu da: { $account }
 
 settings-title = AI hornitzaileak
 settings-base-url = Oinarrizko URLa
