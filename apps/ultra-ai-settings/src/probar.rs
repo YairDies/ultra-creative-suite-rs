@@ -242,6 +242,26 @@ mod pruebas {
         base
     }
 
+    /// Escribe un motor de mentira y, en Linux, le da permiso de ejecución.
+    ///
+    /// En Linux `motor_local` exige el bit de ejecución, y hace bien: un binario descargado puede
+    /// llegar sin él, y entonces el motor está pero no arranca. Las pruebas tienen que crear un
+    /// motor que se parezca al de verdad, y un fichero recién escrito **no** lo es: nace sin ese
+    /// permiso. Sin esto, las pruebas pasaban en Windows y fallaban en Ubuntu, que es justo lo que
+    /// la verificación de la máquina virtual existe para cazar.
+    fn escribir_motor(ruta: &std::path::Path) {
+        std::fs::write(ruta, b"no soy un motor de verdad").expect("se puede escribir");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut permisos = std::fs::metadata(ruta)
+                .expect("se puede leer")
+                .permissions();
+            permisos.set_mode(permisos.mode() | 0o755);
+            std::fs::set_permissions(ruta, permisos).expect("se puede dar permiso");
+        }
+    }
+
     /// Un motor de mentira con un modelo de mentira, del tamaño que el catálogo declara.
     ///
     /// El fichero se crea **disperso** con `set_len`: ocupar 57 MB de ceros de verdad en cada
@@ -254,7 +274,7 @@ mod pruebas {
         } else {
             "whisper-cli"
         });
-        std::fs::write(&motor, b"no soy un motor de verdad").expect("se puede escribir");
+        escribir_motor(&motor);
         let modelos = base.join("models");
         std::fs::create_dir_all(&modelos).expect("se puede crear");
         let modelo = modelos.join("ggml-base-q5_1.bin");
@@ -290,7 +310,7 @@ mod pruebas {
         } else {
             "whisper-cli"
         });
-        std::fs::write(&motor, b"x").expect("se puede escribir");
+        escribir_motor(&motor);
 
         let error = motor_local(Some(&motor)).expect_err("no hay modelos");
         assert!(error.contains("models"), "{error}");
