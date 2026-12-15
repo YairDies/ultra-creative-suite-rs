@@ -484,17 +484,18 @@ struct AjustesWindow {
     /// Se guarda aquí y no en el hecho porque el hecho cruza de hilo: lo que cruza son datos, y el
     /// nombre traducido se compone en el hilo de la ventana.
     ultimo_metodo: String,
-    /// El borde que **envuelve el árbol** de secciones, para poder llevar el foco ahí con
-    /// Ctrl+Alt+L.
+    /// Las referencias de la **lista de secciones**: la de «Proveedores» y la de «Componentes
+    /// locales», en ese orden.
     ///
-    /// Es un BORDER y no el propio NAVIGATIONVIEW por una limitación medida de Reactor, no por
+    /// Son botones de opción y no un árbol por una limitación **medida** del reactor, no por
     /// gusto: en la revisión que usa este proyecto (windows-rs rev c614bab,
-    /// crates/libs/reactor/src/generated_declarations.rs) los controles que aceptan una
-    /// referencia —los que llevan reference_methods!— son dieciocho y NavigationView y
-    /// NavigationViewItem **no están entre ellos**, así que no hay forma de pedirle el foco al
-    /// árbol. Border sí acepta referencia y sí acepta is_tab_stop, así que el foco va al borde
-    /// que lo envuelve y el árbol queda a un tabulador de ahí.
-    ref_arbol: ElementRef,
+    /// crates/libs/reactor/src/generated_declarations.rs) los controles que aceptan que se les
+    /// pida el foco —los que llevan reference_methods!— son veinte, y NavigationView y
+    /// NavigationViewItem **no están entre ellos**. Con el árbol no había forma de llevar el foco
+    /// al elemento elegido; la única salida era envolverlo en un borde enfocable, y eso metía un
+    /// grupo de más en el recorrido del lector de pantalla —lo reportó quien lo usa—. Un
+    /// RadioButton sí acepta referencia, así que el foco va **al elemento**.
+    ref_secciones: [ElementRef; 2],
     /// Qué sección numerada se anunció por última vez, para no repetir su nombre.
     ///
     /// La región viva solo habla cuando **cambia** su texto, y el texto es el mismo al volver a
@@ -652,7 +653,7 @@ impl Component for AjustesWindow {
             latido: None,
             refs_primer_control: [ElementRef::new(), ElementRef::new(), ElementRef::new()],
             refs_primer_control_componentes: [ElementRef::new(), ElementRef::new()],
-            ref_arbol: ElementRef::new(),
+            ref_secciones: [ElementRef::new(), ElementRef::new()],
             preguntando_metodo: None,
             ultimo_metodo: String::new(),
             seccion_anunciada: None,
@@ -690,9 +691,11 @@ impl Component for AjustesWindow {
                     e.proveedores.clone()
                 };
                 self.mensaje = textos_con(&e.arbol_anuncio, "{ $section }", &visible);
-                if self.ref_arbol.request_focus() {
-                    // El árbol vuelve a pintarse con la sección activa marcada: es lo que hace que
-                    // «el elemento actualmente visible» sea el que el árbol señala.
+                // El foco va a **la opción de la sección activa**, que es literalmente el
+                // elemento visible: o se oye «Proveedores», o «Componentes locales», el que esté
+                // elegido.
+                let indice = usize::from(self.seccion == "componentes");
+                if self.ref_secciones[indice].request_focus() {
                     self.seccion_anunciada = None;
                 } else {
                     self.mensaje = e.arbol_sin_foco.clone();
@@ -2073,50 +2076,51 @@ impl Component for AjustesWindow {
             panel_servicio
         };
 
-        let navegacion = NavigationView::new()
-            .pane_display_mode(NavigationViewPaneDisplayMode::Left)
-            .is_back_button_visible(NavigationViewBackButtonVisible::Collapsed)
-            .is_settings_visible(false)
-            .pane_title(textos.text("settings-title"))
+        // ── La lista de secciones ───────────────────────────────────────────
+        //
+        // Son **botones de opción** y no un NavigationView, y no es una preferencia: el árbol no
+        // acepta que se le pida el foco —el motivo entero, en el campo ref_secciones—, así que con
+        // él no se puede cumplir «el foco va al elemento visible». Envolverlo en un borde
+        // enfocable lo cumplía a medias y metía **un grupo de más** en el recorrido del lector de
+        // pantalla, que es lo que reportó quien lo usa: al abrir y con Ctrl+Alt+L se oía un
+        // contenedor en vez de la sección. Se cambia el árbol por lo que sí se puede enfocar.
+        //
+        // El grupo lleva el nombre de la página y cada opción el de su sección, así que al llegar
+        // se oye qué es y cuál está elegida. is_checked marca la sección activa: es lo que hace
+        // que la lista refleje lo que se está viendo.
+        //
+        // Y con el NavigationView se van dos cosas que aquí no hacen falta: su propio grupo —que
+        // duplicaba el nombre— y el botón de plegar el panel, que con dos secciones fijas no tiene
+        // nada que plegar y quien lo usa informó de que no hacía nada.
+        let secciones: View = StackPanel::new()
+            .spacing(8.0)
             .automation_name(textos.text("settings-title"))
-            // El elemento del árbol que corresponde a **la sección que se está viendo** queda
-            // marcado. Es lo que hace que la selección del árbol refleje la sección activa, y por
-            // eso el atajo Ctrl+Alt+L puede prometer «el elemento actualmente visible»: el que
-            // está marcado es el que se ve.
-            .menu_items((
-                NavigationViewItem::new()
-                    .tag("servicio")
-                    .is_selected(self.seccion != "componentes")
+            .children((
+                TextBlock::new().text(textos.text("settings-title")),
+                RadioButton::new()
+                    .group_name("secciones")
                     .automation_name(textos.text("settings-providers"))
-                    .content(textos.text("settings-providers")),
-                NavigationViewItem::new()
-                    .tag("componentes")
-                    .is_selected(self.seccion == "componentes")
+                    .content(textos.text("settings-providers"))
+                    .is_checked(self.seccion != "componentes")
+                    .on_checked(context.callback(|_: Option<bool>| {
+                        Message::CambiarSeccion("servicio".to_string())
+                    }))
+                    .element_ref(&self.ref_secciones[0]),
+                RadioButton::new()
+                    .group_name("secciones")
                     .automation_name(textos.text("settings-local-components"))
-                    .content(textos.text("settings-local-components")),
+                    .content(textos.text("settings-local-components"))
+                    .is_checked(self.seccion == "componentes")
+                    .on_checked(context.callback(|_: Option<bool>| {
+                        Message::CambiarSeccion("componentes".to_string())
+                    }))
+                    .element_ref(&self.ref_secciones[1]),
             ))
-            .content(contenido)
-            // La etiqueta llega opcional porque puede no haber nada elegido; sin ella no se
-            // cambia de sección, que es lo correcto: no se ha elegido ninguna.
-            .on_selected_tag_changed(context.callback(|etiqueta: Option<Rc<str>>| {
-                let seccion =
-                    etiqueta.map_or_else(|| "servicio".to_string(), |valor| valor.to_string());
-                Message::CambiarSeccion(seccion)
-            }));
-
-        // El borde que envuelve el árbol: es el destino del foco de Ctrl+Alt+L, y lleva el nombre
-        // del árbol para que al llegar ahí se oiga qué es. IsTabStop es lo que lo hace enfocable;
-        // sin él, pedirle el foco a un borde no movería nada.
-        let arbol: View = Border::new()
-            .padding(Thickness::from(0.0))
-            .is_tab_stop(true)
-            .element_ref(&self.ref_arbol)
-            .automation_name(textos.text("settings-title"))
-            .content(navegacion)
             .into();
 
         let cuerpo: Vec<View> = vec![
-            arbol,
+            secciones,
+            contenido,
             StackPanel::new().spacing(12.0).children(piezas).into(),
         ];
 
