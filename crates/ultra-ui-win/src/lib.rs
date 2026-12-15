@@ -1037,15 +1037,7 @@ impl Component for CaptionsWindow {
         // diciendo «Cargado». Los ejemplos de Reactor le ponen una altura fija; con la
         // fila elástica ocupa lo que sobra, igual que en la interfaz de GTK, que la mete
         // en un `ScrolledWindow` con `vexpand`.
-        let arriba = StackPanel::new().spacing(12.0).children((
-            TextBlock::new().text(texts.app_name.clone()),
-            media_row,
-            timeline,
-            frame_row,
-            edit_row,
-            settings,
-            detail,
-        ));
+        // El armazón se monta más abajo, después de los diálogos: cada fila lleva colgado el suyo.
         let abajo = StackPanel::new().spacing(12.0).children((
             TextBlock::new()
                 .automation_name(texts.playback_position.clone())
@@ -1171,13 +1163,38 @@ impl Component for CaptionsWindow {
             .default_button(ContentDialogButton::Primary)
             .on_closed(context.callback(Message::TranscribeDialogClosed));
 
+        // El armazón de la ventana, ya con los diálogos repartidos entre sus filas.
+        //
+        // **Esto no es cosmético y no se puede «simplificar» volviendo a colgarlos de la
+        // rejilla.** content_dialog es una sola ranura por dueño: cada llamada sobre el mismo
+        // contenedor sobrescribe la anterior, así que encadenar los tres en la rejilla dejaba
+        // **solo el último** —el del idioma— y los de «Acerca de» y el formato no abrían
+        // nunca, sin error y sin nada que lo dijera. Es el mismo motivo por el que
+        // ultra-ai-settings reparte los suyos.
+        //
+        // El dueño es solo el ancla del diálogo —de él saca el Reactor la raíz de XAML y el
+        // tema—, y no decide cuándo se abre: eso lo decide su propio is_open. Por eso vale con
+        // que cada uno cuelgue de una fila distinta, y por eso importa que sean **distintas**.
+        //
+        // El del formato cuelga de la fila de edición, que es donde vive el botón que lo abre;
+        // el del idioma, de la fila del medio, que es donde está el de transcribir. Los dos
+        // botones que abren «Acerca de» y la ventana de proveedores caen los dos fuera de esas
+        // filas, así que el tercero cuelga del de proveedores: es el que está más cerca y el
+        // ancla da igual mientras sea única.
+        let arriba = StackPanel::new().spacing(12.0).children((
+            TextBlock::new().text(texts.app_name.clone()),
+            media_row.content_dialog(dialogo_idioma),
+            timeline,
+            frame_row,
+            edit_row.content_dialog(dialogo_formato),
+            settings.content_dialog(about),
+            detail,
+        ));
+
         let content = Grid::new()
             .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
             .row_spacing(12.0)
-            .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)))
-            .content_dialog(about)
-            .content_dialog(dialogo_formato)
-            .content_dialog(dialogo_idioma);
+            .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)));
 
         context.window_frame(texts.app_name.clone(), content)
     }
