@@ -62,6 +62,7 @@ column-text = Tekst
 caption-row-label = { $number } av { $total }: { $start } til { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } av { $total }: { $start } – { $end } { $text }
 list-empty-line = Tom linje
 list-line-shortened = { $text }…
 

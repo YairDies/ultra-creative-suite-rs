@@ -62,6 +62,7 @@ column-text = Κείμενο
 caption-row-label = { $number } από { $total }: { $start } έως { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } του { $total }: { $start } – { $end } { $text }
 list-empty-line = Κενή γραμμή
 list-line-shortened = { $text }…
 

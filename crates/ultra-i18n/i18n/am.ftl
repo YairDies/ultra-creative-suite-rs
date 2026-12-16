@@ -62,6 +62,7 @@ column-text = ጽሑፍ
 caption-row-label = { $number } የ { $total }: { $start } ወደ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } የ{ $total }፡ { $start } – { $end } { $text }
 list-empty-line = ባዶ መስመር
 list-line-shortened = { $text }…
 

@@ -62,6 +62,7 @@ column-text = Teksti
 caption-row-label = { $number } / { $total }: { $start } - { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number }/{ $total }: { $start } – { $end } { $text }
 list-empty-line = Tyhjä rivi
 list-line-shortened = { $text }…
 

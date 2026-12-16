@@ -63,6 +63,7 @@ column-text = ପାଠ
 caption-row-label = { $total } ର { $number }: { $start } ରୁ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } ର { $number }: { $start } - { $end } { $text }
 list-empty-line = ଖାଲି ରେଖା |
 list-line-shortened = { $text }…
 

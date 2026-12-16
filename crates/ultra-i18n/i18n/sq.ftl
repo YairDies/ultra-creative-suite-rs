@@ -62,6 +62,7 @@ column-text = Teksti
 caption-row-label = { $number } nga { $total }: { $start } në { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } e { $total }: { $start } – { $end } { $text }
 list-empty-line = Linjë bosh
 list-line-shortened = { $text }…
 

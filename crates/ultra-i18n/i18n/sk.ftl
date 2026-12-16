@@ -67,6 +67,7 @@ column-text = Text
 caption-row-label = { $number } z { $total }: { $start } až { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } z { $total }: { $start } – { $end } { $text }
 list-empty-line = Prázdny riadok
 list-line-shortened = { $text }…
 

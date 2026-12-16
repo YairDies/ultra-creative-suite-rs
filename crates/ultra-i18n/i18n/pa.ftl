@@ -63,6 +63,7 @@ column-text = ਟੈਕਸਟ
 caption-row-label = { $total } ਦਾ { $number }: { $start } ਤੋਂ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } ਦਾ { $number }: { $start } – { $end } { $text }
 list-empty-line = ਖਾਲੀ ਲਾਈਨ
 list-line-shortened = { $text }…
 

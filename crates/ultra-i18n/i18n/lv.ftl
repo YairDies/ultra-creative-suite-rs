@@ -68,6 +68,7 @@ column-text = Teksts
 caption-row-label = { $number } no { $total }: { $start } līdz { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } no { $total }: { $start } – { $end } { $text }
 list-empty-line = Tukša rinda
 list-line-shortened = { $text }…
 

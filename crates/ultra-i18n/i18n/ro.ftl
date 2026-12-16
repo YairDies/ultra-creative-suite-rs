@@ -68,6 +68,7 @@ column-text = Text
 caption-row-label = { $number } din { $total }: { $start } până la { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } din { $total }: { $start } – { $end } { $text }
 list-empty-line = Linie goală
 list-line-shortened = { $text }…
 

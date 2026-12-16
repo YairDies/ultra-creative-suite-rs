@@ -64,6 +64,7 @@ column-text = Mətn
 caption-row-label = { $number } / { $total }: { $start } – { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total }-in { $number }: { $start } – { $end } { $text }
 list-empty-line = Boş xətt
 list-line-shortened = { $text }…
 

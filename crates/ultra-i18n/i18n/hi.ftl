@@ -62,6 +62,7 @@ column-text = पाठ
 caption-row-label = { $total } का { $number }: { $start } से { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } का { $number }: { $start } - { $end } { $text }
 list-empty-line = खाली पंक्ति
 list-line-shortened = { $text }…
 

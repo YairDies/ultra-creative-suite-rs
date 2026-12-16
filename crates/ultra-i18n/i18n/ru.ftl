@@ -67,6 +67,7 @@ column-text = Текст
 caption-row-label = { $number } из { $total }: { $start } в { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } из { $total }: { $start } – { $end } { $text }
 list-empty-line = Пустая строка
 list-line-shortened = { $text }…
 

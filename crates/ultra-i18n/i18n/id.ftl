@@ -63,6 +63,7 @@ column-text = Teks
 caption-row-label = { $number } dari { $total }: { $start } hingga { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } dari { $total }: { $start } – { $end } { $text }
 list-empty-line = Garis kosong
 list-line-shortened = { $text }…
 

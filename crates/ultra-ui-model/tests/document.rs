@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::Language;
-use ultra_ui_model::{Document, Edge, destino_de_exportacion};
+use ultra_ui_model::{Document, Edge, MARCA_DE_FILA_ACTIVA, destino_de_exportacion};
 
 fn documento() -> Document {
     Document::new(Language::EN)
@@ -937,4 +937,64 @@ fn un_nombre_sin_extension_se_guarda_en_el_formato_por_defecto_y_la_recibe() {
     let (elegido, destino) = destino_de_exportacion(Path::new("viaje.txt"));
     assert_eq!(elegido, Formato::por_defecto());
     assert_eq!(destino, PathBuf::from("viaje.txt.srt"));
+}
+
+// ── La fila que se está editando se ve ─────────────────────────────────────
+
+#[test]
+fn la_fila_activa_lleva_la_marca_y_las_demas_no() {
+    // Sin marca, dos líneas con el mismo tiempo y el mismo texto son indistinguibles de un
+    // vistazo, y la que se está editando solo se sabe por el color del resaltado.
+    let mut document = documento();
+    document.adopt_transcription(vec![
+        CaptionEntry::new(Duration::ZERO, Duration::from_secs(1), "primera"),
+        CaptionEntry::new(Duration::from_secs(1), Duration::from_secs(2), "segunda"),
+        CaptionEntry::new(Duration::from_secs(2), Duration::from_secs(3), "tercera"),
+    ]);
+    document.select(Some(1));
+
+    let filas = document.rows();
+    assert!(
+        filas[1].visible.starts_with(MARCA_DE_FILA_ACTIVA),
+        "la elegida lleva la marca: {:?}",
+        filas[1].visible
+    );
+    for indice in [0, 2] {
+        assert!(
+            !filas[indice].visible.contains('●'),
+            "la fila {indice} no es la elegida y no lleva marca: {:?}",
+            filas[indice].visible
+        );
+    }
+
+    // Y el nombre accesible **no** la lleva: el lector ya dice que está seleccionada, y un
+    // «círculo negro» antes de cada fila sería ruido.
+    assert!(
+        !filas[1].label.contains('●'),
+        "el nombre no lleva la marca: {:?}",
+        filas[1].label
+    );
+}
+
+#[test]
+fn cada_fila_dice_su_posicion_en_lo_que_se_ve() {
+    let mut document = documento();
+    document.adopt_transcription(vec![
+        CaptionEntry::new(Duration::ZERO, Duration::from_secs(1), "una"),
+        CaptionEntry::new(Duration::from_secs(1), Duration::from_secs(2), "dos"),
+        CaptionEntry::new(Duration::from_secs(2), Duration::from_secs(3), "tres"),
+    ]);
+
+    // El documento de las pruebas está en inglés, así que la posición sale en inglés.
+    let filas = document.rows();
+    assert!(
+        filas[0].visible.contains("1 of 3"),
+        "{:?}",
+        filas[0].visible
+    );
+    assert!(
+        filas[2].visible.contains("3 of 3"),
+        "{:?}",
+        filas[2].visible
+    );
 }

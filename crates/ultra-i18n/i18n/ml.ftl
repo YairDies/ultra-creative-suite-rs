@@ -63,6 +63,7 @@ column-text = വാചകം
 caption-row-label = { $number } / { $total }: { $start } മുതൽ { $end } വരെ: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } of { $total }: { $start } – { $end } { $text }
 list-empty-line = ശൂന്യമായ ലൈൻ
 list-line-shortened = { $text }…
 

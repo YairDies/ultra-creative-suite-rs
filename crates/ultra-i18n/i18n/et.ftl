@@ -64,6 +64,7 @@ column-text = Tekst
 caption-row-label = { $number } või { $total }: { $start } kuni { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } või { $total }: { $start } – { $end } { $text }
 list-empty-line = Tühi rida
 list-line-shortened = { $text }…
 

@@ -64,6 +64,7 @@ column-text = Տեքստ
 caption-row-label = { $number } { $total }-ից՝ { $start }-ից { $end }՝ { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } { $total }-ից՝ { $start } – { $end } { $text }
 list-empty-line = Դատարկ գիծ
 list-line-shortened = { $text }…
 

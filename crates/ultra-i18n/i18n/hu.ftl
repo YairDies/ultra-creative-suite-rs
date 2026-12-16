@@ -64,6 +64,7 @@ column-text = Szöveg
 caption-row-label = { $number }/{ $total }: { $start }–{ $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number }/{ $total }: { $start } – { $end } { $text }
 list-empty-line = Üres sor
 list-line-shortened = { $text }…
 

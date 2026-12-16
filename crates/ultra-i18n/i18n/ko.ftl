@@ -63,6 +63,7 @@ column-text = 텍스트
 caption-row-label = { $number }의 { $total }: { $start } ~ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total }의 { $number }: { $start } – { $end } { $text }
 list-empty-line = 빈 줄
 list-line-shortened = { $text }…
 

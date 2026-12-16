@@ -63,6 +63,7 @@ column-text = পাঠ্য
 caption-row-label = { $total } ৰ { $number }: { $start } ৰ পৰা { $end }: { $text } লৈ
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } ৰ { $number }: { $start } – { $end } { $text }
 list-empty-line = খালী লাইন
 list-line-shortened = { $text }…
 

@@ -62,6 +62,7 @@ column-text = テキスト
 caption-row-label = { $number } の { $total }: { $start } から { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } の { $total }: { $start } – { $end } { $text }
 list-empty-line = 空行
 list-line-shortened = { $text }…
 

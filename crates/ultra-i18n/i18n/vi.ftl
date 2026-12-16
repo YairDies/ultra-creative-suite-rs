@@ -63,6 +63,7 @@ column-text = Văn bản
 caption-row-label = { $number } của { $total }: { $start } đến { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } của { $total }: { $start } – { $end } { $text }
 list-empty-line = Dòng trống
 list-line-shortened = { $text }…
 

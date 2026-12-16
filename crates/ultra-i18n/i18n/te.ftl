@@ -63,6 +63,7 @@ column-text = వచనం
 caption-row-label = { $total } యొక్క { $number }: { $start } నుండి { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } యొక్క { $number }: { $start } – { $end } { $text }
 list-empty-line = ఖాళీ లైన్
 list-line-shortened = { $text }…
 

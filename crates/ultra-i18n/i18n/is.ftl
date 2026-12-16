@@ -62,6 +62,7 @@ column-text = Texti
 caption-row-label = { $number } af { $total }: { $start } til { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } af { $total }: { $start } – { $end } { $text }
 list-empty-line = Tóm lína
 list-line-shortened = { $text }…
 

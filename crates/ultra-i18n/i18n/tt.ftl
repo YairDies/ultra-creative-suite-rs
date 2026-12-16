@@ -63,6 +63,7 @@ column-text = Текст
 caption-row-label = { $number } { $total }: { $start } - { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } { $total }: { $start } - { $end } { $text }
 list-empty-line = Буш сызык
 list-line-shortened = { $text }…
 

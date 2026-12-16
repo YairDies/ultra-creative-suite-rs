@@ -63,6 +63,7 @@ column-text = Matn
 caption-row-label = { $number } ning { $total }: { $start } dan { $end }gacha: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } ning { $number }: { $start } – { $end } { $text }
 list-empty-line = Bo'sh qator
 list-line-shortened = { $text }…
 

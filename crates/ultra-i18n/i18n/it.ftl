@@ -64,6 +64,7 @@ column-text = Testo
 caption-row-label = { $number } di { $total }: da { $start } a { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } di { $total }: { $start } – { $end } { $text }
 list-empty-line = Riga vuota
 list-line-shortened = { $text }…
 

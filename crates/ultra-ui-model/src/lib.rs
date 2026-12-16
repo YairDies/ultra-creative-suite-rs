@@ -75,13 +75,31 @@ pub enum Edge {
 /// nombre accesible, que lleva el texto entero.
 pub const ANCHO_DE_LA_FILA: usize = 40;
 
+/// La marca que distingue la fila que se está editando, delante de su texto.
+///
+/// Es un carácter y no un control —una casilla, un botón— porque la fila ya **está** elegida:
+/// añadirle un control sería un segundo mecanismo para el mismo estado, una parada más de
+/// tabulación por cada línea y un «casilla sin marcar» que se lee como algo que se puede activar.
+/// Lo que faltaba era verlo, no poder elegirlo.
+pub const MARCA_DE_FILA_ACTIVA: &str = "● ";
+
+/// Lo que se pone delante de las demás filas para que todas empiecen a la misma altura.
+///
+/// Tres espacios: los mismos que ocupa la marca —un carácter ancho y un espacio—, para que el
+/// texto de las filas no baile al cambiar de una a otra.
+pub const HUECO_DE_FILA: &str = "   ";
+
 /// Una fila de la lista, con sus dos caras.
 ///
 /// Va en el modelo y no en cada interfaz porque las dos tienen que enseñar y anunciar lo
 /// mismo: un nombre accesible compuesto dos veces se separa a la primera corrección.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
-    /// Lo que se ve: el tiempo y el texto, recortado si no cabe.
+    /// Lo que se ve: la posición, el tiempo y el texto, recortado si no cabe.
+    ///
+    /// Lleva la marca delante cuando es la fila que se está editando, y la posición «3 de 5»
+    /// porque el número es lo que sitúa: sin él, dos líneas con el mismo tiempo son
+    /// indistinguibles de un vistazo.
     pub visible: String,
     /// Lo que el lector anuncia: posición, tiempo y texto entero.
     pub label: String,
@@ -333,7 +351,7 @@ impl Document {
                 let expanded = self.expanded.contains(&indice) && caption.has_words();
                 let words = caption.words.len();
                 Row {
-                    visible: self.row_visible(caption),
+                    visible: self.row_visible(indice, total, caption),
                     label: self.row_label(indice, total, caption),
                     words,
                     expanded,
@@ -371,7 +389,7 @@ impl Document {
         format!("{accion} ({cuenta})")
     }
 
-    fn row_visible(&self, caption: &CaptionEntry) -> String {
+    fn row_visible(&self, indice: usize, total: usize, caption: &CaptionEntry) -> String {
         let texto = if caption.text.trim().is_empty() {
             self.text("list-empty-line")
         } else {
@@ -387,14 +405,31 @@ impl Document {
             }
         };
 
-        self.translator.format(
-            "caption-row-visible",
+        let cuerpo = self.translator.format(
+            "caption-row-visible-numbered",
             &[
+                (
+                    "number",
+                    Arg::Number(i64::try_from(indice + 1).unwrap_or(i64::MAX)),
+                ),
+                (
+                    "total",
+                    Arg::Number(i64::try_from(total).unwrap_or(i64::MAX)),
+                ),
                 ("start", Arg::Text(&caption.start_display())),
                 ("end", Arg::Text(&caption.end_display())),
                 ("text", Arg::Text(&texto)),
             ],
-        )
+        );
+
+        // La marca va delante y no dentro del mensaje: es presentación —un carácter, no una
+        // palabra que haya que traducir— y el nombre accesible no la lleva, para que el lector
+        // no diga «círculo negro» antes de cada fila.
+        if self.selected == Some(indice) {
+            format!("{MARCA_DE_FILA_ACTIVA}{cuerpo}")
+        } else {
+            format!("{HUECO_DE_FILA}{cuerpo}")
+        }
     }
 
     /// Las palabras de una línea, una por elemento, con su intervalo.

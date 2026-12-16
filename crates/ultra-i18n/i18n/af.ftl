@@ -62,6 +62,7 @@ column-text = Teks
 caption-row-label = { $number } van { $total }: { $start } na { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } van { $total }: { $start } – { $end } { $text }
 list-empty-line = Leë lyn
 list-line-shortened = { $text }…
 

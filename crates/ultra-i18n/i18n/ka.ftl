@@ -63,6 +63,7 @@ column-text = ტექსტი
 caption-row-label = { $number } { $total }-დან: { $start }-დან { $end }-მდე: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } { $total }-დან: { $start } – { $end } { $text }
 list-empty-line = ცარიელი ხაზი
 list-line-shortened = { $text }…
 

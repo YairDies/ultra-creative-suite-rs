@@ -63,6 +63,7 @@ column-text = ຂໍ້ຄວາມ
 caption-row-label = { $number } ຂອງ { $total }: { $start } ຫາ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } ຂອງ { $total }: { $start } – { $end } { $text }
 list-empty-line = ເສັ້ນເປົ່າ
 list-line-shortened = { $text }…
 

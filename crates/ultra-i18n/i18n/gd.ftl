@@ -73,6 +73,7 @@ column-text = Teacsa
 caption-row-label = { $number } de { $total }: { $start } gu { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } à { $total }: { $start } – { $end } { $text }
 list-empty-line = Loidhne falamh
 list-line-shortened = { $text }…
 

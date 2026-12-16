@@ -72,6 +72,7 @@ column-text = Besedilo
 caption-row-label = { $number } od { $total }: { $start } do { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } od { $total }: { $start } – { $end } { $text }
 list-empty-line = Prazna vrstica
 list-line-shortened = { $text }…
 

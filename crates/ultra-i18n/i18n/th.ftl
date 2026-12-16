@@ -63,6 +63,7 @@ column-text = ข้อความ
 caption-row-label = { $number } ของ { $total }: { $start } ถึง { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } ของ { $total }: { $start } – { $end } { $text }
 list-empty-line = เส้นเปล่า
 list-line-shortened = { $text }…
 

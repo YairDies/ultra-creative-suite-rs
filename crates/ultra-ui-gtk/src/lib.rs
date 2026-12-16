@@ -89,6 +89,11 @@ struct Ui {
     /// habría forma de saber si al salir del campo hay algo nuevo que anunciar o si se sale
     /// sin haber tocado nada.
     texto_editado: bool,
+    /// Si la última pulsación fue con el ratón dentro de la lista.
+    ///
+    /// El ratón y las flechas acaban en el mismo sitio —la lista cambia de selección— y son dos
+    /// cosas distintas: con el ratón el foco se va al campo de texto, con las flechas se queda.
+    pulsando_la_lista: bool,
 }
 
 type Shared = Rc<RefCell<Ui>>;
@@ -286,6 +291,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             ticker: None,
         },
         texto_editado: false,
+        pulsando_la_lista: false,
     }));
 
     let widgets = Widgets {
@@ -630,12 +636,41 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 gdk::ModifierType::CONTROL_MASK,
                 widgets.translation_note.clone().upcast(),
             ),
-            (
-                gdk::Key::l,
-                gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK,
-                widgets.list.clone().upcast(),
-            ),
         ];
+
+        // Ctrl+Alt+L: la lista, y si no hay ninguna línea elegida, la primera. Una lista sin
+        // fila elegida deja al lector sin nada que leer, que es justo lo que pasaba.
+        {
+            let ui = Rc::clone(&ui);
+            let widgets = widgets.clone();
+            let atajo = Shortcut::builder()
+                .trigger(&KeyvalTrigger::new(
+                    gdk::Key::l,
+                    gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK,
+                ))
+                .action(&CallbackAction::new(move |_, _| {
+                    let habia_que_elegir = {
+                        let mut ui = ui.borrow_mut();
+                        let ninguna = ui.document.selected().is_none();
+                        if ninguna && !ui.document.captions().is_empty() {
+                            ui.document.select(Some(0));
+                            ui.texto_editado = false;
+                            true
+                        } else {
+                            false
+                        }
+                    };
+                    if habia_que_elegir {
+                        // Se repinta para que la fila quede elegida en la lista y no solo en el
+                        // modelo: si no, el foco entraría en una lista que no marca nada.
+                        after_change(&ui, &widgets);
+                    }
+                    widgets.list.grab_focus();
+                    glib::Propagation::Stop
+                }))
+                .build();
+            controller.add_shortcut(atajo);
+        }
 
         for (tecla, modificadores, destino) in destinos {
             let atajo = Shortcut::builder()
@@ -949,6 +984,24 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
+    // ── El ratón, antes de la selección ──────────────────────────────────────
+    //
+    // El ratón y las flechas acaban en el mismo sitio —la lista cambia de selección— y son dos
+    // cosas distintas: al pinchar una fila el foco se va al campo de texto, y con las flechas se
+    // queda donde está, porque si saltara en cada pulsación no se podría recorrer la lista.
+    //
+    // El gesto va en **fase de captura**, y no es un detalle: así la pulsación llega antes que
+    // el cambio de selección, que es lo único que permite distinguirlos.
+    {
+        let ui = Rc::clone(&ui);
+        let gesto = gtk::GestureClick::new();
+        gesto.set_propagation_phase(gtk::PropagationPhase::Capture);
+        gesto.connect_pressed(move |_, _, _, _| {
+            ui.borrow_mut().pulsando_la_lista = true;
+        });
+        widgets.list.add_controller(gesto);
+    }
+
     // ── Elegir otra línea ───────────────────────────────────────────────────
     {
         let ui = Rc::clone(&ui);
@@ -958,13 +1011,14 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 .map(gtk::ListBoxRow::index)
                 .and_then(|index| usize::try_from(index).ok());
 
-            {
+            let con_el_raton = {
                 let mut ui = ui.borrow_mut();
                 ui.document.select(index);
                 // Lo que hubiera a medio editar era de **otra** línea: la marca se borra
                 // para que salir del campo no anuncie la que ya no está elegida.
                 ui.texto_editado = false;
-            }
+                std::mem::take(&mut ui.pulsando_la_lista)
+            };
 
             // La caja de texto sigue a la selección, pero solo su texto: no se
             // reconstruye la lista, que es lo que se está tocando.
@@ -985,6 +1039,13 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                 .update_property(&[accessible::Property::Label(&nombre)]);
 
             announce(&ui, &widgets.status);
+
+            // Elegir con el ratón es querer escribir esa línea, así que el foco se va al campo
+            // de texto. Con las flechas, no: se quedaría en el campo y no se podría seguir
+            // recorriendo la lista.
+            if con_el_raton {
+                widgets.line_text.grab_focus();
+            }
         });
     }
 

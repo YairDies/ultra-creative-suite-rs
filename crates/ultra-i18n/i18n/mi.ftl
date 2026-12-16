@@ -63,6 +63,7 @@ column-text = Kuputuhi
 caption-row-label = { $number } o { $total }: { $start } ki { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } o { $total }: { $start } – { $end } { $text }
 list-empty-line = Raina kau
 list-line-shortened = { $text }…
 

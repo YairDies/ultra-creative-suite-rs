@@ -90,13 +90,17 @@ foreach ($fila in $idiomas) {
 
     # Los huecos se cambian por fichas antes de traducir y se devuelven después: si no, el
     # traductor los traduce y el mensaje queda sin poder ni analizarse.
+    #
+    # La ficha es **numérica** desde el 16 de diciembre de 2026, y no por gusto: con letras, el
+    # chino y el serbio cirílico la trataban como una palabra más o la transliteraban, el hueco se
+    # perdía y el mensaje salía sin él. Los números los traductores no los tocan.
     $textos = @()
     $huecos = @{}
     foreach ($clave in $faltan) {
         $t = $valores[$clave]
         $encontrados = @([regex]::Matches($t, '\{[^}]*\}') | ForEach-Object { $_.Value })
         $huecos[$clave] = $encontrados
-        for ($h = 0; $h -lt $encontrados.Count; $h++) { $t = $t.Replace($encontrados[$h], "ZQXJ${h}QZX") }
+        for ($h = 0; $h -lt $encontrados.Count; $h++) { $t = $t.Replace($encontrados[$h], "9471${h}8365") }
         $textos += $t
     }
 
@@ -113,14 +117,14 @@ foreach ($fila in $idiomas) {
         $clave = $faltan[$k]
         $t = $traducido[$k]
         $lista = @($huecos[$clave])
-        for ($h = 0; $h -lt $lista.Count; $h++) { $t = $t.Replace("ZQXJ${h}QZX", $lista[$h]) }
+        for ($h = 0; $h -lt $lista.Count; $h++) { $t = $t.Replace("9471${h}8365", $lista[$h]) }
         # Se comprueba que el hueco **está**, y no que la ficha siga puesta: un idioma que no
         # se escribe en alfabeto latino puede transliterar la ficha —el serbio cirílico la
         # convirtió en «ЗККСЈ0КЗКС»—, y entonces no queda ficha que buscar y el hueco se
         # perdía sin que nadie se enterara. Un mensaje sin su hueco no es una frase fea: dice
         # otra cosa, y la aplicación la lee como si estuviera completa.
         $perdido = @($lista | Where-Object { -not $t.Contains($_) })
-        if ($perdido.Count -gt 0 -or $t -match 'ZQXJ') {
+        if ($perdido.Count -gt 0 -or $t -match '9471') {
             $problema = "el hueco no volvió en '$clave'"
             break
         }

@@ -63,6 +63,7 @@ column-text = Teksto
 caption-row-label = { $number } ng { $total }: { $start } hanggang { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } ng { $total }: { $start } – { $end } { $text }
 list-empty-line = Walang laman na linya
 list-line-shortened = { $text }…
 

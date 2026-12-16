@@ -118,6 +118,13 @@ enum Message {
     JumpPercent(f64),
     /// El usuario ha elegido otra línea.
     Select(Option<usize>),
+    /// Ha cambiado la línea elegida **con las flechas**, dentro de la lista.
+    ///
+    /// Va aparte de `Select` por una sola cosa: el foco. Al elegir con el ratón el foco se va al
+    /// campo de texto —se pincha una línea para escribirla—, y con las flechas **no**: si se
+    /// fuera en cada pulsación, recorrer la lista sería imposible.
+    SelectWithinList(Option<usize>),
+
     /// Ha cambiado el texto de la línea seleccionada.
     ///
     /// Lleva `String` y no `Rc<str>` porque los mensajes tienen que poder viajar
@@ -217,6 +224,14 @@ struct CaptionsWindow {
     transcribe_open: bool,
     /// El idioma del audio elegido, por su índice en la lista de idiomas.
     audio_language: usize,
+
+    /// Si la próxima selección **no** debe llevarse el foco al campo de texto.
+    ///
+    /// Elegir una línea lleva el foco al campo de texto —se elige para escribirla—, pero hay un
+    /// caso en que la línea se elige desde el programa y no desde el ratón: el atajo de la lista
+    /// elige la primera cuando no hay ninguna. Ahí el foco tiene que quedarse en la lista, y esta
+    /// marca es lo que lo consigue.
+    sin_mover_el_foco: bool,
 
     /// Si se ha escrito en la caja de texto desde la última confirmación.
     ///
@@ -399,6 +414,7 @@ impl Component for CaptionsWindow {
             // Se pone al abrir el diálogo, con el idioma que tenga la interfaz: es la mejor
             // suposición y la que menos veces hay que cambiar.
             audio_language: 0,
+            sin_mover_el_foco: false,
             text_dirty: false,
         };
 
@@ -448,7 +464,15 @@ impl Component for CaptionsWindow {
             }
 
             Message::FocusList => {
+                // Sin ninguna línea elegida, se elige la primera: pedir el foco a una lista que
+                // no tiene fila elegida deja al lector sin nada que leer, y es justo lo que
+                // pasaba. Con la fila elegida, el atajo lleva a la que ya estaba.
+                if self.document.selected().is_none() && !self.document.captions().is_empty() {
+                    self.sin_mover_el_foco = true;
+                    self.elegir_linea(Some(0));
+                }
                 avisar_si_no_llega_el_foco(&self.refs.lista, context);
+                self.sync_status();
             }
 
             Message::FocusFailed => {
@@ -570,10 +594,22 @@ impl Component for CaptionsWindow {
             }
 
             Message::Select(index) => {
-                self.document.select(index);
-                // Lo que hubiera a medio editar era de **otra** línea: la marca se borra para
-                // que salir del campo no anuncie la que ya no está elegida.
-                self.text_dirty = false;
+                let sin_mover = std::mem::take(&mut self.sin_mover_el_foco);
+                self.elegir_linea(index);
+                // Elegir una línea es querer escribirla, así que el foco se va al campo de
+                // texto —salvo cuando la línea la eligió el programa—. Si el foco no llega, se
+                // dice: quedarse callado deja al usuario escribiendo donde no era.
+                if !sin_mover {
+                    avisar_si_no_llega_el_foco(&self.refs.edicion, context);
+                }
+                self.sync_status();
+            }
+
+            Message::SelectWithinList(index) => {
+                // Las flechas dentro de la lista **no** llevan el foco al campo de texto: con el
+                // foco saltando en cada pulsación no se podría recorrer la lista.
+                self.sin_mover_el_foco = false;
+                self.elegir_linea(index);
                 self.sync_status();
             }
 
@@ -824,6 +860,9 @@ impl Component for CaptionsWindow {
 
         let list = ListBox::new()
             .automation_name(texts.list_captions.clone())
+            // Un mínimo para que la lista no se quede en nada cuando la ventana se encoge: la
+            // fila es elástica, y sin mínimo lo elástico es lo primero que desaparece.
+            .min_height(120.0)
             .on_selected_tag_changed(context.callback(|etiqueta: Option<std::rc::Rc<str>>| {
                 Message::Select(etiqueta.and_then(|etiqueta| etiqueta.parse().ok()))
             }))
@@ -874,11 +913,11 @@ impl Component for CaptionsWindow {
                     // que este manejador ve la tecla antes que la propia lista. Si se dejara
                     // pasar, la fila la movería otra vez y una pulsación saltaría dos líneas.
                     VirtualKey::UP => {
-                        let _ = sender.send(Message::Select(Some(anterior)));
+                        let _ = sender.send(Message::SelectWithinList(Some(anterior)));
                         true
                     }
                     VirtualKey::DOWN => {
-                        let _ = sender.send(Message::Select(Some(siguiente)));
+                        let _ = sender.send(Message::SelectWithinList(Some(siguiente)));
                         true
                     }
                     _ => false,
@@ -905,7 +944,10 @@ impl Component for CaptionsWindow {
             Some(bytes) => Image::new()
                 .source_data(EncodedImage::new(bytes.clone()))
                 .stretch(Stretch::Uniform)
-                .height(240.0)
+                // Ciento cincuenta y no doscientos cuarenta: con doscientos cuarenta la imagen
+                // se comía la fila elástica y la lista de líneas se quedaba en una fila y media,
+                // que es donde se trabaja. Se ve menos fotograma y se ven las líneas.
+                .height(150.0)
                 .into(),
             None => TextBlock::new().text(String::new()).into(),
         };
@@ -1270,6 +1312,15 @@ impl Component for CaptionsWindow {
 }
 
 impl CaptionsWindow {
+    /// Elige una línea y deja el estado listo para editarla.
+    ///
+    /// Lo que hubiera a medio editar era de **otra** línea: la marca se borra para que salir del
+    /// campo no anuncie la que ya no está elegida.
+    fn elegir_linea(&mut self, index: Option<usize>) {
+        self.document.select(index);
+        self.text_dirty = false;
+    }
+
     /// Pide dónde guardar y escribe, en el formato que diga el nombre elegido.
     ///
     /// El formato **no se pregunta en la ventana**: el diálogo del sistema lleva un filtro por

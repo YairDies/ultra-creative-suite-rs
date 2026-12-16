@@ -63,6 +63,7 @@ column-text = मजकूर
 caption-row-label = { $total } पैकी { $number }: { $start } ते { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total } पैकी { $number }: { $start } – { $end } { $text }
 list-empty-line = रिकामी ओळ
 list-line-shortened = { $text }…
 

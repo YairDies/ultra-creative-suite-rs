@@ -62,6 +62,7 @@ column-text = Tekst
 caption-row-label = { $number } van { $total }: { $start } tot { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } of { $total }: { $start } – { $end } { $text }
 list-empty-line = Lege regel
 list-line-shortened = { $text }…
 

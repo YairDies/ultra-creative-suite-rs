@@ -63,6 +63,7 @@ column-text = អត្ថបទ
 caption-row-label = { $number } នៃ { $total }: { $start } ទៅ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } នៃ { $total }: { $start } – { $end } { $text }
 list-empty-line = បន្ទាត់ទទេ
 list-line-shortened = { $text }…
 

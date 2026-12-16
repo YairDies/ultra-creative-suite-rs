@@ -63,6 +63,7 @@ column-text = ಪಠ್ಯ
 caption-row-label = { $total } ನ { $number }: { $start } ರಿಂದ { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } ಆಫ್ { $total }: { $start } – { $end } { $text }
 list-empty-line = ಖಾಲಿ ಸಾಲು
 list-line-shortened = { $text }…
 

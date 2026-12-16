@@ -73,6 +73,7 @@ column-text = Test
 caption-row-label = { $number } ta' { $total }: { $start } sa { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } ta' { $total }: { $start } – { $end } { $text }
 list-empty-line = Linja vojta
 list-line-shortened = { $text }…
 

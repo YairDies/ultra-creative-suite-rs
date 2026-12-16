@@ -62,6 +62,7 @@ column-text = Maandishi
 caption-row-label = { $number } ya { $total }: { $start } hadi { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } ya { $total }: { $start } – { $end } { $text }
 list-empty-line = Mstari tupu
 list-line-shortened = { $text }…
 

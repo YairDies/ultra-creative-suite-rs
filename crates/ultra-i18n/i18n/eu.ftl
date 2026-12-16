@@ -63,6 +63,7 @@ column-text = Testua
 caption-row-label = { $number } { $total }: { $start } { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } { $total }: { $start } – { $end } { $text }
 list-empty-line = Lerro hutsa
 list-line-shortened = { $text }…
 

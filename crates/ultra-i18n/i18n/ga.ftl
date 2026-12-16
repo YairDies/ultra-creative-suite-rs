@@ -75,6 +75,7 @@ column-text = Téacs
 caption-row-label = { $number } de { $total }: { $start } go { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } de { $total }: { $start } – { $end } { $text }
 list-empty-line = Líne folamh
 list-line-shortened = { $text }…
 

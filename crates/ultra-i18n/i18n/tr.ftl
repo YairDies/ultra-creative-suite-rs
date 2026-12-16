@@ -63,6 +63,7 @@ column-text = Metin
 caption-row-label = { $total }'in { $number }'i: { $start }'den { $end }'e: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $total }'in { $number }'i: { $start } – { $end } { $text }
 list-empty-line = Boş satır
 list-line-shortened = { $text }…
 

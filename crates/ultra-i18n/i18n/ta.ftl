@@ -63,6 +63,7 @@ column-text = உரை
 caption-row-label = { $total } இன் { $number }: { $start } முதல் { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } of { $total }: { $start } – { $end } { $text }
 list-empty-line = வெற்று வரி
 list-line-shortened = { $text }…
 

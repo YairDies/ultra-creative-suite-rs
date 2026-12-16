@@ -68,6 +68,7 @@ column-text = Tekstas
 caption-row-label = { $number } iš { $total }: { $start } į { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } iš { $total }: { $start } – { $end } { $text }
 list-empty-line = Tuščia eilutė
 list-line-shortened = { $text }…
 

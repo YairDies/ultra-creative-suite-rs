@@ -81,6 +81,7 @@ column-text = Testun
 caption-row-label = { $number } o { $total }: { $start } i { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } o { $total }: { $start } – { $end } { $text }
 list-empty-line = Llinell wag
 list-line-shortened = { $text }…
 

@@ -62,6 +62,7 @@ column-text = 文本
 caption-row-label = { $total } 的 { $number }：{ $start } 至 { $end }：{ $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } / { $total }: { $start } – { $end } { $text }
 list-empty-line = 空行
 list-line-shortened = { $text }…
 

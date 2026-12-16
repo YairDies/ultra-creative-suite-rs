@@ -65,6 +65,7 @@ column-text = Text
 caption-row-label = { $number } von { $total }: { $start } bis { $end }: { $text }
 
 caption-row-visible = { $start } – { $end }  { $text }
+caption-row-visible-numbered = { $number } von { $total }: { $start } – { $end } { $text }
 list-empty-line = Leere Zeile
 list-line-shortened = { $text }…
 
