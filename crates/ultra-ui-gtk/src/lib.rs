@@ -89,6 +89,12 @@ struct Ui {
     /// habría forma de saber si al salir del campo hay algo nuevo que anunciar o si se sale
     /// sin haber tocado nada.
     texto_editado: bool,
+    /// El formato de exportación elegido, por su índice en el catálogo.
+    ///
+    /// Lo elige el desplegable que está junto al botón de exportar: el diálogo del sistema
+    /// pregunta dónde y con qué nombre, no de qué tipo, así que la decisión se toma en la
+    /// ventana, que es donde se puede leer y anunciar.
+    formato: usize,
 }
 
 type Shared = Rc<RefCell<Ui>>;
@@ -153,6 +159,13 @@ struct Widgets {
     /// que explica por qué la sección está vacía. Una sección que no se puede alcanzar y no dice
     /// nada se lee como un fallo.
     translation_note: Label,
+    /// El rótulo y el desplegable del formato de exportación.
+    ///
+    /// El rótulo es visible a propósito: en GTK un Label suelto no nombra al control de al
+    /// lado, y hace falta la relación LabelledBy para que el lector diga «Formato» y no solo
+    /// el valor.
+    format_label: Label,
+    format_choice: gtk::DropDown,
     /// El timeline: una barra enfocable que se mueve con las flechas.
     timeline: gtk::Scale,
     position: Label,
@@ -285,6 +298,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             ticker: None,
         },
         texto_editado: false,
+        formato: 0,
     }));
 
     let widgets = Widgets {
@@ -308,6 +322,8 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         heading_edit: Label::new(None),
         heading_translation: Label::new(None),
         translation_note: Label::new(None),
+        format_label: Label::new(None),
+        format_choice: gtk::DropDown::from_strings(&[]),
         timeline: gtk::Scale::builder().build(),
         position: Label::new(None),
         status: Label::new(None),
@@ -341,6 +357,19 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     edit_row.append(&widgets.delete_line);
     edit_row.append(&widgets.import);
     edit_row.append(&widgets.export);
+    // El formato va aquí, junto al botón que lo usa: el diálogo del sistema pregunta dónde y
+    // con qué nombre, no de qué tipo, y su desplegable de filtros no dice cuál se eligió. Así
+    // la decisión se toma en la ventana, que es donde se puede leer y anunciar.
+    // Los nombres se copian y no se toman prestados del modelo: el modelo vive en un
+    // `RefCell` que se suelta al final de la línea, y la lista los necesita después.
+    let nombres: Vec<String> = { ui.borrow().document.texts().formats };
+    let referencias: Vec<&str> = nombres.iter().map(String::as_str).collect();
+    widgets
+        .format_choice
+        .set_model(Some(&gtk::StringList::new(&referencias)));
+    widgets.format_choice.set_selected(0);
+    edit_row.append(&widgets.format_label);
+    edit_row.append(&widgets.format_choice);
     edit_row.append(&widgets.language);
 
     let detail_row = gtk::Box::new(Orientation::Horizontal, 8);
@@ -678,6 +707,26 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
+    // ── Elegir el formato ───────────────────────────────────────────────────
+    {
+        let ui = Rc::clone(&ui);
+        widgets
+            .format_choice
+            .connect_selected_notify(move |desplegable| {
+                let indice = desplegable.selected();
+                let formato = formato_elegido(indice);
+                let dicho = {
+                    let mut ui = ui.borrow_mut();
+                    ui.formato = usize::try_from(indice).unwrap_or(0);
+                    // Se dice el formato elegido: cambiar un desplegable no se oye solo.
+                    let texto = ui.document.save_as(formato);
+                    ui.document.announce_text(&texto);
+                    texto
+                };
+                let _ = dicho;
+            });
+    }
+
     // ── Exportar ────────────────────────────────────────────────────────────
     {
         let ui = Rc::clone(&ui);
@@ -686,14 +735,9 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         // capturada por `move` se lleva la original, y `build_ui` la sigue usando despues.
         let padre = window.clone();
         widgets.export.clone().connect_clicked(move |_| {
-            let ui_exterior = Rc::clone(&ui);
-            let widgets_exterior = widgets.clone();
-            let ventana = padre.clone();
-            let para_guardar = Rc::clone(&ui_exterior);
-            let dialogo_padre = padre.clone();
-            pedir_formato(&ui_exterior, &dialogo_padre, move |formato| {
-                guardar_como(&para_guardar, &widgets_exterior, &ventana, formato);
-            });
+            let elegido = { ui.borrow().formato };
+            let formato = formato_elegido(u32::try_from(elegido).unwrap_or(0));
+            guardar_como(&ui, &widgets, &padre, formato);
         });
     }
 
@@ -1320,94 +1364,6 @@ fn position_text(ui: &Shared) -> String {
     ui.document.position_text(ui.playback.position, duration)
 }
 
-/// Pregunta en qué formato se guarda y sigue con la respuesta.
-///
-/// El formato se pregunta **antes** del fichero: se decide primero cómo se guarda y después
-/// dónde, y al revés el diálogo del sistema pediría un nombre para un formato sin elegir.
-///
-/// Es una devolución de llamada y no una función que devuelve el formato, y no es un capricho:
-/// en GTK un diálogo modal no se puede esperar desde el manejador que lo abre —`Dialog::run`
-/// está deprecado desde 4.10 y un bucle anidado deja el árbol accesible a medias—, así que
-/// quien necesita la respuesta se la lleva puesta.
-///
-/// Se hace con `Window` y `DropDown` y **no** con `Dialog` y `ComboBoxText`, que también están
-/// deprecados desde 4.10 y el proyecto compila con los avisos como errores. Es el mismo patrón
-/// que el de la ventana del idioma del audio.
-///
-/// El nombre accesible del desplegable dice qué es —«Formato»— y no solo el valor, y el botón de
-/// guardar lleva dentro el formato elegido: «Guardar como VTT». Es lo que se oye al llegar al
-/// botón, y lo que evita guardar en SubRip creyendo que se guarda en WebVTT.
-fn pedir_formato(ui: &Shared, parent: &ApplicationWindow, al_elegir: impl Fn(Formato) + 'static) {
-    let textos = { ui.borrow().document.texts() };
-
-    let ventana = gtk::Window::builder()
-        .title(&textos.export_subtitles)
-        .transient_for(parent)
-        .modal(true)
-        .default_width(360)
-        .build();
-    ventana.update_property(&[accessible::Property::Label(&textos.export_subtitles)]);
-
-    let contenido = gtk::Box::new(Orientation::Vertical, 12);
-    contenido.set_margin_top(24);
-    contenido.set_margin_bottom(24);
-    contenido.set_margin_start(24);
-    contenido.set_margin_end(24);
-
-    let rotulo = Label::new(Some(&textos.format_label));
-    rotulo.set_xalign(0.0);
-    contenido.append(&rotulo);
-
-    let nombres: Vec<&str> = textos.formats.iter().map(String::as_str).collect();
-    let desplegable = gtk::DropDown::from_strings(&nombres);
-    desplegable.set_selected(0);
-    // El rótulo visible hace de nombre accesible del desplegable, con `LabelledBy`: en GTK
-    // 4.22 un `Label` suelto antes del control no lo nombra, y el lector dice solo el valor.
-    desplegable.update_relation(&[accessible::Relation::LabelledBy(&[rotulo.upcast_ref()])]);
-    contenido.append(&desplegable);
-
-    let botones = gtk::Box::new(Orientation::Horizontal, 8);
-    botones.set_halign(gtk::Align::End);
-    let cancelar = Button::with_label(&textos.close);
-    let guardar = Button::with_label(&textos.save_as);
-    guardar.add_css_class("suggested-action");
-    botones.append(&cancelar);
-    botones.append(&guardar);
-    contenido.append(&botones);
-
-    ventana.set_child(Some(&contenido));
-
-    // El botón dice el formato que se va a escribir, y cambia con el desplegable.
-    {
-        let guardar = guardar.clone();
-        let ui = Rc::clone(ui);
-        desplegable.connect_selected_notify(move |desplegable| {
-            let formato = formato_elegido(desplegable.selected());
-            let texto = { ui.borrow().document.save_as(formato) };
-            guardar.set_label(&texto);
-            // Y se anuncia: quien no ve el botón no sabe que el texto de guardar cambió.
-            let mut ui = ui.borrow_mut();
-            ui.document.announce_text(&texto);
-        });
-    }
-
-    {
-        let ventana = ventana.clone();
-        cancelar.connect_clicked(move |_| ventana.close());
-    }
-    {
-        let ventana = ventana.clone();
-        let desplegable = desplegable.clone();
-        guardar.connect_clicked(move |_| {
-            let formato = formato_elegido(desplegable.selected());
-            ventana.close();
-            al_elegir(formato);
-        });
-    }
-
-    ventana.present();
-}
-
 /// Pide dónde guardar y escribe, en el formato ya elegido.
 ///
 /// El nombre sugerido lleva la extensión del formato: si se guarda en VTT y el nombre dice
@@ -1723,6 +1679,15 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     widgets
         .translation_note
         .set_text(&texts.translation_placeholder);
+
+    // El rótulo del formato y su relación con el desplegable: sin LabelledBy, el lector diría
+    // el valor —«SRT»— y no qué se está eligiendo, que es lo que hace falta saber.
+    widgets.format_label.set_text(&texts.format_label);
+    widgets
+        .format_choice
+        .update_relation(&[accessible::Relation::LabelledBy(&[widgets
+            .format_label
+            .upcast_ref()])]);
 
     let pairs = [
         (&widgets.open, &texts.open_media, &texts.open_media_help),

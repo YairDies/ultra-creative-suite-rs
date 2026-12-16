@@ -97,12 +97,8 @@ enum Message {
     StepFrame(bool),
     /// Desplegar o plegar las palabras de una línea.
     ToggleWords(usize),
-    /// Se ha elegido otro formato.
+    /// Se ha elegido otro formato en el desplegable.
     FormatChanged(Option<usize>),
-    /// Se ha cerrado el diálogo de formato, y con qué resultado.
-    ///
-    /// `Primary` es el botón de guardar; el resto es cerrar sin guardar.
-    FormatClosed(ContentDialogResult),
     /// Llevar el foco al primer control de una sección.
     ///
     /// Lleva el número de sección y no la referencia porque los mensajes viajan entre hilos y
@@ -201,12 +197,11 @@ struct CaptionsWindow {
     /// medio de solo audio.
     frame_bytes: Option<Vec<u8>>,
 
-    /// Si el diálogo de formato está abierto.
+    /// El formato elegido, por su índice en el catálogo.
     ///
-    /// Como el del idioma del audio: el diálogo vive en el árbol y esto lo abre. El formato
-    /// elegido se guarda aparte, porque el botón de guardar tiene que decir cuál es.
-    format_open: bool,
-    /// El formato elegido en el diálogo, por su índice en el catálogo.
+    /// Lo elige el desplegable que está junto al botón de exportar, y es lo que decide en qué
+    /// formato se escribe el fichero **antes** de que aparezca el diálogo del sistema: el
+    /// sistema no pregunta el tipo, así que lo pregunta la ventana, donde el lector lo lee.
     format_index: usize,
 
     /// Las referencias de los controles a los que llevan los atajos de sección.
@@ -402,7 +397,6 @@ impl Component for CaptionsWindow {
 
             describing: None,
             frame_bytes: None,
-            format_open: false,
             format_index: 0,
             refs: Refs::default(),
             transcribe_open: false,
@@ -438,24 +432,27 @@ impl Component for CaptionsWindow {
                 }
             }
 
-            // El formato se pregunta primero y el fichero después: se decide cómo se guarda
-            // y luego dónde, y al revés el diálogo del sistema pediría un nombre para un
-            // formato que todavía no se ha elegido.
+            // Un solo paso: se elige el formato en el desplegable que está al lado y exportar
+            // abre directamente el diálogo del sistema. Antes había un diálogo propio en medio
+            // —con otro desplegable y otro botón de guardar— para preguntar lo mismo, y dos
+            // pasos para una decisión se convierten en una ventana más que leer.
             Message::ExportSrt => {
-                self.format_open = true;
-                self.format_index = 0;
+                self.save_with_format();
+                self.sync_status();
             }
 
             Message::FormatChanged(indice) => {
                 if let Some(indice) = indice {
                     self.format_index = indice;
-                }
-            }
-
-            Message::FormatClosed(result) => {
-                self.format_open = false;
-                if result == ContentDialogResult::Primary {
-                    self.save_with_format();
+                    // Y se dice cuál ha quedado: cambiar un desplegable no se oye solo, y el
+                    // formato decide en qué se escribirá el fichero. Es la misma información
+                    // que da el botón del diálogo que había antes, sin el diálogo.
+                    let formato = Formato::TODOS
+                        .get(indice)
+                        .copied()
+                        .unwrap_or_else(Formato::por_defecto);
+                    let texto = self.document.save_as(formato);
+                    self.document.announce_text(&texto);
                     self.sync_status();
                 }
             }
@@ -1064,6 +1061,15 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.export_subtitles_help)
                     .on_click(context.message(Message::ExportSrt))
                     .content(texts.export_subtitles.clone()),
+                // El formato va **aquí**, junto al botón que lo usa. El diálogo del sistema
+                // pregunta dónde y con qué nombre, no de qué tipo: en Windows el desplegable de
+                // tipos del diálogo lo llena el sistema y no dice cuál se eligió, así que la
+                // decisión se toma en la ventana, que es donde se puede leer y anunciar.
+                ComboBox::new()
+                    .automation_name(texts.format_label.clone())
+                    .items_source(texts.formats.clone())
+                    .selected_index(Some(self.format_index))
+                    .on_selection_changed(context.callback(Message::FormatChanged)),
                 ComboBox::new()
                     .automation_name(texts.language_announce.clone())
                     .items_source(
@@ -1143,19 +1149,6 @@ impl Component for CaptionsWindow {
             Priority::Assertive => AutomationLiveSetting::Assertive,
         };
 
-        // El diálogo de formato: se declara y se abre con estado, como el del idioma. El
-        // desplegable lleva los nombres del catálogo y su nombre accesible dice qué es, no solo el
-        // valor. El botón de guardar dice el formato que se va a escribir.
-        let formato = Formato::TODOS
-            .get(self.format_index)
-            .copied()
-            .unwrap_or_else(Formato::por_defecto);
-        let selector_formato = ComboBox::new()
-            .automation_name(texts.format_label.clone())
-            .items_source(texts.formats.clone())
-            .selected_index(Some(self.format_index))
-            .on_selection_changed(context.callback(Message::FormatChanged));
-
         // El diálogo del idioma del audio. Como el del formato: vive en el árbol y se abre con
         // estado, así que la transcripción **no empieza** hasta que se confirma.
         //
@@ -1189,18 +1182,6 @@ impl Component for CaptionsWindow {
             .default_button(ContentDialogButton::Primary)
             .on_closed(context.callback(Message::TranscribeDialogClosed));
 
-        let dialogo_formato = ContentDialog::new()
-            .title(texts.export_subtitles.clone())
-            .content(StackPanel::new().spacing(8.0).children((
-                TextBlock::new().text(texts.format_label.clone()),
-                selector_formato,
-            )))
-            .is_open(self.format_open)
-            .primary_button_text(self.document.save_as(formato))
-            .close_button_text(texts.close.clone())
-            .default_button(ContentDialogButton::Primary)
-            .on_closed(context.callback(Message::FormatClosed));
-
         // ── Las secciones y el armazón ───────────────────────────────────────────────
         //
         // Los diálogos van repartidos entre las secciones, y **esto no es cosmético**:
@@ -1223,7 +1204,7 @@ impl Component for CaptionsWindow {
         let edicion = StackPanel::new().spacing(8.0).children((
             encabezado(&texts.section_edit),
             detail,
-            edit_row.content_dialog(dialogo_formato),
+            edit_row,
             settings,
         ));
 
