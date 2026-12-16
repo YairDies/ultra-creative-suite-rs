@@ -88,7 +88,14 @@ timeline-position-only = ਸਥਿਤੀ { $position }
 
 frame-describe = ਫਰੇਮ ਦਾ ਵਰਣਨ ਕਰੋ
 frame-description = { $time } 'ਤੇ ਫ੍ਰੇਮ: { $description }
+section-media = ਮੀਡੀਆ
+section-frame = ਫਰੇਮ
+section-edit = ਸੰਪਾਦਨ
+section-translation = ਅਨੁਵਾਦ
+translation-placeholder = ਅਨੁਵਾਦ ਅਜੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। AI ਪ੍ਰਦਾਤਾ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਥਾਪਤ ਕੀਤੇ ਗਏ ਹਨ; ਟੀਚਾ ਭਾਸ਼ਾ ਇੱਥੇ ਚੁਣੀ ਜਾਵੇਗੀ।
+frame-hint = { $frame }। ਤੀਰ: ਇੱਕ ਫਰੇਮ ਨੂੰ ਹਿਲਾਓ। ਕੰਟਰੋਲ ਡੀ: ਇਸਦਾ ਵਰਣਨ ਕਰੋ।
 frame-no-vision = ਕੋਈ ਦਰਸ਼ਨ ਪ੍ਰਦਾਤਾ ਕੌਂਫਿਗਰ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ।
+status-focus-failed = ਫੋਕਸ ਉਸ ਭਾਗ ਵੱਲ ਨਹੀਂ ਗਿਆ।
 status-describing = ਫਰੇਮ ਦਾ ਵਰਣਨ...
 
 detail-selected-line = ਚੁਣੀ ਹੋਈ ਲਾਈਨ

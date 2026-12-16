@@ -87,7 +87,14 @@ timeline-position-only = Asento { $position }
 
 frame-describe = Kuvaile kehys
 frame-description = Kehys kohdassa { $time }: { $description }
+section-media = Media
+section-frame = Kehys
+section-edit = Muokkaus
+section-translation = Käännös
+translation-placeholder = Käännös ei ole vielä saatavilla. AI-palveluntarjoajat määritetään Asetuksissa; kohdekieli valitaan täällä.
+frame-hint = { $frame }. Nuolet: siirrä yksi kehys. Ohjaus D: kuvaile sitä.
 frame-no-vision = Näköpalveluntarjoajaa ei ole määritetty.
+status-focus-failed = Painopiste ei siirtynyt siihen osioon.
 status-describing = Kehyksen kuvaus...
 
 detail-selected-line = Valittu rivi

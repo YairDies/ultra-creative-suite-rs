@@ -87,7 +87,14 @@ timeline-position-only = Positioun { $position }
 
 frame-describe = Frame beschreiwen
 frame-description = Frame um { $time }: { $description }
+section-media = Medien
+section-frame = Kader
+section-edit = Redaktioun
+section-translation = Iwwersetzung
+translation-placeholder = Iwwersetzung ass nach net verfügbar. D'AI Ubidder sinn an Astellungen ageriicht; d'Zilsprooch gëtt hei gewielt.
+frame-hint = { $frame }. Pfeile: réckelen ee Frame. Kontroll D: beschreiwen et.
 frame-no-vision = Et ass kee Vision-Provider ageriicht.
+status-focus-failed = De Fokus ass net op dës Sektioun geplënnert.
 status-describing = De Frame beschreiwen ...
 
 detail-selected-line = Ausgewielt Zeil

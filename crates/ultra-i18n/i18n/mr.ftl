@@ -88,7 +88,14 @@ timeline-position-only = स्थिती { $position }
 
 frame-describe = फ्रेमचे वर्णन करा
 frame-description = { $time } येथे फ्रेम: { $description }
+section-media = मीडिया
+section-frame = फ्रेम
+section-edit = संपादन
+section-translation = भाषांतर
+translation-placeholder = भाषांतर अजून उपलब्ध नाही. AI प्रदाते सेटिंग्जमध्ये सेट केले जातात; लक्ष्य भाषा येथे निवडली जाईल.
+frame-hint = { $frame }. बाण: एक फ्रेम हलवा. नियंत्रण डी: त्याचे वर्णन करा.
 frame-no-vision = कोणताही दृष्टी प्रदाता कॉन्फिगर केलेला नाही.
+status-focus-failed = फोकस त्या विभागाकडे गेला नाही.
 status-describing = फ्रेमचे वर्णन करत आहे...
 
 detail-selected-line = निवडलेली ओळ

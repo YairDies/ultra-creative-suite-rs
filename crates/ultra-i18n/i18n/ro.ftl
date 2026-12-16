@@ -93,7 +93,14 @@ timeline-position-only = Poziția { $position }
 
 frame-describe = Descrie cadrul
 frame-description = Cadru la { $time }: { $description }
+section-media = Media
+section-frame = Cadru
+section-edit = Editare
+section-translation = Traducere
+translation-placeholder = Traducerea nu este încă disponibilă. Furnizorii AI sunt configurați în Setări; limba țintă va fi aleasă aici.
+frame-hint = { $frame }. Săgeți: mutați un cadru. Controlul D: descrieți-l.
 frame-no-vision = Nu este configurat niciun furnizor de viziune.
+status-focus-failed = Focalizarea nu sa mutat la acea secțiune.
 status-describing = Descriind cadrul...
 
 detail-selected-line = Rândul selectat

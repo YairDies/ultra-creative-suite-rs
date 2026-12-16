@@ -180,10 +180,6 @@ pub struct Texts {
     /// Es un control enfocable, y sin nombre el lector diría «imagen» y nada más: no se
     /// sabría que se puede usar con las flechas.
     pub frame_label: String,
-    /// El botón que va al fotograma anterior.
-    pub frame_previous: String,
-    /// El botón que va al fotograma siguiente.
-    pub frame_next: String,
     /// Lo que se anuncia al moverse de fotograma: el tiempo y el número.
     ///
     /// El número importa porque es lo que da la sensación de avance: «posición 12» dice que
@@ -194,8 +190,6 @@ pub struct Texts {
     pub frame_paused: String,
     /// El nombre accesible del timeline.
     pub timeline_label: String,
-    /// El botón que describe el fotograma que se está viendo.
-    pub describe_frame: String,
     /// Lo que se anuncia al describirlo: el tiempo delante y la descripción detrás.
     pub frame_description: String,
     /// El botón de una fila que enseña sus palabras: «Mostrar palabras».
@@ -232,6 +226,26 @@ pub struct Texts {
     /// La palabra corta del botón de cerrar de los diálogos. El rótulo visible es corto,
     /// que es lo que se lee de un vistazo.
     pub close: String,
+    /// Los cuatro encabezados de sección.
+    ///
+    /// Encabezan un grupo de controles y **no son enfocables**: no están en el orden de
+    /// tabulación, se anuncian al pasar por ellos y sirven para que el lector pueda saltar de
+    /// sección en sección en vez de recorrer una lista plana de botones.
+    pub section_media: String,
+    pub section_frame: String,
+    pub section_edit: String,
+    pub section_translation: String,
+    /// Lo que se lee en la sección de traducción mientras no existe.
+    ///
+    /// Dice dónde se configura, en vez de dejar un hueco mudo: una sección vacía sin
+    /// explicación se lee como un fallo.
+    pub translation_placeholder: String,
+    /// El nombre accesible del fotograma: el número, el tiempo y lo que se puede hacer con él.
+    ///
+    /// La segunda mitad importa: quien llega con el tabulador a una imagen no tiene forma de
+    /// saber que las flechas la mueven ni que hay una tecla para describirla, y una imagen que
+    /// no dice lo que hace se oye como una imagen y nada más.
+    pub frame_hint: String,
 }
 
 /// El estado de la aplicación.
@@ -556,21 +570,32 @@ impl Document {
     /// El estado va en el nombre y no solo en la imagen: quien no ve la imagen no tiene otra
     /// forma de saber si el vídeo corre o está parado, y es lo que se anuncia al enfocarlo.
     pub fn frame_control_label(&self, playing: bool, posicion: Duration) -> String {
-        let estado = if playing {
-            self.text("frame-playing")
-        } else {
-            self.translator.format(
-                "frame-paused",
-                &[("time", Arg::Text(&ultra_core::format_hhmmss(posicion)))],
-            )
-        };
-        self.translator.format(
-            "frame-label-state",
+        // El número de fotograma sale del paso entre fotogramas, que es la unidad con la que se
+        // mueve la imagen: contar con él y con el paso de las flechas es lo mismo, y así el
+        // anuncio coincide con lo que se acaba de pulsar.
+        let paso = Self::PASO_DE_FOTOGRAMA.as_millis().max(1);
+        let numero = i64::try_from(posicion.as_millis() / paso).unwrap_or(i64::MAX);
+        let tiempo = ultra_core::format_hhmmss(posicion);
+        let mut nombre = self.translator.format(
+            "frame-position",
             &[
-                ("label", Arg::Text(&self.text("frame-label"))),
-                ("state", Arg::Text(&estado)),
+                ("number", Arg::Number(numero)),
+                ("time", Arg::Text(&tiempo)),
             ],
-        )
+        );
+        if playing {
+            nombre = self.translator.format(
+                "frame-label-state",
+                &[
+                    ("label", Arg::Text(&nombre)),
+                    ("state", Arg::Text(&self.text("frame-playing"))),
+                ],
+            );
+        }
+        // Y qué se puede hacer con él: sin esto, llegar a la imagen solo dice «fotograma 12» y
+        // nadie adivina que las flechas la mueven ni que hay una tecla para describirla.
+        self.translator
+            .format("frame-hint", &[("frame", Arg::Text(&nombre))])
     }
 
     /// La posición y la duración, como en la barra del original.
@@ -995,13 +1020,10 @@ impl Document {
             ),
             format_label: self.text("dialog-format"),
             frame_label: self.text("frame-label"),
-            frame_previous: self.text("frame-previous"),
-            frame_next: self.text("frame-next"),
             frame_position: self.text("frame-position"),
             frame_playing: self.text("frame-playing"),
             frame_paused: self.text("frame-paused"),
             timeline_label: self.text("timeline-label"),
-            describe_frame: self.text("frame-describe"),
             frame_description: self.text("frame-description"),
             show_words: self.text("words-show"),
             hide_words: self.text("words-hide"),
@@ -1022,6 +1044,12 @@ impl Document {
             detail_help: self.text("detail-text-help"),
             settings_title: self.text("settings-title"),
             close: self.text("close"),
+            section_media: self.text("section-media"),
+            section_frame: self.text("section-frame"),
+            section_edit: self.text("section-edit"),
+            section_translation: self.text("section-translation"),
+            translation_placeholder: self.text("translation-placeholder"),
+            frame_hint: self.text("frame-hint"),
         }
     }
 }
@@ -1053,6 +1081,14 @@ pub mod shortcuts {
         FocusList,
         /// Llevar el foco al texto de la línea elegida.
         FocusText,
+        /// Llevar el foco al primer control de la sección de medio.
+        FocusMedia,
+        /// Llevar el foco a la imagen del fotograma.
+        FocusFrame,
+        /// Llevar el foco al primer control de la sección de edición.
+        FocusEdit,
+        /// Llevar el foco a la sección de traducción.
+        FocusTranslation,
     }
 
     /// Qué tecla es, sin depender del juego de teclas de ninguna biblioteca.
@@ -1062,6 +1098,12 @@ pub mod shortcuts {
         Letter(char),
         /// Una tecla de función: `F2` es `Function(2)`.
         Function(u8),
+        /// Un dígito de la fila de números, del 1 al 9.
+        ///
+        /// Va aparte de `Letter` porque un dígito no es una letra ni se escribe igual: en
+        /// Windows son códigos de tecla distintos (0x31 y no 0x4E), y confundirlos deja el
+        /// atajo sin funcionar sin decir nada.
+        Digit(u8),
     }
 
     /// Una tecla con sus modificadores.
@@ -1086,6 +1128,14 @@ pub mod shortcuts {
                 key: Key::Letter(letter),
                 control: true,
                 alt: true,
+            }
+        }
+
+        const fn ctrl_digit(digit: u8) -> Self {
+            Self {
+                key: Key::Digit(digit),
+                control: true,
+                alt: false,
             }
         }
 
@@ -1120,6 +1170,15 @@ pub mod shortcuts {
             // `F2` es una tecla de función.
             (_, Action::FocusList) => Chord::ctrl_alt('l'),
             (_, Action::FocusText) => Chord::function(2),
+
+            // Las secciones van numeradas y en el mismo orden en todos los idiomas: un número
+            // no se traduce, y reordenarlas por idioma sería una trampa para quien cambia de
+            // lengua a menudo. El orden es el del trabajo: medio, fotograma, edición,
+            // traducción.
+            (_, Action::FocusMedia) => Chord::ctrl_digit(1),
+            (_, Action::FocusFrame) => Chord::ctrl_digit(2),
+            (_, Action::FocusEdit) => Chord::ctrl_digit(3),
+            (_, Action::FocusTranslation) => Chord::ctrl_digit(4),
         }
     }
 }

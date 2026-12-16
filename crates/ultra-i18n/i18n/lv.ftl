@@ -93,7 +93,14 @@ timeline-position-only = Pozīcija { $position }
 
 frame-describe = Aprakstīt kadru
 frame-description = Kadrs { $time }: { $description }
+section-media = Plašsaziņas līdzekļi
+section-frame = Rāmis
+section-edit = Rediģēšana
+section-translation = Tulkošana
+translation-placeholder = Tulkojums vēl nav pieejams. AI nodrošinātāji ir iestatīti sadaļā Iestatījumi; šeit tiks izvēlēta mērķa valoda.
+frame-hint = { $frame }. Bultiņas: pārvietojiet vienu kadru. Kontrole D: aprakstiet to.
 frame-no-vision = Nav konfigurēts neviena redzes pakalpojumu sniedzēja.
+status-focus-failed = Fokuss nepārvietojās uz šo sadaļu.
 status-describing = Aprakstot rāmi...
 
 detail-selected-line = Atlasītā rinda

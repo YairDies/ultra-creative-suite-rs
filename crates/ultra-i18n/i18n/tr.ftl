@@ -88,7 +88,14 @@ timeline-position-only = Pozisyon { $position }
 
 frame-describe = Kareyi açıkla
 frame-description = { $time } anındaki kare: { $description }
+section-media = Medya
+section-frame = Çerçeve
+section-edit = Düzenleme
+section-translation = Çeviri
+translation-placeholder = Çeviri henüz mevcut değil. Yapay zeka sağlayıcıları Ayarlar'da ayarlanır; hedef dil burada seçilecektir.
+frame-hint = { $frame }. Oklar: bir kareyi hareket ettirin. Kontrol D: açıklayın.
 frame-no-vision = Görüntü sağlayıcısı yapılandırılmadı.
+status-focus-failed = Odak o bölüme taşınmadı.
 status-describing = Çerçeveyi açıklıyorum...
 
 detail-selected-line = Seçili satır

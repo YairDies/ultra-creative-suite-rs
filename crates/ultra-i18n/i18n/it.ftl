@@ -89,7 +89,14 @@ timeline-position-only = Posizione { $position }
 
 frame-describe = Descrivi il fotogramma
 frame-description = Fotogramma a { $time }: { $description }
+section-media = Media
+section-frame = Telaio
+section-edit = Modifica
+section-translation = Traduzione
+translation-placeholder = La traduzione non è ancora disponibile. I fornitori di IA sono configurati in Impostazioni; la lingua di destinazione verrà scelta qui.
+frame-hint = { $frame }. Frecce: spostati di un fotogramma. Controllo D: descrivilo.
 frame-no-vision = Nessun fornitore di visione configurato.
+status-focus-failed = L'attenzione non si è spostata su quella sezione.
 status-describing = Descrivendo il telaio...
 
 detail-selected-line = Riga selezionata

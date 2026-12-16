@@ -87,7 +87,14 @@ timeline-position-only = Posició { $position }
 
 frame-describe = Descriu el fotograma
 frame-description = Fotograma a { $time }: { $description }
+section-media = Mitjans de comunicació
+section-frame = Marc
+section-edit = Edició
+section-translation = Traducció
+translation-placeholder = La traducció encara no està disponible. Els proveïdors d'IA es configuren a Configuració; aquí s'escollirà l'idioma d'arribada.
+frame-hint = { $frame }. Fletxes: mou un fotograma. Control D: descriu-ho.
 frame-no-vision = No hi ha cap proveïdor de visió configurat.
+status-focus-failed = El focus no es va traslladar a aquesta secció.
 status-describing = Descrivint el marc...
 
 detail-selected-line = Línia seleccionada

@@ -87,7 +87,14 @@ timeline-position-only = Posisie { $position }
 
 frame-describe = Beskryf die raam
 frame-description = Raam by { $time }: { $description }
+section-media = Media
+section-frame = Raam
+section-edit = Redigering
+section-translation = Vertaling
+translation-placeholder = Vertaling is nog nie beskikbaar nie. Die KI-verskaffers word in Instellings opgestel; die doeltaal sal hier gekies word.
+frame-hint = { $frame }. Pyltjies: beweeg een raam. Beheer D: beskryf dit.
 frame-no-vision = Geen visieverskaffer is opgestel nie.
+status-focus-failed = Fokus het nie na daardie afdeling beweeg nie.
 status-describing = Beskryf tans die raam...
 
 detail-selected-line = Gekose reël

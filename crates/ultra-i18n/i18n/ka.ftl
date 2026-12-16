@@ -88,7 +88,14 @@ timeline-position-only = პოზიცია { $position }
 
 frame-describe = აღწერეთ ჩარჩო
 frame-description = ჩარჩო { $time }-ზე: { $description }
+section-media = მედია
+section-frame = ჩარჩო
+section-edit = რედაქტირება
+section-translation = თარგმანი
+translation-placeholder = თარგმანი ჯერ არ არის ხელმისაწვდომი. AI პროვაიდერები დაყენებულია პარამეტრებში; აქ შეირჩევა სამიზნე ენა.
+frame-hint = { $frame }. ისრები: გადაიტანეთ ერთი ჩარჩო. კონტროლი D: აღწერეთ იგი.
 frame-no-vision = ხედვის პროვაიდერი არ არის კონფიგურირებული.
+status-focus-failed = ფოკუსი არ გადასულა ამ მონაკვეთზე.
 status-describing = ჩარჩოს აღწერა...
 
 detail-selected-line = მონიშნული სტრიქონი

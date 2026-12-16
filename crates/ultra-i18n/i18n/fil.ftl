@@ -88,7 +88,14 @@ timeline-position-only = Posisyon { $position }
 
 frame-describe = Ilarawan ang frame
 frame-description = Frame sa { $time }: { $description }
+section-media = Media
+section-frame = Frame
+section-edit = Pag-edit
+section-translation = Pagsasalin
+translation-placeholder = Hindi pa available ang pagsasalin. Ang mga tagapagbigay ng AI ay naka-set up sa Mga Setting; pipiliin ang target na wika dito.
+frame-hint = { $frame }. Mga arrow: ilipat ang isang frame. Control D: ilarawan ito.
 frame-no-vision = Walang vision provider ang naka-configure.
+status-focus-failed = Hindi lumipat ang focus sa section na iyon.
 status-describing = Inilalarawan ang frame...
 
 detail-selected-line = Napiling linya

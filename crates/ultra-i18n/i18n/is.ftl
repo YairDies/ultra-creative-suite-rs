@@ -87,7 +87,14 @@ timeline-position-only = Staða { $position }
 
 frame-describe = Lýsa ramma
 frame-description = Rammi kl. { $time }: { $description }
+section-media = Fjölmiðlar
+section-frame = Rammi
+section-edit = Klippingu
+section-translation = Þýðing
+translation-placeholder = Þýðing er ekki tiltæk ennþá. Gervigreindarveiturnar eru settar upp í stillingum; hér verður markmálið valið.
+frame-hint = { $frame }. Örvar: Færðu einn ramma. Control D: lýstu því.
 frame-no-vision = Ekkert sjónveitu er stillt.
+status-focus-failed = Fókus færðist ekki í þann hluta.
 status-describing = Lýsir rammanum...
 
 detail-selected-line = Valin lína

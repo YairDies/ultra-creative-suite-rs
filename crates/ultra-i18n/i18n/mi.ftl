@@ -88,7 +88,14 @@ timeline-position-only = Tūnga { $position }
 
 frame-describe = Whakaahuahia te anga
 frame-description = Tāpare i { $time }: { $description }
+section-media = Media
+section-frame = Tāpare
+section-edit = Whakatikatika
+section-translation = Whakamaoritanga
+translation-placeholder = Ko te whakamaoritanga kaore ano kia waatea. Ko nga kaiwhakarato AI kua whakaritea i roto i nga Tautuhinga; ka whiriwhiria te reo e whai ana i konei.
+frame-hint = { $frame }. Pere: nukuhia tetahi anga. Mana D: whakaahuatia.
 frame-no-vision = Kaore he kaiwhakarato tirohanga i whirihora.
+status-focus-failed = Karekau te aro i neke ki tera wahanga.
 status-describing = Te whakaahua i te anga...
 
 detail-selected-line = Rārangi kua tīpakohia

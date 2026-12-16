@@ -88,7 +88,14 @@ timeline-position-only = സ്ഥാനം { $position }
 
 frame-describe = ഫ്രെയിം വിവരിക്കുക
 frame-description = { $time }-ലെ ഫ്രെയിം: { $description }
+section-media = മാധ്യമങ്ങൾ
+section-frame = ഫ്രെയിം
+section-edit = എഡിറ്റിംഗ്
+section-translation = വിവർത്തനം
+translation-placeholder = വിവർത്തനം ഇതുവരെ ലഭ്യമല്ല. AI ദാതാക്കൾ ക്രമീകരണങ്ങളിൽ സജ്ജീകരിച്ചിരിക്കുന്നു; ടാർഗെറ്റ് ഭാഷ ഇവിടെ തിരഞ്ഞെടുക്കും.
+frame-hint = { $frame }. അമ്പടയാളങ്ങൾ: ഒരു ഫ്രെയിം നീക്കുക. കൺട്രോൾ ഡി: ഇത് വിവരിക്കുക.
 frame-no-vision = ഒരു വിഷൻ പ്രൊവൈഡറും കോൺഫിഗർ ചെയ്തിട്ടില്ല.
+status-focus-failed = ആ വിഭാഗത്തിലേക്ക് ശ്രദ്ധ നീങ്ങിയില്ല.
 status-describing = ഫ്രെയിം വിവരിക്കുന്നു...
 
 detail-selected-line = തിരഞ്ഞെടുത്ത വരി

@@ -92,7 +92,14 @@ timeline-position-only = Пазіцыя { $position }
 
 frame-describe = Апішыце кадр
 frame-description = Кадр у { $time }: { $description }
+section-media = СМІ
+section-frame = Каркас
+section-edit = Рэдагаванне
+section-translation = Пераклад
+translation-placeholder = Пераклад пакуль недаступны. Пастаўшчыкі штучнага інтэлекту наладжваюцца ў Наладах; мэтавая мова будзе абраная тут.
+frame-hint = { $frame }. Стрэлкі: перамяшчэнне на адзін кадр. Кантроль D: апішыце гэта.
 frame-no-vision = Пастаўшчык бачання не наладжаны.
+status-focus-failed = Фокус не перамясціўся на гэты раздзел.
 status-describing = Апісанне кадра...
 
 detail-selected-line = Выбраны радок

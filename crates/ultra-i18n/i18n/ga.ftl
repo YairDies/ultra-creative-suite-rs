@@ -100,7 +100,14 @@ timeline-position-only = Seasamh { $position }
 
 frame-describe = Déan cur síos ar an bhfráma
 frame-description = Fráma ag { $time }: { $description }
+section-media = Meáin
+section-frame = Fráma
+section-edit = Eagarthóireacht
+section-translation = Aistriúchán
+translation-placeholder = Níl an t-aistriúchán ar fáil fós. Tá na soláthraithe AI ​​ar bun i Socruithe; roghnófar an sprioctheanga anseo.
+frame-hint = { $frame }. Saigheada: bogadh fráma amháin. Rialú D: déan cur síos air.
 frame-no-vision = Níl aon soláthraí físe cumraithe.
+status-focus-failed = Níor bhog Focus go dtí an roinn sin.
 status-describing = Ag cur síos ar an bhfráma...
 
 detail-selected-line = Líne roghnaithe

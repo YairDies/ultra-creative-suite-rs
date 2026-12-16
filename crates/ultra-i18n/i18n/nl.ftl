@@ -87,7 +87,14 @@ timeline-position-only = Positie { $position }
 
 frame-describe = Frame beschrijven
 frame-description = Frame op { $time }: { $description }
+section-media = Media
+section-frame = Kader
+section-edit = Bewerken
+section-translation = Vertaling
+translation-placeholder = Er is nog geen vertaling beschikbaar. De AI-providers worden ingesteld in Instellingen; de doeltaal wordt hier gekozen.
+frame-hint = { $frame }. Pijlen: één frame verplaatsen. Controle D: beschrijf het.
 frame-no-vision = Er is geen visieprovider ingesteld.
+status-focus-failed = De focus is niet naar dat gedeelte verplaatst.
 status-describing = Het frame beschrijven...
 
 detail-selected-line = Geselecteerde regel

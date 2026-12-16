@@ -88,7 +88,14 @@ timeline-position-only = ตำแหน่ง { $position }
 
 frame-describe = อธิบายเฟรม
 frame-description = เฟรมที่ { $time }: { $description }
+section-media = สื่อ
+section-frame = กรอบ
+section-edit = การแก้ไข
+section-translation = การแปล
+translation-placeholder = ยังไม่มีการแปล ผู้ให้บริการ AI ได้รับการตั้งค่าในการตั้งค่า ภาษาเป้าหมายจะถูกเลือกที่นี่
+frame-hint = { $frame }. ลูกศร: ย้ายหนึ่งเฟรม การควบคุม D: อธิบายมัน
 frame-no-vision = ยังไม่ได้ตั้งค่าผู้ให้บริการการมองเห็น
+status-focus-failed = โฟกัสไม่ได้ย้ายไปที่ส่วนนั้น
 status-describing = อธิบายกรอบ...
 
 detail-selected-line = บรรทัดที่เลือก

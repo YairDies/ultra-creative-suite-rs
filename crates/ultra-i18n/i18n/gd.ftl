@@ -98,7 +98,14 @@ timeline-position-only = Suidheachadh { $position }
 
 frame-describe = Dèan tuairisgeul air an fhramaid
 frame-description = Framaid aig { $time }: { $description }
+section-media = Na meadhanan
+section-frame = Frèam
+section-edit = Deasachadh
+section-translation = Eadar-theangachadh
+translation-placeholder = Chan eil eadar-theangachadh ri fhaighinn fhathast. Tha na solaraichean AI air an stèidheachadh ann an Settings; thèid an cànan targaid a thaghadh an seo.
+frame-hint = { $frame }. Saighdean: gluais aon fhrèam. Smachd D: thoir cunntas air.
 frame-no-vision = Chan eil solaraiche lèirsinn air a rèiteachadh.
+status-focus-failed = Cha do ghluais fòcas chun roinn sin.
 status-describing = A 'toirt cunntas air am frèam ...
 
 detail-selected-line = An loidhne a thagh thu

@@ -87,7 +87,14 @@ timeline-position-only = Nafasi { $position }
 
 frame-describe = Eleza fremu
 frame-description = Fremu kwa { $time }: { $description }
+section-media = Vyombo vya habari
+section-frame = Fremu
+section-edit = Kuhariri
+section-translation = Tafsiri
+translation-placeholder = Tafsiri bado haipatikani. Watoa huduma wa AI wamewekwa katika Mipangilio; lugha lengwa itachaguliwa hapa.
+frame-hint = { $frame }. Mishale: sogeza fremu moja. Dhibiti D: ielezee.
 frame-no-vision = Hakuna mtoa huduma wa maono aliyesanidiwa.
+status-focus-failed = Focus haikuhamia sehemu hiyo.
 status-describing = Inaelezea fremu...
 
 detail-selected-line = Mstari uliochaguliwa

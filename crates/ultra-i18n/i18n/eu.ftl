@@ -88,7 +88,14 @@ timeline-position-only = { $position } postua
 
 frame-describe = Deskribatu fotograma
 frame-description = Fotograma { $time }(e)an: { $description }
+section-media = Komunikabideak
+section-frame = Markoa
+section-edit = Edizioa
+section-translation = Itzulpena
+translation-placeholder = Itzulpena ez dago oraindik eskuragarri. AI hornitzaileak Ezarpenetan konfiguratuta daude; xede-hizkuntza aukeratuko da hemen.
+frame-hint = { $frame }. Geziak: mugitu fotograma bat. D kontrola: deskriba ezazu.
 frame-no-vision = Ez dago ikusmen hornitzailerik konfiguratuta.
+status-focus-failed = Fokua ez zen atal horretara mugitu.
 status-describing = Markoa deskribatzen...
 
 detail-selected-line = Hautatutako lerroa

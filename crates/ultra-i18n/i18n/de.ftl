@@ -90,7 +90,14 @@ timeline-position-only = Position { $position }
 
 frame-describe = Einzelbild beschreiben
 frame-description = Einzelbild bei { $time }: { $description }
+section-media = Medien
+section-frame = Rahmen
+section-edit = Bearbeitung
+section-translation = Übersetzung
+translation-placeholder = Die Übersetzung ist noch nicht verfügbar. Die KI-Anbieter werden in den Einstellungen eingerichtet; Hier wird die Zielsprache ausgewählt.
+frame-hint = { $frame }. Pfeile: einen Frame verschieben. Kontrolle D: Beschreiben Sie es.
 frame-no-vision = Es ist kein Bildanbieter eingerichtet.
+status-focus-failed = Der Fokus wurde nicht auf diesen Abschnitt verschoben.
 status-describing = Beschreibung des Rahmens...
 
 detail-selected-line = Ausgewählte Zeile

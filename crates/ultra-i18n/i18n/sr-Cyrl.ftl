@@ -95,7 +95,14 @@ timeline-position-only = Position { $position }
 
 frame-describe = Опиши кадар
 frame-description = Кадар на { $time }: { $description }
+section-media = Медији
+section-frame = Фраме
+section-edit = Уређивање
+section-translation = Превод
+translation-placeholder = Превод још није доступан. Провајдери вештачке интелигенције су подешени у подешавањима; циљни језик ће бити изабран овде.
+frame-hint = { $frame }. Стрелице: померите један оквир. Контрола D: опишите га.
 frame-no-vision = Ниједан провајдер вида није подешен.
+status-focus-failed = Фокус се није померио на ту деоницу.
 status-describing = Описујући оквир...
 
 detail-selected-line = Изабрани ред

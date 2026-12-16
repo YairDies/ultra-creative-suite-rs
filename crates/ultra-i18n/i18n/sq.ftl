@@ -87,7 +87,14 @@ timeline-position-only = Pozicioni { $position }
 
 frame-describe = Përshkruaj kuadrin
 frame-description = Kuadri në { $time }: { $description }
+section-media = Media
+section-frame = Kornizë
+section-edit = Redaktimi
+section-translation = Përkthimi
+translation-placeholder = Përkthimi nuk është ende i disponueshëm. Ofruesit e AI janë vendosur te Cilësimet; gjuha e synuar do të zgjidhet këtu.
+frame-hint = { $frame }. Shigjeta: lëvizni një kornizë. Kontrolli D: përshkruani atë.
 frame-no-vision = Nuk është konfiguruar asnjë ofrues vizioni.
+status-focus-failed = Fokusi nuk u zhvendos në atë seksion.
 status-describing = Duke përshkruar kornizën...
 
 detail-selected-line = Rreshti i zgjedhur

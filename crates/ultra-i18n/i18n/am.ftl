@@ -87,7 +87,14 @@ timeline-position-only = ቦታ { $position }
 
 frame-describe = ክፈፉን ይግለጹ
 frame-description = ፍሬም በ{ $time }፡ { $description }
+section-media = ሚዲያ
+section-frame = ፍሬም
+section-edit = ማረም
+section-translation = ትርጉም
+translation-placeholder = ትርጉም እስካሁን አልተገኘም። የ AI አቅራቢዎች በቅንብሮች ውስጥ ተዘጋጅተዋል; የዒላማው ቋንቋ እዚህ ይመረጣል.
+frame-hint = { $frame }. ቀስቶች፡ አንድ ፍሬም ያንቀሳቅሱ። መቆጣጠሪያ D: ይግለጹ.
 frame-no-vision = ምንም የእይታ አገልግሎት አቅራቢ አልተዋቀረም።
+status-focus-failed = ትኩረት ወደዚያ ክፍል አልሄደም።
 status-describing = ፍሬሙን በመግለጽ ላይ...
 
 detail-selected-line = የተመረጠው መስመር

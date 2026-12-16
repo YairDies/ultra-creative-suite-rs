@@ -88,7 +88,14 @@ timeline-position-only = স্থান { $position }
 
 frame-describe = ফ্ৰেমৰ বৰ্ণনা কৰা
 frame-description = { $time } ত ফ্ৰেম: { $description }
+section-media = মিডিয়া
+section-frame = ফ্ৰেম
+section-edit = সম্পাদনা কৰা
+section-translation = অনুবাদ
+translation-placeholder = অনুবাদ এতিয়াও উপলব্ধ নহয়। AI প্ৰদানকাৰীসমূহক ছেটিংছত ছেট আপ কৰা হয়; ইয়াত লক্ষ্য ভাষা বাছি লোৱা হ'ব।
+frame-hint = { $frame }. কাঁড় চিহ্ন: এটা ফ্ৰেম লৰচৰ কৰক। নিয়ন্ত্ৰণ D: ইয়াৰ বৰ্ণনা কৰা।
 frame-no-vision = কোনো দৃষ্টি প্ৰদানকাৰী বিন্যাস কৰা হোৱা নাই।
+status-focus-failed = ফোকাচ সেই অংশলৈ যোৱা নাছিল।
 status-describing = ফ্রেম বর্ণনা...
 
 detail-selected-line = বাছনি কৰা শাৰী

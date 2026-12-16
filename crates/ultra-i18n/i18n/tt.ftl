@@ -88,7 +88,14 @@ timeline-position-only = { $position } позициясе
 
 frame-describe = Рамны сурәтләгез
 frame-description = { $time } рамкасы: { $description }
+section-media = Медиа
+section-frame = Рам
+section-edit = Редакцияләү
+section-translation = Тәрҗемә
+translation-placeholder = Тәрҗемә әлегә юк. ЯИ провайдерлары көйләүләрдә урнаштырылган; максатлы тел монда сайланачак.
+frame-hint = { $frame }. Уклар: бер рамны күчерегез. Контроль D: тасвирла.
 frame-no-vision = Күрү провайдеры конфигурацияләнмәгән.
+status-focus-failed = Фокус бу бүлеккә күчмәде.
 status-describing = Рамны сурәтләү ...
 
 detail-selected-line = Сайланган юл

@@ -89,7 +89,14 @@ timeline-position-only = Asend { $position }
 
 frame-describe = Kirjelda kaadrit
 frame-description = Kaader kell { $time }: { $description }
+section-media = Meedia
+section-frame = Raam
+section-edit = Redigeerimine
+section-translation = Tõlge
+translation-placeholder = Tõlge pole veel saadaval. AI pakkujad seadistatakse menüüs Seaded; siin valitakse sihtkeel.
+frame-hint = { $frame }. Nooled: liigutage ühte kaadrit. Kontroll D: kirjelda seda.
 frame-no-vision = Nägemisteenuse pakkujat pole seadistatud.
+status-focus-failed = Fookus ei liikunud sellele lõigule.
 status-describing = Raami kirjeldamine...
 
 detail-selected-line = Valitud rida

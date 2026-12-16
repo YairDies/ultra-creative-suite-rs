@@ -88,7 +88,14 @@ timeline-position-only = { $position } हें स्थान
 
 frame-describe = फ्रेमाचे वर्णन करात
 frame-description = { $time } हांगा फ्रेम: { $description }
+section-media = प्रसार माध्यमां
+section-frame = चवकट
+section-edit = संपादन करप
+section-translation = अणकार करप
+translation-placeholder = अणकार अजून मेळूंक ना. एआय पुरवणदार सेटिंग्जांत सेट केल्ले आसात; हांगा लक्ष्य भास वेंचून काडटले.
+frame-hint = { $frame } हें नांव. बाण: एक फ्रेम हालयतात. नियंत्रण D: ताचें वर्णन करात.
 frame-no-vision = खंयचोच व्हिजन पुरवणदार संरचीत केल्लो ना.
+status-focus-failed = त्या विभागांत लक्ष गेलें ना.
 status-describing = फ्रेमाचे वर्णन करतना...
 
 detail-selected-line = निवडलली ओळ

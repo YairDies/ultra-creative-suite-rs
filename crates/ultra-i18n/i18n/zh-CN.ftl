@@ -87,7 +87,14 @@ timeline-position-only = 位置 { $position }
 
 frame-describe = 描述帧
 frame-description = 第 { $time } 帧：{ $description }
+section-media = 媒体
+section-frame = 框架
+section-edit = 编辑
+section-translation = 翻译
+translation-placeholder = 翻译尚不可用。 AI 提供程序在“设置”中设置；将在此处选择目标语言。
+frame-hint = { $frame }。箭头：移动一帧。控制D：描述一下。
 frame-no-vision = 未配置视觉提供程序。
+status-focus-failed = 焦点没有转移到该部分。
 status-describing = 描述框架...
 
 detail-selected-line = 选中的行

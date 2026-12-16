@@ -87,7 +87,14 @@ timeline-position-only = Θέση { $position }
 
 frame-describe = Περιγραφή καρέ
 frame-description = Καρέ στο { $time }: { $description }
+section-media = Μέσα ενημέρωσης
+section-frame = Πλαίσιο
+section-edit = Επεξεργασία
+section-translation = Μετάφραση
+translation-placeholder = Η μετάφραση δεν είναι ακόμη διαθέσιμη. Οι πάροχοι τεχνητής νοημοσύνης έχουν ρυθμιστεί στις Ρυθμίσεις. η γλώσσα-στόχος θα επιλεγεί εδώ.
+frame-hint = { $frame }. Βέλη: μετακινήστε ένα πλαίσιο. Έλεγχος Δ: περιγράψτε το.
 frame-no-vision = Δεν έχει ρυθμιστεί πάροχος όρασης.
+status-focus-failed = Η εστίαση δεν μετακινήθηκε σε αυτό το τμήμα.
 status-describing = Περιγράφοντας το πλαίσιο...
 
 detail-selected-line = Επιλεγμένη γραμμή

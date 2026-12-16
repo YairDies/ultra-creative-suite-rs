@@ -88,7 +88,14 @@ timeline-position-only = நிலை { $position }
 
 frame-describe = சட்டத்தை விவரிக்கவும்
 frame-description = { $time } இல் சட்டகம்: { $description }
+section-media = ஊடகம்
+section-frame = சட்டகம்
+section-edit = எடிட்டிங்
+section-translation = மொழிபெயர்ப்பு
+translation-placeholder = மொழிபெயர்ப்பு இன்னும் கிடைக்கவில்லை. AI வழங்குநர்கள் அமைப்புகளில் அமைக்கப்பட்டுள்ளன; இலக்கு மொழி இங்கே தேர்ந்தெடுக்கப்படும்.
+frame-hint = { $frame }. அம்புகள்: ஒரு சட்டத்தை நகர்த்தவும். கட்டுப்பாடு டி: அதை விவரிக்கவும்.
 frame-no-vision = பார்வை வழங்குநர் எதுவும் உள்ளமைக்கப்படவில்லை.
+status-focus-failed = கவனம் அந்தப் பகுதிக்கு நகரவில்லை.
 status-describing = சட்டத்தை விவரிக்கிறது...
 
 detail-selected-line = தேர்ந்தெடுத்த வரி

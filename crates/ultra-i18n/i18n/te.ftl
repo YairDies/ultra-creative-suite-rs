@@ -88,7 +88,14 @@ timeline-position-only = స్థానం { $position }
 
 frame-describe = ఫ్రేమ్‌ను వివరించండి
 frame-description = { $time } వద్ద ఫ్రేమ్: { $description }
+section-media = మీడియా
+section-frame = ఫ్రేమ్
+section-edit = ఎడిటింగ్
+section-translation = అనువాదం
+translation-placeholder = అనువాదం ఇంకా అందుబాటులో లేదు. AI ప్రొవైడర్లు సెట్టింగ్‌లలో సెటప్ చేయబడ్డాయి; లక్ష్య భాష ఇక్కడ ఎంపిక చేయబడుతుంది.
+frame-hint = { $frame }. బాణాలు: ఒక ఫ్రేమ్‌ను తరలించండి. నియంత్రణ D: దానిని వివరించండి.
 frame-no-vision = విజన్ ప్రొవైడర్ ఏదీ కాన్ఫిగర్ చేయబడలేదు.
+status-focus-failed = ఆ విభాగంపై దృష్టి కదలలేదు.
 status-describing = ఫ్రేమ్‌ను వివరిస్తూ...
 
 detail-selected-line = ఎంచుకున్న పంక్తి

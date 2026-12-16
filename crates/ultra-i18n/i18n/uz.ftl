@@ -88,7 +88,14 @@ timeline-position-only = { $position } pozitsiyasi
 
 frame-describe = Ramkani tasvirlab bering
 frame-description = { $time } da ramka: { $description }
+section-media = OAV
+section-frame = Ramka
+section-edit = Tahrirlash
+section-translation = Tarjima
+translation-placeholder = Tarjima hali mavjud emas. AI provayderlari Sozlamalarda o'rnatiladi; maqsadli til shu yerda tanlanadi.
+frame-hint = { $frame }. O'qlar: bitta ramka harakatlantiring. D nazorati: uni tasvirlab bering.
 frame-no-vision = Hech qanday ko'rish provayderi sozlanmagan.
+status-focus-failed = Diqqat ushbu bo'limga o'tmadi.
 status-describing = Ramkani tasvirlash...
 
 detail-selected-line = Tanlangan qator

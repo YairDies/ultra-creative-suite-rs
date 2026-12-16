@@ -31,8 +31,8 @@
 use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
-    EventControllerFocus, KeyvalTrigger, Label, ListBox, ListBoxRow, Orientation, Popover,
-    ScrolledWindow, Shortcut, ShortcutController, accessible, gdk, glib,
+    EventControllerFocus, EventControllerKey, KeyvalTrigger, Label, ListBox, ListBoxRow,
+    Orientation, Popover, ScrolledWindow, Shortcut, ShortcutController, accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -109,7 +109,6 @@ type Description = Result<String, String>;
 /// Los controles de la ventana.
 #[derive(Clone)]
 struct Widgets {
-    header: Label,
     open: Button,
     transcribe: Button,
     play: Button,
@@ -133,11 +132,27 @@ struct Widgets {
     /// Es un `Picture` y no un `Video`: la reproducción de vídeo continuo necesita GStreamer,
     /// que en la máquina de pruebas está sin cabeceras de desarrollo, y esto es lo que se puede
     /// hacer hoy sin dependencias nuevas. Ver `docs/ultra-captions-ui.md`, fase 4C.
+    ///
+    /// Es **enfocable**, y ahí está el cambio de la fase 11: antes los fotogramas se movían con
+    /// tres botones —anterior, siguiente y describir—, que eran tres paradas de tabulación para
+    /// tres cosas que pertenecen a la imagen. Ahora se llega con `Ctrl+2`, las flechas la mueven
+    /// y `Ctrl+D` la describe.
     frame: gtk::Picture,
-    frame_previous: Button,
-    frame_next: Button,
-    /// El botón que describe el fotograma que se está viendo.
-    frame_describe: Button,
+    /// Los encabezados de las cuatro secciones.
+    ///
+    /// No son controles: no se enfocan ni están en el orden de tabulación. Se declaran como
+    /// encabezados de nivel 2 para que el lector los anuncie como tales y se pueda saltar de
+    /// encabezado en encabezado, que es lo que evita recorrer una lista plana de botones.
+    heading_media: Label,
+    heading_frame: Label,
+    heading_edit: Label,
+    heading_translation: Label,
+    /// El aviso de la sección de traducción, que todavía no tiene controles.
+    ///
+    /// Es enfocable a propósito: `Ctrl+4` tiene que llevar a algún sitio, y el sitio es el texto
+    /// que explica por qué la sección está vacía. Una sección que no se puede alcanzar y no dice
+    /// nada se lee como un fallo.
+    translation_note: Label,
     /// El timeline: una barra enfocable que se mueve con las flechas.
     timeline: gtk::Scale,
     position: Label,
@@ -245,6 +260,21 @@ fn import_from(ui: &Shared, widgets: &Widgets, path: std::path::PathBuf) {
     after_change(ui, widgets);
 }
 
+/// Un bloque de la ventana: su encabezado y lo que va dentro.
+///
+/// El encabezado **no es un control**: no se enfoca y no está en el orden de tabulación. Se
+/// declara encabezado de nivel 2 —el papel de encabezado es lo que hace que Orca lo anuncie como
+/// tal y permita saltar de uno a otro— y el texto lo pone `refresh_texts`, porque depende del
+/// idioma.
+fn seccion(titulo: &Label) -> gtk::Box {
+    let caja = gtk::Box::new(Orientation::Vertical, 8);
+    titulo.add_css_class("heading");
+    titulo.set_xalign(0.0);
+    titulo.update_property(&[accessible::Property::Level(2)]);
+    caja.append(titulo);
+    caja
+}
+
 fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let ui: Shared = Rc::new(RefCell::new(Ui {
         document: Document::new(resolve_language(None)),
@@ -258,7 +288,6 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     }));
 
     let widgets = Widgets {
-        header: Label::new(None),
         open: Button::new(),
         transcribe: Button::new(),
         play: Button::new(),
@@ -274,9 +303,11 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         line_text: Entry::new(),
         settings_save: Button::new(),
         frame: gtk::Picture::new(),
-        frame_previous: Button::new(),
-        frame_next: Button::new(),
-        frame_describe: Button::new(),
+        heading_media: Label::new(None),
+        heading_frame: Label::new(None),
+        heading_edit: Label::new(None),
+        heading_translation: Label::new(None),
+        translation_note: Label::new(None),
         timeline: gtk::Scale::builder().build(),
         position: Label::new(None),
         status: Label::new(None),
@@ -294,18 +325,16 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     media_row.append(&widgets.mark_start);
     media_row.append(&widgets.mark_end);
 
-    // El control del fotograma va en su propia fila, encima de los botones que lo mueven: es
-    // lo que se mira mientras se marca un corte, y una imagen de vídeo es ancha.
+    // El control del fotograma va en su propia sección: es lo que se mira mientras se marca un
+    // corte, y una imagen de vídeo es ancha. Y es **enfocable**, que es lo que sustituye a los
+    // tres botones que había: con el foco en la imagen, las flechas mueven un fotograma y
+    // `Ctrl+D` la describe.
     let frame_row = gtk::Box::new(Orientation::Horizontal, 8);
     widgets.frame.set_content_fit(gtk::ContentFit::Contain);
     widgets.frame.set_can_shrink(true);
     widgets.frame.set_hexpand(true);
+    widgets.frame.set_focusable(true);
     frame_row.append(&widgets.frame);
-
-    let frame_buttons = gtk::Box::new(Orientation::Horizontal, 8);
-    frame_buttons.append(&widgets.frame_previous);
-    frame_buttons.append(&widgets.frame_next);
-    frame_buttons.append(&widgets.frame_describe);
 
     let edit_row = gtk::Box::new(Orientation::Horizontal, 8);
     edit_row.append(&widgets.new_line);
@@ -331,16 +360,37 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let settings_row = gtk::Box::new(Orientation::Horizontal, 8);
     settings_row.append(&widgets.settings_save);
 
+    // El aviso de la sección de traducción, enfocable para que el atajo tenga dónde llegar.
+    widgets.translation_note.set_wrap(true);
+    widgets.translation_note.set_xalign(0.0);
+    widgets.translation_note.set_focusable(true);
+
+    // ── Las secciones ───────────────────────────────────────────────────────────
+    //
+    // Cuatro bloques con su encabezado, y no una lista plana de diecisiete paradas de
+    // tabulación: era lo que había, y por eso para llegar a las líneas —que es donde se
+    // trabaja— había que pasar antes por trece botones. Cada bloque se alcanza con su atajo.
+    let medio = seccion(&widgets.heading_media);
+    medio.append(&media_row);
+    medio.append(&widgets.timeline);
+
+    let fotograma = seccion(&widgets.heading_frame);
+    fotograma.append(&frame_row);
+
+    let edicion = seccion(&widgets.heading_edit);
+    edicion.append(&detail_row);
+    edicion.append(&edit_row);
+    edicion.append(&settings_row);
+    edicion.append(&scroller);
+
+    let traduccion = seccion(&widgets.heading_translation);
+    traduccion.append(&widgets.translation_note);
+
     let content = gtk::Box::new(Orientation::Vertical, 12);
-    content.append(&widgets.header);
-    content.append(&media_row);
-    content.append(&edit_row);
-    content.append(&detail_row);
-    content.append(&settings_row);
-    content.append(&widgets.timeline);
-    content.append(&frame_row);
-    content.append(&frame_buttons);
-    content.append(&scroller);
+    content.append(&medio);
+    content.append(&fotograma);
+    content.append(&edicion);
+    content.append(&traduccion);
     content.append(&widgets.position);
     content.append(&widgets.status);
 
@@ -447,29 +497,28 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
-    // ── Fotograma anterior y siguiente ──────────────────────────────────────
+    // ── Saltar un 5 % con arriba y abajo ────────────────────────────────────
+    //
+    // El controlador va en el propio deslizador y **no** en la ventana: arriba y abajo son las
+    // teclas del control cuando lo tiene enfocado, y al atenderlas aquí se para la propagación,
+    // así que una pulsación no hace dos cosas —el paso nativo del control y el salto nuestro—.
+    // Las flechas laterales se quedan como estaban, que es el paso fino de una barra.
     {
         let ui = Rc::clone(&ui);
-        let widgets = widgets.clone();
-        widgets.frame_previous.clone().connect_clicked(move |_| {
-            mover_fotograma(&ui, &widgets, false);
+        // El cierre se lleva su propia copia: la que queda fuera sigue haciendo falta para
+        // colgarle el controlador al deslizador.
+        let widgets_cierre = widgets.clone();
+        let controller = EventControllerKey::new();
+        controller.connect_key_pressed(move |_, tecla, _, _| {
+            let fraccion = match tecla {
+                gdk::Key::Up => 0.05,
+                gdk::Key::Down => -0.05,
+                _ => return glib::Propagation::Proceed,
+            };
+            saltar_porcentaje(&ui, &widgets_cierre, fraccion);
+            glib::Propagation::Stop
         });
-    }
-    {
-        let ui = Rc::clone(&ui);
-        let widgets = widgets.clone();
-        widgets.frame_next.clone().connect_clicked(move |_| {
-            mover_fotograma(&ui, &widgets, true);
-        });
-    }
-
-    // ── Describir el fotograma ───────────────────────────────────────────────
-    {
-        let ui = Rc::clone(&ui);
-        let widgets = widgets.clone();
-        widgets.frame_describe.clone().connect_clicked(move |_| {
-            describir_fotograma(&ui, &widgets);
-        });
+        widgets.timeline.add_controller(controller);
     }
 
     // Los atajos de las flechas cuelgan de la **ventana** y no del control de la imagen: una
@@ -510,6 +559,62 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             }))
             .build();
         controller.add_shortcut(atajo);
+        window.add_controller(controller);
+    }
+
+    // ── Ir a una sección ─────────────────────────────────────────────────────
+    //
+    // `Ctrl+1` a `Ctrl+4` llevan a la primera parada de cada sección, y `Ctrl+Alt+L` a la lista
+    // de líneas: el mismo atajo que en la ventana de ajustes lleva al árbol de secciones.
+    //
+    // Van en el **ámbito global** de la ventana, al revés que los atajos de la lista: estos
+    // tienen que funcionar esté donde esté el foco —para eso son—, mientras que el espacio y los
+    // corchetes solo valen dentro de la lista, para que escribir un subtítulo no ponga en marcha
+    // la reproducción.
+    {
+        let controller = ShortcutController::new();
+        controller.set_scope(gtk::ShortcutScope::Global);
+
+        let destinos: Vec<(gdk::Key, gdk::ModifierType, gtk::Widget)> = vec![
+            (
+                gdk::Key::_1,
+                gdk::ModifierType::CONTROL_MASK,
+                widgets.open.clone().upcast(),
+            ),
+            (
+                gdk::Key::_2,
+                gdk::ModifierType::CONTROL_MASK,
+                widgets.frame.clone().upcast(),
+            ),
+            (
+                gdk::Key::_3,
+                gdk::ModifierType::CONTROL_MASK,
+                widgets.line_text.clone().upcast(),
+            ),
+            (
+                gdk::Key::_4,
+                gdk::ModifierType::CONTROL_MASK,
+                widgets.translation_note.clone().upcast(),
+            ),
+            (
+                gdk::Key::l,
+                gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK,
+                widgets.list.clone().upcast(),
+            ),
+        ];
+
+        for (tecla, modificadores, destino) in destinos {
+            let atajo = Shortcut::builder()
+                .trigger(&KeyvalTrigger::new(tecla, modificadores))
+                .action(&CallbackAction::new(move |_, _| {
+                    destino.grab_focus();
+                    // Se para aquí: un atajo atendido no sigue hacia el control, que si no
+                    // haría además lo suyo con la misma tecla.
+                    glib::Propagation::Stop
+                }))
+                .build();
+            controller.add_shortcut(atajo);
+        }
         window.add_controller(controller);
     }
 
@@ -1376,6 +1481,46 @@ fn mover_fotograma(ui: &Shared, widgets: &Widgets, adelante: bool) {
     after_change(ui, widgets);
 }
 
+/// Salta una fracción de la duración: 0,05 es un 5 %.
+///
+/// Es el eje que el deslizador no usa —las flechas laterales siguen siendo suyas, para el paso
+/// fino—, y el mismo reparto que en la ventana de Windows: arriba y abajo para avanzar a
+/// trozos, los lados para afinar.
+///
+/// Sin duración conocida no hay porcentaje que calcular, y el deslizador está insensible en ese
+/// caso: se calla en vez de inventarse un salto.
+fn saltar_porcentaje(ui: &Shared, widgets: &Widgets, fraccion: f64) {
+    let objetivo = {
+        let mut ui = ui.borrow_mut();
+        let Some(duracion) = ui
+            .playback
+            .media
+            .as_ref()
+            .and_then(|media| media.source.info().duration)
+        else {
+            return;
+        };
+        let total = duracion.as_secs_f64();
+        let destino = (ui.playback.position.as_secs_f64() + total * fraccion).clamp(0.0, total);
+        let destino = Duration::from_secs_f64(destino);
+        ui.playback.position = destino;
+        // La lista se sincroniza igual que al arrastrar el deslizador: el fotograma al que se
+        // salta tiene su línea, y el anuncio sale solo si de verdad cambió de una.
+        ui.document.sincronizar_con(destino);
+        let dicho = ui.document.fotograma_a_texto(destino);
+        ui.document.announce_text(&dicho);
+        destino
+    };
+
+    // Saltar para el vídeo, como moverse de fotograma: se pide un instante concreto.
+    if ui.borrow().playback.playing {
+        detener_reproduccion(ui);
+    }
+
+    mostrar_fotograma(ui, widgets, objetivo);
+    after_change(ui, widgets);
+}
+
 /// Enseña el fotograma de una posición, o lo quita si el medio no tiene vídeo.
 ///
 /// La extracción la hace FFmpeg en un hilo aparte: decodificar un fotograma tarda decenas de
@@ -1569,7 +1714,15 @@ fn announce(ui: &Shared, widget: &Label) {
 fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     let texts: Texts = { ui.borrow().document.texts() };
 
-    widgets.header.set_text(&texts.app_name);
+    widgets.heading_media.set_text(&texts.section_media);
+    widgets.heading_frame.set_text(&texts.section_frame);
+    widgets.heading_edit.set_text(&texts.section_edit);
+    widgets
+        .heading_translation
+        .set_text(&texts.section_translation);
+    widgets
+        .translation_note
+        .set_text(&texts.translation_placeholder);
 
     let pairs = [
         (&widgets.open, &texts.open_media, &texts.open_media_help),
@@ -1600,20 +1753,6 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
             &widgets.export,
             &texts.export_subtitles,
             &texts.export_subtitles_help,
-        ),
-        // Los del fotograma. Faltaban, y Orca lo dijo en voz alta: el botón de describir se
-        // anunciaba como «button.» a secas porque nadie le había puesto el nombre. Se descubrió
-        // oyéndolo, no leyendo el código.
-        (
-            &widgets.frame_previous,
-            &texts.frame_previous,
-            &texts.frame_previous,
-        ),
-        (&widgets.frame_next, &texts.frame_next, &texts.frame_next),
-        (
-            &widgets.frame_describe,
-            &texts.describe_frame,
-            &texts.describe_frame,
         ),
     ];
 
@@ -1656,20 +1795,8 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
         .line_text
         .update_property(&[accessible::Property::Label(&nombre_del_campo)]);
 
-    // El control del fotograma, sus botones y la imagen. El nombre del control lleva el
-    // estado dentro —«Fotograma de vídeo: pausado, en 00:00:05»—, que es lo único que dice
-    // si el vídeo corre o está parado a quien no ve la imagen.
-    widgets.frame_previous.set_label(&texts.frame_previous);
-    widgets
-        .frame_previous
-        .update_property(&[accessible::Property::Label(&texts.frame_previous)]);
-    widgets.frame_next.set_label(&texts.frame_next);
-    widgets
-        .frame_next
-        .update_property(&[accessible::Property::Label(&texts.frame_next)]);
-    widgets
-        .frame
-        .update_property(&[accessible::Property::Label(&texts.frame_label)]);
+    // El nombre del fotograma lo recompone «after_change» con el número, el tiempo y su
+    // estado, que es lo único que dice dónde está y si el vídeo corre a quien no ve la imagen.
 
     // El botón que abre la configuración del servicio: el rótulo visible y el nombre
     // accesible llevan **la misma** cadena, que es lo que pide WCAG 2.5.3 («label in

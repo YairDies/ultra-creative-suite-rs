@@ -88,7 +88,14 @@ timeline-position-only = 위치 { $position }
 
 frame-describe = 프레임 설명
 frame-description = { $time }의 프레임: { $description }
+section-media = 메디아
+section-frame = 액자
+section-edit = 편집
+section-translation = 번역
+translation-placeholder = 아직 번역을 사용할 수 없습니다. AI 제공자는 설정에서 설정됩니다. 여기에서 대상 언어가 선택됩니다.
+frame-hint = { $frame }. 화살표: 한 프레임 이동합니다. 컨트롤 D: 설명합니다.
 frame-no-vision = 비전 공급자가 구성되지 않았습니다.
+status-focus-failed = 포커스가 해당 섹션으로 이동하지 않았습니다.
 status-describing = 프레임 설명..
 
 detail-selected-line = 선택한 줄

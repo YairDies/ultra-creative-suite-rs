@@ -89,7 +89,14 @@ timeline-position-only = Պաշտոն { $position }
 
 frame-describe = Նկարագրեք շրջանակը
 frame-description = Շրջանակ { $time }-ում՝ { $description }
+section-media = Մեդիա
+section-frame = Շրջանակ
+section-edit = Խմբագրում
+section-translation = Թարգմանություն
+translation-placeholder = Թարգմանությունը դեռ հասանելի չէ։ AI մատակարարները տեղադրված են Կարգավորումներում; այստեղ կընտրվի թիրախային լեզուն:
+frame-hint = { $frame }. Սլաքներ. տեղափոխեք մեկ շրջանակ: Վերահսկում D. նկարագրեք այն:
 frame-no-vision = Տեսողության մատակարար չկա կազմաձևված:
+status-focus-failed = Ֆոկուսը չի տեղափոխվել այդ հատված։
 status-describing = Նկարագրելով շրջանակը...
 
 detail-selected-line = Ընտրված տող

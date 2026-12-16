@@ -88,7 +88,14 @@ timeline-position-only = Vị trí { $position }
 
 frame-describe = Mô tả khung hình
 frame-description = Khung hình tại { $time }: { $description }
+section-media = Phương tiện truyền thông
+section-frame = Khung
+section-edit = Chỉnh sửa
+section-translation = Dịch thuật
+translation-placeholder = Bản dịch chưa có sẵn. Nhà cung cấp AI được thiết lập trong Cài đặt; ngôn ngữ đích sẽ được chọn ở đây.
+frame-hint = { $frame }. Mũi tên: di chuyển một khung hình. Điều khiển D: mô tả nó.
 frame-no-vision = Chưa cấu hình nhà cung cấp thị giác.
+status-focus-failed = Tiêu điểm không di chuyển đến phần đó.
 status-describing = Mô tả khung...
 
 detail-selected-line = Dòng đã chọn

@@ -94,7 +94,16 @@ timeline-position-only = Pozicija { $position }
 
 frame-describe = Opiši kadar
 frame-description = Kadar na { $time }: { $description }
+
+# ── Las secciones de la ventana ─────────────────────────────────────────────
+section-media = Medij
+section-frame = Kadar
+section-edit = Uređivanje
+section-translation = Prevođenje
+translation-placeholder = Prevođenje još nije dostupno. AI provajderi se podešavaju u Podešavanjima; ciljni jezik biraće se ovde.
+frame-hint = { $frame }. Strelice: pomeri jedan kadar. Control D: opiši ga.
 frame-no-vision = Nijedan provajder vida nije podešen.
+status-focus-failed = Fokus nije prešao na taj odeljak.
 status-describing = Opisujem kadar...
 
 # ── Panel sa detaljima ───────────────────────────────────────────────────────

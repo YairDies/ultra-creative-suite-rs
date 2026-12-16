@@ -87,7 +87,14 @@ timeline-position-only = Position { $position }
 
 frame-describe = Beskriv bildrutan
 frame-description = Bildruta vid { $time }: { $description }
+section-media = Media
+section-frame = Ram
+section-edit = Redigering
+section-translation = Översättning
+translation-placeholder = Översättning är inte tillgänglig ännu. AI-leverantörerna ställs in i Inställningar; målspråket kommer att väljas här.
+frame-hint = { $frame }. Pilar: flytta en ram. Kontroll D: beskriv det.
 frame-no-vision = Ingen synleverantör är konfigurerad.
+status-focus-failed = Fokus flyttades inte till det avsnittet.
 status-describing = Beskriver ramen...
 
 detail-selected-line = Vald rad

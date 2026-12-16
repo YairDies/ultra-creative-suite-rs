@@ -97,12 +97,25 @@ enum Message {
     StepFrame(bool),
     /// Desplegar o plegar las palabras de una línea.
     ToggleWords(usize),
-    /// Se ha elegido otro formato en el diálogo.
+    /// Se ha elegido otro formato.
     FormatChanged(Option<usize>),
     /// Se ha cerrado el diálogo de formato, y con qué resultado.
     ///
     /// `Primary` es el botón de guardar; el resto es cerrar sin guardar.
     FormatClosed(ContentDialogResult),
+    /// Llevar el foco al primer control de una sección.
+    ///
+    /// Lleva el número de sección y no la referencia porque los mensajes viajan entre hilos y
+    /// una referencia de elemento no lo hace: el número es un dato y la referencia vive en la
+    /// ventana.
+    FocusSection(u8),
+    /// Llevar el foco a la lista de líneas.
+    FocusList,
+    /// Saltar un porcentaje de la duración, arriba o abajo.
+    ///
+    /// Lleva la fracción —0,05 es un 5 %— y no una posición: cuánto es un 5 % lo sabe la
+    /// duración, que la tiene el estado.
+    JumpPercent(f64),
     /// El usuario ha elegido otra línea.
     Select(Option<usize>),
     /// Ha cambiado el texto de la línea seleccionada.
@@ -119,6 +132,27 @@ enum Message {
     ConfirmText,
     /// Refresco de la posición mientras suena.
     Tick,
+}
+
+/// Las referencias de los controles que reciben el foco con un atajo.
+///
+/// Son cinco y no cuatro porque la lista de líneas tiene el suyo, aparte del primer control de
+/// su sección: el atajo `Ctrl+Alt+L` lleva al trabajo —las líneas— sin pasar por los botones.
+///
+/// `ElementRef` admite el valor por omisión, que es «todavía no hay elemento»: se rellena al
+/// publicar la vista y se lee al pulsar el atajo.
+#[derive(Default)]
+struct Refs {
+    /// El botón que abre el medio, que es el primero de la sección de medio.
+    medio: ElementRef,
+    /// El borde enfocable que envuelve el fotograma.
+    fotograma: ElementRef,
+    /// La caja de texto de la línea elegida.
+    edicion: ElementRef,
+    /// El borde enfocable que envuelve la lista de líneas.
+    lista: ElementRef,
+    /// El borde enfocable de la sección de traducción, que todavía no tiene controles.
+    traduccion: ElementRef,
 }
 
 /// El medio que está abierto.
@@ -174,6 +208,13 @@ struct CaptionsWindow {
     format_open: bool,
     /// El formato elegido en el diálogo, por su índice en el catálogo.
     format_index: usize,
+
+    /// Las referencias de los controles a los que llevan los atajos de sección.
+    ///
+    /// Hacen falta porque, en esta versión del reactor, **pedir el foco exige una referencia** y
+    /// solo veinte tipos de control la admiten. Por eso la lista de líneas y el fotograma van
+    /// envueltos en un `Border`: es el tipo que sabe recibir el foco y escuchar las teclas.
+    refs: Refs,
 
     /// Si el diálogo del idioma del audio está abierto.
     ///
@@ -363,6 +404,7 @@ impl Component for CaptionsWindow {
             frame_bytes: None,
             format_open: false,
             format_index: 0,
+            refs: Refs::default(),
             transcribe_open: false,
             // Se pone al abrir el diálogo, con el idioma que tenga la interfaz: es la mejor
             // suposición y la que menos veces hay que cambiar.
@@ -416,6 +458,58 @@ impl Component for CaptionsWindow {
                     self.save_with_format();
                     self.sync_status();
                 }
+            }
+
+            Message::FocusSection(seccion) => {
+                let referencia = match seccion {
+                    1 => &self.refs.medio,
+                    2 => &self.refs.fotograma,
+                    3 => &self.refs.edicion,
+                    _ => &self.refs.traduccion,
+                };
+                // Si el foco no llega, se dice: un atajo que no hace nada y no lo cuenta se
+                // queda en «esta tecla no funciona», y eso no es verdad.
+                if !referencia.request_focus() {
+                    self.document.announce_status("status-focus-failed");
+                }
+                self.sync_status();
+            }
+
+            Message::FocusList => {
+                if !self.refs.lista.request_focus() {
+                    self.document.announce_status("status-focus-failed");
+                }
+                self.sync_status();
+            }
+
+            Message::JumpPercent(fraccion) => {
+                // Sin duración no hay porcentaje que calcular, y el control está deshabilitado
+                // en ese caso: se calla en vez de inventarse un salto.
+                let Some(duracion) = self
+                    .media
+                    .as_ref()
+                    .and_then(|media| media.source.info().duration)
+                else {
+                    return;
+                };
+                let total = duracion.as_secs_f64();
+                let destino = (self.position.as_secs_f64() + total * fraccion).clamp(0.0, total);
+                self.position = Duration::from_secs_f64(destino);
+                // Saltar para el vídeo, como moverse de fotograma: se pide un instante concreto.
+                if self.playing {
+                    if let Some(media) = &mut self.media
+                        && let Some(player) = &mut media.player
+                    {
+                        let _ = player.pause();
+                    }
+                    self.playing = false;
+                    self.ticker = None;
+                }
+                self.document.sincronizar_con(self.position);
+                self.show_frame();
+                self.document
+                    .announce_text(&self.document.fotograma_a_texto(self.position));
+                self.sync_status();
             }
 
             Message::Transcribe => {
@@ -673,27 +767,42 @@ impl Component for CaptionsWindow {
     }
 
     fn view(&self, _input: &Self::Input, context: &mut ViewContext<Self>) -> View {
-        // El título se declara una sola vez, y `window_frame` ya se ocupa de él:
-        // declararlo también por separado aborta la publicación de la vista.
-        // Los textos salen juntos del modelo, en vez de pedirlos de uno en uno: así
-        // el que falte se ve en un sitio, y no en una pantalla a la que nadie miró.
+        // El título se declara una sola vez, y «window_frame» ya se ocupa de él: declararlo
+        // también por separado aborta la publicación de la vista.
+        //
+        // Y por eso aquí **no hay** un TextBlock con el nombre de la aplicación: lo había, y el
+        // lector decía «Ultra Captions» dos veces —una por la barra de título y otra por el
+        // encabezado—. En su lugar van los encabezados de sección, que son los que sitúan.
+        //
+        // Los textos salen juntos del modelo, en vez de pedirlos de uno en uno: así el que falte
+        // se ve en un sitio, y no en una pantalla a la que nadie miró.
         let texts = self.document.texts();
 
-        // La lista es un `ListBox` de `ListBoxItem`, y no un `ListView` de `DataItem`, y el
-        // motivo está medido en la ventana de ajustes: `ListView::items` exige `DataItem`,
-        // que sale de una plantilla de datos y **no tiene `automation_name`** —no hay
-        // contrato para esa propiedad en un `DataItem`—, así que cada elemento se anunciaba
-        // con lo que el lector deduce de la plantilla, y acaba diciendo «elemento de lista 1
-        // de 3». `ListBoxItem` sí lo tiene, y además lleva `tag`, que es lo que devuelve el
-        // evento de selección. En esta revisión de Reactor el `ListBox` no expone
-        // `selected_index`: la selección se pone con `is_selected` en el elemento y se lee
-        // por la etiqueta, que es el índice.
+        // Un encabezado de sección **no es un control**: no se enfoca y no está en el orden de
+        // tabulación. Existe para que el lector pueda saltar de encabezado en encabezado y para
+        // que, al recorrer la ventana, se oiga dónde empieza cada bloque. Sin ellos la ventana es
+        // una lista plana de botones, que es lo que era.
+        let encabezado = |texto: &str| -> View {
+            TextBlock::new()
+                .text(texto)
+                .automation_heading_level(AutomationHeadingLevel::Level2)
+                .into()
+        };
+
+        // La lista es un ListBox de ListBoxItem, y no un ListView de DataItem, y el motivo está
+        // medido en la ventana de ajustes: ListView::items exige DataItem, que sale de una
+        // plantilla de datos y **no tiene automation_name** —no hay contrato para esa propiedad
+        // en un DataItem—, así que cada elemento se anunciaba con lo que el lector deduce de la
+        // plantilla, y acaba diciendo «elemento de lista 1 de 3». ListBoxItem sí lo tiene, y
+        // además lleva tag, que es lo que devuelve el evento de selección. En esta revisión de
+        // Reactor el ListBox no expone selected_index: la selección se pone con is_selected en el
+        // elemento y se lee por la etiqueta, que es el índice.
         //
         // Cada fila enseña su tiempo y el principio del texto —recortado para que la fila no
-        // crezca sin fin— y **anuncia** la posición, el tiempo y el texto entero. Son dos
-        // cadenas distintas y no pueden ser la misma: lo que cabe en una fila no es lo que
-        // hay que oír.
+        // crezca sin fin— y **anuncia** la posición, el tiempo y el texto entero. Son dos cadenas
+        // distintas y no pueden ser la misma: lo que cabe en una fila no es lo que hay que oír.
         let elegida = self.document.selected();
+        let total = self.document.captions().len();
         let rows: Vec<View> = self
             .document
             .rows()
@@ -702,8 +811,8 @@ impl Component for CaptionsWindow {
             .map(|(index, row)| {
                 let mut piezas: Vec<View> = vec![TextBlock::new().text(row.visible).into()];
 
-                // El botón de desplegar solo existe si la línea tiene palabras: el motor
-                // local no las da nunca, y un botón que no hace nada es peor que no tenerlo.
+                // El botón de desplegar solo existe si la línea tiene palabras: el motor local no
+                // las da nunca, y un botón que no hace nada es peor que no tenerlo.
                 if row.words > 0 {
                     let texto = if row.expanded {
                         &texts.hide_words
@@ -714,9 +823,9 @@ impl Component for CaptionsWindow {
                         Button::new()
                             // El nombre accesible lo trae la fila **ya compuesto**: el recuento lo
                             // sustituye el traductor, que es el único que sabe hacerlo. Componerlo
-                            // aquí con un replace fue el fallo: Fluent normaliza los huecos, así
-                            // que buscar la forma con espacios no encontraba nada y el lector
-                            // anunciaba el nombre de la variable en vez del número.
+                            // aquí con un replace fue el fallo: Fluent normaliza los huecos, así que
+                            // buscar la forma con espacios no encontraba nada y el lector anunciaba
+                            // el nombre de la variable en vez del número.
                             .automation_name(row.words_button.clone())
                             .on_click(context.message(Message::ToggleWords(index)))
                             .content(texto.clone())
@@ -724,8 +833,8 @@ impl Component for CaptionsWindow {
                     );
                 }
 
-                // Y las palabras, si está desplegada, dentro de la misma fila: así el lector
-                // las lee como parte de la línea que se abrió.
+                // Y las palabras, si está desplegada, dentro de la misma fila: así el lector las
+                // lee como parte de la línea que se abrió.
                 for palabra in &row.word_lines {
                     piezas.push(TextBlock::new().text(palabra.clone()).into());
                 }
@@ -746,21 +855,32 @@ impl Component for CaptionsWindow {
             }))
             .items(rows);
 
-        // Los atajos cuelgan de un `Border` que envuelve la lista, y el porqué tiene
-        // dos partes. La técnica: en esta versión de Reactor los eventos de teclado
-        // solo los expone `Border`, que es el tipo que invoca el macro que los
-        // genera. La de uso: al rodear **solo la lista**, las teclas actúan donde
-        // se trabaja y no mientras se escribe en la caja de texto, que era el otro
-        // problema que había que evitar. Con el manejador en toda la ventana,
-        // escribir un espacio en un subtítulo pondría en marcha la reproducción.
+        // Las flechas de arriba y abajo se calculan **al publicar** la vista: cuando el foco está
+        // en la lista, la línea siguiente es la de al lado de la elegida, y la elegida es la de
+        // este momento. Con la cuenta hecha aquí, el manejador no necesita consultar el modelo
+        // desde dentro de la clausura, que no puede.
+        let anterior = elegida.map_or(0, |indice| indice.saturating_sub(1));
+        let siguiente = elegida.map_or(0, |indice| (indice + 1).min(total.saturating_sub(1)));
+
+        // Los atajos cuelgan de un Border que envuelve la lista, y el porqué tiene dos partes.
+        // La técnica: en esta versión de Reactor los eventos de teclado solo los expone Border,
+        // que es el tipo que invoca el macro que los genera. La de uso: al rodear **solo la
+        // lista**, las teclas actúan donde se trabaja y no mientras se escribe en la caja de
+        // texto, que era el otro problema que había que evitar. Con el manejador en toda la
+        // ventana, escribir un espacio en un subtítulo pondría en marcha la reproducción.
         let sender = context.sender();
 
         let keys = Border::new()
+            // El nombre del borde es el de la lista que envuelve: es lo que se oye al llegar con
+            // el atajo de la lista, que lleva aquí y no a una fila —a una fila se llega tabulando
+            // o con las flechas—.
+            .automation_name(texts.list_captions.clone())
+            .element_ref(&self.refs.lista)
             .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
                 match info.key {
                     VirtualKey::SPACE => sender.send(Message::TogglePlay),
-                    // Los corchetes no tienen constante en la crate; son las
-                    // teclas OEM de la fila de arriba.
+                    // Los corchetes no tienen constante en la crate; son las teclas OEM de la
+                    // fila de arriba.
                     VirtualKey(0xDB) => sender.send(Message::MarkStart),
                     VirtualKey(0xDD) => sender.send(Message::MarkEnd),
                     VirtualKey::DELETE => sender.send(Message::DeleteLine),
@@ -768,41 +888,74 @@ impl Component for CaptionsWindow {
                     // actúan donde se trabaja: dentro de la caja de texto las flechas siguen
                     // moviendo el cursor, que es lo que tienen que hacer ahí.
                     VirtualKey::LEFT => sender.send(Message::StepFrame(false)),
+                    VirtualKey::RIGHT => sender.send(Message::StepFrame(true)),
                     VirtualKey::D if info.modifiers.contains(InputModifiers::CONTROL) => {
                         sender.send(Message::DescribeFrame)
                     }
-                    VirtualKey::RIGHT => sender.send(Message::StepFrame(true)),
                     VirtualKey::N if info.modifiers.contains(InputModifiers::CONTROL) => {
                         sender.send(Message::NewLine)
+                    }
+                    // Arriba y abajo mueven la línea elegida, y se atienden **aquí** aunque el
+                    // foco esté en una fila: el evento de vista previa baja desde la raíz, así
+                    // que este manejador ve la tecla antes que la propia lista. Si se dejara
+                    // pasar, la fila la movería otra vez y una pulsación saltaría dos líneas.
+                    VirtualKey::UP => {
+                        let _ = sender.send(Message::Select(Some(anterior)));
+                        true
+                    }
+                    VirtualKey::DOWN => {
+                        let _ = sender.send(Message::Select(Some(siguiente)));
+                        true
                     }
                     _ => false,
                 }
             }))
             .content(list);
 
-        // El control del fotograma: la imagen con su nombre accesible y los dos botones que la
-        // mueven. Se declara `Image` y no un control de vídeo porque esta revisión de Reactor no
-        // tiene ninguno; ver `docs/ultra-captions-ui.md`, fase 4C.0.
+        // El control del fotograma: la imagen, dentro de un borde enfocable que es quien escucha
+        // las teclas. Se declara Image y no un control de vídeo porque esta revisión de Reactor
+        // no tiene ninguno; ver docs/ultra-captions-ui.md, fase 4C.0.
+        //
+        // Los tres botones que había —anterior, siguiente y describir— desaparecen de la barra
+        // de tabulación: hacían tres paradas para tres cosas que pertenecen a la imagen, y quien
+        // revisa fotogramas tiene el foco ahí. Las flechas la mueven y Ctrl+D la describe, y el
+        // nombre accesible lo dice, porque una imagen que no dice lo que hace se oye como una
+        // imagen y nada más.
         let frame_label = self
             .document
             .frame_control_label(self.playing, self.position);
-        // Las dos ramas son `View`: `Image` cuando hay fotograma y un `TextBlock` con el nombre
-        // del control cuando no, para que el lector siga encontrando algo que decir en vez de un
-        // hueco mudo. Un medio de solo audio no da fotograma, y no es un error.
+        // Las dos ramas son View: Image cuando hay fotograma y un TextBlock vacío cuando no, para
+        // que el lector siga encontrando algo que decir en vez de un hueco mudo. Un medio de solo
+        // audio no da fotograma, y no es un error.
         let imagen: View = match &self.frame_bytes {
             Some(bytes) => Image::new()
                 .source_data(EncodedImage::new(bytes.clone()))
                 .stretch(Stretch::Uniform)
-                .automation_name(frame_label.clone())
                 .height(240.0)
                 .into(),
-            None => TextBlock::new()
-                .automation_name(frame_label.clone())
-                .text(String::new())
-                .into(),
+            None => TextBlock::new().text(String::new()).into(),
         };
 
-        // El timeline: un `Slider` de 0 a 1000 y no de 0 a la duración en milisegundos. Una
+        let fotograma = {
+            let sender = context.sender();
+            Border::new()
+                .is_tab_stop(true)
+                .automation_name(frame_label.clone())
+                .element_ref(&self.refs.fotograma)
+                .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                    match info.key {
+                        VirtualKey::LEFT => sender.send(Message::StepFrame(false)),
+                        VirtualKey::RIGHT => sender.send(Message::StepFrame(true)),
+                        VirtualKey::D if info.modifiers.contains(InputModifiers::CONTROL) => {
+                            sender.send(Message::DescribeFrame)
+                        }
+                        _ => false,
+                    }
+                }))
+                .content(imagen)
+        };
+
+        // El timeline: un Slider de 0 a 1000 y no de 0 a la duración en milisegundos. Una
         // película de dos horas pasa de siete cifras en milisegundos, y con mil pasos cada uno es
         // una milésima de la duración, que a dos horas es dos segundos y medio de resolución.
         let duracion = self
@@ -827,25 +980,34 @@ impl Component for CaptionsWindow {
             .automation_name(format!("{}: {timeline_texto}", texts.timeline_label))
             .on_value_changed(context.callback(Message::Timeline));
 
-        let frame_row = StackPanel::new()
-            .orientation(Orientation::Horizontal)
-            .spacing(8.0)
-            .children((
-                Button::new()
-                    .automation_name(texts.frame_previous.clone())
-                    .on_click(context.message(Message::StepFrame(false)))
-                    .content(texts.frame_previous.clone()),
-                imagen,
-                Button::new()
-                    .automation_name(texts.frame_next.clone())
-                    .on_click(context.message(Message::StepFrame(true)))
-                    .content(texts.frame_next.clone()),
-                Button::new()
-                    .automation_name(texts.describe_frame.clone())
-                    .on_click(context.message(Message::DescribeFrame))
-                    .content(texts.describe_frame.clone()),
-            ));
+        // Y el deslizador va dentro de un borde que **no** es parada de tabulación: no se enfoca,
+        // solo escucha antes que él. Arriba y abajo saltan un 5 % del medio, que es el eje que el
+        // control nativo no usa; las flechas laterales las sigue atendiendo el deslizador con su
+        // paso fino, que es lo que hace cualquier barra de posición.
+        let brincar = {
+            let sender = context.sender();
+            Border::new()
+                .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                    match info.key {
+                        VirtualKey::UP => {
+                            let _ = sender.send(Message::JumpPercent(0.05));
+                            true
+                        }
+                        VirtualKey::DOWN => {
+                            let _ = sender.send(Message::JumpPercent(-0.05));
+                            true
+                        }
+                        _ => false,
+                    }
+                }))
+                .content(timeline)
+        };
 
+        // ── Sección 1: medio ─────────────────────────────────────────────────────────
+        //
+        // Abrir, transcribir, reproducir, marcar los dos extremos y la barra de posición. Los
+        // botones de marcar se quedan aquí y no en edición porque marcar es parte del flujo de
+        // escuchar el medio: se marca donde suena, no donde se escribe.
         let media_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
@@ -853,7 +1015,8 @@ impl Component for CaptionsWindow {
                 Button::new()
                     .automation_name(texts.open_media_help)
                     .on_click(context.message(Message::OpenMedia))
-                    .content(texts.open_media),
+                    .content(texts.open_media)
+                    .element_ref(&self.refs.medio),
                 Button::new()
                     .automation_name(texts.transcribe_help)
                     .on_click(context.message(Message::Transcribe))
@@ -872,6 +1035,15 @@ impl Component for CaptionsWindow {
                     .content(texts.mark_end),
             ));
 
+        // ── Sección 3: edición ───────────────────────────────────────────────────────
+        //
+        // El idioma: un desplegable con los que ya tienen traducción y el actual puesto. Su
+        // nombre accesible dice cuál está —«Idioma: Español»— y su **valor** es el nombre del
+        // idioma, que es lo que el lector dice al llegar; el nombre solo no bastaría.
+        //
+        // La búsqueda por teclado de WinUI se queda como está: encuentra los nombres escritos en
+        // alfabeto latino y no los demás, así que la vía principal son las flechas y el lector de
+        // pantalla.
         let edit_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
@@ -892,14 +1064,6 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.export_subtitles_help)
                     .on_click(context.message(Message::ExportSrt))
                     .content(texts.export_subtitles.clone()),
-                // El idioma: un desplegable con los que ya tienen traducción y el actual
-                // puesto. Su nombre accesible dice cuál está —«Idioma: Español»— y su
-                // **valor** es el nombre del idioma, que es lo que el lector dice al
-                // llegar; el nombre solo no bastaría.
-                //
-                // La búsqueda por teclado de WinUI se queda como está: encuentra los
-                // nombres escritos en alfabeto latino y no los demás, así que la vía
-                // principal son las flechas y el lector de pantalla.
                 ComboBox::new()
                     .automation_name(texts.language_announce.clone())
                     .items_source(
@@ -916,35 +1080,26 @@ impl Component for CaptionsWindow {
                     .on_selection_changed(context.callback(Message::LanguageChanged)),
             ));
 
-        // La configuración de proveedores ya no se edita aquí: es del servicio central,
-        // que la comparte con toda la suite. Lo que queda es el botón que abre **su**
-        // ventana, con un nombre accesible propio para que el lector diga qué abre y no
-        // solo «botón».
-        let settings = Button::new()
-            .automation_name(texts.settings_title.clone())
-            .on_click(context.message(Message::OpenSettings))
-            .content(texts.settings_title.clone());
-
-        // La caja de detalle permite corregir la línea sin soltar el teclado. Los
-        // atajos cuelgan de la lista y no de la ventana, así que escribir aquí no
-        // dispara ninguno: no hace falta seguir el foco para silenciarlos.
+        // La caja de detalle permite corregir la línea sin soltar el teclado. Los atajos cuelgan
+        // de la lista y no de la ventana, así que escribir aquí no dispara ninguno: no hace falta
+        // seguir el foco para silenciarlos.
         //
-        // El nombre lleva dentro el número de la línea elegida, y se compone en el modelo:
-        // es lo único que dice cuál se está editando sin volver a la lista a mirarlo.
+        // El nombre lleva dentro el número de la línea elegida, y se compone en el modelo: es lo
+        // único que dice cuál se está editando sin volver a la lista a mirarlo.
         let line_text = self.document.text_of_selected();
         let nombre_del_campo = self.document.detail_field_label();
 
-        // Y va dentro de un `Border` por el mismo motivo que la lista: en esta revisión de
-        // Reactor la tecla y el foco los expone `Border`, no el `TextBox`. Enter confirma, y
-        // salir del campo también: son las dos formas de dar la edición por terminada.
+        // Y va dentro de un Border por el mismo motivo que la lista: en esta revisión de Reactor
+        // la tecla y el foco los expone Border, no el TextBox. Enter confirma, y salir del campo
+        // también: son las dos formas de dar la edición por terminada.
         let enviar = context.sender();
 
         let confirmar = Border::new()
             .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
                 if info.key == VirtualKey::ENTER {
-                    // El `true` que devuelve `send` es «encolado», y el `true` de abajo es
-                    // «atendida»: la tecla se para aquí aunque el mensaje no llegue, porque
-                    // dejarla pasar no haría nada bueno. Por eso se descarta el primero.
+                    // El true que devuelve send es «encolado», y el true de abajo es «atendida»:
+                    // la tecla se para aquí aunque el mensaje no llegue, porque dejarla pasar no
+                    // haría nada bueno. Por eso se descarta el primero.
                     let _ = enviar.send(Message::ConfirmText);
                     true
                 } else {
@@ -956,6 +1111,10 @@ impl Component for CaptionsWindow {
                 TextBox::new()
                     .automation_name(nombre_del_campo)
                     .text(line_text)
+                    // La referencia va en la caja de texto y no en el borde: el TextBox es uno de
+                    // los veinte tipos que admiten foco pedido, y enfocarlo es lo que pone el
+                    // cursor donde se escribe.
+                    .element_ref(&self.refs.edicion)
                     .on_text_changed(
                         context
                             .callback(|text: std::rc::Rc<str>| Message::EditText(text.to_string())),
@@ -967,43 +1126,26 @@ impl Component for CaptionsWindow {
             .spacing(8.0)
             .children((TextBlock::new().text(texts.detail_label.clone()), confirmar));
 
-        // La línea de estado es la región viva: cuando su texto cambia, el lector lo
-        // anuncia sin que nadie tenga que mover el foco. Windows no entrega el
-        // anuncio con su urgencia —eso hace `announce` en Linux—, sino que **declara**
-        // la región como educada o como urgente: por eso la urgencia se pone aquí.
+        // La configuración de proveedores ya no se edita aquí: es del servicio central, que la
+        // comparte con toda la suite. Lo que queda es el botón que abre **su** ventana, con un
+        // nombre accesible propio para que el lector diga qué abre y no solo «botón».
+        let settings = Button::new()
+            .automation_name(texts.settings_title.clone())
+            .on_click(context.message(Message::OpenSettings))
+            .content(texts.settings_title.clone());
+
+        // La línea de estado es la región viva: cuando su texto cambia, el lector lo anuncia sin
+        // que nadie tenga que mover el foco. Windows no entrega el anuncio con su urgencia —eso
+        // hace announce en Linux—, sino que **declara** la región como educada o como urgente: por
+        // eso la urgencia se pone aquí.
         let live = match self.status_priority {
             Priority::Polite => AutomationLiveSetting::Polite,
             Priority::Assertive => AutomationLiveSetting::Assertive,
         };
 
-        // La lista va en una rejilla con fila elástica, y no en la pila con el resto.
-        //
-        // Dentro de un `StackPanel` vertical un hijo se mide con altura infinita, y una
-        // `ListView` virtualizada en esa situación se queda en cero: no se dibuja ni
-        // expone sus elementos. Se comprobó con UI Automation antes de tocar nada
-        // —rectángulo vacío y cero hijos— con tres líneas cargadas y el estado
-        // diciendo «Cargado». Los ejemplos de Reactor le ponen una altura fija; con la
-        // fila elástica ocupa lo que sobra, igual que en la interfaz de GTK, que la mete
-        // en un `ScrolledWindow` con `vexpand`.
-        // El armazón se monta más abajo, después de los diálogos: cada fila lleva colgado el suyo.
-        let abajo = StackPanel::new().spacing(12.0).children((
-            TextBlock::new()
-                .automation_name(texts.playback_position.clone())
-                .text(self.position_text()),
-            // **Sin** `automation_name`, y esto es lo importante de toda la línea: en
-            // WinUI el nombre automático de un `TextBlock` es su propio texto, y ponerle
-            // uno lo **sustituye**. Con «Estado» puesto, la región viva anunciaba el
-            // nombre en cada cambio, así que NVDA decía «Estado» y nunca el mensaje: en
-            // la prueba de la fase 7, pulsar «Nueva línea» o «Borrar línea» decía
-            // «Estado» y nada más, pasara lo que pasara.
-            TextBlock::new()
-                .automation_live_setting(live)
-                .text(self.status.clone()),
-        ));
-
         // El diálogo de formato: se declara y se abre con estado, como el del idioma. El
-        // desplegable lleva los nombres del catálogo y su nombre accesible dice qué es, no
-        // solo el valor. El botón de guardar dice el formato que se va a escribir.
+        // desplegable lleva los nombres del catálogo y su nombre accesible dice qué es, no solo el
+        // valor. El botón de guardar dice el formato que se va a escribir.
         let formato = Formato::TODOS
             .get(self.format_index)
             .copied()
@@ -1014,28 +1156,16 @@ impl Component for CaptionsWindow {
             .selected_index(Some(self.format_index))
             .on_selection_changed(context.callback(Message::FormatChanged));
 
-        let dialogo_formato = ContentDialog::new()
-            .title(texts.export_subtitles.clone())
-            .content(StackPanel::new().spacing(8.0).children((
-                TextBlock::new().text(texts.format_label.clone()),
-                selector_formato,
-            )))
-            .is_open(self.format_open)
-            .primary_button_text(self.document.save_as(formato))
-            .close_button_text(texts.close.clone())
-            .default_button(ContentDialogButton::Primary)
-            .on_closed(context.callback(Message::FormatClosed));
-
         // El diálogo del idioma del audio. Como el del formato: vive en el árbol y se abre con
         // estado, así que la transcripción **no empieza** hasta que se confirma.
         //
-        // El desplegable lleva los mismos idiomas que el de la interfaz, con sus nombres
-        // nativos: la lista ya está traducida por el proyecto y añadir otra obligaría a
-        // mantener dos. Lo que viaja al servicio es el código de dos letras, no el nombre.
+        // El desplegable lleva los mismos idiomas que el de la interfaz, con sus nombres nativos:
+        // la lista ya está traducida por el proyecto y añadir otra obligaría a mantener dos. Lo que
+        // viaja al servicio es el código de dos letras, no el nombre.
         //
-        // No se ofrece «detectar automáticamente»: el diálogo existe justo para que el
-        // usuario decida, y un «auto» ahí sería una forma de no preguntar. Quien no lo sepa
-        // elige el idioma más probable y el modelo igualmente acierta casi siempre.
+        // No se ofrece «detectar automáticamente»: el diálogo existe justo para que el usuario
+        // decida, y un «auto» ahí sería una forma de no preguntar. Quien no lo sepa elige el idioma
+        // más probable y el modelo igualmente acierta casi siempre.
         let idioma_audio = ComboBox::new()
             .automation_name(texts.transcribe_dialog_language.clone())
             .items_source(
@@ -1059,36 +1189,134 @@ impl Component for CaptionsWindow {
             .default_button(ContentDialogButton::Primary)
             .on_closed(context.callback(Message::TranscribeDialogClosed));
 
-        // El armazón de la ventana, ya con los diálogos repartidos entre sus filas.
+        let dialogo_formato = ContentDialog::new()
+            .title(texts.export_subtitles.clone())
+            .content(StackPanel::new().spacing(8.0).children((
+                TextBlock::new().text(texts.format_label.clone()),
+                selector_formato,
+            )))
+            .is_open(self.format_open)
+            .primary_button_text(self.document.save_as(formato))
+            .close_button_text(texts.close.clone())
+            .default_button(ContentDialogButton::Primary)
+            .on_closed(context.callback(Message::FormatClosed));
+
+        // ── Las secciones y el armazón ───────────────────────────────────────────────
         //
-        // **Esto no es cosmético y no se puede «simplificar» volviendo a colgarlos de la
-        // rejilla.** content_dialog es una sola ranura por dueño: cada llamada sobre el mismo
-        // contenedor sobrescribe la anterior, así que encadenar los dos en la rejilla dejaba
-        // **solo el último** —el del idioma— y el del formato no abría nunca, sin error y sin
-        // nada que lo dijera. Es el mismo motivo por el que ultra-ai-settings reparte los suyos.
-        //
-        // El dueño es solo el ancla del diálogo —de él saca el Reactor la raíz de XAML y el
-        // tema—, y no decide cuándo se abre: eso lo decide su propio is_open. Por eso vale con
-        // que cada uno cuelgue de una fila distinta, y por eso importa que sean **distintas**.
-        //
-        // El del formato cuelga de la fila de edición, que es donde vive el botón que lo abre;
-        // el del idioma, de la fila del medio, que es donde está el de transcribir.
-        let arriba = StackPanel::new().spacing(12.0).children((
-            TextBlock::new().text(texts.app_name.clone()),
+        // Los diálogos van repartidos entre las secciones, y **esto no es cosmético**:
+        // content_dialog es una sola ranura por dueño, así que cada llamada sobre el mismo
+        // contenedor sobrescribe la anterior. Encadenar los dos en la rejilla dejaba **solo el
+        // último** —el del idioma— y el del formato no abría nunca, sin error y sin nada que lo
+        // dijera. El dueño es solo el ancla del diálogo —de él saca el Reactor la raíz de XAML y
+        // el tema—, y no decide cuándo se abre: eso lo decide su propio is_open. Por eso vale con
+        // que cada uno cuelgue de una sección distinta, y por eso importa que sean **distintas**.
+        let medio = StackPanel::new().spacing(8.0).children((
+            encabezado(&texts.section_media),
             media_row.content_dialog(dialogo_idioma),
-            timeline,
-            frame_row,
-            edit_row.content_dialog(dialogo_formato),
-            settings,
-            detail,
+            brincar,
         ));
 
-        let content = Grid::new()
-            .rows([GridLength::Auto, GridLength::STAR, GridLength::Auto])
-            .row_spacing(12.0)
-            .children((arriba.grid_row(0), keys.grid_row(1), abajo.grid_row(2)));
+        let seccion_fotograma = StackPanel::new()
+            .spacing(8.0)
+            .children((encabezado(&texts.section_frame), fotograma));
 
-        context.window_frame(texts.app_name.clone(), content)
+        let edicion = StackPanel::new().spacing(8.0).children((
+            encabezado(&texts.section_edit),
+            detail,
+            edit_row.content_dialog(dialogo_formato),
+            settings,
+        ));
+
+        // La sección de traducción todavía no tiene controles: la fase siguiente la rellena. El
+        // atajo existe desde ya, y lo que se enfoca es el aviso que explica por qué está vacía.
+        let traduccion = StackPanel::new().spacing(8.0).children((
+            encabezado(&texts.section_translation),
+            Border::new()
+                .is_tab_stop(true)
+                .automation_name(texts.translation_placeholder.clone())
+                .element_ref(&self.refs.traduccion)
+                .content(TextBlock::new().text(texts.translation_placeholder.clone())),
+        ));
+
+        // El pie: la posición y la línea de estado, que es la región viva.
+        let abajo = StackPanel::new().spacing(12.0).children((
+            TextBlock::new()
+                .automation_name(texts.playback_position.clone())
+                .text(self.position_text()),
+            // **Sin** automation_name, y esto es lo importante de toda la línea: en WinUI el
+            // nombre automático de un TextBlock es su propio texto, y ponerle uno lo
+            // **sustituye**. Con «Estado» puesto, la región viva anunciaba el nombre en cada
+            // cambio, así que NVDA decía «Estado» y nunca el mensaje: en la prueba de la fase 7,
+            // pulsar «Nueva línea» o «Borrar línea» decía «Estado» y nada más, pasara lo que
+            // pasara.
+            TextBlock::new()
+                .automation_live_setting(live)
+                .text(self.status.clone()),
+        ));
+
+        // La lista va en una rejilla con fila elástica, y no en la pila con el resto.
+        //
+        // Dentro de un StackPanel vertical un hijo se mide con altura infinita, y una ListView
+        // virtualizada en esa situación se queda en cero: no se dibuja ni expone sus elementos.
+        // Se comprobó con UI Automation antes de tocar nada —rectángulo vacío y cero hijos— con
+        // tres líneas cargadas y el estado diciendo «Cargado». Los ejemplos de Reactor le ponen
+        // una altura fija; con la fila elástica ocupa lo que sobra, igual que en la interfaz de
+        // GTK, que la mete en un ScrolledWindow con vexpand.
+        let content = Grid::new()
+            .rows([
+                GridLength::Auto,
+                GridLength::Auto,
+                GridLength::Auto,
+                GridLength::STAR,
+                GridLength::Auto,
+                GridLength::Auto,
+            ])
+            .row_spacing(12.0)
+            .children((
+                medio.grid_row(0),
+                seccion_fotograma.grid_row(1),
+                edicion.grid_row(2),
+                keys.grid_row(3),
+                traduccion.grid_row(4),
+                abajo.grid_row(5),
+            ));
+
+        // Los atajos de sección cuelgan de la ventana entera y **no** del contenedor que se
+        // enfoca: Ctrl+1 tiene que llevar al primer control de una sección esté donde esté el
+        // foco, y un atajo que solo funciona desde la lista no sirve para ir a la lista.
+        //
+        // Se usa un Border porque en esta revisión de Reactor es el único tipo que expone los
+        // eventos de teclado, y no lleva is_tab_stop: no es una parada de tabulación, es el
+        // atajo.
+        let sender_atajos = context.sender();
+        let raiz = Border::new()
+            .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                if !info.modifiers.contains(InputModifiers::CONTROL) {
+                    return false;
+                }
+                // La fila de números de arriba y el teclado numérico valen los dos: quien
+                // subtitula con el teclado numérico no debería tener que cambiar de mano.
+                let seccion = match info.key.0 {
+                    0x31..=0x34 => Some(info.key.0 - 0x30),
+                    0x61..=0x64 => Some(info.key.0 - 0x60),
+                    _ => None,
+                };
+                if let Some(seccion) = seccion {
+                    let _ = sender_atajos
+                        .send(Message::FocusSection(u8::try_from(seccion).unwrap_or(1)));
+                    return true;
+                }
+                // Ctrl+Alt+L: la lista de líneas, el mismo atajo que en la ventana de ajustes
+                // lleva al árbol de secciones.
+                if info.key == VirtualKey::L && info.modifiers.contains(InputModifiers::ALT) {
+                    let _ = sender_atajos.send(Message::FocusList);
+                    return true;
+                }
+                false
+            }))
+            .content(content);
+
+        context.window_frame(texts.app_name.clone(), raiz)
     }
 }
 

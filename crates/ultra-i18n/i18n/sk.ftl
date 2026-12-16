@@ -92,7 +92,14 @@ timeline-position-only = Pozícia { $position }
 
 frame-describe = Opísať snímku
 frame-description = Snímka o { $time }: { $description }
+section-media = Médiá
+section-frame = Rám
+section-edit = Úprava
+section-translation = Preklad
+translation-placeholder = Preklad zatiaľ nie je k dispozícii. Poskytovatelia AI sa nastavujú v Nastaveniach; tu sa vyberie cieľový jazyk.
+frame-hint = { $frame }. Šípky: posun o jeden rámik. Kontrola D: popíšte to.
 frame-no-vision = Nie je nastavený žiadny poskytovateľ videnia.
+status-focus-failed = Zameranie sa nepresunulo na túto sekciu.
 status-describing = Popis rámu...
 
 detail-selected-line = Vybraný riadok

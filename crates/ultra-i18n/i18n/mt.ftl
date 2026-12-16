@@ -98,7 +98,14 @@ timeline-position-only = Pożizzjoni { $position }
 
 frame-describe = Iddeskrivi l-frejm
 frame-description = Frejm fi { $time }: { $description }
+section-media = Midja
+section-frame = Qafas
+section-edit = Editjar
+section-translation = Traduzzjoni
+translation-placeholder = It-traduzzjoni għadha mhix disponibbli. Il-fornituri tal-AI huma stabbiliti f'Settings; il-lingwa fil-mira se tintgħażel hawn.
+frame-hint = { $frame }. Vleġeġ: ċċaqlaq qafas wieħed. Kontroll D: iddeskrivih.
 frame-no-vision = M'hemmx fornitur tal-vista.
+status-focus-failed = Focus ma ċċaqlaqx għal dik it-taqsima.
 status-describing = Jiddeskrivi l-qafas...
 
 detail-selected-line = Il-linja magħżula

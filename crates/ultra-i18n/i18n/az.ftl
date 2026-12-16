@@ -89,7 +89,14 @@ timeline-position-only = Vəzifə { $position }
 
 frame-describe = Çərçivəni təsvir edin
 frame-description = { $time }-də çərçivə: { $description }
+section-media = Media
+section-frame = Çərçivə
+section-edit = Redaktə
+section-translation = Tərcümə
+translation-placeholder = Tərcümə hələ mövcud deyil. AI təminatçıları Parametrlərdə qurulur; hədəf dili burada seçiləcək.
+frame-hint = { $frame }. Oklar: bir çərçivəni hərəkət etdirin. Nəzarət D: təsvir edin.
 frame-no-vision = Heç bir görmə provayderi konfiqurasiya edilməyib.
+status-focus-failed = Fokus həmin hissəyə keçmədi.
 status-describing = Çərçivənin təsviri...
 
 detail-selected-line = Seçilmiş sətir

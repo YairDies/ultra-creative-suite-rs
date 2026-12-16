@@ -87,7 +87,14 @@ timeline-position-only = 位置 { $position }
 
 frame-describe = フレームを説明する
 frame-description = { $time } のフレーム: { $description }
+section-media = メディア
+section-frame = フレーム
+section-edit = 編集
+section-translation = 翻訳
+translation-placeholder = 翻訳はまだ利用できません。 AI プロバイダーは [設定] で設定されます。ターゲット言語はここで選択されます。
+frame-hint = { $frame }。矢印: 1 フレーム移動します。コントロール D: 説明します。
 frame-no-vision = 視覚プロバイダーが設定されていません。
+status-focus-failed = フォーカスはそのセクションに移動しませんでした。
 status-describing = フレームの説明をすると・・・
 
 detail-selected-line = 選択中の行

@@ -89,7 +89,14 @@ timeline-position-only = Poste { $position }
 
 frame-describe = Décrire l'image fixe
 frame-description = Image fixe à { $time } : { $description }
+section-media = Médias
+section-frame = Cadre
+section-edit = Édition
+section-translation = Traduction
+translation-placeholder = La traduction n’est pas encore disponible. Les fournisseurs d'IA sont configurés dans Paramètres ; la langue cible sera choisie ici.
+frame-hint = { $frame }. Flèches : déplacez-vous d’une image. Contrôle D : décrivez-le.
 frame-no-vision = Aucun fournisseur de vision n'est configuré.
+status-focus-failed = L'attention ne s'est pas déplacée vers cette section.
 status-describing = Description du cadre...
 
 detail-selected-line = Ligne sélectionnée

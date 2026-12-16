@@ -214,6 +214,9 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "frame-label-state",
     "frame-position",
     "frame-paused",
+    // El nombre accesible del fotograma: lleva dentro el número y el tiempo, y detrás lo que se
+    // puede hacer con él —las flechas y la tecla de describir—.
+    "frame-hint",
     // El timeline: la posición con su duración, la posición sola cuando no hay duración, y el
     // nombre accesible del control.
     "timeline-position",

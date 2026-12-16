@@ -87,7 +87,14 @@ timeline-position-only = Position { $position }
 
 frame-describe = Beskriv enkeltbilledet
 frame-description = Enkeltbillede ved { $time }: { $description }
+section-media = Medier
+section-frame = Ramme
+section-edit = Redigering
+section-translation = Oversættelse
+translation-placeholder = Oversættelse er ikke tilgængelig endnu. AI-udbyderne er sat op i Indstillinger; målsproget vil blive valgt her.
+frame-hint = { $frame }. Pile: Flyt én ramme. Kontrol D: beskriv det.
 frame-no-vision = Der er ingen synsudbyder konfigureret.
+status-focus-failed = Fokus flyttede ikke til det afsnit.
 status-describing = Beskriver rammen...
 
 detail-selected-line = Valgt linje

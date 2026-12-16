@@ -94,7 +94,16 @@ timeline-position-only = Position { $position }
 
 frame-describe = Describe the frame
 frame-description = Frame at { $time }: { $description }
+
+# ── Las secciones de la ventana ─────────────────────────────────────────────
+section-media = Media
+section-frame = Frame
+section-edit = Editing
+section-translation = Translation
+translation-placeholder = Translation is not available yet. The AI providers are set up in Settings; the target language will be chosen here.
+frame-hint = { $frame }. Arrows: move one frame. Control D: describe it.
 frame-no-vision = No vision provider is configured.
+status-focus-failed = Focus did not move to that section.
 status-describing = Describing the frame...
 
 # ── Panel de detalle ─────────────────────────────────────────────────────────

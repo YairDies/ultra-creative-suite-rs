@@ -92,7 +92,14 @@ timeline-position-only = Položaj { $position }
 
 frame-describe = Opiši kadar
 frame-description = Kadar u { $time }: { $description }
+section-media = Mediji
+section-frame = Okvir
+section-edit = Uređivanje
+section-translation = Prijevod
+translation-placeholder = Prijevod još nije dostupan. Davatelji AI postavljeni su u Postavkama; ovdje će se odabrati ciljni jezik.
+frame-hint = { $frame }. Strelice: pomicanje za jedan okvir. Kontrola D: opišite je.
 frame-no-vision = Nije postavljen nijedan pružatelj vida.
+status-focus-failed = Fokus se nije pomaknuo na taj dio.
 status-describing = Opis okvira...
 
 detail-selected-line = Odabrani redak

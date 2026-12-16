@@ -88,7 +88,14 @@ timeline-position-only = { $position } орны
 
 frame-describe = Фреймге сипаттама беріңіз
 frame-description = { $time } жақтау: { $description }
+section-media = БАҚ
+section-frame = Жақтау
+section-edit = Өңдеу
+section-translation = Аударма
+translation-placeholder = Аударма әлі қолжетімді емес. AI провайдерлері Параметрлерде орнатылған; мұнда мақсатты тіл таңдалады.
+frame-hint = { $frame }. Көрсеткілер: бір кадрды жылжытыңыз. D бақылау: оны сипаттаңыз.
 frame-no-vision = Ешқандай көру провайдері конфигурацияланбаған.
+status-focus-failed = Фокус бұл бөлімге ауыспады.
 status-describing = Рамканы сипаттау...
 
 detail-selected-line = Таңдалған жол

@@ -106,7 +106,14 @@ timeline-position-only = Swydd { $position }
 
 frame-describe = Disgrifio'r ffrâm
 frame-description = Ffrâm am { $time }: { $description }
+section-media = Cyfryngau
+section-frame = Ffrâm
+section-edit = Golygu
+section-translation = Cyfieithiad
+translation-placeholder = Nid yw cyfieithiad ar gael eto. Mae'r darparwyr AI wedi'u sefydlu mewn Gosodiadau; dewisir yr iaith darged yma.
+frame-hint = { $frame }. Saethau: symudwch un ffrâm. Rheolaeth D: disgrifiwch ef.
 frame-no-vision = Nid oes darparwr gweledigaeth wedi'i ffurfweddu.
+status-focus-failed = Ni symudodd Focus i'r adran honno.
 status-describing = Disgrifio'r ffrâm...
 
 detail-selected-line = Y llinell a ddewiswyd

@@ -91,7 +91,16 @@ timeline-position-only = Posición { $position }
 
 frame-describe = Describir el fotograma
 frame-description = Fotograma en { $time }: { $description }
+
+# ── Las secciones de la ventana ─────────────────────────────────────────────
+section-media = Medio
+section-frame = Fotograma
+section-edit = Edición
+section-translation = Traducción
+translation-placeholder = Todavía no hay traducción. Los proveedores de IA se configuran en Ajustes; el idioma de destino se elegirá aquí.
+frame-hint = { $frame }. Flechas: mover un fotograma. Control D: describirlo.
 frame-no-vision = No hay proveedor de visión configurado.
+status-focus-failed = No se pudo llevar el foco a esa sección.
 status-describing = Describiendo el fotograma...
 
 # ── Panel de detalle ─────────────────────────────────────────────────────────

@@ -92,7 +92,14 @@ timeline-position-only = Pozycja { $position }
 
 frame-describe = Opisz klatkę
 frame-description = Klatka na { $time }: { $description }
+section-media = Głoska bezdźwięczna
+section-frame = Rama
+section-edit = Redagowanie
+section-translation = Tłumaczenie
+translation-placeholder = Tłumaczenie nie jest jeszcze dostępne. Dostawców AI konfiguruje się w Ustawieniach; tutaj zostanie wybrany język docelowy.
+frame-hint = { $frame }. Strzałki: przesuń się o jedną klatkę. Kontrola D: opisz to.
 frame-no-vision = Nie skonfigurowano dostawcy widzenia.
+status-focus-failed = Fokus nie został przeniesiony na tę sekcję.
 status-describing = Opisując ramę...
 
 detail-selected-line = Zaznaczony wiersz

@@ -88,7 +88,14 @@ timeline-position-only = ទីតាំង { $position }
 
 frame-describe = ពិពណ៌នាអំពីស៊ុម
 frame-description = ស៊ុមនៅ { $time }: { $description }
+section-media = ប្រព័ន្ធផ្សព្វផ្សាយ
+section-frame = ស៊ុម
+section-edit = ការកែសម្រួល
+section-translation = ការបកប្រែ
+translation-placeholder = ការបកប្រែមិនទាន់មាននៅឡើយទេ។ អ្នកផ្តល់សេវា AI ត្រូវបានតំឡើងនៅក្នុងការកំណត់។ ភាសាគោលដៅនឹងត្រូវបានជ្រើសរើសនៅទីនេះ។
+frame-hint = { $frame } ។ ព្រួញ៖ ផ្លាស់ទីស៊ុមមួយ។ ការគ្រប់គ្រង D: ពិពណ៌នាអំពីវា។
 frame-no-vision = គ្មានអ្នកផ្តល់ការមើលឃើញត្រូវបានកំណត់រចនាសម្ព័ន្ធទេ។
+status-focus-failed = ការផ្តោតអារម្មណ៍មិនបានផ្លាស់ទីទៅផ្នែកនោះទេ។
 status-describing = ការពិពណ៌នាអំពីស៊ុម...
 
 detail-selected-line = បន្ទាត់ដែលបានជ្រើស

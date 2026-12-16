@@ -87,7 +87,14 @@ timeline-position-only = Позиция { $position }
 
 frame-describe = Опиши кадъра
 frame-description = Кадър на { $time }: { $description }
+section-media = Медия
+section-frame = Рамка
+section-edit = Редактиране
+section-translation = Превод
+translation-placeholder = Превод все още не е наличен. Доставчиците на AI се настройват в Настройки; целевият език ще бъде избран тук.
+frame-hint = { $frame }. Стрелки: преместете един кадър. Контрол D: опишете го.
 frame-no-vision = Не е настроен доставчик на зрение.
+status-focus-failed = Фокусът не се премести в този раздел.
 status-describing = Описание на рамката...
 
 detail-selected-line = Избран ред

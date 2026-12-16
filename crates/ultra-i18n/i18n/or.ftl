@@ -88,7 +88,14 @@ timeline-position-only = ଅବସ୍ଥାନ { $position } |
 
 frame-describe = ଫ୍ରେମ୍ ବର୍ଣ୍ଣନା କର |
 frame-description = { $time } ରେ ଫ୍ରେମ୍: { $description } |
+section-media = ମିଡିଆ |
+section-frame = ଫ୍ରେମ୍
+section-edit = ସମ୍ପାଦନା
+section-translation = ଅନୁବାଦ
+translation-placeholder = ଅନୁବାଦ ଏପର୍ଯ୍ୟନ୍ତ ଉପଲବ୍ଧ ନାହିଁ | AI ପ୍ରଦାନକାରୀମାନେ ସେଟିଂସମୂହରେ ସେଟ୍ ଅପ୍ ହୋଇଛନ୍ତି; ଲକ୍ଷ୍ୟ ଭାଷା ଏଠାରେ ଚୟନ କରାଯିବ |
+frame-hint = { $frame } ତୀର: ଗୋଟିଏ ଫ୍ରେମ୍ ଘୁଞ୍ଚାନ୍ତୁ | ନିୟନ୍ତ୍ରଣ D: ଏହାକୁ ବର୍ଣ୍ଣନା କର |
 frame-no-vision = କ vision ଣସି ଦର୍ଶନ ପ୍ରଦାନକାରୀ ବିନ୍ୟାସିତ ନୁହଁନ୍ତି |
+status-focus-failed = ଫୋକସ୍ ସେହି ବିଭାଗକୁ ଗଲା ନାହିଁ |
 status-describing = ଫ୍ରେମ୍ ବର୍ଣ୍ଣନା ...
 
 detail-selected-line = ଚୟନିତ ଧାଡ଼ି

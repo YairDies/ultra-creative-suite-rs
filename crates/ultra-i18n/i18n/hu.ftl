@@ -89,7 +89,14 @@ timeline-position-only = { $position } pozíció
 
 frame-describe = Kocka leírása
 frame-description = Kocka: { $time } – { $description }
+section-media = Média
+section-frame = Keret
+section-edit = Szerkesztés
+section-translation = Fordítás
+translation-placeholder = A fordítás még nem érhető el. Az AI-szolgáltatók a Beállításokban állíthatók be; itt lesz kiválasztva a célnyelv.
+frame-hint = { $frame }. Nyilak: mozgasson egy keretet. Control D: írja le.
 frame-no-vision = Nincs beállítva látásszolgáltató.
+status-focus-failed = A fókusz nem arra a részre helyeződött át.
 status-describing = A keret leírása...
 
 detail-selected-line = Kijelölt sor

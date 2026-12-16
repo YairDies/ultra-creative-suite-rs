@@ -88,7 +88,14 @@ timeline-position-only = ಸ್ಥಾನ { $position }
 
 frame-describe = ಚೌಕಟ್ಟನ್ನು ವಿವರಿಸಿ
 frame-description = { $time } ನಲ್ಲಿ ಫ್ರೇಮ್: { $description }
+section-media = ಮಾಧ್ಯಮ
+section-frame = ಫ್ರೇಮ್
+section-edit = ಸಂಪಾದನೆ
+section-translation = ಅನುವಾದ
+translation-placeholder = ಅನುವಾದ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. AI ಪೂರೈಕೆದಾರರನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಹೊಂದಿಸಲಾಗಿದೆ; ಗುರಿ ಭಾಷೆಯನ್ನು ಇಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಲಾಗುತ್ತದೆ.
+frame-hint = { $frame }. ಬಾಣಗಳು: ಒಂದು ಚೌಕಟ್ಟನ್ನು ಸರಿಸಿ. ಕಂಟ್ರೋಲ್ ಡಿ: ಅದನ್ನು ವಿವರಿಸಿ.
 frame-no-vision = ಯಾವುದೇ ದೃಷ್ಟಿ ಪೂರೈಕೆದಾರರನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿಲ್ಲ.
+status-focus-failed = ಆ ವಿಭಾಗದತ್ತ ಗಮನ ಹರಿದಿಲ್ಲ.
 status-describing = ಚೌಕಟ್ಟನ್ನು ವಿವರಿಸಲಾಗುತ್ತಿದೆ...
 
 detail-selected-line = ಆಯ್ಕೆ ಮಾಡಿದ ಸಾಲು

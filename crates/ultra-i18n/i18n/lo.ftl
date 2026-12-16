@@ -88,7 +88,14 @@ timeline-position-only = ຕໍາແໜ່ງ { $position }
 
 frame-describe = ອະທິບາຍກອບ
 frame-description = ກອບທີ່ { $time }: { $description }
+section-media = ສື່ມວນຊົນ
+section-frame = ກອບ
+section-edit = ການແກ້ໄຂ
+section-translation = ການແປ
+translation-placeholder = ການແປຍັງບໍ່ສາມາດໃຊ້ໄດ້ເທື່ອ. ຜູ້ໃຫ້ບໍລິການ AI ຖືກຕັ້ງຢູ່ໃນການຕັ້ງຄ່າ; ພາສາເປົ້າຫມາຍຈະຖືກເລືອກຢູ່ທີ່ນີ້.
+frame-hint = { $frame }. ລູກສອນ: ຍ້າຍຫນຶ່ງກອບ. ການຄວບຄຸມ D: ອະທິບາຍມັນ.
 frame-no-vision = ບໍ່ມີຜູ້ໃຫ້ບໍລິການວິໄສທັດຖືກຕັ້ງຄ່າ.
+status-focus-failed = ຈຸດສຸມບໍ່ໄດ້ຍ້າຍໄປທີ່ພາກສ່ວນນັ້ນ.
 status-describing = ກຳລັງອະທິບາຍກອບ...
 
 detail-selected-line = ແຖວທີ່ເລືອກ

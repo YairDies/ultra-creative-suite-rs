@@ -93,7 +93,14 @@ timeline-position-only = Padėtis { $position }
 
 frame-describe = Apibūdinti kadrą
 frame-description = Kadras { $time }: { $description }
+section-media = Žiniasklaida
+section-frame = Rėmas
+section-edit = Redagavimas
+section-translation = Vertimas
+translation-placeholder = Vertimas dar nepasiekiamas. AI teikėjai nustatomi nustatymuose; čia bus pasirinkta tikslinė kalba.
+frame-hint = { $frame }. Rodyklės: perkelkite vieną kadrą. Kontrolė D: aprašykite.
 frame-no-vision = Nėra sukonfigūruotas joks regėjimo teikėjas.
+status-focus-failed = Dėmesys nenukrypo į tą skyrių.
 status-describing = Apibūdinant rėmelį...
 
 detail-selected-line = Pasirinkta eilutė

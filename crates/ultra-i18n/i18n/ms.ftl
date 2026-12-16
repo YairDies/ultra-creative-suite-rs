@@ -88,7 +88,14 @@ timeline-position-only = Kedudukan { $position }
 
 frame-describe = Terangkan bingkai
 frame-description = Bingkai pada { $time }: { $description }
+section-media = Media
+section-frame = Bingkai
+section-edit = Mengedit
+section-translation = Terjemahan
+translation-placeholder = Terjemahan belum tersedia lagi. Pembekal AI disediakan dalam Tetapan; bahasa sasaran akan dipilih di sini.
+frame-hint = { $frame }. Anak panah: gerakkan satu bingkai. Kawalan D: huraikannya.
 frame-no-vision = Tiada pembekal penglihatan dikonfigurasikan.
+status-focus-failed = Fokus tidak beralih ke bahagian itu.
 status-describing = Menggambarkan bingkai...
 
 detail-selected-line = Baris dipilih
