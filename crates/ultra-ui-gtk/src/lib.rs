@@ -981,6 +981,27 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
+    // ── Entrar en la lista cae en la fila elegida ───────────────────────────
+    //
+    // Al llegar a la lista desde abajo con `Mayús+Tab`, GTK enfoca su último hijo enfocable
+    // —la última fila—, y la fila elegida puede ser otra. El atajo y el tabulador tienen que
+    // dejar el foco donde está el trabajo, así que al entrar en la lista se corrige: el foco va
+    // a la casilla de la fila elegida.
+    {
+        let ui = Rc::clone(&ui);
+        // El cierre se lleva su propia copia de la lista: la de fuera sigue haciendo falta para
+        // colgarle el controlador.
+        let lista = widgets.list.clone();
+        let controlador = EventControllerFocus::new();
+        controlador.connect_enter(move |_| {
+            let elegida = ui.borrow().document.selected();
+            if let Some(elegida) = elegida {
+                enfocar_casilla(&lista, elegida);
+            }
+        });
+        widgets.list.add_controller(controlador);
+    }
+
     // ── La selección visual de la lista ─────────────────────────────────────
     //
     // La fila elegida la marca la casilla de la fila, con su estado y su nombre accesible; el
