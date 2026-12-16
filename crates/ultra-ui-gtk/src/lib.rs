@@ -1976,6 +1976,10 @@ fn set_rows(
         // La fila no es una parada de tabulación: la casilla de dentro sí, y dos paradas por
         // línea solo sirven para recorrer la lista dos veces.
         fila.set_focusable(false);
+        // Y lleva el mismo nombre que su casilla, aunque no se enfoque: la lista anuncia la fila
+        // que cambia de selección, y una fila sin nombre se oye como «elemento de lista» y nada
+        // más. Con él, las dos caras de la fila dicen lo mismo.
+        fila.update_property(&[accessible::Property::Label(&row.label)]);
         list.append(&fila);
     }
 
