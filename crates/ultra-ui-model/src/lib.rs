@@ -24,11 +24,39 @@
 //! que es lo que hace que la parte con ramas y casos límite se pueda probar sin
 //! abrir una ventana.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
 use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::{Arg, Language, Translator};
+
+/// El formato con el que se escribirá el fichero elegido, y el nombre ya con su extensión.
+///
+/// El formato **no se pregunta aparte**: el diálogo del sistema trae su propio desplegable de
+/// tipos y devuelve un nombre con la extensión de lo que se eligió allí. Preguntarlo dos veces
+/// —un desplegable en la ventana y otro en el diálogo— era lo que había, y las dos respuestas
+/// podían contradecirse sin que nadie se enterara.
+///
+/// Si el nombre no trae extensión, o trae una que no es de las nuestras, se escribe en el formato
+/// por defecto **y se le pone su extensión**. Y no es un adorno: `rfd` **no** añade la extensión
+/// del filtro al nombre, así que sin esto se guardaría un fichero sin extensión que ni el propio
+/// diálogo sabría volver a abrir.
+///
+/// Se añade en vez de sustituir la que haya porque sustituir reescribiría un nombre que la persona
+/// escribió: `viaje.txt` pasa a `viaje.txt.srt`, que es feo pero no pierde nada de lo suyo.
+#[must_use]
+pub fn destino_de_exportacion(ruta: &Path) -> (Formato, PathBuf) {
+    let extension = ruta.extension().and_then(|extension| extension.to_str());
+    if let Some(formato) = extension.and_then(Formato::desde_extension) {
+        return (formato, ruta.to_path_buf());
+    }
+
+    let formato = Formato::por_defecto();
+    let mut nombre = ruta.as_os_str().to_os_string();
+    nombre.push(".");
+    nombre.push(formato.extension());
+    (formato, PathBuf::from(nombre))
+}
 
 /// Qué extremo de una línea se está marcando.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -168,13 +196,7 @@ pub struct Texts {
     pub import_subtitles_help: String,
     pub export_subtitles: String,
     pub export_subtitles_help: String,
-    /// El rótulo del botón de guardar del diálogo, que lleva el formato elegido dentro:
-    /// «Guardar como VTT». Es lo que se oye al llegar al botón, y por eso lo dice.
-    pub save_as: String,
-    /// El rótulo del selector de formato dentro del diálogo.
-    pub format_label: String,
-    /// Los nombres de los formatos, en el orden en que se ofrecen.
-    pub formats: Vec<String>,
+
     /// El nombre accesible del control de fotograma: «Fotograma de vídeo».
     ///
     /// Es un control enfocable, y sin nombre el lector diría «imagen» y nada más: no se
@@ -1014,11 +1036,7 @@ impl Document {
             import_subtitles_help: self.text("toolbar-import-subtitles-help"),
             export_subtitles: self.text("toolbar-export-subtitles"),
             export_subtitles_help: self.text("toolbar-export-subtitles-help"),
-            save_as: self.translator.format(
-                "dialog-save-as",
-                &[("format", Arg::Text(Formato::por_defecto().nombre()))],
-            ),
-            format_label: self.text("dialog-format"),
+
             frame_label: self.text("frame-label"),
             frame_position: self.text("frame-position"),
             frame_playing: self.text("frame-playing"),
@@ -1027,12 +1045,7 @@ impl Document {
             frame_description: self.text("frame-description"),
             show_words: self.text("words-show"),
             hide_words: self.text("words-hide"),
-            // El nombre del formato es su nombre propio —«SRT», «VTT», «ASS»— y no se
-            // traduce: es lo que pone en la web del formato y lo que el usuario busca.
-            formats: Formato::TODOS
-                .iter()
-                .map(|formato| formato.nombre().to_string())
-                .collect(),
+
             language: next.native_name().to_string(),
             language_current: actual.native_name().to_string(),
             language_announce,

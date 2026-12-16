@@ -36,7 +36,7 @@ use ultra_ai::build;
 use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
-use ultra_ui_model::{Document, Edge};
+use ultra_ui_model::{Document, Edge, destino_de_exportacion};
 use windows_reactor::*;
 
 /// Cada cuánto se refresca la posición mientras suena.
@@ -97,8 +97,6 @@ enum Message {
     StepFrame(bool),
     /// Desplegar o plegar las palabras de una línea.
     ToggleWords(usize),
-    /// Se ha elegido otro formato en el desplegable.
-    FormatChanged(Option<usize>),
     /// Llevar el foco al primer control de una sección.
     ///
     /// Lleva el número de sección y no la referencia porque los mensajes viajan entre hilos y
@@ -202,13 +200,6 @@ struct CaptionsWindow {
     /// vuelve a declarar en cada vista. Vacío es «no hay fotograma», que es lo que pasa con un
     /// medio de solo audio.
     frame_bytes: Option<Vec<u8>>,
-
-    /// El formato elegido, por su índice en el catálogo.
-    ///
-    /// Lo elige el desplegable que está junto al botón de exportar, y es lo que decide en qué
-    /// formato se escribe el fichero **antes** de que aparezca el diálogo del sistema: el
-    /// sistema no pregunta el tipo, así que lo pregunta la ventana, donde el lector lo lee.
-    format_index: usize,
 
     /// Las referencias de los controles a los que llevan los atajos de sección.
     ///
@@ -403,7 +394,6 @@ impl Component for CaptionsWindow {
 
             describing: None,
             frame_bytes: None,
-            format_index: 0,
             refs: Refs::default(),
             transcribe_open: false,
             // Se pone al abrir el diálogo, con el idioma que tenga la interfaz: es la mejor
@@ -443,24 +433,8 @@ impl Component for CaptionsWindow {
             // —con otro desplegable y otro botón de guardar— para preguntar lo mismo, y dos
             // pasos para una decisión se convierten en una ventana más que leer.
             Message::ExportSrt => {
-                self.save_with_format();
+                self.exportar();
                 self.sync_status();
-            }
-
-            Message::FormatChanged(indice) => {
-                if let Some(indice) = indice {
-                    self.format_index = indice;
-                    // Y se dice cuál ha quedado: cambiar un desplegable no se oye solo, y el
-                    // formato decide en qué se escribirá el fichero. Es la misma información
-                    // que da el botón del diálogo que había antes, sin el diálogo.
-                    let formato = Formato::TODOS
-                        .get(indice)
-                        .copied()
-                        .unwrap_or_else(Formato::por_defecto);
-                    let texto = self.document.save_as(formato);
-                    self.document.announce_text(&texto);
-                    self.sync_status();
-                }
             }
 
             Message::FocusSection(seccion) => {
@@ -1064,15 +1038,6 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.export_subtitles_help)
                     .on_click(context.message(Message::ExportSrt))
                     .content(texts.export_subtitles.clone()),
-                // El formato va **aquí**, junto al botón que lo usa. El diálogo del sistema
-                // pregunta dónde y con qué nombre, no de qué tipo: en Windows el desplegable de
-                // tipos del diálogo lo llena el sistema y no dice cuál se eligió, así que la
-                // decisión se toma en la ventana, que es donde se puede leer y anunciar.
-                ComboBox::new()
-                    .automation_name(texts.format_label.clone())
-                    .items_source(texts.formats.clone())
-                    .selected_index(Some(self.format_index))
-                    .on_selection_changed(context.callback(Message::FormatChanged)),
                 ComboBox::new()
                     .automation_name(texts.language_announce.clone())
                     .items_source(
@@ -1305,21 +1270,19 @@ impl Component for CaptionsWindow {
 }
 
 impl CaptionsWindow {
-    /// Pide dónde guardar y escribe, en el formato elegido en el diálogo.
+    /// Pide dónde guardar y escribe, en el formato que diga el nombre elegido.
     ///
-    /// El nombre sugerido lleva la extensión del formato: si se guarda en VTT y el nombre dice
-    /// `.srt`, el fichero se abre como SubRip y sale con la cabecera de WebVTT dentro.
-    fn save_with_format(&mut self) {
-        let formato = Formato::TODOS
-            .get(self.format_index)
-            .copied()
-            .unwrap_or_else(Formato::por_defecto);
-        let filter = self.document.text("dialog-filter-subtitles");
-        let extension = formato.extension();
-        let sugerido = format!("captions.{extension}");
-        let Some(path) = save_file(&filter, extension, &sugerido) else {
+    /// El formato **no se pregunta en la ventana**: el diálogo del sistema lleva un filtro por
+    /// formato —en su desplegable de tipos, que el lector ya sabe leer porque es el del
+    /// sistema— y lo que devuelve es la ruta, con la extensión dentro. De ahí sale el formato,
+    /// que es lo que el usuario eligió de verdad y no una segunda respuesta que pudiera
+    /// contradecirla.
+    fn exportar(&mut self) {
+        let sugerido = format!("captions.{}", Formato::por_defecto().extension());
+        let Some(elegida) = pedir_destino(&sugerido) else {
             return;
         };
+        let (formato, path) = destino_de_exportacion(&elegida);
 
         let name = file_name(&path);
         let count = self.document.captions().len();
@@ -1521,12 +1484,17 @@ fn pick_file(filter_name: &str) -> Option<PathBuf> {
         .pick_file()
 }
 
-/// Pide dónde guardar.
-fn save_file(filter_name: &str, extension: &str, suggested: &str) -> Option<PathBuf> {
-    rfd::FileDialog::new()
-        .add_filter(filter_name, &[extension])
-        .set_file_name(suggested)
-        .save_file()
+/// Pide dónde guardar, con **un filtro por formato**.
+///
+/// Ese desplegable de tipos del diálogo es el que decide el formato: es del sistema, el lector lo
+/// anuncia como cualquier otro control del sistema, y no hay que explicarlo. El nombre que
+/// devuelve el diálogo trae la extensión del tipo elegido, y de ahí se lee el formato.
+fn pedir_destino(suggested: &str) -> Option<PathBuf> {
+    let mut dialogo = rfd::FileDialog::new().set_file_name(suggested);
+    for formato in Formato::TODOS {
+        dialogo = dialogo.add_filter(formato.nombre(), &[formato.extension()]);
+    }
+    dialogo.save_file()
 }
 
 /// Las extensiones que el diálogo de importar ofrece.

@@ -44,7 +44,7 @@ use ultra_ai::build;
 use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::resolve_language;
 use ultra_media::{Ffmpeg, MediaSource, Player};
-use ultra_ui_model::{Document, Edge, Row, Texts};
+use ultra_ui_model::{Document, Edge, Row, Texts, destino_de_exportacion};
 
 /// Identificador de la aplicación, con la convención de nombre invertido.
 const APP_ID: &str = "org.ultracreativesuite.UltraCaptions";
@@ -89,12 +89,6 @@ struct Ui {
     /// habría forma de saber si al salir del campo hay algo nuevo que anunciar o si se sale
     /// sin haber tocado nada.
     texto_editado: bool,
-    /// El formato de exportación elegido, por su índice en el catálogo.
-    ///
-    /// Lo elige el desplegable que está junto al botón de exportar: el diálogo del sistema
-    /// pregunta dónde y con qué nombre, no de qué tipo, así que la decisión se toma en la
-    /// ventana, que es donde se puede leer y anunciar.
-    formato: usize,
 }
 
 type Shared = Rc<RefCell<Ui>>;
@@ -159,13 +153,7 @@ struct Widgets {
     /// que explica por qué la sección está vacía. Una sección que no se puede alcanzar y no dice
     /// nada se lee como un fallo.
     translation_note: Label,
-    /// El rótulo y el desplegable del formato de exportación.
-    ///
-    /// El rótulo es visible a propósito: en GTK un Label suelto no nombra al control de al
-    /// lado, y hace falta la relación LabelledBy para que el lector diga «Formato» y no solo
-    /// el valor.
-    format_label: Label,
-    format_choice: gtk::DropDown,
+
     /// El timeline: una barra enfocable que se mueve con las flechas.
     timeline: gtk::Scale,
     position: Label,
@@ -298,7 +286,6 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             ticker: None,
         },
         texto_editado: false,
-        formato: 0,
     }));
 
     let widgets = Widgets {
@@ -322,8 +309,6 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         heading_edit: Label::new(None),
         heading_translation: Label::new(None),
         translation_note: Label::new(None),
-        format_label: Label::new(None),
-        format_choice: gtk::DropDown::from_strings(&[]),
         timeline: gtk::Scale::builder().build(),
         position: Label::new(None),
         status: Label::new(None),
@@ -383,19 +368,6 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     edit_row.append(&widgets.delete_line);
     edit_row.append(&widgets.import);
     edit_row.append(&widgets.export);
-    // El formato va aquí, junto al botón que lo usa: el diálogo del sistema pregunta dónde y
-    // con qué nombre, no de qué tipo, y su desplegable de filtros no dice cuál se eligió. Así
-    // la decisión se toma en la ventana, que es donde se puede leer y anunciar.
-    // Los nombres se copian y no se toman prestados del modelo: el modelo vive en un
-    // `RefCell` que se suelta al final de la línea, y la lista los necesita después.
-    let nombres: Vec<String> = { ui.borrow().document.texts().formats };
-    let referencias: Vec<&str> = nombres.iter().map(String::as_str).collect();
-    widgets
-        .format_choice
-        .set_model(Some(&gtk::StringList::new(&referencias)));
-    widgets.format_choice.set_selected(0);
-    edit_row.append(&widgets.format_label);
-    edit_row.append(&widgets.format_choice);
     edit_row.append(&widgets.language);
 
     let detail_row = gtk::Box::new(Orientation::Horizontal, 8);
@@ -740,37 +712,14 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
-    // ── Elegir el formato ───────────────────────────────────────────────────
-    {
-        let ui = Rc::clone(&ui);
-        widgets
-            .format_choice
-            .connect_selected_notify(move |desplegable| {
-                let indice = desplegable.selected();
-                let formato = formato_elegido(indice);
-                let dicho = {
-                    let mut ui = ui.borrow_mut();
-                    ui.formato = usize::try_from(indice).unwrap_or(0);
-                    // Se dice el formato elegido: cambiar un desplegable no se oye solo.
-                    let texto = ui.document.save_as(formato);
-                    ui.document.announce_text(&texto);
-                    texto
-                };
-                let _ = dicho;
-            });
-    }
-
     // ── Exportar ────────────────────────────────────────────────────────────
     {
         let ui = Rc::clone(&ui);
         let widgets = widgets.clone();
         // La ventana se clona FUERA del cierre: dentro, un `.clone()` sobre una variable
         // capturada por `move` se lleva la original, y `build_ui` la sigue usando despues.
-        let padre = window.clone();
         widgets.export.clone().connect_clicked(move |_| {
-            let elegido = { ui.borrow().formato };
-            let formato = formato_elegido(u32::try_from(elegido).unwrap_or(0));
-            guardar_como(&ui, &widgets, &padre, formato);
+            guardar_como(&ui, &widgets);
         });
     }
 
@@ -1397,23 +1346,25 @@ fn position_text(ui: &Shared) -> String {
     ui.document.position_text(ui.playback.position, duration)
 }
 
-/// Pide dónde guardar y escribe, en el formato ya elegido.
+/// Pide dónde guardar y escribe, en el formato que diga el nombre elegido.
 ///
-/// El nombre sugerido lleva la extensión del formato: si se guarda en VTT y el nombre dice
-/// `.srt`, el fichero se abre como SubRip y sale con la cabecera de WebVTT dentro.
-fn guardar_como(ui: &Shared, widgets: &Widgets, parent: &ApplicationWindow, formato: Formato) {
-    let filter = { ui.borrow().document.text("dialog-filter-subtitles") };
-    let extension = formato.extension();
-    let sugerido = format!("captions.{extension}");
-    let destino = rfd::FileDialog::new()
-        .add_filter(&filter, &[extension])
-        .set_file_name(&sugerido)
-        .save_file();
+/// El formato **no se pregunta en la ventana**: el diálogo del sistema lleva un filtro por
+/// formato en su propio desplegable de tipos —el de siempre, el que el lector ya sabe leer— y
+/// devuelve la ruta con su extensión dentro. De ahí sale el formato, que es lo que la persona
+/// eligió de verdad.
+fn guardar_como(ui: &Shared, widgets: &Widgets) {
+    let sugerido = format!("captions.{}", Formato::por_defecto().extension());
+    let mut dialogo = rfd::FileDialog::new().set_file_name(&sugerido);
+    for formato in Formato::TODOS {
+        dialogo = dialogo.add_filter(formato.nombre(), &[formato.extension()]);
+    }
 
-    let Some(path) = destino else {
+    let Some(elegida) = dialogo.save_file() else {
         return;
     };
-    let _ = parent;
+    // El formato sale de la extensión, y si el nombre no trae una se le pone la del formato por
+    // defecto: `rfd` no la añade, y un fichero sin extensión no lo vuelve a abrir ni el diálogo.
+    let (formato, path) = destino_de_exportacion(&elegida);
 
     let name = file_name(&path);
     let written = {
@@ -1438,16 +1389,6 @@ fn guardar_como(ui: &Shared, widgets: &Widgets, parent: &ApplicationWindow, form
     after_change(ui, widgets);
 }
 
-/// El formato que corresponde a un índice del desplegable.
-///
-/// Un índice fuera de la lista no puede pasar —el desplegable se llena con esa misma lista—,
-/// así que cae al de por defecto en vez de entrar en pánico.
-fn formato_elegido(indice: u32) -> Formato {
-    Formato::TODOS
-        .get(indice as usize)
-        .copied()
-        .unwrap_or_else(Formato::por_defecto)
-}
 /// Mueve la posición un fotograma y enseña el nuevo.
 ///
 /// El paso es el que el modelo tiene definido, y hacia atrás se satura en cero. Tras moverse se
@@ -1712,15 +1653,6 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     widgets
         .translation_note
         .set_text(&texts.translation_placeholder);
-
-    // El rótulo del formato y su relación con el desplegable: sin LabelledBy, el lector diría
-    // el valor —«SRT»— y no qué se está eligiendo, que es lo que hace falta saber.
-    widgets.format_label.set_text(&texts.format_label);
-    widgets
-        .format_choice
-        .update_relation(&[accessible::Relation::LabelledBy(&[widgets
-            .format_label
-            .upcast_ref()])]);
 
     let pairs = [
         (&widgets.open, &texts.open_media, &texts.open_media_help),

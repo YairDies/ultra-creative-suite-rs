@@ -4,10 +4,11 @@
 //! marca un tiempo o qué se anuncia al borrar una línea exigía compilar GTK, y en
 //! Windows eso no se puede. Aquí se comprueba en segundos, en las dos plataformas.
 
+use std::path::{Path, PathBuf};
 use std::time::Duration;
-use ultra_core::CaptionEntry;
+use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::Language;
-use ultra_ui_model::{Document, Edge};
+use ultra_ui_model::{Document, Edge, destino_de_exportacion};
 
 fn documento() -> Document {
     Document::new(Language::EN)
@@ -900,4 +901,40 @@ fn sin_duracion_el_timeline_dice_solo_la_posicion() {
         !texto.contains("--"),
         "no debería haber huecos sin rellenar: {texto}"
     );
+}
+
+// ── Exportar: el formato sale de la extensión que el usuario escribió ────────
+
+#[test]
+fn el_formato_de_exportacion_lo_dice_la_extension_del_nombre() {
+    for formato in Formato::TODOS {
+        let ruta = PathBuf::from(format!("pelicula.{}", formato.extension()));
+        let (elegido, destino) = destino_de_exportacion(&ruta);
+        assert_eq!(
+            elegido,
+            formato,
+            "la extensión de {} tiene que decir cuál es",
+            formato.nombre()
+        );
+        assert_eq!(destino, ruta, "un nombre con extensión no se toca");
+    }
+
+    // En mayúsculas también: el diálogo del sistema no normaliza lo que se escribe.
+    let (elegido, _) = destino_de_exportacion(Path::new("PELICULA.VTT"));
+    assert_eq!(elegido, Formato::Vtt);
+}
+
+#[test]
+fn un_nombre_sin_extension_se_guarda_en_el_formato_por_defecto_y_la_recibe() {
+    // `rfd` **no** añade la extensión del filtro al nombre: sin esto se guardaría un fichero sin
+    // extensión, que ni el propio diálogo sabría volver a abrir.
+    let (elegido, destino) = destino_de_exportacion(Path::new("pelicula"));
+    assert_eq!(elegido, Formato::por_defecto());
+    assert_eq!(destino, PathBuf::from("pelicula.srt"));
+
+    // Y una extensión que no es de las nuestras se conserva entera, con la del formato detrás:
+    // reescribir el nombre que la persona escribió sería peor que dejar un nombre feo.
+    let (elegido, destino) = destino_de_exportacion(Path::new("viaje.txt"));
+    assert_eq!(elegido, Formato::por_defecto());
+    assert_eq!(destino, PathBuf::from("viaje.txt.srt"));
 }
