@@ -352,6 +352,32 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     widgets.frame.set_focusable(true);
     frame_row.append(&widgets.frame);
 
+    // Las flechas y `Ctrl+D` se atienden **en la imagen** y no en el atajo global de la ventana.
+    //
+    // El atajo global existe desde antes y no llega: GTK usa las flechas para moverse de un
+    // control a otro, y esa navegación se queda la tecla antes que ningún atajo nuestro. Con el
+    // controlador en el propio control enfocado —que es quien primero ve la tecla— la flecha
+    // mueve un fotograma y `Stop` evita que además salte de control.
+    {
+        let ui = Rc::clone(&ui);
+        let widgets_cierre = widgets.clone();
+        let controller = EventControllerKey::new();
+        controller.connect_key_pressed(move |_, tecla, _, estado| {
+            match tecla {
+                gdk::Key::Left => mover_fotograma(&ui, &widgets_cierre, false),
+                gdk::Key::Right => mover_fotograma(&ui, &widgets_cierre, true),
+                // Con Control, que es como está anunciado: sin la comprobación, una `d` suelta
+                // describiría el fotograma, y el nombre accesible diría una tecla que no es.
+                gdk::Key::d if estado.contains(gdk::ModifierType::CONTROL_MASK) => {
+                    describir_fotograma(&ui, &widgets_cierre);
+                }
+                _ => return glib::Propagation::Proceed,
+            }
+            glib::Propagation::Stop
+        });
+        widgets.frame.add_controller(controller);
+    }
+
     let edit_row = gtk::Box::new(Orientation::Horizontal, 8);
     edit_row.append(&widgets.new_line);
     edit_row.append(&widgets.delete_line);
@@ -390,8 +416,15 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     settings_row.append(&widgets.settings_save);
 
     // El aviso de la sección de traducción, enfocable para que el atajo tenga dónde llegar.
+    //
+    // **Seleccionable además de enfocable**, y no es un extra: en GTK, un `Label` con
+    // `set_focusable` aparece como enfocable en el árbol de accesibilidad pero **no entra en el
+    // orden de tabulación ni lo alcanza `grab_focus`**, así que `Ctrl+4` no llegaba a ningún
+    // sitio. Lo que sí lo hace enfocable de verdad es poder seleccionar su texto, que es la
+    // función para la que GTK lo admite: se llega con el tabulador y se puede copiar.
     widgets.translation_note.set_wrap(true);
     widgets.translation_note.set_xalign(0.0);
+    widgets.translation_note.set_selectable(true);
     widgets.translation_note.set_focusable(true);
 
     // ── Las secciones ───────────────────────────────────────────────────────────
