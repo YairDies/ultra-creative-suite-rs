@@ -89,11 +89,6 @@ struct Ui {
     /// habría forma de saber si al salir del campo hay algo nuevo que anunciar o si se sale
     /// sin haber tocado nada.
     texto_editado: bool,
-    /// Si la última pulsación fue con el ratón dentro de la lista.
-    ///
-    /// El ratón y las flechas acaban en el mismo sitio —la lista cambia de selección— y son dos
-    /// cosas distintas: con el ratón el foco se va al campo de texto, con las flechas se queda.
-    pulsando_la_lista: bool,
 }
 
 type Shared = Rc<RefCell<Ui>>;
@@ -291,7 +286,6 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             ticker: None,
         },
         texto_editado: false,
-        pulsando_la_lista: false,
     }));
 
     let widgets = Widgets {
@@ -665,7 +659,10 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
                         // modelo: si no, el foco entraría en una lista que no marca nada.
                         after_change(&ui, &widgets);
                     }
-                    widgets.list.grab_focus();
+                    // El foco va a la **casilla** de la fila elegida, que es la que dice su
+                    // nombre y su estado: en la lista a secas, el lector solo diría «lista».
+                    let elegida = ui.borrow().document.selected().unwrap_or(0);
+                    enfocar_casilla(&widgets.list, elegida);
                     glib::Propagation::Stop
                 }))
                 .build();
@@ -984,70 +981,16 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
-    // ── El ratón, antes de la selección ──────────────────────────────────────
+    // ── La selección visual de la lista ─────────────────────────────────────
     //
-    // El ratón y las flechas acaban en el mismo sitio —la lista cambia de selección— y son dos
-    // cosas distintas: al pinchar una fila el foco se va al campo de texto, y con las flechas se
-    // queda donde está, porque si saltara en cada pulsación no se podría recorrer la lista.
+    // La fila elegida la marca la casilla de la fila, con su estado y su nombre accesible; el
+    // resaltado de la lista es el de siempre y lo pone `set_rows` al repintar. Aquí no hay
+    // manejador de selección: la elección la mandan las flechas, Espacio y el ratón sobre la
+    // casilla, y todos pasan por el documento.
     //
-    // El gesto va en **fase de captura**, y no es un detalle: así la pulsación llega antes que
-    // el cambio de selección, que es lo único que permite distinguirlos.
-    {
-        let ui = Rc::clone(&ui);
-        let gesto = gtk::GestureClick::new();
-        gesto.set_propagation_phase(gtk::PropagationPhase::Capture);
-        gesto.connect_pressed(move |_, _, _, _| {
-            ui.borrow_mut().pulsando_la_lista = true;
-        });
-        widgets.list.add_controller(gesto);
-    }
-
-    // ── Elegir otra línea ───────────────────────────────────────────────────
-    {
-        let ui = Rc::clone(&ui);
-        let widgets = widgets.clone();
-        widgets.list.clone().connect_row_selected(move |_, row| {
-            let index = row
-                .map(gtk::ListBoxRow::index)
-                .and_then(|index| usize::try_from(index).ok());
-
-            let con_el_raton = {
-                let mut ui = ui.borrow_mut();
-                ui.document.select(index);
-                // Lo que hubiera a medio editar era de **otra** línea: la marca se borra
-                // para que salir del campo no anuncie la que ya no está elegida.
-                ui.texto_editado = false;
-                std::mem::take(&mut ui.pulsando_la_lista)
-            };
-
-            // La caja de texto sigue a la selección, pero solo su texto: no se
-            // reconstruye la lista, que es lo que se está tocando.
-            let (text, nombre) = {
-                let ui = ui.borrow();
-                (
-                    ui.document.text_of_selected(),
-                    ui.document.detail_field_label(),
-                )
-            };
-            if widgets.line_text.text() != text.as_str() {
-                widgets.line_text.set_text(&text);
-            }
-            // El nombre lleva el número de la línea, así que cambia con la selección: se
-            // recompone aquí y no en `refresh_texts`, que no se llama al elegir.
-            widgets
-                .line_text
-                .update_property(&[accessible::Property::Label(&nombre)]);
-
-            announce(&ui, &widgets.status);
-
-            // Elegir con el ratón es querer escribir esa línea, así que el foco se va al campo
-            // de texto. Con las flechas, no: se quedaría en el campo y no se podría seguir
-            // recorriendo la lista.
-            if con_el_raton {
-                widgets.line_text.grab_focus();
-            }
-        });
-    }
+    // Antes había uno, y además distinguía si la selección venía del ratón para llevar el foco al
+    // texto. Ya no hace falta: con las flechas el foco lo mueve `mover` y con Espacio lo mueve
+    // `activar`, los dos desde el documento y no desde lo que se haya pulsado.
 
     // Los atajos van en el contenedor de la lista, no en la ventana: así no actúan
     // mientras se escribe en la caja de texto, donde un espacio separa palabras.
@@ -1578,8 +1521,8 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
         )
     };
 
-    // El despliegue cambia el estado y vuelve a pintar: el manejador vive aquí y no dentro de
-    // `set_rows` para que esa función siga sin tocar el documento.
+    // Lo que cada fila puede hacer. Vive aquí y no dentro de `set_rows` para que esa función
+    // siga sin tocar el documento.
     {
         let ui_cierre = Rc::clone(ui);
         let widgets_cierre = widgets.clone();
@@ -1587,7 +1530,73 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
             ui_cierre.borrow_mut().document.toggle_words(indice);
             after_change(&ui_cierre, &widgets_cierre);
         });
-        set_rows(&rows, selected, &texts, &al_desplegar, &widgets.list);
+
+        // Elegir la fila **y** llevar el foco al campo de texto: es lo que hacen Espacio y
+        // Enter sobre una casilla, y es lo que se quiere hacer justo después.
+        let ui_activar = Rc::clone(ui);
+        let widgets_activar = widgets.clone();
+        let activar: Rc<dyn Fn(usize)> = Rc::new(move |indice: usize| {
+            // Si esa fila ya es la elegida, no hay nada que cambiar: se sale sin repintar.
+            //
+            // No es una optimización: al repintar se pone el estado de la casilla, eso dispara
+            // su señal, la señal vuelve a llamar aquí y se queda en un ir y venir sin fin. La
+            // condición lo corta en el único sitio donde puede cortarse.
+            if ui_activar.borrow().document.selected() != Some(indice) {
+                {
+                    let mut ui = ui_activar.borrow_mut();
+                    ui.document.select(Some(indice));
+                    ui.texto_editado = false;
+                }
+                after_change(&ui_activar, &widgets_activar);
+            }
+            // El foco va siempre, también cuando la fila ya era la elegida: pulsar Espacio sobre
+            // ella es pedir el texto, y no hacer nada sería no responder.
+            widgets_activar.line_text.grab_focus();
+        });
+
+        // Y salir de la lista con `Tab`: cada casilla es una parada, así que sin esto se
+        // recorrerían las filas una por una en vez de moverse por la ventana.
+        let widgets_salir = widgets.clone();
+        let salir: Rc<dyn Fn(bool)> = Rc::new(move |adelante: bool| {
+            if adelante {
+                widgets_salir.translation_note.grab_focus();
+            } else {
+                widgets_salir.settings_save.grab_focus();
+            }
+        });
+
+        // Las flechas recorren las filas. Se atienden aquí y no se dejan a la lista: con el foco
+        // en una casilla, la navegación de `ListBox` cambia la fila elegida pero **no mueve el
+        // foco**, así que se quedaría en la casilla anterior.
+        let ui_mover = Rc::clone(ui);
+        let widgets_mover = widgets.clone();
+        let mover: Rc<dyn Fn(i32)> = Rc::new(move |paso: i32| {
+            let destino = {
+                let ui = ui_mover.borrow();
+                let total = ui.document.captions().len();
+                if total == 0 {
+                    return;
+                }
+                let actual = i64::try_from(ui.document.selected().unwrap_or(0)).unwrap_or(0);
+                let ultimo = i64::try_from(total).unwrap_or(1) - 1;
+                usize::try_from((actual + i64::from(paso)).clamp(0, ultimo)).unwrap_or(0)
+            };
+            {
+                let mut ui = ui_mover.borrow_mut();
+                ui.document.select(Some(destino));
+                ui.texto_editado = false;
+            }
+            after_change(&ui_mover, &widgets_mover);
+            enfocar_casilla(&widgets_mover.list, destino);
+        });
+
+        let acciones = Acciones {
+            desplegar: al_desplegar,
+            activar,
+            salir,
+            mover,
+        };
+        set_rows(&rows, selected, &texts, &acciones, &widgets.list);
     }
     // El nombre accesible del fotograma dice dónde está y si corre. Se recompone en cada
     // refresco porque las dos cosas cambian: la posición con las flechas y con el latido, y el
@@ -1804,11 +1813,49 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
 /// La selección se aplica con el préstamo del estado ya cerrado: seleccionar una
 /// fila dispara el manejador de selección, que vuelve a pedir el estado, y tenerlo
 /// prestado en ese momento sería un bloqueo en tiempo de ejecución.
+/// Lo que una fila de la lista puede hacer, en las tres direcciones que importan.
+///
+/// Se pasan juntas para que `set_rows` siga sin tocar el documento ni el resto de la ventana:
+/// construye controles y les cuelga estas llamadas.
+struct Acciones {
+    /// Desplegar o plegar las palabras de la línea.
+    desplegar: Rc<dyn Fn(usize)>,
+    /// Elegir la línea y llevar el foco al campo de texto.
+    activar: Rc<dyn Fn(usize)>,
+    /// Salir de la lista: `true` hacia delante, `false` hacia atrás.
+    salir: Rc<dyn Fn(bool)>,
+    /// Mover la línea elegida con las flechas: `-1` arriba, `1` abajo.
+    mover: Rc<dyn Fn(i32)>,
+}
+
+/// Lleva el foco a la casilla de una fila.
+///
+/// El foco no se le puede pedir a la fila: es un `ListBoxRow` sin foco propio, y la casilla de
+/// dentro es la que lleva el estado que el lector anuncia. Se busca su posición por la estructura
+/// que arma `set_rows` —casilla primero, texto después—.
+fn enfocar_casilla(list: &ListBox, indice: usize) {
+    let Ok(indice) = i32::try_from(indice) else {
+        return;
+    };
+    let Some(fila) = list.row_at_index(indice) else {
+        return;
+    };
+    let Some(contenido) = fila.child() else {
+        return;
+    };
+    let Some(primero) = contenido.first_child() else {
+        return;
+    };
+    if let Some(casilla) = primero.downcast_ref::<gtk::CheckButton>() {
+        casilla.grab_focus();
+    }
+}
+
 fn set_rows(
     rows: &[Row],
     selected: Option<usize>,
     texts: &Texts,
-    al_desplegar: &Rc<dyn Fn(usize)>,
+    acciones: &Acciones,
     list: &ListBox,
 ) {
     while let Some(child) = list.first_child() {
@@ -1818,20 +1865,79 @@ fn set_rows(
     for (indice, row) in rows.iter().enumerate() {
         let etiqueta = Label::new(Some(&row.visible));
         etiqueta.set_halign(gtk::Align::Start);
+        etiqueta.set_xalign(0.0);
 
-        // La fila lleva el texto como nombre accesible: GTK no lo deduce del rótulo
-        // que tiene dentro —solo lo hace con los botones—, así que sin esto el lector
-        // anuncia «elemento de lista» y se queda ahí. Se vio en la auditoría del
-        // tabulador, que sacó ocho filas sin nombre.
+        // La casilla es **el control de la fila**: dice si es la que se está editando, y el
+        // lector lo anuncia como «casilla de verificación marcada». El estado `SELECTED` de un
+        // `ListBoxRow` no se anuncia de forma fiable —el usuario comprobó que solo oye el texto—,
+        // y un carácter delante del texto no lo lee ningún lector como «seleccionada».
         //
-        // Y el nombre es `row.label`, no `row.visible`: lo que se ve va recortado para que
-        // quepa, y lo que se oye no se recorta. Con el visible puesto, una línea larga se
-        // anunciaba a medias y el lector no llegaba nunca al final del texto.
-        let contenido = gtk::Box::new(Orientation::Vertical, 2);
-        contenido.append(&etiqueta);
+        // Su nombre accesible es el nombre completo de la fila —posición, tiempos y texto entero—,
+        // compuesto en el modelo: el de al lado, el que se ve, va recortado.
+        let marca = gtk::CheckButton::new();
+        marca.set_active(selected == Some(indice));
+        marca.update_property(&[accessible::Property::Label(&row.label)]);
+        {
+            let al_activar = Rc::clone(&acciones.activar);
+            // `toggled` es lo único que hay: en GTK 4.22 un `CheckButton` ya no es un `Button` y
+            // no tiene `clicked`. Con el teclado no llega a dispararse —Espacio se atiende más
+            // abajo y se para—, así que esto es para el ratón.
+            //
+            // Desmarcar la fila elegida no la deselecciona: se vuelve a marcar. El estado lo manda
+            // el modelo, y una casilla desmarcada en la fila activa diría lo contrario que el
+            // campo de texto, que sigue editando esa línea.
+            let ya_era = selected == Some(indice);
+            marca.connect_toggled(move |marca| {
+                if marca.is_active() {
+                    if !ya_era {
+                        al_activar(indice);
+                    }
+                } else if ya_era {
+                    marca.set_active(true);
+                }
+            });
+        }
+        {
+            // Enter elige la fila y se lleva el foco al texto; `Tab` y `Mayús+Tab` salen de la
+            // lista en vez de saltar de casilla en casilla.
+            let al_activar = Rc::clone(&acciones.activar);
+            let al_salir = Rc::clone(&acciones.salir);
+            let al_mover = Rc::clone(&acciones.mover);
+            let controlador = EventControllerKey::new();
+            controlador.connect_key_pressed(move |_, tecla, _, estado| match tecla {
+                // Espacio y Enter eligen la fila y llevan al texto. Espacio se **para** aquí
+                // para que la casilla no se marque por su cuenta: el estado lo manda el modelo,
+                // y así pulsar Espacio sobre la fila ya elegida también lleva al texto en vez de
+                // limitarse a desmarcarla.
+                gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::space => {
+                    al_activar(indice);
+                    glib::Propagation::Stop
+                }
+                gdk::Key::Tab => {
+                    al_salir(!estado.contains(gdk::ModifierType::SHIFT_MASK));
+                    glib::Propagation::Stop
+                }
+                gdk::Key::Down | gdk::Key::Right => {
+                    al_mover(1);
+                    glib::Propagation::Stop
+                }
+                gdk::Key::Up | gdk::Key::Left => {
+                    al_mover(-1);
+                    glib::Propagation::Stop
+                }
+                _ => glib::Propagation::Proceed,
+            });
+            marca.add_controller(controlador);
+        }
+
+        let contenido = gtk::Box::new(Orientation::Horizontal, 8);
+        contenido.append(&marca);
+
+        let textos_de_la_fila = gtk::Box::new(Orientation::Vertical, 2);
+        textos_de_la_fila.append(&etiqueta);
 
         // El botón de desplegar solo existe si la línea **tiene** palabras: un botón que no
-        // hace nada es peor que un botón que no está, y el motor local no las da nunca.
+        // hace nada es peor que uno que no está, y el motor local no las da nunca.
         if row.words > 0 {
             let alternar = Button::with_label(if row.expanded {
                 &texts.hide_words
@@ -1840,36 +1946,36 @@ fn set_rows(
             });
             alternar.set_halign(gtk::Align::Start);
             alternar.add_css_class("flat");
-            // El nombre accesible lleva cuántas palabras, que es lo único que dice, antes
-            // de pulsarlo, que esa línea **tiene** palabras.
-            // El nombre lo trae la fila **ya compuesto**: el recuento lo sustituye el traductor,
-            // que es el único que sabe hacerlo. Componerlo aquí con un replace fue el fallo:
-            // Fluent normaliza los huecos, así que buscar la forma con espacios no encontraba
-            // nada y el lector anunciaba el nombre de la variable en vez del número.
+            // El nombre accesible lleva cuántas palabras, que es lo único que dice, antes de
+            // pulsarlo, que esa línea **tiene** palabras. Lo trae la fila ya compuesto: el
+            // recuento lo sustituye el traductor, que es el único que sabe hacerlo.
             alternar.update_property(&[accessible::Property::Label(&row.words_button)]);
             {
-                let al_desplegar = Rc::clone(al_desplegar);
+                let al_desplegar = Rc::clone(&acciones.desplegar);
                 alternar.connect_clicked(move |_| al_desplegar(indice));
             }
-            contenido.append(&alternar);
+            textos_de_la_fila.append(&alternar);
         }
 
         // Y las palabras, si está desplegada. Van dentro de la misma fila y no en una lista
-        // aparte: así el lector las lee como parte de la línea que se abrió, y no como un
-        // elemento suelto que aparece en otro sitio de la ventana.
+        // aparte: así el lector las lee como parte de la línea que se abrió.
         if row.expanded {
             for palabra in &row.word_lines {
                 let detalle = Label::new(Some(palabra));
                 detalle.set_xalign(0.0);
                 detalle.set_margin_start(24);
                 detalle.add_css_class("dim-label");
-                contenido.append(&detalle);
+                textos_de_la_fila.append(&detalle);
             }
         }
 
+        contenido.append(&textos_de_la_fila);
+
         let fila = ListBoxRow::new();
         fila.set_child(Some(&contenido));
-        fila.update_property(&[accessible::Property::Label(&row.label)]);
+        // La fila no es una parada de tabulación: la casilla de dentro sí, y dos paradas por
+        // línea solo sirven para recorrer la lista dos veces.
+        fila.set_focusable(false);
         list.append(&fila);
     }
 

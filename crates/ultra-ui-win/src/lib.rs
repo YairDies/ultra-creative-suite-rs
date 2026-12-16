@@ -116,14 +116,27 @@ enum Message {
     /// Lleva la fracción —0,05 es un 5 %— y no una posición: cuánto es un 5 % lo sabe la
     /// duración, que la tiene el estado.
     JumpPercent(f64),
-    /// El usuario ha elegido otra línea.
-    Select(Option<usize>),
-    /// Ha cambiado la línea elegida **con las flechas**, dentro de la lista.
+
+    /// Elegir esta línea **y** llevar el foco al campo de texto.
     ///
-    /// Va aparte de `Select` por una sola cosa: el foco. Al elegir con el ratón el foco se va al
-    /// campo de texto —se pincha una línea para escribirla—, y con las flechas **no**: si se
-    /// fuera en cada pulsación, recorrer la lista sería imposible.
-    SelectWithinList(Option<usize>),
+    /// Es lo que hacen Espacio y Enter sobre una fila: elegirla es querer escribirla.
+    ElegirYAEditar(usize),
+    /// Mover la línea elegida un puesto arriba o abajo, con las flechas.
+    MoverSeleccion(i32),
+    /// Ir a una fila concreta, con Inicio y Fin.
+    IrAFila(usize),
+    /// Llevar el foco fuera de la lista: al control siguiente o al anterior.
+    ///
+    /// Las filas son casillas, y cada casilla es una parada de tabulación; sin esto, `Tab`
+    /// recorrería las filas una por una en vez de salir de la agrupación, que es lo que se
+    /// necesita para moverse por la ventana.
+    SalirDeLaLista(bool),
+
+    /// Pedir el foco para una fila, **después** de que la vista se haya vuelto a publicar.
+    ///
+    /// Va aparte de la elección porque en el mismo turno la vista todavía no tiene la fila
+    /// nueva publicada y la referencia apuntaría a la anterior.
+    EnfocarFila(usize),
 
     /// Ha cambiado el texto de la línea seleccionada.
     ///
@@ -156,8 +169,10 @@ struct Refs {
     fotograma: ElementRef,
     /// La caja de texto de la línea elegida.
     edicion: ElementRef,
-    /// El borde enfocable que envuelve la lista de líneas.
-    lista: ElementRef,
+    /// El botón de proveedores, que es el control **anterior** a la lista en el orden de
+    /// tabulación: es a donde vuelve `Mayús+Tab` desde una fila.
+    ajustes: ElementRef,
+
     /// El borde enfocable de la sección de traducción, que todavía no tiene controles.
     traduccion: ElementRef,
 }
@@ -215,6 +230,13 @@ struct CaptionsWindow {
     /// envueltos en un `Border`: es el tipo que sabe recibir el foco y escuchar las teclas.
     refs: Refs,
 
+    /// Una referencia por fila de la lista de líneas.
+    ///
+    /// Hacen falta **todas** y no solo la elegida: las flechas tienen que llevar el foco a la fila
+    /// siguiente, y para pedir el foco hace falta la referencia de esa fila. Se crean según crecen
+    /// las líneas, al principio de cada turno.
+    filas: Vec<ElementRef>,
+
     /// Si el diálogo del idioma del audio está abierto.
     ///
     /// Como los otros: el diálogo vive en el árbol y esto lo abre. Existe porque el idioma
@@ -224,14 +246,6 @@ struct CaptionsWindow {
     transcribe_open: bool,
     /// El idioma del audio elegido, por su índice en la lista de idiomas.
     audio_language: usize,
-
-    /// Si la próxima selección **no** debe llevarse el foco al campo de texto.
-    ///
-    /// Elegir una línea lleva el foco al campo de texto —se elige para escribirla—, pero hay un
-    /// caso en que la línea se elige desde el programa y no desde el ratón: el atajo de la lista
-    /// elige la primera cuando no hay ninguna. Ahí el foco tiene que quedarse en la lista, y esta
-    /// marca es lo que lo consigue.
-    sin_mover_el_foco: bool,
 
     /// Si se ha escrito en la caja de texto desde la última confirmación.
     ///
@@ -410,11 +424,11 @@ impl Component for CaptionsWindow {
             describing: None,
             frame_bytes: None,
             refs: Refs::default(),
+            filas: Vec::new(),
             transcribe_open: false,
             // Se pone al abrir el diálogo, con el idioma que tenga la interfaz: es la mejor
             // suposición y la que menos veces hay que cambiar.
             audio_language: 0,
-            sin_mover_el_foco: false,
             text_dirty: false,
         };
 
@@ -423,10 +437,24 @@ impl Component for CaptionsWindow {
             window.sync_status();
         }
 
+        // Una referencia por fila antes del primer dibujo: `view` no puede crearlas, y sin ellas
+        // la lista no puede pedir el foco para ninguna fila.
+        let total = window.document.captions().len();
+        while window.filas.len() < total {
+            window.filas.push(ElementRef::new());
+        }
+
         window
     }
 
     fn update(&mut self, message: Message, context: &ComponentContext<Self>) {
+        // Una referencia por fila, y crecen con las líneas: las flechas tienen que poder pedir el
+        // foco para la fila siguiente, y para eso hace falta la referencia de esa fila.
+        let total_filas = self.document.captions().len();
+        while self.filas.len() < total_filas {
+            self.filas.push(ElementRef::new());
+        }
+
         match message {
             Message::OpenMedia => {
                 let filter = self.document.text("dialog-filter-media");
@@ -468,10 +496,14 @@ impl Component for CaptionsWindow {
                 // no tiene fila elegida deja al lector sin nada que leer, y es justo lo que
                 // pasaba. Con la fila elegida, el atajo lleva a la que ya estaba.
                 if self.document.selected().is_none() && !self.document.captions().is_empty() {
-                    self.sin_mover_el_foco = true;
                     self.elegir_linea(Some(0));
                 }
-                avisar_si_no_llega_el_foco(&self.refs.lista, context);
+                // El foco se pide en el turno siguiente, como al mover con las flechas: en este la
+                // vista todavía no se ha vuelto a publicar con la fila elegida, y la petición se
+                // quedaba sin efecto.
+                let _ = context
+                    .sender()
+                    .send(Message::EnfocarFila(self.document.selected().unwrap_or(0)));
                 self.sync_status();
             }
 
@@ -593,23 +625,49 @@ impl Component for CaptionsWindow {
                 }
             }
 
-            Message::Select(index) => {
-                let sin_mover = std::mem::take(&mut self.sin_mover_el_foco);
-                self.elegir_linea(index);
-                // Elegir una línea es querer escribirla, así que el foco se va al campo de
-                // texto —salvo cuando la línea la eligió el programa—. Si el foco no llega, se
-                // dice: quedarse callado deja al usuario escribiendo donde no era.
-                if !sin_mover {
-                    avisar_si_no_llega_el_foco(&self.refs.edicion, context);
+            Message::MoverSeleccion(paso) => {
+                let total = self.document.captions().len();
+                if total == 0 {
+                    return;
                 }
-                self.sync_status();
+                let actual = i64::try_from(self.document.selected().unwrap_or(0)).unwrap_or(0);
+                let ultimo = i64::try_from(total).unwrap_or(1) - 1;
+                let destino =
+                    usize::try_from((actual + i64::from(paso)).clamp(0, ultimo)).unwrap_or(0);
+                self.elegir_linea(Some(destino));
+                let _ = context.sender().send(Message::EnfocarFila(destino));
             }
 
-            Message::SelectWithinList(index) => {
-                // Las flechas dentro de la lista **no** llevan el foco al campo de texto: con el
-                // foco saltando en cada pulsación no se podría recorrer la lista.
-                self.sin_mover_el_foco = false;
-                self.elegir_linea(index);
+            Message::IrAFila(indice) => {
+                let total = self.document.captions().len();
+                if total == 0 {
+                    return;
+                }
+                let destino = indice.min(total - 1);
+                self.elegir_linea(Some(destino));
+                let _ = context.sender().send(Message::EnfocarFila(destino));
+            }
+
+            Message::SalirDeLaLista(adelante) => {
+                let referencia = if adelante {
+                    &self.refs.traduccion
+                } else {
+                    &self.refs.ajustes
+                };
+                avisar_si_no_llega_el_foco(referencia, context);
+            }
+
+            Message::EnfocarFila(indice) => {
+                if let Some(referencia) = self.filas.get(indice) {
+                    avisar_si_no_llega_el_foco(referencia, context);
+                }
+            }
+
+            Message::ElegirYAEditar(index) => {
+                self.elegir_linea(Some(index));
+                // Si el foco no llega, se dice: quedarse callado deja al usuario escribiendo
+                // donde no era.
+                avisar_si_no_llega_el_foco(&self.refs.edicion, context);
                 self.sync_status();
             }
 
@@ -811,119 +869,137 @@ impl Component for CaptionsWindow {
         // Cada fila enseña su tiempo y el principio del texto —recortado para que la fila no
         // crezca sin fin— y **anuncia** la posición, el tiempo y el texto entero. Son dos cadenas
         // distintas y no pueden ser la misma: lo que cabe en una fila no es lo que hay que oír.
+        // La fila elegida y cuántas hay: con eso se compone cada fila y se sabe cuál lleva el
+        // control marcado.
         let elegida = self.document.selected();
         let total = self.document.captions().len();
-        let rows: Vec<View> = self
-            .document
-            .rows()
-            .into_iter()
-            .enumerate()
-            .map(|(index, row)| {
-                let mut piezas: Vec<View> = vec![TextBlock::new().text(row.visible).into()];
 
-                // El botón de desplegar solo existe si la línea tiene palabras: el motor local no
-                // las da nunca, y un botón que no hace nada es peor que no tenerlo.
-                if row.words > 0 {
-                    let texto = if row.expanded {
-                        &texts.hide_words
-                    } else {
-                        &texts.show_words
-                    };
-                    piezas.push(
+        // Las filas son **botones de opción**, y no un ListBox con filas seleccionadas.
+        //
+        // Un `ListBoxItem` avisa de que está elegido con su estado `SELECTED`, que NVDA no
+        // anuncia de forma fiable en listas densas —el usuario comprobó que solo oye el texto de
+        // la fila—, y además no admite que se le pida el foco. Un botón de opción sí: el lector
+        // dice «botón de opción, seleccionado» y la posición de la fila, y se opera con el
+        // teclado sin ratón.
+        //
+        // Y el grupo entero es **una sola** parada de tabulación, que es justo lo que hace falta:
+        // `Tab` entra en la fila activa y sale al control siguiente, `Mayús+Tab` vuelve al
+        // anterior, y las flechas recorren las filas. Nada de eso hay que programarlo.
+        let mut filas: Vec<View> = Vec::with_capacity(total);
+        for (index, row) in self.document.rows().into_iter().enumerate() {
+            let activa = elegida == Some(index);
+            let enviar_tecla = context.sender();
+
+            // El texto que se ve es el de la fila, con su posición; el **nombre accesible** es el
+            // nombre completo, que lleva el texto entero aunque la fila esté recortada.
+            // El botón de desplegar las palabras solo existe si la línea las tiene: el motor
+            // local no las da nunca, y un botón que no hace nada es peor que no tenerlo.
+            let texto: View = TextBlock::new().text(row.visible).into();
+            let contenido: View = if row.words > 0 {
+                let etiqueta = if row.expanded {
+                    &texts.hide_words
+                } else {
+                    &texts.show_words
+                };
+                StackPanel::new()
+                    .orientation(Orientation::Horizontal)
+                    .spacing(8.0)
+                    .children((
+                        texto,
                         Button::new()
-                            // El nombre accesible lo trae la fila **ya compuesto**: el recuento lo
-                            // sustituye el traductor, que es el único que sabe hacerlo. Componerlo
-                            // aquí con un replace fue el fallo: Fluent normaliza los huecos, así que
-                            // buscar la forma con espacios no encontraba nada y el lector anunciaba
-                            // el nombre de la variable en vez del número.
                             .automation_name(row.words_button.clone())
                             .on_click(context.message(Message::ToggleWords(index)))
-                            .content(texto.clone())
-                            .into(),
-                    );
-                }
-
-                // Y las palabras, si está desplegada, dentro de la misma fila: así el lector las
-                // lee como parte de la línea que se abrió.
-                for palabra in &row.word_lines {
-                    piezas.push(TextBlock::new().text(palabra.clone()).into());
-                }
-
-                ListBoxItem::new()
-                    .automation_name(row.label)
-                    .tag(index.to_string())
-                    .is_selected(elegida == Some(index))
-                    .content(StackPanel::new().spacing(2.0).children(piezas))
+                            .content(etiqueta.clone()),
+                    ))
                     .into()
-            })
-            .collect();
+            } else {
+                texto
+            };
 
-        let list = ListBox::new()
-            .automation_name(texts.list_captions.clone())
-            // Un mínimo para que la lista no se quede en nada cuando la ventana se encoge: la
-            // fila es elástica, y sin mínimo lo elástico es lo primero que desaparece.
-            .min_height(120.0)
-            .on_selected_tag_changed(context.callback(|etiqueta: Option<std::rc::Rc<str>>| {
-                Message::Select(etiqueta.and_then(|etiqueta| etiqueta.parse().ok()))
-            }))
-            .items(rows);
+            // Una **casilla** y no un botón de opción: el lector dice «casilla de verificación
+            // marcada», que es lo que hay que oír, y las casillas no se mueven solas con las
+            // flechas —el grupo de opciones de WinUI sí, y movía la selección por su cuenta—.
+            //
+            // Es la casilla la que recibe el foco, para que el lector anuncie su estado. Con
+            // ella enfocada, `Tab` recorrería las filas una por una —cada casilla es una parada—,
+            // así que la fila se queda `Tab` y `Mayús+Tab` y los pasa a los controles de fuera:
+            // ver el manejador de teclas del borde.
+            let mut opcion = CheckBox::new()
+                .automation_name(row.label)
+                .content(contenido)
+                .is_checked(activa)
+                .on_click(context.message(Message::ElegirYAEditar(index)));
 
-        // Las flechas de arriba y abajo se calculan **al publicar** la vista: cuando el foco está
-        // en la lista, la línea siguiente es la de al lado de la elegida, y la elegida es la de
-        // este momento. Con la cuenta hecha aquí, el manejador no necesita consultar el modelo
-        // desde dentro de la clausura, que no puede.
-        let anterior = elegida.map_or(0, |indice| indice.saturating_sub(1));
-        let siguiente = elegida.map_or(0, |indice| (indice + 1).min(total.saturating_sub(1)));
+            // La referencia va en la **casilla**, que es quien recibe el foco: pedírselo al borde
+            // dejaría el foco en un contenedor que el lector no anuncia con su estado.
+            if let Some(referencia) = self.filas.get(index) {
+                opcion = opcion.element_ref(referencia);
+            }
 
-        // Los atajos cuelgan de un Border que envuelve la lista, y el porqué tiene dos partes.
-        // La técnica: en esta versión de Reactor los eventos de teclado solo los expone Border,
-        // que es el tipo que invoca el macro que los genera. La de uso: al rodear **solo la
-        // lista**, las teclas actúan donde se trabaja y no mientras se escribe en la caja de
-        // texto, que era el otro problema que había que evitar. Con el manejador en toda la
-        // ventana, escribir un espacio en un subtítulo pondría en marcha la reproducción.
-        let sender = context.sender();
+            // Ojo: la referencia de la fila va en el borde, no aquí —ver más arriba—, con la
+            // comprobación de que exista: en el primer turno la vista no puede crearlas.
 
-        let keys = Border::new()
-            // El nombre del borde es el de la lista que envuelve: es lo que se oye al llegar con
-            // el atajo de la lista, que lleva aquí y no a una fila —a una fila se llega tabulando
-            // o con las flechas—.
-            .automation_name(texts.list_captions.clone())
-            .element_ref(&self.refs.lista)
-            .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
-                match info.key {
-                    VirtualKey::SPACE => sender.send(Message::TogglePlay),
-                    // Los corchetes no tienen constante en la crate; son las teclas OEM de la
-                    // fila de arriba.
-                    VirtualKey(0xDB) => sender.send(Message::MarkStart),
-                    VirtualKey(0xDD) => sender.send(Message::MarkEnd),
-                    VirtualKey::DELETE => sender.send(Message::DeleteLine),
-                    // Las flechas mueven de fotograma. Al rodear **solo la lista**, las teclas
-                    // actúan donde se trabaja: dentro de la caja de texto las flechas siguen
-                    // moviendo el cursor, que es lo que tienen que hacer ahí.
-                    VirtualKey::LEFT => sender.send(Message::StepFrame(false)),
-                    VirtualKey::RIGHT => sender.send(Message::StepFrame(true)),
-                    VirtualKey::D if info.modifiers.contains(InputModifiers::CONTROL) => {
-                        sender.send(Message::DescribeFrame)
+            // El borde es quien escucha las teclas antes que el botón de opción: en esta versión
+            // del reactor los eventos de teclado solo los expone `Border`.
+            let fila = Border::new()
+                .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                    match info.key {
+                        // `Tab` y `Mayús+Tab` **salen** de la lista al control de al lado. Sin esto, el
+                        // recorrido nativo pasaría por cada casilla —una por fila—, y lo que se pedía
+                        // es que `Tab` salga de la agrupación.
+                        VirtualKey::TAB => {
+                            let _ = enviar_tecla.send(Message::SalirDeLaLista(
+                                !info.modifiers.contains(InputModifiers::SHIFT),
+                            ));
+                            true
+                        }
+                        // Espacio o Enter eligen la fila **y llevan el foco al campo de texto**, que
+                        // es lo que se quiere hacer justo después. Funciona con el foco en la fila,
+                        // se haya llegado con las flechas o con el atajo.
+                        VirtualKey::SPACE | VirtualKey::ENTER => {
+                            let _ = enviar_tecla.send(Message::ElegirYAEditar(index));
+                            true
+                        }
+                        // Las flechas recorren las filas. Se atienden aquí y no se dejan al grupo de
+                        // botones: el grupo de WinUI no avisa de que ha cambiado la elección —se
+                        // comprobó, `on_checked` no llega—, así que la elección la manda el modelo.
+                        VirtualKey::DOWN | VirtualKey::RIGHT => {
+                            let _ = enviar_tecla.send(Message::MoverSeleccion(1));
+                            true
+                        }
+                        VirtualKey::UP | VirtualKey::LEFT => {
+                            let _ = enviar_tecla.send(Message::MoverSeleccion(-1));
+                            true
+                        }
+                        VirtualKey::HOME => {
+                            let _ = enviar_tecla.send(Message::IrAFila(0));
+                            true
+                        }
+                        VirtualKey::END => {
+                            let _ = enviar_tecla.send(Message::IrAFila(usize::MAX));
+                            true
+                        }
+                        // Las marcas y el borrado siguen colgando de la fila, para no tener que
+                        // volver a otro sitio a hacerlo.
+                        VirtualKey(0xDB) => enviar_tecla.send(Message::MarkStart),
+                        VirtualKey(0xDD) => enviar_tecla.send(Message::MarkEnd),
+                        VirtualKey::DELETE => enviar_tecla.send(Message::DeleteLine),
+                        VirtualKey::D if info.modifiers.contains(InputModifiers::CONTROL) => {
+                            enviar_tecla.send(Message::DescribeFrame)
+                        }
+                        VirtualKey::N if info.modifiers.contains(InputModifiers::CONTROL) => {
+                            enviar_tecla.send(Message::NewLine)
+                        }
+                        _ => false,
                     }
-                    VirtualKey::N if info.modifiers.contains(InputModifiers::CONTROL) => {
-                        sender.send(Message::NewLine)
-                    }
-                    // Arriba y abajo mueven la línea elegida, y se atienden **aquí** aunque el
-                    // foco esté en una fila: el evento de vista previa baja desde la raíz, así
-                    // que este manejador ve la tecla antes que la propia lista. Si se dejara
-                    // pasar, la fila la movería otra vez y una pulsación saltaría dos líneas.
-                    VirtualKey::UP => {
-                        let _ = sender.send(Message::SelectWithinList(Some(anterior)));
-                        true
-                    }
-                    VirtualKey::DOWN => {
-                        let _ = sender.send(Message::SelectWithinList(Some(siguiente)));
-                        true
-                    }
-                    _ => false,
-                }
-            }))
-            .content(list);
+                }))
+                .content(opcion);
+
+            filas.push(fila.into());
+        }
+
+        // Las filas van en un desplazable: con un subtítulo largo no caben y hay que poder bajar.
+        let lista = ScrollView::new().content(StackPanel::new().spacing(2.0).children(filas));
 
         // El control del fotograma: la imagen, dentro de un borde enfocable que es quien escucha
         // las teclas. Se declara Image y no un control de vídeo porque esta revisión de Reactor
@@ -1148,7 +1224,9 @@ impl Component for CaptionsWindow {
         let settings = Button::new()
             .automation_name(texts.settings_title.clone())
             .on_click(context.message(Message::OpenSettings))
-            .content(texts.settings_title.clone());
+            .content(texts.settings_title.clone())
+            // Es el control anterior a la lista: `Mayús+Tab` desde una fila vuelve aquí.
+            .element_ref(&self.refs.ajustes);
 
         // La línea de estado es la región viva: cuando su texto cambia, el lector lo anuncia sin
         // que nadie tenga que mover el foco. Windows no entrega el anuncio con su urgencia —eso
@@ -1267,7 +1345,7 @@ impl Component for CaptionsWindow {
                 medio.grid_row(0),
                 seccion_fotograma.grid_row(1),
                 edicion.grid_row(2),
-                keys.grid_row(3),
+                lista.grid_row(3),
                 traduccion.grid_row(4),
                 abajo.grid_row(5),
             ));

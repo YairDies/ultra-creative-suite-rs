@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use ultra_core::{CaptionEntry, Formato};
 use ultra_i18n::Language;
-use ultra_ui_model::{Document, Edge, MARCA_DE_FILA_ACTIVA, destino_de_exportacion};
+use ultra_ui_model::{Document, Edge, destino_de_exportacion};
 
 fn documento() -> Document {
     Document::new(Language::EN)
@@ -942,38 +942,24 @@ fn un_nombre_sin_extension_se_guarda_en_el_formato_por_defecto_y_la_recibe() {
 // ── La fila que se está editando se ve ─────────────────────────────────────
 
 #[test]
-fn la_fila_activa_lleva_la_marca_y_las_demas_no() {
-    // Sin marca, dos líneas con el mismo tiempo y el mismo texto son indistinguibles de un
-    // vistazo, y la que se está editando solo se sabe por el color del resaltado.
+fn la_fila_activa_no_lleva_marcas_decorativas() {
+    // Cuál es la fila activa lo dice el control de marcado de cada fila —una casilla, que el
+    // lector anuncia como «marcada»—. Un carácter delante del texto no lo lee ningún lector de
+    // pantalla como «seleccionada», así que el texto de la fila va limpio.
     let mut document = documento();
     document.adopt_transcription(vec![
         CaptionEntry::new(Duration::ZERO, Duration::from_secs(1), "primera"),
         CaptionEntry::new(Duration::from_secs(1), Duration::from_secs(2), "segunda"),
-        CaptionEntry::new(Duration::from_secs(2), Duration::from_secs(3), "tercera"),
     ]);
     document.select(Some(1));
 
-    let filas = document.rows();
-    assert!(
-        filas[1].visible.starts_with(MARCA_DE_FILA_ACTIVA),
-        "la elegida lleva la marca: {:?}",
-        filas[1].visible
-    );
-    for indice in [0, 2] {
+    for fila in document.rows() {
         assert!(
-            !filas[indice].visible.contains('●'),
-            "la fila {indice} no es la elegida y no lleva marca: {:?}",
-            filas[indice].visible
+            !fila.visible.contains('●') && !fila.visible.starts_with(' '),
+            "sin adornos delante: {:?}",
+            fila.visible
         );
     }
-
-    // Y el nombre accesible **no** la lleva: el lector ya dice que está seleccionada, y un
-    // «círculo negro» antes de cada fila sería ruido.
-    assert!(
-        !filas[1].label.contains('●'),
-        "el nombre no lleva la marca: {:?}",
-        filas[1].label
-    );
 }
 
 #[test]

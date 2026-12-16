@@ -75,20 +75,6 @@ pub enum Edge {
 /// nombre accesible, que lleva el texto entero.
 pub const ANCHO_DE_LA_FILA: usize = 40;
 
-/// La marca que distingue la fila que se está editando, delante de su texto.
-///
-/// Es un carácter y no un control —una casilla, un botón— porque la fila ya **está** elegida:
-/// añadirle un control sería un segundo mecanismo para el mismo estado, una parada más de
-/// tabulación por cada línea y un «casilla sin marcar» que se lee como algo que se puede activar.
-/// Lo que faltaba era verlo, no poder elegirlo.
-pub const MARCA_DE_FILA_ACTIVA: &str = "● ";
-
-/// Lo que se pone delante de las demás filas para que todas empiecen a la misma altura.
-///
-/// Tres espacios: los mismos que ocupa la marca —un carácter ancho y un espacio—, para que el
-/// texto de las filas no baile al cambiar de una a otra.
-pub const HUECO_DE_FILA: &str = "   ";
-
 /// Una fila de la lista, con sus dos caras.
 ///
 /// Va en el modelo y no en cada interfaz porque las dos tienen que enseñar y anunciar lo
@@ -422,14 +408,9 @@ impl Document {
             ],
         );
 
-        // La marca va delante y no dentro del mensaje: es presentación —un carácter, no una
-        // palabra que haya que traducir— y el nombre accesible no la lleva, para que el lector
-        // no diga «círculo negro» antes de cada fila.
-        if self.selected == Some(indice) {
-            format!("{MARCA_DE_FILA_ACTIVA}{cuerpo}")
-        } else {
-            format!("{HUECO_DE_FILA}{cuerpo}")
-        }
+        // Sin marcas decorativas: cuál es la fila activa lo dice el control de marcado que lleva
+        // cada fila, que es lo que el lector anuncia como «marcada», y aquí se ve por la casilla.
+        cuerpo
     }
 
     /// Las palabras de una línea, una por elemento, con su intervalo.
