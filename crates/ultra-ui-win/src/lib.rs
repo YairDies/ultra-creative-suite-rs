@@ -107,6 +107,12 @@ enum Message {
     FocusSection(u8),
     /// Llevar el foco a la lista de líneas.
     FocusList,
+    /// El foco al que se pidió no llegó.
+    ///
+    /// Va aparte porque el resultado llega **después**: `request_focus` solo encola la petición y
+    /// contesta si se pudo encolar, no si el foco se movió. Sin esta vuelta, un atajo que no lleva
+    /// a ninguna parte se queda mudo, y quien lo pulsa no sabe si la tecla falló o el programa.
+    FocusFailed,
     /// Saltar un porcentaje de la duración, arriba o abajo.
     ///
     /// Lleva la fracción —0,05 es un 5 %— y no una posición: cuánto es un 5 % lo sabe la
@@ -464,18 +470,15 @@ impl Component for CaptionsWindow {
                     3 => &self.refs.edicion,
                     _ => &self.refs.traduccion,
                 };
-                // Si el foco no llega, se dice: un atajo que no hace nada y no lo cuenta se
-                // queda en «esta tecla no funciona», y eso no es verdad.
-                if !referencia.request_focus() {
-                    self.document.announce_status("status-focus-failed");
-                }
-                self.sync_status();
+                avisar_si_no_llega_el_foco(referencia, context);
             }
 
             Message::FocusList => {
-                if !self.refs.lista.request_focus() {
-                    self.document.announce_status("status-focus-failed");
-                }
+                avisar_si_no_llega_el_foco(&self.refs.lista, context);
+            }
+
+            Message::FocusFailed => {
+                self.document.announce_status("status-focus-failed");
                 self.sync_status();
             }
 
@@ -1371,6 +1374,22 @@ impl CaptionsWindow {
             .and_then(|media| media.source.info().duration);
         self.document.position_text(self.position, duration)
     }
+}
+
+/// Pide el foco y avisa si no llega.
+///
+/// El resultado **no** lo dice el valor de vuelta de `request_focus`: eso solo cuenta si la
+/// petición se pudo encolar. El de verdad llega después, por la vuelta de llamada, y es el que
+/// distingue «el foco se movió» de «el control no puede recibirlo» —una lista sin líneas, por
+/// ejemplo—. Sin esto, pulsar el atajo y no oír nada deja al usuario sin saber si falló la tecla
+/// o el programa.
+fn avisar_si_no_llega_el_foco(referencia: &ElementRef, context: &ComponentContext<CaptionsWindow>) {
+    let sender = context.sender();
+    let _ = referencia.request_focus_result(move |resultado| {
+        if !matches!(resultado, Ok(true)) {
+            let _ = sender.send(Message::FocusFailed);
+        }
+    });
 }
 
 /// Avisa, si procede, de que las marcas por palabra no tienen respaldo.
