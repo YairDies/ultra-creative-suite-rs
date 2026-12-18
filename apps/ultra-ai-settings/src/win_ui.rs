@@ -526,6 +526,7 @@ fn capacidades_ofrecidas() -> Vec<Capability> {
         Capability::VideoUnderstanding { max_minutes: None },
         Capability::TextGeneration,
         Capability::Embeddings,
+        Capability::Translation,
     ]
 }
 

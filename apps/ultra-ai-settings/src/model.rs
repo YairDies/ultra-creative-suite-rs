@@ -8,7 +8,9 @@
 //! referencias (variable de entorno o almacén del sistema). No es una convención de
 //! estilo: ese fichero se comparte, se versiona y acaba en una captura de pantalla.
 use std::path::{Path, PathBuf};
-use ultra_ai_capabilities::{DiscoveryReport, model_capabilities_from_report};
+use ultra_ai_capabilities::{
+    Capability as DiscoveryCapability, DiscoveryReport, Tri, model_capabilities_from_report,
+};
 use ultra_ai_config::{
     ApiFlavour, AppId, Capability, ChainStep, CredentialRef, FailureSet, FallbackChain, Provider,
     ProviderId, ProviderLocation, SuiteConfig, TimestampNeed, WeightsState, satisface,
@@ -107,6 +109,9 @@ pub fn habilidades_candidatas() -> Vec<Capability> {
         Capability::ImageUnderstanding,
         Capability::VideoUnderstanding { max_minutes: None },
         Capability::Embeddings,
+        // Al final, despues de las de texto: traducir es un trabajo de texto con un formato y un
+        // estilo, y se lee mejor junto a las demas de texto que al principio de la lista.
+        Capability::Translation,
     ]
 }
 
@@ -165,6 +170,15 @@ pub struct Ajustes {
     idioma: Language,
     /// La sección de la cadena por habilidad: qué habilidad se está mirando.
     cadenas: EstadoCadenas,
+
+    /// Modelos cuya traducción quedó **en duda** en el último descubrimiento.
+    ///
+    /// Va aparte de `model_capabilities` y no se guarda en el fichero: lo que se persiste son
+    /// las capacidades **confirmadas**, y un «no se sabe» no lo es. Pero para ofrecer modelos de
+    /// traducción sí cuenta, porque un catálogo mudo deja en duda a todos sus modelos y sin esto
+    /// la lista de añadir se quedaría vacía en el caso más común: el de un proveedor que solo
+    /// publica identificadores.
+    traduccion_dudosa: std::collections::BTreeSet<(ProviderId, String)>,
 }
 
 impl Ajustes {
@@ -175,6 +189,7 @@ impl Ajustes {
             config,
             idioma,
             cadenas: EstadoCadenas::default(),
+            traduccion_dudosa: std::collections::BTreeSet::new(),
         };
         // Los modelos de un motor local se dan por sabidos **al abrir**, leyéndolos del disco: son
         // los que hay, no los que se descubrieron, y sin esto la sección 3 sale vacía y el motor
@@ -203,6 +218,7 @@ impl Ajustes {
             config,
             idioma,
             cadenas,
+            traduccion_dudosa: std::collections::BTreeSet::new(),
         }
     }
 
@@ -394,6 +410,17 @@ impl Ajustes {
         if !self.config.providers.contains_key(proveedor) {
             return false;
         }
+        // Los modelos con la traducción en duda se recuerdan aparte, por proveedor: los de este
+        // descubrimiento sustituyen a los del anterior, que ya no valen.
+        self.traduccion_dudosa
+            .retain(|(de_quien, _)| de_quien != proveedor);
+        for modelo in &reporte.models {
+            if modelo.value(DiscoveryCapability::Translation) == Tri::Unknown {
+                self.traduccion_dudosa
+                    .insert((proveedor.clone(), modelo.id.clone()));
+            }
+        }
+
         let mapa = model_capabilities_from_report(reporte);
         if mapa.is_empty() {
             self.config.model_capabilities.remove(proveedor);
@@ -674,11 +701,14 @@ impl Ajustes {
             .unwrap_or_default();
 
         let mut salida = Vec::new();
+        let mut puestos: std::collections::BTreeSet<(String, String)> =
+            std::collections::BTreeSet::new();
         for (proveedor, por_modelo) in &self.config.model_capabilities {
             for (modelo, caps) in por_modelo {
                 if !caps.iter().any(|c| satisface(c, habilidad)) {
                     continue;
                 }
+                puestos.insert((proveedor.to_string(), modelo.clone()));
                 if ya_puestos
                     .iter()
                     .any(|(p, m)| p == proveedor.as_str() && m == modelo)
@@ -688,6 +718,27 @@ impl Ajustes {
                 salida.push((proveedor.clone(), modelo.clone()));
             }
         }
+
+        // La traduccion admite ademas lo que quedo **en duda**, y solo ella.
+        //
+        // No es una excepcion caprichosa: el descubrimiento deja en desconocido a proposito los
+        // modelos de un catalogo mudo —no hay con que juzgarlos—, y sin esto la lista de anadir
+        // se quedaria vacia justo en el caso mas comun. En las demas capacidades un desconocido
+        // no se ofrece porque una sonda barata habria contestado; aqui no hay sonda barata.
+        if *habilidad == Capability::Translation {
+            for (proveedor, modelo) in &self.traduccion_dudosa {
+                if !self.config.providers.contains_key(proveedor)
+                    || puestos.contains(&(proveedor.to_string(), modelo.clone()))
+                    || ya_puestos
+                        .iter()
+                        .any(|(p, m)| p == proveedor.as_str() && m == modelo)
+                {
+                    continue;
+                }
+                salida.push((proveedor.clone(), modelo.clone()));
+            }
+        }
+
         salida
     }
 
@@ -714,6 +765,27 @@ impl Ajustes {
             model: Some(modelo.to_string()),
             on: FailureSet::default(),
         };
+
+        // Un modelo cuya traduccion quedo **en duda** se puede poner igualmente: el
+        // descubrimiento no pudo juzgarlo y lo dejo en desconocido, y quien lo elige esta
+        // afirmando que sirve. Se guarda como lo que es —una afirmacion de la persona— y no como
+        // un hallazgo del descubrimiento, que es la unica forma de que la cadena se sostenga sin
+        // inventarle una capacidad a un modelo que no se comprobo.
+        if *habilidad == Capability::Translation
+            && self
+                .traduccion_dudosa
+                .contains(&(proveedor.clone(), modelo.to_string()))
+        {
+            self.config
+                .model_capabilities
+                .entry(proveedor.clone())
+                .or_default()
+                .entry(modelo.to_string())
+                .or_default()
+                .insert(Capability::Translation);
+            self.traduccion_dudosa
+                .remove(&(proveedor.clone(), modelo.to_string()));
+        }
 
         let antes = self.config.chains.clone();
         if let Some(cadena) = self
@@ -1772,5 +1844,144 @@ mod pruebas {
             1
         );
         assert!(ajustes.validar().is_ok());
+    }
+
+    // ── La traduccion ───────────────────────────────────────────────────────
+
+    #[test]
+    fn el_boton_de_anadir_solo_ofrece_los_modelos_que_traducen() {
+        // El criterio de la fase: uno que la confirma y otro que la niega. El que la niega no
+        // puede aparecer, o la cadena se llena de modelos que no traducen.
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![
+            modelo("traduce", &[(DiscoveryCapability::Translation, Tri::Yes)]),
+            modelo("no-traduce", &[(DiscoveryCapability::Translation, Tri::No)]),
+        ]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        let ofrecidos = ajustes.modelos_para_habilidad(&Capability::Translation);
+        assert!(
+            ofrecidos.iter().any(|(_, m)| m == "traduce"),
+            "el que la confirma tiene que ofrecerse: {ofrecidos:?}"
+        );
+        assert!(
+            !ofrecidos.iter().any(|(_, m)| m == "no-traduce"),
+            "el que la niega no: {ofrecidos:?}"
+        );
+    }
+
+    #[test]
+    fn un_modelo_con_la_traduccion_en_duda_se_ofrece() {
+        // Un catalogo mudo deja a sus modelos en desconocido, y sin esto la lista de anadir se
+        // quedaria vacia justo en el caso mas comun: el proveedor que solo publica identificadores.
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "en-duda",
+            &[(DiscoveryCapability::Translation, Tri::Unknown)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        assert!(
+            ajustes
+                .modelos_para_habilidad(&Capability::Translation)
+                .iter()
+                .any(|(_, m)| m == "en-duda"),
+            "la duda cuenta para ofrecerlo, no para descartarlo"
+        );
+        // Y no se escribe como capacidad confirmada: lo que no se sabe no se persiste, asi que el
+        // proveedor no conserva entrada de capacidades y al reabrir la aplicacion los modelos
+        // confirmados son los unicos que quedan en el mapa.
+        assert!(
+            !ajustes
+                .config()
+                .model_capabilities
+                .contains_key(&id("groq")),
+            "un desconocido no deja capacidad guardada"
+        );
+    }
+
+    #[test]
+    fn la_traduccion_aparece_en_el_desplegable_cuando_hay_un_modelo() {
+        // El desplegable lee de `habilidades_candidatas`: si la traduccion no estuviera alli, un
+        // modelo con la capacidad confirmada no tendria sitio donde ponerse.
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "traduce",
+            &[(DiscoveryCapability::Translation, Tri::Yes)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        assert!(
+            ajustes
+                .habilidades_disponibles()
+                .contains(&Capability::Translation),
+            "la traduccion tiene que ofrecerse"
+        );
+    }
+
+    #[test]
+    fn la_traduccion_no_se_ofrece_si_ningun_modelo_la_confirma() {
+        // El desplegable no se llena de opciones vacias: sin un modelo que la atienda y sin una
+        // cadena, no hay nada que enseñar.
+        let ajustes = con_descubrimiento();
+        assert!(
+            !ajustes
+                .habilidades_disponibles()
+                .contains(&Capability::Translation)
+        );
+    }
+
+    #[test]
+    fn un_modelo_en_duda_se_puede_poner_en_la_cadena_de_traduccion() {
+        // Se ofrece, asi que tiene que poder añadirse: ofrecer algo y rechazarlo al pulsarlo es
+        // peor que no ofrecerlo.
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "en-duda",
+            &[(DiscoveryCapability::Translation, Tri::Unknown)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+
+        ajustes
+            .anadir_modelo_a_cadena(&Capability::Translation, &id("groq"), "en-duda")
+            .expect("tiene que aceptarse, y la persona lo afirma");
+
+        let cadena = ajustes
+            .config()
+            .chain_for(&Capability::Translation)
+            .expect("hay cadena de traduccion");
+        assert_eq!(cadena.steps.len(), 1);
+        assert_eq!(cadena.steps[0].model.as_deref(), Some("en-duda"));
+    }
+
+    #[test]
+    fn el_modelo_en_duda_puesto_a_mano_queda_como_capacidad_guardada() {
+        // Lo elige una persona y se guarda como lo que ella afirma: al reabrir la aplicacion la
+        // cadena sigue siendo valida, porque si no se quedaria sin poder validarse.
+        let mut ajustes = con_dos_proveedores();
+        let informe = reporte(vec![modelo(
+            "en-duda",
+            &[(DiscoveryCapability::Translation, Tri::Unknown)],
+        )]);
+        assert!(ajustes.aplicar_descubrimiento(&id("groq"), &informe));
+        ajustes
+            .anadir_modelo_a_cadena(&Capability::Translation, &id("groq"), "en-duda")
+            .expect("se anade");
+
+        let por_modelo = ajustes
+            .config()
+            .model_capabilities
+            .get(&id("groq"))
+            .expect("queda entrada");
+        assert!(
+            por_modelo
+                .get("en-duda")
+                .is_some_and(|caps| caps.contains(&Capability::Translation)),
+            "la eleccion de la persona se guarda: {por_modelo:?}"
+        );
+        assert!(
+            ajustes.validar().is_ok(),
+            "la configuracion tiene que validarse"
+        );
     }
 }
