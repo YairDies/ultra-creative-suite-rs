@@ -26,6 +26,13 @@ pub struct CatalogModel {
     pub extra: Vec<(String, String)>,
     /// Capacidades leidas del catalogo (una parte puede quedar Unknown).
     pub caps: CatalogCaps,
+    /// Los parametros que el proveedor declara aceptar, si los publica.
+    ///
+    /// `None` es «no lo dice» y `Some(vec![])` es «lo dice y no acepta ninguno». La diferencia
+    /// importa: el filtro de traduccion no puede tratar igual a un proveedor mudo —hay que ir a
+    /// buscar los metadatos a otro sitio— que a uno que ha publicado una lista vacia, que es una
+    /// afirmacion suya y se cree.
+    pub supported_parameters: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -39,6 +46,12 @@ pub struct CatalogCaps {
     pub reasoning: Tri,
     pub ocr: Tri,
     pub moderation: Tri,
+    /// Las modalidades de salida declaradas (`["text"]`, `["image", "text"]`...).
+    ///
+    /// Se guarda aquie y no solo se colapsa en `image_generation` porque el filtro de traduccion
+    /// necesita el dato crudo: un modelo que **tambien** saca imagenes no se descarta por eso,
+    /// pero uno cuya salida es solo imagen o solo audio no puede traducir texto.
+    pub output_modalities: Option<Vec<String>>,
 }
 
 /// Devuelve el catalogo normalizado y, si el proveedor expone el JSON crudo de
@@ -158,6 +171,14 @@ fn parse_model(item: &Value) -> Option<CatalogModel> {
             Tri::No
         };
     }
+    // Se guardan crudas ademas de colapsarse: el filtro de traduccion necesita saber si la salida
+    // es **solo** texto, y eso no se puede deducir de `image_generation`.
+    model.caps.output_modalities = output_modalities.clone();
+
+    // --- parametros declarados (OpenRouter y quien copie su catalogo) ---
+    model.supported_parameters =
+        array_de_texto(item, &["supported_parameters", "supportedParameters"]);
+
     if let Some(list) = &output_modalities
         && model.caps.image_generation.is_unknown()
     {
@@ -294,6 +315,15 @@ fn modalities_at(item: &Value, keys: &[&str]) -> Option<Vec<String>> {
                 .or_else(|| v.as_str().map(|s| vec![s.to_ascii_lowercase()]))
         })
     })
+}
+
+/// Una lista de cadenas, o `None` si el campo no esta.
+///
+/// La diferencia entre ausente y vacia se conserva: ver `CatalogModel::supported_parameters`.
+fn array_de_texto(item: &Value, claves: &[&str]) -> Option<Vec<String>> {
+    let lista = claves.iter().find_map(|clave| item.get(*clave))?;
+    let lista = lista.as_array()?;
+    Some(to_strings(lista))
 }
 
 fn tri_or(a: Option<&Value>, b: Option<&Value>) -> Tri {

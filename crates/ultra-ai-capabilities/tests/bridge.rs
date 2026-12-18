@@ -188,3 +188,29 @@ fn los_modelos_sin_nada_confirmado_se_descartan() {
 fn un_informe_vacio_da_un_mapa_vacio() {
     assert!(model_capabilities_from_report(&informe(Vec::new())).is_empty());
 }
+
+// ── La traduccion ──────────────────────────────────────────────────────────
+
+#[test]
+fn la_traduccion_se_traduce_a_la_capacidad_de_configuracion() {
+    // Sin matices: es la misma capacidad en los dos vocabularios, y ese es el contrato que
+    // viaja entre procesos.
+    assert_eq!(
+        from_discovery(Capability::Translation),
+        Some(ConfigCapability::Translation)
+    );
+}
+
+#[test]
+fn la_traduccion_entra_solo_si_se_confirmo() {
+    // La regla conservadora: un desconocido no produce nada. Escribir la capacidad por si
+    // acaso llenaria la cadena de modelos que no traducen.
+    let con = build_capabilities_for_model(&caps(&[(Capability::Translation, Tri::Yes)]));
+    assert!(con.contains(&ConfigCapability::Translation));
+
+    let sin = build_capabilities_for_model(&caps(&[(Capability::Translation, Tri::No)]));
+    assert!(!sin.contains(&ConfigCapability::Translation));
+
+    let quiza = build_capabilities_for_model(&caps(&[(Capability::Translation, Tri::Unknown)]));
+    assert!(!quiza.contains(&ConfigCapability::Translation));
+}

@@ -192,6 +192,25 @@ impl Prober {
         }
     }
 
+    /// GET a una direccion publica, **sin credencial**.
+    ///
+    /// Hace falta para el respaldo de la traduccion: el catalogo de OpenRouter es publico, y la
+    /// clave que hay en el `Prober` es del proveedor del usuario. Mandarsela a un tercero seria
+    /// filtrar una credencial a quien no se le pidio ninguna, y aqui no hace falta: el catalogo
+    /// responde igual sin ella.
+    pub async fn get_publica(&self, url: &str) -> (u16, String) {
+        match self.http.get(url).send().await {
+            Ok(r) => {
+                let status = r.status().as_u16();
+                (status, r.text().await.unwrap_or_default())
+            }
+            Err(e) => {
+                let status = e.status().map(|s| s.as_u16()).unwrap_or(0);
+                (status, format!("error de red: {e}"))
+            }
+        }
+    }
+
     /// GET a una direccion **completa**, con su propia cabecera de autenticacion.
     ///
     /// Hace falta para el listado de Google, y por dos motivos: su ruta nativa no cuelga de la
@@ -455,6 +474,50 @@ impl Prober {
         });
         let (status, text) = self.post("chat/completions", &body).await;
         classify(status, &text)
+    }
+
+    /// Sonda de traduccion: se le piden las dos cosas que hacen falta para subtitular.
+    ///
+    /// Una traduccion de subtitulos no es «traducir texto»: hay que devolver **la estructura**
+    /// —una linea por entrada, en el mismo orden— y eso se consigue pidiendo JSON, y hay que
+    /// poder bajar la temperatura para que no se invente. Asi que la peticion lleva las dos
+    /// cosas a la vez: si el modelo las acepta, sirve; si alguna le sobra, no.
+    ///
+    /// La peticion es minima a proposito: un texto de una palabra y un esquema trivial. Lo que
+    /// se comprueba es que **acepte** los parametros, no la calidad de la traduccion.
+    pub async fn probe_translation(&self, model: &str) -> (Verdict, String) {
+        let body = json!({
+            "model": model,
+            "max_tokens": 16,
+            "temperature": 0.3,
+            "response_format": { "type": "json_object" },
+            "messages": [{
+                "role": "user",
+                "content": "Traduce al espanol: hola. Responde solo con JSON."
+            }]
+        });
+        let (status, text) = self.post("chat/completions", &body).await;
+        let (mut verdict, mut note) = classify(status, &text);
+        // El 400 generico de este crate es «error de parametros» y se queda en desconocido, que
+        // es lo correcto para una sonda cualquiera pero no para esta: aqui se han mandado **dos**
+        // parametros concretos, y si el error los nombra es que no los admite.
+        if status == 400 {
+            let lower = text.to_ascii_lowercase();
+            let rechaza_temperatura = lower.contains("temperature");
+            let rechaza_formato = lower.contains("response_format")
+                || lower.contains("response format")
+                || lower.contains("json_object")
+                || lower.contains("json mode");
+            if rechaza_temperatura || rechaza_formato {
+                verdict = Verdict::No;
+                note = if rechaza_temperatura {
+                    "HTTP 400: no admite temperature".into()
+                } else {
+                    "HTTP 400: no admite respuesta en JSON".into()
+                };
+            }
+        }
+        (verdict, note)
     }
 
     /// Sonda de herramientas: una funcion trivial que el modelo podria invocar.
@@ -755,5 +818,6 @@ pub async fn probe_capability(
         Capability::SpeechToTextWords => prober.probe_stt_words(model).await,
         Capability::Embeddings => prober.probe_embeddings(model).await,
         Capability::ImageGeneration => prober.probe_images(model).await,
+        Capability::Translation => prober.probe_translation(model).await,
     }
 }

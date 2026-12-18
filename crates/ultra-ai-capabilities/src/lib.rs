@@ -20,6 +20,7 @@ pub mod catalog;
 pub mod discovery;
 pub mod error;
 pub mod probe;
+pub mod translation;
 pub mod types;
 
 pub use bridge::{build_capabilities_for_model, from_discovery, model_capabilities_from_report};
@@ -30,6 +31,10 @@ pub use discovery::{
 };
 pub use error::DiscoveryError;
 pub use probe::{Prober, TINY_PNG, probe_capability};
+pub use translation::{
+    CATALOGO_DE_OPENROUTER, el_catalogo_es_mudo, es_modelo_de_traduccion, juicio_de_openrouter,
+    mapa_de_traduccion, normalizar_id,
+};
 pub use types::{ALL_CAPABILITIES, CapState, Capability, Evidence, Tri, Verdict, classify};
 
 #[cfg(feature = "cancel")]

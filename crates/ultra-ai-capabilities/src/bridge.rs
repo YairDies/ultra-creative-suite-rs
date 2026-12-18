@@ -49,6 +49,7 @@ pub fn from_discovery(capacidad: DiscoveryCapability) -> Option<ConfigCapability
             voice_cloning: false,
         }),
         DiscoveryCapability::Embeddings => Some(ConfigCapability::Embeddings),
+        DiscoveryCapability::Translation => Some(ConfigCapability::Translation),
         DiscoveryCapability::ImageGeneration
         | DiscoveryCapability::ToolCalling
         | DiscoveryCapability::Reasoning => None,
@@ -96,6 +97,11 @@ pub fn build_capabilities_for_model(
     }
     if esta_confirmada(caps, DiscoveryCapability::Embeddings) {
         salida.insert(ConfigCapability::Embeddings);
+    }
+    // La traduccion no tiene matices que colapsar: si el descubrimiento la confirmo, entra tal
+    // cual. Y si no la confirmo, no entra: `Unknown` no es un si timido.
+    if esta_confirmada(caps, DiscoveryCapability::Translation) {
+        salida.insert(ConfigCapability::Translation);
     }
 
     salida

@@ -40,6 +40,19 @@ const TRANSCRIPCION_SIN_PALABRAS: &str = r#"{"text":""}"#;
 const RECHAZA_GRANULARIDAD: &str =
     r#"{"error":{"message":"timestamp_granularities is not supported"}}"#;
 
+/// El catalogo de un proveedor mudo: identificadores con sufijo de variante y nada mas.
+const CATALOGO_MUDO: &str = r#"{"data":[{"id":"deepseek-v4.1-flash:free"}]}"#;
+
+/// El catalogo del respaldo: el mismo modelo, sin sufijo y con sus parametros.
+const CATALOGO_DE_OPENROUTER: &str = r#"{"data":[
+    {"id":"deepseek-v4.1-flash",
+     "supported_parameters":["temperature","response_format"],
+     "architecture":{"output_modalities":["text"]}},
+    {"id":"solo-razona",
+     "supported_parameters":["reasoning"],
+     "architecture":{"output_modalities":["text"]}}
+]}"#;
+
 /// El modelo de estas pruebas tiene que parecer de la familia de transcripcion: en modo
 /// dirigido, `looks_like_family` es lo que decide que se le sondee la voz a texto.
 const CATALOGO_TRANSCRIPCION: &str = r#"{"data":[{"id":"whisper-de-prueba"}]}"#;
@@ -63,6 +76,14 @@ enum Guion {
     CredencialMala,
     /// Un proveedor de transcripcion, con la respuesta que se quiera a las palabras.
     Transcripcion { palabras: Palabras },
+    /// Un proveedor con catalogo pobre —solo identificadores— y el respaldo a su lado.
+    ///
+    /// Es el caso de Token Harbor: publica `deepseek-v4.1-flash:free` y nada mas, asi que los
+    /// cuatro criterios de traduccion no se pueden aplicar con lo que da. El respaldo responde en
+    /// su propia ruta, como si fuera otro servidor: en la prueba es el mismo, que para el caso
+    /// da igual porque lo que se comprueba es a quien se le pregunta y que se hace con la
+    /// respuesta.
+    Respaldo,
 }
 
 /// Servidor HTTP minimo para las pruebas.
@@ -113,6 +134,11 @@ impl Servidor {
 
     fn base(&self) -> String {
         self.base.clone()
+    }
+
+    /// La raiz, sin `/v1`: para montar una direccion que no cuelga del dialecto.
+    fn raiz(&self) -> String {
+        self.base.trim_end_matches("/v1").to_string()
     }
 }
 
@@ -182,6 +208,11 @@ fn responder(guion: &Guion, ruta: &str, peticion: &str) -> (u16, String) {
                     (200, "{}".to_string())
                 }
             }
+            _ => (404, SIN_ENDPOINT.to_string()),
+        },
+        Guion::Respaldo => match ruta {
+            "/v1/models" => (200, CATALOGO_MUDO.to_string()),
+            "/catalogo-openrouter" => (200, CATALOGO_DE_OPENROUTER.to_string()),
             _ => (404, SIN_ENDPOINT.to_string()),
         },
         Guion::Transcripcion { palabras } => match ruta {
@@ -571,5 +602,94 @@ async fn descubre_contra_un_proveedor_real() {
     println!(
         "=== con la vision resuelta: {resueltos} de {}",
         informe.models.len()
+    );
+}
+
+// ── La traduccion: el respaldo de OpenRouter ────────────────────────────────
+
+/// Un catalogo que declara los parametros: el proveedor sabe describirse.
+const CATALOGO_CON_PARAMETROS: &str = r#"{"data":[{"id":"con-parametros","supported_parameters":["temperature","response_format"],"architecture":{"output_modalities":["text"]}}]}"#;
+
+#[tokio::test]
+async fn un_catalogo_mudo_se_resuelve_con_el_catalogo_del_respaldo() {
+    // El caso de Token Harbor: su catalogo trae el modelo con sufijo de variante y nada mas,
+    // asi que los cuatro criterios no se pueden aplicar. El respaldo publica el mismo modelo sin
+    // el sufijo y con sus parametros, y de ahi sale el si.
+    let servidor = Servidor::arrancar(Guion::Respaldo).await;
+
+    let mut opciones = opciones(&servidor, vec![Capability::Translation]);
+    opciones.openrouter_catalog_url = format!("{}/catalogo-openrouter", servidor.raiz());
+    let informe = discover(opciones).await.expect("descubrir");
+
+    assert_eq!(informe.models.len(), 1);
+    let modelo = &informe.models[0];
+    assert_eq!(modelo.id, "deepseek-v4.1-flash:free");
+    assert_eq!(
+        modelo.value(Capability::Translation),
+        Tri::Yes,
+        "el respaldo tenia que encontrarlo sin el sufijo: {:?}",
+        modelo.caps.get(&Capability::Translation)
+    );
+    assert_eq!(modelo.origin(Capability::Translation), "catalogo");
+    assert!(
+        !informe.warnings.iter().any(|w| w.contains("OpenRouter")),
+        "no deberia haber avisos del respaldo: {:?}",
+        informe.warnings
+    );
+}
+
+#[tokio::test]
+async fn sin_respaldo_el_modelo_queda_en_desconocido_y_no_en_no() {
+    // La regla del crate: no saber no es negar. Si el respaldo esta apagado, el modelo del
+    // catalogo mudo queda sin juicio, y eso es distinto de que no sirva.
+    let servidor = Servidor::arrancar(Guion::Respaldo).await;
+    let mut opciones = opciones(&servidor, vec![Capability::Translation]);
+    opciones.openrouter_fallback = false;
+    let informe = discover(opciones).await.expect("descubrir");
+
+    let modelo = &informe.models[0];
+    assert_eq!(modelo.value(Capability::Translation), Tri::Unknown);
+    assert_eq!(modelo.origin(Capability::Translation), "desconocido");
+}
+
+#[tokio::test]
+async fn un_catalogo_que_si_declara_parametros_no_va_al_respaldo() {
+    // Si el proveedor sabe describirse, se le cree a el: el respaldo es para el mudo. Se
+    // comprueba por la traza, que es la unica forma de ver que no se pidio.
+    let servidor = Servidor::arrancar(Guion::Catalogo {
+        catalogo: CATALOGO_CON_PARAMETROS.to_string(),
+    })
+    .await;
+
+    let mut opciones = opciones(&servidor, vec![Capability::Translation]);
+    opciones.verbose = true;
+    let informe = discover(opciones).await.expect("descubrir");
+
+    assert_eq!(informe.models[0].value(Capability::Translation), Tri::Yes);
+    assert!(
+        !informe.trace.iter().any(|l| l.contains("OpenRouter")),
+        "no habia que consultar el respaldo: {:?}",
+        informe.trace
+    );
+}
+
+#[tokio::test]
+async fn si_el_respaldo_no_responde_se_avisa_y_se_sigue() {
+    // Un respaldo caido no puede tumbar un descubrimiento: el proveedor esta bien, y lo unico
+    // que falta es saber si traduce. Se dice en los avisos y se deja en desconocido.
+    let servidor = Servidor::arrancar(Guion::Respaldo).await;
+    let mut opciones = opciones(&servidor, vec![Capability::Translation]);
+    // Una ruta que el servidor simulado no sirve: responde 404.
+    opciones.openrouter_catalog_url = format!("{}/no-existe", servidor.raiz());
+    let informe = discover(opciones).await.expect("descubrir");
+
+    assert_eq!(
+        informe.models[0].value(Capability::Translation),
+        Tri::Unknown
+    );
+    assert!(
+        informe.warnings.iter().any(|w| w.contains("OpenRouter")),
+        "tiene que avisar de que no pudo consultarlo: {:?}",
+        informe.warnings
     );
 }

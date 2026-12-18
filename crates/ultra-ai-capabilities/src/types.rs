@@ -58,6 +58,13 @@ pub enum Capability {
     ImageGeneration,
     ToolCalling,
     Reasoning,
+    /// Traducir conservando la estructura del texto y con control de estilo.
+    ///
+    /// Va al final y no junto a las demás de texto porque su comprobación no es una sonda
+    /// suelta: son cuatro criterios que se leen del catálogo —salida de texto, formato
+    /// estructurado, temperatura y no ser un modelo especializado— y, cuando el proveedor no
+    /// publica metadatos, un respaldo contra el catálogo de un tercero. Ver `translation.rs`.
+    Translation,
 }
 
 impl Capability {
@@ -71,6 +78,7 @@ impl Capability {
             Capability::ImageGeneration => "image_gen",
             Capability::ToolCalling => "tools",
             Capability::Reasoning => "reasoning",
+            Capability::Translation => "translation",
         }
     }
     pub fn column(self) -> &'static str {
@@ -83,6 +91,7 @@ impl Capability {
             Capability::ImageGeneration => "IMG",
             Capability::ToolCalling => "TOOLS",
             Capability::Reasoning => "REAS",
+            Capability::Translation => "TRANSL",
         }
     }
 }
@@ -98,6 +107,7 @@ pub const ALL_CAPABILITIES: &[Capability] = &[
     Capability::ImageGeneration,
     Capability::ToolCalling,
     Capability::Reasoning,
+    Capability::Translation,
 ];
 
 /// Como se interpreto una respuesta HTTP concreta.

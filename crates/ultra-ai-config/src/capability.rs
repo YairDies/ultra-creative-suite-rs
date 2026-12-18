@@ -23,6 +23,14 @@ pub enum Capability {
     TextGeneration,
     /// Vectores para búsqueda o agrupación.
     Embeddings,
+    /// Traducir texto de un idioma a otro conservando la estructura del subtítulo.
+    ///
+    /// **Sin matices**, y no por dejarlo a medias: el trabajo que se le va a pedir es el mismo
+    /// siempre —líneas de subtítulo de un idioma a otro, en un formato concreto—, y el glosario
+    /// o el tono son parámetros de la **petición**, no de la capacidad. Si algún día hay dos
+    /// formas de traducir que no se puedan pedir con los mismos parámetros, se separan entonces,
+    /// como ya pasa con los tiempos de la transcripción.
+    Translation,
 }
 
 /// Cuánta resolución temporal hace falta en una transcripción.
@@ -64,6 +72,7 @@ impl Capability {
             } => format!("video-understanding+{minutos}m"),
             Self::TextGeneration => "text-generation".to_string(),
             Self::Embeddings => "embeddings".to_string(),
+            Self::Translation => "translation".to_string(),
         }
     }
 
@@ -106,6 +115,7 @@ impl Capability {
             "video-understanding" => Some(Self::VideoUnderstanding { max_minutes: None }),
             "text-generation" => Some(Self::TextGeneration),
             "embeddings" => Some(Self::Embeddings),
+            "translation" => Some(Self::Translation),
             _ => None,
         }
     }
@@ -167,6 +177,7 @@ mod pruebas {
             },
             Capability::TextGeneration,
             Capability::Embeddings,
+            Capability::Translation,
         ];
         for capacidad in todas {
             let nombre = capacidad.slug();
@@ -183,5 +194,24 @@ mod pruebas {
         // «Otra cosa» no es una capacidad nuestra, y decirlo es mejor que inventarla.
         assert_eq!(Capability::from_slug("traducir-a-marte"), None);
         assert_eq!(Capability::from_slug("video-understanding+mucho"), None);
+    }
+
+    #[test]
+    fn traduccion_se_llama_translation_y_va_y_vuelve() {
+        // El nombre viaja por el canal entre procesos: si no cuadra en los dos sentidos, una
+        // aplicación pide traducir y le contestan sobre otra cosa.
+        assert_eq!(Capability::Translation.slug(), "translation");
+        assert_eq!(
+            Capability::from_slug("translation"),
+            Some(Capability::Translation)
+        );
+    }
+
+    #[test]
+    fn translation_no_admite_matices_pegados() {
+        // Un nombre con sufijo es de otro contrato: adivinarlo daría por buena una capacidad que
+        // no se pidió.
+        assert_eq!(Capability::from_slug("translation+foo"), None);
+        assert_eq!(Capability::from_slug("translation+glossary"), None);
     }
 }

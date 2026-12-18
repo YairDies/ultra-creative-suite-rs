@@ -15,6 +15,7 @@ use serde_json::Value;
 use crate::catalog::{self, CatalogModel};
 use crate::error::DiscoveryError;
 use crate::probe::{Prober, probe_capability};
+use crate::translation;
 use crate::types::{ALL_CAPABILITIES, CapState, Capability, Evidence, Tri, Verdict, classify};
 
 /// Los nombres que entiende [`capability_by_name`], en orden de presentacion.
@@ -27,6 +28,7 @@ pub const ALL_CAPABILITY_NAMES: &[&str] = &[
     "image_gen",
     "tools",
     "reasoning",
+    "translation",
 ];
 
 /// Traduce un nombre escrito a mano a una capacidad.
@@ -45,6 +47,7 @@ pub fn capability_by_name(name: &str) -> Option<Capability> {
         "image_gen" | "images" | "text_to_image" => Some(Capability::ImageGeneration),
         "tools" | "tool_calling" | "functions" => Some(Capability::ToolCalling),
         "reasoning" | "reason" => Some(Capability::Reasoning),
+        "translation" | "traducir" | "traduccion" => Some(Capability::Translation),
         _ => None,
     }
 }
@@ -149,6 +152,18 @@ pub struct DiscoveryOptions {
     pub no_catalog: bool,
     /// Guarda en el informe una traza de lo que se fue pidiendo.
     pub verbose: bool,
+    /// Consultar el catalogo de OpenRouter cuando el del proveedor no describe los modelos.
+    ///
+    /// Encendido por omision: un proveedor que solo publica identificadores no permite aplicar
+    /// ningun criterio de traduccion, y el mismo modelo descrito por otro catalogo si. Se puede
+    /// apagar para trabajar sin red de terceros, y entonces esos modelos quedan en desconocido.
+    pub openrouter_fallback: bool,
+    /// La direccion del catalogo del respaldo.
+    ///
+    /// Es una opcion y no una constante a pelo por dos motivos: sin ella la prueba del respaldo
+    /// necesitaria salir a internet —y una prueba que depende de la red falla sola— y ademas hay
+    /// quien trabaja detras de un proxy que no deja salir a ese dominio.
+    pub openrouter_catalog_url: String,
 }
 
 impl DiscoveryOptions {
@@ -166,6 +181,8 @@ impl DiscoveryOptions {
             models_filter: None,
             no_catalog: false,
             verbose: false,
+            openrouter_fallback: true,
+            openrouter_catalog_url: translation::CATALOGO_DE_OPENROUTER.to_string(),
         }
     }
 }
@@ -226,6 +243,24 @@ impl ModelCapabilities {
                 state.from_catalog(value, note);
             }
         }
+        // --- la traduccion, que no es un si/no suelto ---
+        //
+        // Solo se pronuncia si el proveedor **declara** sus parametros. Un catalogo mudo deja el
+        // modelo en desconocido y es el respaldo de OpenRouter el que habla despues: escribir un
+        // no por no tener datos seria el error que este crate existe para no cometer.
+        if let Some(supported) = model.supported_parameters.as_deref()
+            && let Some(state) = caps.get_mut(&Capability::Translation)
+        {
+            let sirve = translation::es_modelo_de_traduccion(
+                model.caps.output_modalities.as_deref(),
+                supported,
+            );
+            state.from_catalog(
+                if sirve { Tri::Yes } else { Tri::No },
+                "parametros y modalidades del catalogo",
+            );
+        }
+
         Self {
             id: model.id.clone(),
             name: model.name.clone(),
@@ -388,6 +423,14 @@ fn needs_probe(report: &ModelCapabilities, capability: Capability, probe_all: bo
                     .get(&Capability::SpeechToText)
                     .is_none_or(|state| state.value != Tri::No)
         }
+        // La traduccion **no** se sondea en el descubrimiento corriente.
+        //
+        // Son cuatro criterios y se leen del catalogo; cuando el catalogo calla, el respaldo de
+        // OpenRouter dice lo que sabe del mismo modelo. Una sonda por modelo de chat anadiria
+        // una peticion a cada uno —y en un proveedor con sesenta modelos, sesenta peticiones—
+        // para averiguar algo que se puede conseguir con menos. Con `probe_all` si se prueba:
+        // quien pide probarlo todo esta pidiendo gastar.
+        Capability::Translation => false,
         // Vision, herramientas y razonamiento son baratos y del chat: siempre.
         _ => true,
     }
@@ -579,6 +622,46 @@ pub async fn discover(options: DiscoveryOptions) -> Result<DiscoveryReport, Disc
         .iter()
         .map(ModelCapabilities::from_catalog)
         .collect();
+
+    // ---- Fase 1b: el respaldo, cuando el catalogo del proveedor es mudo ----
+    //
+    // Se consulta **una vez** por descubrimiento y no por modelo: el catalogo de OpenRouter pesa
+    // y pedirlo dentro del bucle convertiria un descubrimiento en sesenta descargas.
+    if options.openrouter_fallback
+        && wanted.contains(&Capability::Translation)
+        && translation::el_catalogo_es_mudo(&catalog_models)
+    {
+        trazar!("catalogo sin parametros: se consulta OpenRouter para la traduccion");
+        let (status, body) = prober.get_publica(&options.openrouter_catalog_url).await;
+        trazar!("GET OpenRouter -> {status}");
+        if (200..300).contains(&status) {
+            match serde_json::from_str::<Value>(&body) {
+                Ok(parsed) => {
+                    let mapa = translation::mapa_de_traduccion(&parsed);
+                    let mut con_juicio = 0;
+                    for report in &mut reports {
+                        let Some(juicio) = translation::juicio_de_openrouter(&mapa, &report.id)
+                        else {
+                            continue;
+                        };
+                        if let Some(state) = report.caps.get_mut(&Capability::Translation) {
+                            let nota = format!("catalogo de OpenRouter: {}", report.id);
+                            state.from_catalog(juicio, nota);
+                            con_juicio += 1;
+                        }
+                    }
+                    trazar!("OpenRouter: {} modelos, {con_juicio} con juicio", mapa.len());
+                }
+                Err(error) => warnings.push(format!(
+                    "el catalogo de OpenRouter no es JSON valido ({error}); la traduccion queda en desconocido"
+                )),
+            }
+        } else {
+            warnings.push(format!(
+                "no se pudo consultar el catalogo de OpenRouter ({status}); la traduccion queda en desconocido"
+            ));
+        }
+    }
     // ---- Fase 2: los sondeos -------------------------------------------------
     if !solo_el_nombre && (options.probe || options.probe_all) {
         // Las familias de endpoints se comprueban UNA vez por proveedor: si
