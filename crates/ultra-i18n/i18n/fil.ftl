@@ -141,6 +141,8 @@ close = Isara
 
 language-announce = Wika: { $language }
 language-switch = Ilipat ang interface sa { $language }
+menu-settings = Mga setting
+menu-interface-language = Wika ng interface: { $language }
 status-label = Katayuan
 
 settings-title = Mga provider ng AI

@@ -140,6 +140,8 @@ close = ዝጋ
 
 language-announce = ቋንቋ: { $language }
 language-switch = ገጽታውን ወደ { $language } ቀይር
+menu-settings = ቅንብሮች
+menu-interface-language = የበይነገጽ ቋንቋ፡ { $language }
 status-label = ሁኔታ
 
 settings-title = የAI አቅራቢዎች

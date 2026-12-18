@@ -153,6 +153,8 @@ close = Dún
 
 language-announce = Teanga: { $language }
 language-switch = Athraigh an comhéadan go { $language }
+menu-settings = Socruithe
+menu-interface-language = Teanga an chomhéadain: { $language }
 status-label = Stádas
 
 settings-title = Soláthraithe AI

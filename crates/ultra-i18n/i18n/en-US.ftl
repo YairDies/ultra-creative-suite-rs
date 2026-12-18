@@ -157,6 +157,8 @@ close = Close
 # ── Idiomas y temas ──────────────────────────────────────────────────────────
 language-announce = Language: { $language }
 language-switch = Switch the interface to { $language }
+menu-settings = Settings
+menu-interface-language = Interface language: { $language }
 status-label = Status
 
 # ── Proveedores de IA (Fase 4) ───────────────────────────────────────────────

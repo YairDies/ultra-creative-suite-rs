@@ -145,6 +145,8 @@ close = Закрыть
 
 language-announce = Язык: { $language }
 language-switch = Переключить интерфейс на { $language }
+menu-settings = Настройки
+menu-interface-language = Язык интерфейса: { $language }
 status-label = Состояние
 
 settings-title = Поставщики ИИ

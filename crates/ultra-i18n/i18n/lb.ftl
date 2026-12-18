@@ -140,6 +140,8 @@ close = Zoumaachen
 
 language-announce = Sprooch: { $language }
 language-switch = D'Interface op { $language } ëmstellen
+menu-settings = Astellungen
+menu-interface-language = Interface Sprooch: { $language }
 status-label = Status
 
 settings-title = AI-Ubidder

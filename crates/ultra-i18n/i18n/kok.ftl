@@ -141,6 +141,8 @@ close = बंद करात
 
 language-announce = भास: { $language }
 language-switch = इंटरफेस { $language } कडे बदलात
+menu-settings = सेटिंग्ज
+menu-interface-language = संवाद भास: { $language }
 status-label = स्थिती
 
 settings-title = AI पुरवपी

@@ -141,6 +141,8 @@ close = Tutup
 
 language-announce = Bahasa: { $language }
 language-switch = Tukar antara muka kepada { $language }
+menu-settings = tetapan
+menu-interface-language = Bahasa antara muka: { $language }
 status-label = Status
 
 settings-title = Penyedia AI

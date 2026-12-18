@@ -141,6 +141,8 @@ close = Затвори
 
 language-announce = Јазик: { $language }
 language-switch = Префрли го интерфејсот на { $language }
+menu-settings = Поставки
+menu-interface-language = Јазик на интерфејс: { $language }
 status-label = Состојба
 
 settings-title = AI добавувачи

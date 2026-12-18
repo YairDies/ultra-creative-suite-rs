@@ -151,6 +151,8 @@ close = Agħlaq
 
 language-announce = Lingwa: { $language }
 language-switch = Ibdel l-interfaċċa għal { $language }
+menu-settings = Settings
+menu-interface-language = Lingwa tal-interface: { $language }
 status-label = Status
 
 settings-title = Fornituri tal-AI

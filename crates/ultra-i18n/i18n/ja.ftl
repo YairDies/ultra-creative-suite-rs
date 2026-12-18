@@ -140,6 +140,8 @@ close = 閉じる
 
 language-announce = 言語：{ $language }
 language-switch = インターフェースを { $language } に切り替える
+menu-settings = 設定
+menu-interface-language = インターフェース言語: { $language }
 status-label = 状態
 
 settings-title = AI プロバイダー

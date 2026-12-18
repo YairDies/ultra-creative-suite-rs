@@ -153,6 +153,8 @@ close = Cerrar
 # ── Idiomas y temas ──────────────────────────────────────────────────────────
 language-announce = Idioma: { $language }
 language-switch = Cambiar la interfaz a { $language }
+menu-settings = Configuración
+menu-interface-language = Idioma de la interfaz: { $language }
 status-label = Estado
 
 # ── Proveedores de IA (Fase 4) ───────────────────────────────────────────────

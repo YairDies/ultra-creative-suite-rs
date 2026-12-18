@@ -145,6 +145,8 @@ close = Закрыць
 
 language-announce = Мова: { $language }
 language-switch = Пераключыць інтэрфейс на { $language }
+menu-settings = Налады
+menu-interface-language = Мова інтэрфейсу: { $language }
 status-label = Стан
 
 settings-title = Пастаўшчыкі ШІ

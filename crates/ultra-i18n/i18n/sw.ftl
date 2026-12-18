@@ -140,6 +140,8 @@ close = Funga
 
 language-announce = Lugha: { $language }
 language-switch = Badilisha kiolesura kuwa { $language }
+menu-settings = Mipangilio
+menu-interface-language = Lugha ya kiolesura: { $language }
 status-label = Hali
 
 settings-title = Watoa huduma wa AI

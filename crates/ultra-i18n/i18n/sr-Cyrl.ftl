@@ -148,6 +148,8 @@ close = Затвори
 
 language-announce = Језик: { $language }
 language-switch = Пребаци интерфејс на { $language }
+menu-settings = Подешавања
+menu-interface-language = Језик интерфејса: { $language }
 status-label = Стање
 
 settings-title = Пружаоци вештачке интелигенције

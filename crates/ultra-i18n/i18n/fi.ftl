@@ -140,6 +140,8 @@ close = Sulje
 
 language-announce = Kieli: { $language }
 language-switch = Vaihda käyttöliittymä kieleen { $language }
+menu-settings = Asetukset
+menu-interface-language = Käyttöliittymän kieli: { $language }
 status-label = Tila
 
 settings-title = AI-palveluntarjoajat

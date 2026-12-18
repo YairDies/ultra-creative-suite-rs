@@ -141,6 +141,8 @@ close = Katia
 
 language-announce = Reo: { $language }
 language-switch = Hurihia te atanga ki { $language }
+menu-settings = Tautuhinga
+menu-interface-language = Reo atanga: { $language }
 status-label = Tūnga
 
 settings-title = Ngā kaiwhakarato AI

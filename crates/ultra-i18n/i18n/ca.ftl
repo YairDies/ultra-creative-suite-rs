@@ -140,6 +140,8 @@ close = Tanca
 
 language-announce = Llengua: { $language }
 language-switch = Canvia la interfície a { $language }
+menu-settings = Configuració
+menu-interface-language = Idioma de la interfície: { $language }
 status-label = Estat
 
 settings-title = Proveïdors d'IA

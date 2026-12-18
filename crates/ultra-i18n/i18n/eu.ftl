@@ -141,6 +141,8 @@ close = Itxi
 
 language-announce = Hizkuntza: { $language }
 language-switch = Aldatu interfazea { $language } hizkuntzara
+menu-settings = Ezarpenak
+menu-interface-language = Interfaze hizkuntza: { $language }
 status-label = Egoera
 
 settings-title = AI hornitzaileak

@@ -146,6 +146,8 @@ close = Aizvērt
 
 language-announce = Valoda: { $language }
 language-switch = Pārslēgt saskarni uz { $language }
+menu-settings = Iestatījumi
+menu-interface-language = Interfeisa valoda: { $language }
 status-label = Statuss
 
 settings-title = AI pakalpojumu sniedzēji

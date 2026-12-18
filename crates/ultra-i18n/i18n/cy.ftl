@@ -159,6 +159,8 @@ close = Cau
 
 language-announce = Iaith: { $language }
 language-switch = Newid y rhyngwyneb i { $language }
+menu-settings = Gosodiadau
+menu-interface-language = Iaith rhyngwyneb: { $language }
 status-label = Statws
 
 settings-title = Darparwyr AI

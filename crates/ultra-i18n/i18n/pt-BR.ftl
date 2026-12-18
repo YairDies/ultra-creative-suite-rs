@@ -140,6 +140,8 @@ close = Fechar
 
 language-announce = Idioma: { $language }
 language-switch = Mudar a interface para { $language }
+menu-settings = Configurações
+menu-interface-language = Idioma da interface: { $language }
 status-label = Status
 
 settings-title = Provedores de IA

@@ -140,6 +140,8 @@ close = Κλείσιμο
 
 language-announce = Γλώσσα: { $language }
 language-switch = Αλλαγή διεπαφής σε { $language }
+menu-settings = Ρυθμίσεις
+menu-interface-language = Γλώσσα διεπαφής: { $language }
 status-label = Κατάσταση
 
 settings-title = Πάροχοι AI

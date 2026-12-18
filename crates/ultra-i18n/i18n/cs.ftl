@@ -145,6 +145,8 @@ close = Zavřít
 
 language-announce = Jazyk: { $language }
 language-switch = Přepnout rozhraní do jazyka { $language }
+menu-settings = Nastavení
+menu-interface-language = Jazyk rozhraní: { $language }
 status-label = Stav
 
 settings-title = Poskytovatelé AI

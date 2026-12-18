@@ -140,6 +140,8 @@ close = बंद करें
 
 language-announce = भाषा: { $language }
 language-switch = इंटरफ़ेस को { $language } में बदलें
+menu-settings = सेटिंग्स
+menu-interface-language = इंटरफ़ेस भाषा: { $language }
 status-label = स्थिति
 
 settings-title = AI प्रदाता

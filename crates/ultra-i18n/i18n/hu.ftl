@@ -142,6 +142,8 @@ close = Bezárás
 
 language-announce = Nyelv: { $language }
 language-switch = A felület átváltása erre: { $language }
+menu-settings = Beállítások elemre
+menu-interface-language = Interfész nyelve: { $language }
 status-label = Állapot
 
 settings-title = AI-szolgáltatók

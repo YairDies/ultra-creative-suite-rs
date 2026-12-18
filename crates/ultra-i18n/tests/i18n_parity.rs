@@ -241,6 +241,8 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     "status-line-count",
     "language-announce",
     "language-switch",
+    // El submenú del idioma de la interfaz lleva el idioma actual dentro.
+    "menu-interface-language",
     "media-audio",
     "media-duration",
     "media-info",

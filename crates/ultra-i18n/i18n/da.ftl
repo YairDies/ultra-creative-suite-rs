@@ -140,6 +140,8 @@ close = Luk
 
 language-announce = Sprog: { $language }
 language-switch = Skift grænsefladen til { $language }
+menu-settings = Indstillinger
+menu-interface-language = Interface sprog: { $language }
 status-label = Status
 
 settings-title = AI-udbydere

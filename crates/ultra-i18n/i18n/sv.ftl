@@ -140,6 +140,8 @@ close = Stäng
 
 language-announce = Språk: { $language }
 language-switch = Byt gränssnitt till { $language }
+menu-settings = Inställningar
+menu-interface-language = Gränssnittsspråk: { $language }
 status-label = Status
 
 settings-title = AI-leverantörer

@@ -31,6 +31,9 @@ members = [
     "crates/ultra-ui-model",
     "crates/ultra-ui-win",
 ]
+# La copia parcheada de windows-reactor no es un miembro más: es una dependencia de terceros
+# vendorizada, con su propio espacio de trabajo y sin los lints del proyecto.
+exclude = ["vendor/windows-reactor"]
 
 [workspace.package]
 version = "0.1.0"

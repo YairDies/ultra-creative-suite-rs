@@ -23,8 +23,14 @@ repository.workspace = true
 #
 # Para actualizar: cambiar la revisión y comprobar que `ultra-ui-win` sigue
 # compilando y que el árbol de accesibilidad sigue diciendo lo que debe.
+#
+# **Y desde la fase 14 no se toma del repositorio, sino de una copia local en
+# `vendor/windows-reactor`**: reactor no expone `AccessKey`, y sin eso el `MenuBar` de WinUI no
+# recibe el teclado (Alt/F10) ni la barra de menús se puede leer con el lector. El parche y su
+# mantenimiento están en `vendor/windows-reactor/README-VENDOR.md`. Cuando upstream exponga
+# `AccessKey` (microsoft/windows-rs#5403), se borra la copia y se vuelve a la dependencia de git.
 [target."cfg(windows)".dependencies]
-windows-reactor = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+windows-reactor = { path = "../../vendor/windows-reactor" }
 ultra-core = { workspace = true }
 ultra-i18n = { workspace = true }
 ultra-a11y = { workspace = true }

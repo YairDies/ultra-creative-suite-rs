@@ -141,6 +141,8 @@ close = మూసివేయండి
 
 language-announce = భాష: { $language }
 language-switch = ఇంటర్‌ఫేస్‌ను { $language } కి మార్చండి
+menu-settings = సెట్టింగ్‌లు
+menu-interface-language = ఇంటర్‌ఫేస్ భాష: { $language }
 status-label = స్థితి
 
 settings-title = AI ప్రదాతలు

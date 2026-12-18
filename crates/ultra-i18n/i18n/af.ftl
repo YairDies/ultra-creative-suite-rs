@@ -140,6 +140,8 @@ close = Sluit
 
 language-announce = Taal: { $language }
 language-switch = Verander die koppelvlak na { $language }
+menu-settings = Instellings
+menu-interface-language = Interface taal: { $language }
 status-label = Status
 
 settings-title = KI-verskaffers

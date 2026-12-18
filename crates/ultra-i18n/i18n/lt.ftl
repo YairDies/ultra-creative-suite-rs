@@ -146,6 +146,8 @@ close = Uždaryti
 
 language-announce = Kalba: { $language }
 language-switch = Perjungti sąsają į { $language }
+menu-settings = Nustatymai
+menu-interface-language = Sąsajos kalba: { $language }
 status-label = Būsena
 
 settings-title = AI teikėjai

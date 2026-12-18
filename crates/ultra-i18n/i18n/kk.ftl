@@ -141,6 +141,8 @@ close = Жабу
 
 language-announce = Тіл: { $language }
 language-switch = Интерфейсті { $language } тіліне ауыстыру
+menu-settings = Параметрлер
+menu-interface-language = Интерфейс тілі: { $language }
 status-label = Күйі
 
 settings-title = AI жеткізушілері

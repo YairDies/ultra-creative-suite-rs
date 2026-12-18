@@ -1,0 +1,34 @@
+[package]
+name = "windows-reactor"
+version = "0.101.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+description = "Declarative Windows UI library for Rust"
+repository = "https://github.com/microsoft/windows-rs"
+categories = ["os::windows-apis"]
+readme = "readme.md"
+
+# Copia local del crate oficial de windows-rs (revisión c614bab2734627db1944fa18859a542b9dea7156), con un parche mínimo
+# documentado en README-VENDOR.md. Las dependencias siguen apuntando al mismo repositorio y a
+# la misma revisión que usaba el crate original, para no duplicar nada más de lo necesario.
+[dependencies]
+windows-collections = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156", features = ["std"] }
+windows-core = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+windows-future = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+windows-reference = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156", features = ["std"] }
+windows-threading = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+windows-time = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+windows-window = { git = "https://github.com/microsoft/windows-rs", rev = "c614bab2734627db1944fa18859a542b9dea7156" }
+
+# Es su propio espacio de trabajo: el del proyecto tiene sus propios lints, y una dependencia de
+# terceros no tiene por qué heredarlos (ni el parche debe quedar sujeto a ellos). Los dos `cfg`
+# que declara el crate original se declaran aquí para que no avise de que no los conoce.
+[workspace]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(windows_slim_errors, windows_cast_diagnostics)"] }
+
+[package.metadata.docs.rs]
+default-target = "x86_64-pc-windows-msvc"
+targets = []

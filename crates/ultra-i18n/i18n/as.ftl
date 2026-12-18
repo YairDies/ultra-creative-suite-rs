@@ -141,6 +141,8 @@ close = বন্ধ কৰক
 
 language-announce = ভাষা: { $language }
 language-switch = ইন্টাৰফেচ { $language } লৈ সলনি কৰক
+menu-settings = ছেটিংছ
+menu-interface-language = আন্তঃপৃষ্ঠ ভাষা: { $language }
 status-label = অৱস্থা
 
 settings-title = AI যোগানকৰ্তা

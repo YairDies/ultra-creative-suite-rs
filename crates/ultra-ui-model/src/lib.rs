@@ -238,6 +238,15 @@ pub struct Texts {
     /// Lo usa la ventana de Windows mientras su botón siga rotando; el selector de GTK
     /// usa los dos campos de arriba. Sobra cuando las dos tengan selector.
     pub language_switch: String,
+    /// El rótulo del menú de la barra superior donde viven el idioma y los proveedores.
+    pub menu_settings: String,
+    /// El rótulo del submenú del idioma, con el actual dentro: «Idioma de la interfaz:
+    /// Español».
+    ///
+    /// Lleva el valor porque en el menú de Windows no hay forma de marcar la opción activa
+    /// —el reactor no da elementos de radio en un menú—, y así se oye al entrar en el
+    /// submenú sin tener que recorrer setenta y seis nombres para descubrir cuál es.
+    pub menu_interface_language: String,
     pub list_captions: String,
     pub playback_position: String,
     pub status_label: String,
@@ -1130,6 +1139,11 @@ impl Document {
             language_current: actual.native_name().to_string(),
             language_announce,
             language_switch: switch,
+            menu_settings: self.text("menu-settings"),
+            menu_interface_language: self.translator.format(
+                "menu-interface-language",
+                &[("language", Arg::Text(actual.native_name()))],
+            ),
             list_captions: self.text("list-captions"),
             playback_position: self.text("playback-position"),
             status_label: self.text("status-label"),

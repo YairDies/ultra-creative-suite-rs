@@ -150,6 +150,8 @@ close = Zapri
 
 language-announce = Jezik: { $language }
 language-switch = Preklopi vmesnik na { $language }
+menu-settings = nastavitve
+menu-interface-language = Jezik vmesnika: { $language }
 status-label = Stanje
 
 settings-title = Ponudniki AI

@@ -141,6 +141,8 @@ close = மூடு
 
 language-announce = மொழி: { $language }
 language-switch = இடைமுகத்தை { $language } க்கு மாற்று
+menu-settings = அமைப்புகள்
+menu-interface-language = இடைமுக மொழி: { $language }
 status-label = நிலை
 
 settings-title = AI வழங்குநர்கள்

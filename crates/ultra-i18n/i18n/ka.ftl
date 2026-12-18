@@ -141,6 +141,8 @@ close = დახურვა
 
 language-announce = ენა: { $language }
 language-switch = ინტერფეისის გადართვა { $language }-ზე
+menu-settings = პარამეტრები
+menu-interface-language = ინტერფეისის ენა: { $language }
 status-label = მდგომარეობა
 
 settings-title = AI პროვაიდერები

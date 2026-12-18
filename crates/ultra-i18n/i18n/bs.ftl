@@ -145,6 +145,8 @@ close = Zatvori
 
 language-announce = Jezik: { $language }
 language-switch = Prebaci interfejs na { $language }
+menu-settings = Postavke
+menu-interface-language = Jezik interfejsa: { $language }
 status-label = Stanje
 
 settings-title = AI provajderi

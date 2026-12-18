@@ -77,10 +77,12 @@ enum Message {
     NewLine,
     /// Borrar la línea seleccionada.
     DeleteLine,
-    /// Se ha elegido otro idioma en el desplegable.
+    /// Un elemento del menú de configuración, por su clave.
     ///
-    /// Trae el índice elegido, o `None` si el desplegable se queda sin selección.
-    LanguageChanged(Option<usize>),
+    /// La clave viaja como `String` y no como la del reactor: la del reactor lleva `Rc` dentro y
+    /// este mensaje tiene que poder cruzar entre hilos, porque cualquier mensaje puede acabar
+    /// enviado desde un temporizador.
+    Menu(String),
     /// Describir el fotograma que se está viendo.
     DescribeFrame,
     /// La descripción ha llegado, bien o mal.
@@ -183,8 +185,8 @@ struct Refs {
     fotograma: ElementRef,
     /// La caja de texto de la línea elegida.
     edicion: ElementRef,
-    /// El botón de proveedores, que es el control **anterior** a la lista en el orden de
-    /// tabulación: es a donde vuelve `Mayús+Tab` desde una fila.
+    /// El último botón de la sección de edición —hoy «Exportar»—, que es el control **anterior**
+    /// a la lista en el orden de tabulación: es a donde vuelve `Mayús+Tab` desde una fila.
     ajustes: ElementRef,
 
     /// El borde enfocable del primer control de la sección de traducción: el idioma de destino.
@@ -709,17 +711,22 @@ impl Component for CaptionsWindow {
                 self.sync_status();
             }
 
-            Message::LanguageChanged(indice) => {
-                let elegido = indice
-                    .and_then(|indice| Document::languages().get(indice).copied())
-                    .filter(|idioma| *idioma != self.document.language());
-
-                if let Some(idioma) = elegido {
-                    self.document.set_language(idioma);
-                    // Se recuerda la elección; si no se pudiera escribir, el idioma
-                    // queda puesto igualmente en esta sesión.
-                    let _ = ultra_i18n::save_language(idioma);
-                    self.sync_status();
+            Message::Menu(clave) => {
+                // El idioma: cada entrada del submenú lleva su código dentro.
+                if let Some(codigo) = clave.strip_prefix("lang-") {
+                    let elegido = Document::languages()
+                        .into_iter()
+                        .find(|idioma| idioma.tag() == codigo)
+                        .filter(|idioma| *idioma != self.document.language());
+                    if let Some(idioma) = elegido {
+                        self.document.set_language(idioma);
+                        let _ = ultra_i18n::save_language(idioma);
+                        self.sync_status();
+                    }
+                    return;
+                }
+                if clave == "proveedores" {
+                    self.open_settings();
                 }
             }
 
@@ -1284,13 +1291,17 @@ impl Component for CaptionsWindow {
 
         // ── Sección 3: edición ───────────────────────────────────────────────────────
         //
-        // El idioma: un desplegable con los que ya tienen traducción y el actual puesto. Su
-        // nombre accesible dice cuál está —«Idioma: Español»— y su **valor** es el nombre del
-        // idioma, que es lo que el lector dice al llegar; el nombre solo no bastaría.
-        //
-        // La búsqueda por teclado de WinUI se queda como está: encuentra los nombres escritos en
-        // alfabeto latino y no los demás, así que la vía principal son las flechas y el lector de
-        // pantalla.
+        // Aquí ya **no** están el selector de idioma ni el botón de proveedores: se mudaron al
+        // menú de la barra superior (fase 14). La sección pierde dos paradas de tabulación y
+        // queda con lo que es suyo: el texto de la línea y las cuatro acciones que lo rodean.
+        let boton_exportar = Button::new()
+            .automation_name(texts.export_subtitles_help)
+            .on_click(context.message(Message::ExportSrt))
+            .content(texts.export_subtitles.clone())
+            // Es el último control de la sección, y por tanto a donde vuelve `Mayús+Tab` desde
+            // una fila de la lista. Antes era el botón de proveedores, que ya no está aquí.
+            .element_ref(&self.refs.ajustes);
+
         let edit_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
@@ -1307,24 +1318,7 @@ impl Component for CaptionsWindow {
                     .automation_name(texts.import_subtitles_help)
                     .on_click(context.message(Message::ImportSrt))
                     .content(texts.import_subtitles),
-                Button::new()
-                    .automation_name(texts.export_subtitles_help)
-                    .on_click(context.message(Message::ExportSrt))
-                    .content(texts.export_subtitles.clone()),
-                ComboBox::new()
-                    .automation_name(texts.language_announce.clone())
-                    .items_source(
-                        Document::languages()
-                            .iter()
-                            .map(|idioma| idioma.native_name().to_string())
-                            .collect::<Vec<String>>(),
-                    )
-                    .selected_index(
-                        Document::languages()
-                            .iter()
-                            .position(|idioma| *idioma == self.document.language()),
-                    )
-                    .on_selection_changed(context.callback(Message::LanguageChanged)),
+                boton_exportar,
             ));
 
         // La caja de detalle permite corregir la línea sin soltar el teclado. Los atajos cuelgan
@@ -1372,16 +1366,6 @@ impl Component for CaptionsWindow {
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
             .children((TextBlock::new().text(texts.detail_label.clone()), confirmar));
-
-        // La configuración de proveedores ya no se edita aquí: es del servicio central, que la
-        // comparte con toda la suite. Lo que queda es el botón que abre **su** ventana, con un
-        // nombre accesible propio para que el lector diga qué abre y no solo «botón».
-        let settings = Button::new()
-            .automation_name(texts.settings_title.clone())
-            .on_click(context.message(Message::OpenSettings))
-            .content(texts.settings_title.clone())
-            // Es el control anterior a la lista: `Mayús+Tab` desde una fila vuelve aquí.
-            .element_ref(&self.refs.ajustes);
 
         // La línea de estado es la región viva: cuando su texto cambia, el lector lo anuncia sin
         // que nadie tenga que mover el foco. Windows no entrega el anuncio con su urgencia —eso
@@ -1448,7 +1432,6 @@ impl Component for CaptionsWindow {
             encabezado(&texts.section_edit),
             detail,
             edit_row,
-            settings,
         ));
 
         // La sección de traducción: qué idioma, con qué tono, con qué glosario y con qué
@@ -1600,8 +1583,60 @@ impl Component for CaptionsWindow {
         // tres líneas cargadas y el estado diciendo «Cargado». Los ejemplos de Reactor le ponen
         // una altura fija; con la fila elástica ocupa lo que sobra, igual que en la interfaz de
         // GTK, que la mete en un ScrolledWindow con vexpand.
+        // ── La barra de menús ───────────────────────────────────────────────────
+        //
+        // Arriba del todo, como manda la convención de cualquier ventana: el menú es la puerta de
+        // la ventana, no un Control más de una sección. Lleva lo que se quitó de la sección 3 —el
+        // idioma de la interfaz y el botón que abre los proveedores— y **solo** eso: un menú con
+        // dos cosas es lo que se puede revisar de un vistazo.
+        //
+        // Los idiomas van en un submenú con su nombre en su idioma, que es lo que se busca al
+        // oírlo, y la clave de cada uno lleva su código para poder volver al idioma al pulsarlo.
+        // El submenú dice dentro cuál está puesto: en un menú de WinUI no hay forma de marcar la
+        // opción activa con una bolita, y recorrer setenta y seis nombres para descubrir cuál es
+        // sería peor que decirlo en el rótulo.
+        //
+        // **Lo que el reactor no da**: ni AccessKey en el MenuBarItem ni en los elementos,
+        // ni elementos de radio. Se comprobó en su API pública (revisión c614bab): el tipo
+        // MenuBarItem solo tiene title, y Menu solo conoce Item, Separator y Submenu. Por eso el
+        // menú se abre y se recorre con el teclado del propio control nativo —Tab hasta él, o
+        // Alt/F10 y flechas—, y las letras de acceso se quedan en lo que se puede hacer sin
+        // tocar la biblioteca: Alt+P, atendida más abajo.
+        let idiomas_del_menu: Vec<MenuItem> = Document::languages()
+            .iter()
+            .map(|idioma| {
+                MenuItem::item(
+                    format!("lang-{}", idioma.tag()),
+                    idioma.native_name().to_string(),
+                )
+            })
+            .collect();
+        let menu_configuracion = Menu::new(
+            [
+                // Las teclas de acceso son lo que hace que este menú exista para el teclado: sin
+                // ellas, `MenuBar` no entra en el modo de `Alt`/`F10` y el menú solo se abre con
+                // el ratón. Ver `vendor/windows-reactor/README-VENDOR.md`.
+                MenuItem::submenu(
+                    "idioma",
+                    texts.menu_interface_language.clone(),
+                    idiomas_del_menu,
+                )
+                .access_key("I"),
+                MenuItem::separator("separador"),
+                MenuItem::item("proveedores", texts.settings_title.clone()).access_key("P"),
+            ],
+            context.callback(|clave: Key| {
+                Message::Menu(clave.as_str().unwrap_or_default().to_string())
+            }),
+        );
+        let barra_de_menus = MenuBar::new().items([MenuBarItem::new()
+            .title(texts.menu_settings.clone())
+            .access_key("C")
+            .menu(menu_configuracion)]);
+
         let content = Grid::new()
             .rows([
+                GridLength::Auto,
                 GridLength::Auto,
                 GridLength::Auto,
                 GridLength::Auto,
@@ -1611,12 +1646,13 @@ impl Component for CaptionsWindow {
             ])
             .row_spacing(12.0)
             .children((
-                medio.grid_row(0),
-                seccion_fotograma.grid_row(1),
-                edicion.grid_row(2),
-                lista.grid_row(3),
-                traduccion.grid_row(4),
-                abajo.grid_row(5),
+                barra_de_menus.grid_row(0),
+                medio.grid_row(1),
+                seccion_fotograma.grid_row(2),
+                edicion.grid_row(3),
+                lista.grid_row(4),
+                traduccion.grid_row(5),
+                abajo.grid_row(6),
             ));
 
         // Los atajos de sección cuelgan de la ventana entera y **no** del contenedor que se
@@ -1629,6 +1665,18 @@ impl Component for CaptionsWindow {
         let sender_atajos = context.sender();
         let raiz = Border::new()
             .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
+                // Alt+P: abrir los proveedores sin pasar por el menú. Es el mismo atajo que sería
+                // la tecla de acceso de esa entrada, y aquí hay que atenderlo a mano: el reactor
+                // no expone `AccessKey` en los elementos de un menú, así que WinUI no tiene
+                // ninguna letra que enseñar —ver la nota de arriba de la barra—. Lo que sí se
+                // puede es hacer lo mismo que haría la tecla.
+                if info.key == VirtualKey::P
+                    && info.modifiers.contains(InputModifiers::ALT)
+                    && !info.modifiers.contains(InputModifiers::CONTROL)
+                {
+                    let _ = sender_atajos.send(Message::OpenSettings);
+                    return true;
+                }
                 if !info.modifiers.contains(InputModifiers::CONTROL) {
                     return false;
                 }

@@ -141,6 +141,8 @@ close = Ябу
 
 language-announce = Тел: { $language }
 language-switch = Интерфейсны { $language } теленә күчерү
+menu-settings = Көйләүләр
+menu-interface-language = Интерфейс теле: { $language }
 status-label = Хәл
 
 settings-title = AI тәэмин итүчеләр

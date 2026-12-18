@@ -141,6 +141,8 @@ close = Kapat
 
 language-announce = Dil: { $language }
 language-switch = Arayüzü { $language } diline geçir
+menu-settings = Ayarlar
+menu-interface-language = Arayüz dili: { $language }
 status-label = Durum
 
 settings-title = Yapay zekâ sağlayıcıları

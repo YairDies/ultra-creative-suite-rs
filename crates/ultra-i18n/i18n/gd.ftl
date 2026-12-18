@@ -151,6 +151,8 @@ close = Dùin
 
 language-announce = Cànan: { $language }
 language-switch = Atharraich an eadar-aghaidh gu { $language }
+menu-settings = Suidhichidhean
+menu-interface-language = Cànan eadar-aghaidh: { $language }
 status-label = Inbhe
 
 settings-title = Solaraichean AI

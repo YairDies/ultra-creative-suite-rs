@@ -140,6 +140,8 @@ close = 关闭
 
 language-announce = 语言：{ $language }
 language-switch = 将界面切换到 { $language }
+menu-settings = 设置
+menu-interface-language = 界面语言：{ $language }
 status-label = 状态
 
 settings-title = AI 服务商

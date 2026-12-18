@@ -145,6 +145,8 @@ close = Zatvori
 
 language-announce = Jezik: { $language }
 language-switch = Prebaci sučelje na { $language }
+menu-settings = postavke
+menu-interface-language = Jezik sučelja: { $language }
 status-label = Stanje
 
 settings-title = AI pružatelji

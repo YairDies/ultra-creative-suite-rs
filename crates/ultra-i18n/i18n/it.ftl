@@ -142,6 +142,8 @@ close = Chiudi
 
 language-announce = Lingua: { $language }
 language-switch = Passa l’interfaccia a { $language }
+menu-settings = Impostazioni
+menu-interface-language = Lingua dell'interfaccia: { $language }
 status-label = Stato
 
 settings-title = Provider di IA

@@ -141,6 +141,8 @@ close = បិទ
 
 language-announce = ភាសា: { $language }
 language-switch = ប្តូរចំណុចប្រទាក់ទៅ { $language }
+menu-settings = ការកំណត់
+menu-interface-language = ភាសាចំណុចប្រទាក់៖ { $language }
 status-label = ស្ថានភាព
 
 settings-title = អ្នកផ្តល់សេវា AI

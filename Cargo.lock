@@ -3327,7 +3327,7 @@ dependencies = [
  "ultra-ai-secrets",
  "ultra-i18n",
  "ultra-tools",
- "windows-reactor",
+ "windows-reactor 0.101.0 (git+https://github.com/microsoft/windows-rs?rev=c614bab2734627db1944fa18859a542b9dea7156)",
  "windows-sys",
 ]
 
@@ -3437,7 +3437,7 @@ dependencies = [
  "ultra-i18n",
  "ultra-media",
  "ultra-ui-model",
- "windows-reactor",
+ "windows-reactor 0.101.0",
 ]
 
 [[package]]
@@ -3704,8 +3704,8 @@ version = "0.62.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
 dependencies = [
- "windows-implement",
- "windows-interface",
+ "windows-implement 0.60.2",
+ "windows-interface 0.59.3",
  "windows-link 0.2.1",
  "windows-result 0.4.1",
  "windows-strings 0.5.1",
@@ -3716,6 +3716,8 @@ name = "windows-core"
 version = "0.101.0"
 source = "git+https://github.com/microsoft/windows-rs?rev=c614bab2734627db1944fa18859a542b9dea7156#c614bab2734627db1944fa18859a542b9dea7156"
 dependencies = [
+ "windows-implement 0.101.0",
+ "windows-interface 0.101.0",
  "windows-link 0.100.1",
  "windows-result 0.100.1",
  "windows-strings 0.100.1",
@@ -3739,6 +3741,7 @@ source = "git+https://github.com/microsoft/windows-rs?rev=c614bab2734627db1944fa
 dependencies = [
  "windows-core 0.101.0",
  "windows-link 0.100.1",
+ "windows-threading 0.100.1",
 ]
 
 [[package]]
@@ -3753,10 +3756,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "windows-implement"
+version = "0.101.0"
+source = "git+https://github.com/microsoft/windows-rs?rev=c614bab2734627db1944fa18859a542b9dea7156#c614bab2734627db1944fa18859a542b9dea7156"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "windows-interface"
 version = "0.59.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "windows-interface"
+version = "0.101.0"
+source = "git+https://github.com/microsoft/windows-rs?rev=c614bab2734627db1944fa18859a542b9dea7156#c614bab2734627db1944fa18859a542b9dea7156"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3795,6 +3818,19 @@ checksum = "6e2e40844ac143cdb44aead537bbf727de9b044e107a0f1220392177d15b0f26"
 dependencies = [
  "windows-core 0.62.2",
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "windows-reactor"
+version = "0.101.0"
+dependencies = [
+ "windows-collections 0.101.0",
+ "windows-core 0.101.0",
+ "windows-future 0.101.0",
+ "windows-reference",
+ "windows-threading 0.100.1",
+ "windows-time",
+ "windows-window",
 ]
 
 [[package]]
