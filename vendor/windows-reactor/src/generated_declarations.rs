@@ -6252,6 +6252,15 @@ impl MenuBar {
         let declaration = Declaration::new(ObjectType::MenuBar);
         Self(declaration)
     }
+    // [parche ultra-suite] IsTabStop y la referencia para poder pedir el foco: un menú de
+    // verdad no está en el orden de tabulación, y `Alt`/`F10` le llevan el foco.
+    pub fn is_tab_stop(mut self, is_tab_stop: bool) -> Self {
+        self.0 = self
+            .0
+            .property(PropertyId::IsTabStop, PropertyValue::Bool(is_tab_stop));
+        self
+    }
+    reference_methods!(MenuBar);
     visual_methods!();
     /// Rejects values outside this relation's generated type contract.
     ///
@@ -6283,6 +6292,8 @@ impl From<MenuBar> for View {
         Self(DeclaredNode::Object(value.0))
     }
 }
+impl Sealed for MenuBar {}
+impl ReferenceElement for MenuBar {}
 #[derive(Clone, Debug, PartialEq)]
 pub struct MenuBarItem(Declaration);
 impl MenuBarItem {
@@ -6305,6 +6316,15 @@ impl MenuBarItem {
         );
         self
     }
+    // [parche ultra-suite] fuera del orden de tabulación, por si el control no lo hereda.
+    pub fn is_tab_stop(mut self, is_tab_stop: bool) -> Self {
+        self.0 = self
+            .0
+            .property(PropertyId::IsTabStop, PropertyValue::Bool(is_tab_stop));
+        self
+    }
+    // [parche ultra-suite] referencia para poder pedirle el foco al elemento.
+    reference_methods!(MenuBarItem);
     visual_methods!();
 }
 impl Default for MenuBarItem {
@@ -6317,6 +6337,8 @@ impl From<MenuBarItem> for View {
         Self(DeclaredNode::Object(value.0))
     }
 }
+impl Sealed for MenuBarItem {}
+impl ReferenceElement for MenuBarItem {}
 #[derive(Clone, Debug, PartialEq)]
 pub struct SplitButton(Declaration);
 impl SplitButton {

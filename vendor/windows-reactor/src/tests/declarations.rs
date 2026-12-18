@@ -360,3 +360,21 @@ fn el_elemento_de_la_barra_acepta_la_tecla_de_acceso() {
         .into();
     assert!(format!("{barra:?}").contains("AccessKey"));
 }
+
+// [parche ultra-suite] la barra de menús admite `IsTabStop` y referencia para pedir el foco.
+#[test]
+fn la_barra_de_menus_admite_is_tab_stop_y_referencia() {
+    let barra = property_contract(ObjectType::MenuBar, PropertyId::IsTabStop)
+        .expect("MenuBar tiene que aceptar IsTabStop");
+    assert_eq!(barra.value, ValueType::Bool);
+    let elemento = property_contract(ObjectType::MenuBarItem, PropertyId::IsTabStop)
+        .expect("MenuBarItem tiene que aceptar IsTabStop");
+    assert_eq!(elemento.value, ValueType::Bool);
+
+    let referencia = ElementRef::<MenuBar>::new();
+    let vista: View = MenuBar::new()
+        .is_tab_stop(false)
+        .element_ref(&referencia)
+        .into();
+    assert!(format!("{vista:?}").contains("IsTabStop"));
+}

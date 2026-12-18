@@ -1346,6 +1346,8 @@ impl VirtualKey {
     pub const X: Self = Self(0x58);
     pub const Y: Self = Self(0x59);
     pub const Z: Self = Self(0x5a);
+    // [parche ultra-suite] F10, que en WinUI lleva el foco a la barra de menús.
+    pub const F10: Self = Self(0x79);
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]

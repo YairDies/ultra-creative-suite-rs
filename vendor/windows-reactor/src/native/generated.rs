@@ -3480,6 +3480,13 @@ impl GeneratedHandle {
             (ObjectType::MenuBarItem, PropertyId::AccessKey) => {
                 (native::UIElement::AccessKeyProperty, Conversion::Value)
             }
+            // [parche ultra-suite] IsTabStop, que vive en UIElement como AccessKey.
+            (ObjectType::MenuBar, PropertyId::IsTabStop) => {
+                (native::UIElement::IsTabStopProperty, Conversion::Value)
+            }
+            (ObjectType::MenuBarItem, PropertyId::IsTabStop) => {
+                (native::UIElement::IsTabStopProperty, Conversion::Value)
+            }
             (ObjectType::ColorPicker, PropertyId::Color) => {
                 (native::ColorPicker::ColorProperty, Conversion::NativeColor)
             }

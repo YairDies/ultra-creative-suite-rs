@@ -38,6 +38,15 @@ Cinco archivos, siempre marcados con el comentario `[parche ultra-suite]`:
    que alcanzar.
 5. **`src/native/winui/attachments.rs`** y **`src/native/transient_menu.rs`**: al construir los
    elementos nativos se les aplica la tecla con `SetAccessKey`.
+6. **`IsTabStop` en `MenuBar` y `MenuBarItem`**: contrato, orden y propiedad nativa, con
+   `is_tab_stop(...)` en los dos tipos. Se añadió para sacar el menú del orden de tabulación,
+   **pero no se usa**: en WinUI 3, con `IsTabStop` en falso el control deja de poder recibir el
+   foco (`Focus()` devuelve falso, medido), y con ello `Alt`/`F10` no llevan a la barra. Queda
+   como capacidad del vendorizado; la vuelta del tabulador se resuelve en `ultra-ui-win`.
+7. **`element_ref` en `MenuBar` y `MenuBarItem`** (`reference_methods!`, `Sealed` y
+   `ReferenceElement`), para poder pedirles el foco con `request_focus()`.
+8. **`VirtualKey::F10`**: la constante de la tecla que, según la convención de WinUI, lleva el
+   foco a la barra de menús.
 
 El resto del crate es el original, byte a byte.
 

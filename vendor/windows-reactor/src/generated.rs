@@ -2373,6 +2373,16 @@ pub fn property_contract(kind: ObjectType, id: PropertyId) -> Option<PropertyCon
             id,
             value: ValueType::String,
         }),
+        // [parche ultra-suite] IsTabStop en la barra de menús y en sus elementos: saca el menú
+        // del orden de tabulación, que es lo que pide un menú de verdad.
+        (ObjectType::MenuBar, PropertyId::IsTabStop) => Some(PropertyContract {
+            id,
+            value: ValueType::Bool,
+        }),
+        (ObjectType::MenuBarItem, PropertyId::IsTabStop) => Some(PropertyContract {
+            id,
+            value: ValueType::Bool,
+        }),
         (ObjectType::ColorPicker, PropertyId::Color) => Some(PropertyContract {
             id,
             value: ValueType::Color,
@@ -2818,6 +2828,9 @@ pub(crate) fn property_order(kind: ObjectType, id: PropertyId) -> usize {
         (ObjectType::MenuBarItem, PropertyId::Title) => 30,
         // [parche ultra-suite] el número 31, que es el siguiente libre para este tipo.
         (ObjectType::MenuBarItem, PropertyId::AccessKey) => 31,
+        // [parche ultra-suite] los números libres para estos dos tipos.
+        (ObjectType::MenuBar, PropertyId::IsTabStop) => 30,
+        (ObjectType::MenuBarItem, PropertyId::IsTabStop) => 32,
         (ObjectType::SplitButton, PropertyId::IsEnabled) => 30,
         (ObjectType::ColorPicker, PropertyId::Color) => 30,
         (ObjectType::ColorPicker, PropertyId::IsAlphaEnabled) => 31,
