@@ -101,7 +101,26 @@ section-media = Media
 section-frame = Frame
 section-edit = Editing
 section-translation = Translation
-translation-placeholder = Translation is not available yet. The AI providers are set up in Settings; the target language will be chosen here.
+
+# ── La sección de traducción ────────────────────────────────────────────────
+translation-language = Target language: { $language }
+translation-tone = Tone: { $tone }
+translation-tone-formal = Formal
+translation-tone-informal = Informal
+translation-tone-neutral = Neutral
+translation-tone-tecnico = Technical
+translation-tone-literario = Literary
+translation-glossary = Glossary of terms, one per line, as term: translation
+translation-requirements = Custom requirements for the translation
+translation-button = Translate all lines into { $language }
+translation-progress = Translation progress
+translation-progress-text = Translating, batch { $done } of { $total }
+translation-empty = There are no lines to translate yet.
+status-translating = Translating...
+status-translation-done = Translation finished: { $translated } lines translated, { $failed } failed.
+status-translation-failed = The translation failed: { $error }
+status-no-translation-route = There are no translation models configured. Set them up in Settings, section 3.
+list-row-translation-failed = { $text } (untranslated)
 frame-hint = { $frame }. Arrows: move one frame. Control D: describe it.
 frame-no-vision = No vision provider is configured.
 status-focus-failed = Focus did not move to that section.

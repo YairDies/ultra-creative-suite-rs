@@ -516,3 +516,73 @@ pub fn aplicar_traduccion(
 
     resultado
 }
+
+/// El encargo completo: qué idioma, con qué tono, con qué glosario y en qué tamaño de lote.
+///
+/// Va junto porque viaja junto: quien traduce necesita las seis cosas a la vez, y pasarlas
+/// sueltas por una función de nueve argumentos es la forma de cambiar dos de orden en una
+/// llamada y no enterarse.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EncargoDeTraduccion {
+    /// El código del idioma de destino.
+    pub idioma_destino: String,
+    pub tono: Tono,
+    pub glosario: Glosario,
+    pub requisitos: String,
+    /// Cuántas líneas por lote. Cero se trata como [`LOTE_POR_DEFECTO`].
+    pub tamano_lote: usize,
+    /// Cuántas líneas de contexto a cada lado. Cero es sin contexto.
+    pub ventana: usize,
+}
+
+impl Default for EncargoDeTraduccion {
+    fn default() -> Self {
+        Self {
+            idioma_destino: String::new(),
+            tono: Tono::default(),
+            glosario: Glosario::default(),
+            requisitos: String::new(),
+            tamano_lote: LOTE_POR_DEFECTO,
+            ventana: VENTANA_POR_DEFECTO,
+        }
+    }
+}
+
+/// Lo que salió de traducir un documento entero.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ResumenDeTraduccion {
+    /// Cuántas líneas cambiaron de texto.
+    pub traducidas: usize,
+    /// Las que se quedaron como estaban, con su texto original: son las que hay que revisar.
+    pub fallidas: Vec<usize>,
+    /// Cuántos lotes se pidieron.
+    pub lotes: usize,
+}
+
+impl ResumenDeTraduccion {
+    #[must_use]
+    pub fn total_fallidas(&self) -> usize {
+        self.fallidas.len()
+    }
+}
+
+/// Por qué se paró una traducción a medias.
+///
+/// Lleva lo que ya se había hecho: una traducción que se corta en el lote cuatro de doce ha
+/// traducido tres, y quien lo cuenta tiene que poder decir las dos cosas —cuánto se hizo y por
+/// qué paró—, no solo la segunda.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FalloDeTraduccion {
+    /// El motivo, ya en palabras.
+    pub mensaje: String,
+    /// Lo que se llevaba hecho cuando paró.
+    pub resumen: ResumenDeTraduccion,
+}
+
+impl fmt::Display for FalloDeTraduccion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.mensaje)
+    }
+}
+
+impl std::error::Error for FalloDeTraduccion {}

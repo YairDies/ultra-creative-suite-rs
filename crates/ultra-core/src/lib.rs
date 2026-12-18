@@ -32,7 +32,8 @@ pub use subtitulos::{
     ErrorFormato, Formato, detectar_formato, exportacion_pierde_palabras, exportar, importar,
 };
 pub use traduccion::{
-    Contexto, ErrorDeTraduccion, Glosario, LOTE_POR_DEFECTO, Lote, ResultadoTraduccion, Tono,
-    VENTANA_POR_DEFECTO, agrupar_lotes, aplicar_traduccion, construir_prompt, contexto_deslizante,
-    mensaje_del_lote, parsear_respuesta,
+    Contexto, EncargoDeTraduccion, ErrorDeTraduccion, FalloDeTraduccion, Glosario,
+    LOTE_POR_DEFECTO, Lote, ResultadoTraduccion, ResumenDeTraduccion, Tono, VENTANA_POR_DEFECTO,
+    agrupar_lotes, aplicar_traduccion, construir_prompt, contexto_deslizante, mensaje_del_lote,
+    parsear_respuesta,
 };

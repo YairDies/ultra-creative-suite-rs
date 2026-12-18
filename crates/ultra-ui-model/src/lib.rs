@@ -27,7 +27,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use ultra_a11y::{LiveRegion, Priority};
-use ultra_core::{CaptionEntry, Formato};
+use ultra_core::{CaptionEntry, Formato, Tono};
 use ultra_i18n::{Arg, Language, Translator};
 
 /// El formato con el que se escribirá el fichero elegido, y el nombre ya con su extensión.
@@ -261,17 +261,60 @@ pub struct Texts {
     pub section_frame: String,
     pub section_edit: String,
     pub section_translation: String,
-    /// Lo que se lee en la sección de traducción mientras no existe.
-    ///
-    /// Dice dónde se configura, en vez de dejar un hueco mudo: una sección vacía sin
-    /// explicación se lee como un fallo.
-    pub translation_placeholder: String,
     /// El nombre accesible del fotograma: el número, el tiempo y lo que se puede hacer con él.
     ///
     /// La segunda mitad importa: quien llega con el tabulador a una imagen no tiene forma de
     /// saber que las flechas la mueven ni que hay una tecla para describirla, y una imagen que
     /// no dice lo que hace se oye como una imagen y nada más.
     pub frame_hint: String,
+
+    // ── La sección de traducción ────────────────────────────────────────────
+    /// El nombre accesible del selector de idioma de destino, con el idioma dentro:
+    /// «Idioma de destino: Español».
+    pub translation_language: String,
+    /// El nombre accesible del selector de tono, con el tono dentro.
+    pub translation_tone: String,
+    /// Rótulo y nombre accesible del campo del glosario.
+    pub translation_glossary: String,
+    /// Rótulo y nombre accesible del campo de requisitos.
+    pub translation_requirements: String,
+    /// El nombre accesible del botón, con el idioma dentro: «Traducir todas las líneas al español».
+    pub translation_button: String,
+    /// El nombre accesible de la barra de progreso.
+    pub translation_progress: String,
+    /// Lo que se ve mientras traduce: «Traduciendo, lote 3 de 12».
+    pub translation_progress_text: String,
+    /// Los nombres de los cinco tonos, en el orden de [`Tono::TODOS`].
+    pub translation_tones: Vec<String>,
+    /// Lo que se lee al llegar a la sección cuando no hay nada que traducir.
+    pub translation_empty: String,
+}
+
+/// Lo que la persona ha elegido en la sección de traducción.
+///
+/// Vive en el modelo y no en cada ventana porque las dos tienen que traducir igual: si un
+/// tono se guardara solo en la ventana de Windows, la misma traducción pedida desde Linux
+/// saldría distinta. Y sobrevive a la traducción: cambiar de idea y volver a lanzarla no
+/// obliga a reescribirlo todo.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct EstadoTraduccion {
+    /// El código del idioma de destino: `es`, `en`, `sr-Latn`.
+    ///
+    /// Vacío es «el de la interfaz», que es la mejor suposición y la que menos veces hay que
+    /// cambiar: se resuelve al traducir, que es donde se sabe qué idioma es.
+    pub idioma_destino: String,
+    pub tono: Tono,
+    /// El glosario tal como se escribió, una línea por término.
+    ///
+    /// Se guarda el texto y no el glosario ya analizado: quien lo edita está escribiendo, y
+    /// analizarlo en cada tecla para volver a escribirlo sería trabajo perdido. Se analiza al
+    /// traducir.
+    pub glosario: String,
+    pub requisitos: String,
+    /// Cuántos lotes van hechos de cuántos.
+    pub progreso: (usize, usize),
+    /// Si hay una traducción en marcha.
+    pub traduciendo: bool,
 }
 
 /// El estado de la aplicación.
@@ -288,6 +331,14 @@ pub struct Document {
     expanded: std::collections::BTreeSet<usize>,
     /// La política de anuncios: decide qué llega de verdad al lector.
     live: LiveRegion,
+    /// La sección de traducción: idioma de destino, tono, glosario y requisitos.
+    traduccion: EstadoTraduccion,
+    /// Las líneas que se quedaron sin traducir, por índice.
+    ///
+    /// Se guarda aparte de las líneas porque una `CaptionEntry` es la obra —texto, tiempos y
+    /// palabras— y un «esto falló» es del trabajo de traducir, no de la línea. Además así se
+    /// borra en cuanto se traduce bien, sin tocar el texto.
+    fallidas: std::collections::BTreeSet<usize>,
 }
 
 impl Document {
@@ -297,6 +348,8 @@ impl Document {
             translator: Translator::new(language),
             captions: Vec::new(),
             selected: None,
+            traduccion: EstadoTraduccion::default(),
+            fallidas: std::collections::BTreeSet::new(),
             expanded: std::collections::BTreeSet::new(),
             live: LiveRegion::new(),
         }
@@ -445,6 +498,17 @@ impl Document {
             self.text("list-empty-line")
         } else {
             caption.text.trim().to_string()
+        };
+
+        // Si la línea se quedó sin traducir, se dice **en el nombre** y no con un adorno: el
+        // lector anuncia el nombre de la fila, y un icono o un color no lo lee nadie.
+        let texto = if self.fallidas.contains(&indice) {
+            self.translator.format(
+                "list-row-translation-failed",
+                &[("text", Arg::Text(&texto))],
+            )
+        } else {
+            texto
         };
 
         // Un documento con mas lineas que i64::MAX no cabe en memoria, y con mas que
@@ -1077,9 +1141,191 @@ impl Document {
             section_frame: self.text("section-frame"),
             section_edit: self.text("section-edit"),
             section_translation: self.text("section-translation"),
-            translation_placeholder: self.text("translation-placeholder"),
             frame_hint: self.text("frame-hint"),
+            translation_language: self.translator.format(
+                "translation-language",
+                &[("language", Arg::Text(&self.nombre_del_idioma_destino()))],
+            ),
+            translation_tone: self.translator.format(
+                "translation-tone",
+                &[(
+                    "tone",
+                    Arg::Text(&self.nombre_del_tono(self.traduccion.tono)),
+                )],
+            ),
+            translation_glossary: self.text("translation-glossary"),
+            translation_requirements: self.text("translation-requirements"),
+            translation_button: self.translator.format(
+                "translation-button",
+                &[("language", Arg::Text(&self.nombre_del_idioma_destino()))],
+            ),
+            translation_progress: self.text("translation-progress"),
+            translation_progress_text: self.translator.format(
+                "translation-progress-text",
+                &[
+                    (
+                        "done",
+                        Arg::Number(i64::try_from(self.traduccion.progreso.0).unwrap_or(0)),
+                    ),
+                    (
+                        "total",
+                        Arg::Number(i64::try_from(self.traduccion.progreso.1).unwrap_or(0)),
+                    ),
+                ],
+            ),
+            translation_tones: Tono::TODOS
+                .iter()
+                .map(|tono| self.nombre_del_tono(*tono))
+                .collect(),
+            translation_empty: self.text("translation-empty"),
         }
+    }
+
+    /// El nombre de un tono en el idioma de la interfaz.
+    ///
+    /// Va aparte del `slug` a propósito: el slug es lo que viaja por el contrato y no se
+    /// traduce, y esto es lo que se oye. Un «literario» en la lista de tonos y un `literario`
+    /// en el fichero de configuración son el mismo tono dicho de dos formas.
+    #[must_use]
+    pub fn nombre_del_tono(&self, tono: Tono) -> String {
+        self.text(match tono {
+            Tono::Formal => "translation-tone-formal",
+            Tono::Informal => "translation-tone-informal",
+            Tono::Neutral => "translation-tone-neutral",
+            Tono::Tecnico => "translation-tone-tecnico",
+            Tono::Literario => "translation-tone-literario",
+        })
+    }
+    // ── La traducción ─────────────────────────────────────────────────────────
+
+    /// Lo que hay elegido en la sección de traducción.
+    #[must_use]
+    pub fn traduccion(&self) -> &EstadoTraduccion {
+        &self.traduccion
+    }
+
+    /// Cambia el idioma de destino.
+    ///
+    /// El código vacío no se acepta: un idioma de destino vacío es una petición que el modelo
+    /// no puede atender, y dejarlo pasar retrasa el aviso hasta el momento en que se pulsa.
+    pub fn set_idioma_destino(&mut self, codigo: &str) {
+        if !codigo.trim().is_empty() {
+            self.traduccion.idioma_destino = codigo.trim().to_string();
+        }
+    }
+
+    pub fn set_tono(&mut self, tono: Tono) {
+        self.traduccion.tono = tono;
+    }
+
+    pub fn set_glosario(&mut self, texto: &str) {
+        self.traduccion.glosario = texto.to_string();
+    }
+
+    pub fn set_requisitos(&mut self, texto: &str) {
+        self.traduccion.requisitos = texto.to_string();
+    }
+
+    /// Marca la traducción como empezada, con su número de lotes.
+    pub fn empezar_traduccion(&mut self, lotes: usize) {
+        self.traduccion.traduciendo = true;
+        self.traduccion.progreso = (0, lotes);
+        self.fallidas.clear();
+    }
+
+    /// Apunta un lote terminado.
+    pub fn avanzar_traduccion(&mut self) {
+        if self.traduccion.traduciendo {
+            self.traduccion.progreso.0 =
+                (self.traduccion.progreso.0 + 1).min(self.traduccion.progreso.1);
+        }
+    }
+
+    /// Da por terminada la traducción, con su recuento.
+    ///
+    /// Las fallidas se **suman** a las que ya hubiera: un lote que se cae no borra las que
+    /// fallaron antes, y perder esa lista sería perder lo único que hay que revisar.
+    pub fn terminar_traduccion(&mut self, resumen: &ultra_core::ResumenDeTraduccion) {
+        self.fallidas.extend(resumen.fallidas.iter().copied());
+        self.traduccion.traduciendo = false;
+        self.traduccion.progreso = (resumen.lotes, resumen.lotes);
+        let texto = self.translator.format(
+            "status-translation-done",
+            &[
+                (
+                    "translated",
+                    Arg::Number(i64::try_from(resumen.traducidas).unwrap_or(0)),
+                ),
+                (
+                    "failed",
+                    Arg::Number(i64::try_from(resumen.fallidas.len()).unwrap_or(0)),
+                ),
+            ],
+        );
+        self.live.publish(texto, Priority::Assertive);
+    }
+
+    /// Da por terminada una traducción que **paró**, con el motivo y lo que se llevaba hecho.
+    ///
+    /// Se cuentan las dos cosas: cuántas líneas quedaron traducidas y por qué paró. Decir solo
+    /// «la traducción falló» deja al usuario sin saber si tiene el documento a medias ni si
+    /// merece la pena volver a intentarlo.
+    pub fn fallar_traduccion(&mut self, resumen: &ultra_core::ResumenDeTraduccion, motivo: &str) {
+        self.fallidas.extend(resumen.fallidas.iter().copied());
+        self.traduccion.traduciendo = false;
+        let texto = self
+            .translator
+            .format("status-translation-failed", &[("error", Arg::Text(motivo))]);
+        self.live.publish(texto, Priority::Assertive);
+    }
+
+    /// Escribe el texto de una línea traducida, **solo el texto**.
+    ///
+    /// Sirve para aplicar lo que llegó del hilo de traducción: el índice puede haberse quedado
+    /// fuera si el documento cambió mientras tanto —una línea borrada—, y entonces se descarta
+    /// sin más. Es preferible perder una traducción a escribirla en la línea de al lado.
+    pub fn escribir_texto(&mut self, indice: usize, texto: &str) {
+        if let Some(linea) = self.captions.get_mut(indice) {
+            linea.text = texto.to_string();
+        }
+    }
+
+    /// Las líneas que se quedaron sin traducir.
+    #[must_use]
+    pub fn fallidas(&self) -> Vec<usize> {
+        self.fallidas.iter().copied().collect()
+    }
+
+    /// Si una línea concreta falló, para que la lista lo pueda decir.
+    #[must_use]
+    pub fn fallo_la_linea(&self, indice: usize) -> bool {
+        self.fallidas.contains(&indice)
+    }
+
+    /// Vacía la lista de fallidas: al traducir otra vez, lo que falló antes ya no aplica.
+    pub fn olvidar_fallidas(&mut self) {
+        self.fallidas.clear();
+    }
+
+    /// El idioma de destino, resuelto: el elegido o, si no hay, el de la interfaz.
+    #[must_use]
+    pub fn idioma_destino(&self) -> String {
+        if !self.traduccion.idioma_destino.is_empty() {
+            return self.traduccion.idioma_destino.clone();
+        }
+        self.translator.language().tag().to_string()
+    }
+
+    /// El nombre del idioma de destino, en su idioma: «Español».
+    ///
+    /// Es lo que se anuncia al llegar al selector: el código no dice nada a quien escucha.
+    #[must_use]
+    pub fn nombre_del_idioma_destino(&self) -> String {
+        let codigo = self.idioma_destino();
+        Self::languages()
+            .iter()
+            .find(|idioma| idioma.tag() == codigo)
+            .map_or(codigo, |idioma| idioma.native_name().to_string())
     }
 }
 

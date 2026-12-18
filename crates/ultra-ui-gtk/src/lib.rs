@@ -30,9 +30,10 @@
 
 use gtk::prelude::*;
 use gtk::{
-    AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction, Entry,
-    EventControllerFocus, EventControllerKey, KeyvalTrigger, Label, ListBox, ListBoxRow,
-    Orientation, Popover, ScrolledWindow, Shortcut, ShortcutController, accessible, gdk, glib,
+    AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction,
+    DropDown, Entry, EventControllerFocus, EventControllerKey, KeyvalTrigger, Label, ListBox,
+    ListBoxRow, Orientation, Popover, ProgressBar, ScrolledWindow, Shortcut, ShortcutController,
+    TextView, accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -89,9 +90,29 @@ struct Ui {
     /// habría forma de saber si al salir del campo hay algo nuevo que anunciar o si se sale
     /// sin haber tocado nada.
     texto_editado: bool,
+
+    /// La traducción en curso, si la hay.
+    ///
+    /// Es la caja que comparten el hilo que traduce y el latido que la lee: dentro van los lotes
+    /// hechos y, cuando termina, el resultado. Se guarda aquí para poder decir «no hay dos a la
+    /// vez» y para que el latido sepa que sigue viva.
+    traduciendo: Option<Arc<Mutex<AvanceDeTraduccion>>>,
 }
 
 type Shared = Rc<RefCell<Ui>>;
+
+/// Lo que el hilo de traducción deja para el de la interfaz.
+///
+/// El hilo **no toca ni un control**: traduce una copia del documento y deja aquí lo que salió.
+/// El latido lo recoge ya en el hilo de la interfaz, que es el único que puede escribir en los
+/// controles, y aplica solo las líneas que cambiaron.
+#[derive(Default)]
+struct AvanceDeTraduccion {
+    /// Lotes terminados, para la barra.
+    hechos: usize,
+    /// El resultado, cuando lo hay. `None` mientras siga traduciendo.
+    resultado: Option<ultra_ai_bus::inferencia::CambiosDeTraduccion>,
+}
 
 /// El resultado de una transcripción, tal como viaja del hilo de trabajo al de la
 /// interfaz.
@@ -147,12 +168,34 @@ struct Widgets {
     heading_frame: Label,
     heading_edit: Label,
     heading_translation: Label,
-    /// El aviso de la sección de traducción, que todavía no tiene controles.
+
+    /// Los rótulos visibles de los cuatro campos de la sección de traducción.
     ///
-    /// Es enfocable a propósito: `Ctrl+4` tiene que llevar a algún sitio, y el sitio es el texto
-    /// que explica por qué la sección está vacía. Una sección que no se puede alcanzar y no dice
-    /// nada se lee como un fallo.
-    translation_note: Label,
+    /// Van aparte y no dentro del nombre accesible: quien mira la pantalla necesita ver qué
+    /// pide cada campo, y quien usa el lector necesita oír lo mismo. Es la regla de «label in
+    /// name» de WCAG 2.5.3, y por eso el rótulo y el nombre accesible llevan la misma cadena.
+    label_idioma: Label,
+    label_tono: Label,
+    label_glosario: Label,
+    label_requisitos: Label,
+    /// El selector del idioma al que se traduce, con los nombres nativos de la lista de idiomas.
+    ///
+    /// Es también la primera parada de la sección: `Ctrl+4` lleva aquí, y por eso es lo que
+    /// recibe el foco al salir de la lista de líneas con `Tab`.
+    selector_idioma: DropDown,
+    /// El selector del tono: formal, informal, neutro, técnico o literario.
+    selector_tono: DropDown,
+    /// El glosario: una línea por término, `término: traducción`.
+    glosario: TextView,
+    /// Los requisitos libres del encargo, tal como los escribe la persona.
+    requisitos: TextView,
+    /// El botón que traduce todo el documento.
+    traducir: Button,
+    /// La barra de progreso de la traducción, para quien mira.
+    progreso: ProgressBar,
+    /// El texto del progreso, para quien escucha. No es región viva: anunciar cada lote sería
+    /// una locución por lote, y se lee al llegar.
+    texto_progreso: Label,
 
     /// El timeline: una barra enfocable que se mueve con las flechas.
     timeline: gtk::Scale,
@@ -276,6 +319,33 @@ fn seccion(titulo: &Label) -> gtk::Box {
     caja
 }
 
+/// Un campo con su rótulo visible encima.
+///
+/// El rótulo va visible **y** repetido en el nombre accesible del control: quien mira la
+/// pantalla tiene que ver qué pide, y quien usa el lector oír lo mismo. Es la regla de «label in
+/// name» de WCAG 2.5.3, y aquí se cumple dándole a los dos la misma cadena.
+fn campo(rotulo: &Label, control: &impl IsA<gtk::Widget>) -> gtk::Box {
+    let caja = gtk::Box::new(Orientation::Vertical, 4);
+    caja.set_hexpand(true);
+    caja.append(rotulo);
+    caja.append(control);
+    caja
+}
+
+/// Un campo de varias líneas, con su desplazamiento y su altura.
+///
+/// `set_accepts_tab(false)` es lo que hace que `Tab` salga del campo en vez de meter una
+/// tabulación dentro: un campo que se queda la tecla deja el teclado atrapado en el primero.
+fn campo_multilinea(vista: &TextView) -> ScrolledWindow {
+    vista.set_wrap_mode(gtk::WrapMode::Word);
+    vista.set_accepts_tab(false);
+    ScrolledWindow::builder()
+        .child(vista)
+        .min_content_height(72)
+        .hexpand(true)
+        .build()
+}
+
 fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let ui: Shared = Rc::new(RefCell::new(Ui {
         document: Document::new(resolve_language(None)),
@@ -286,7 +356,41 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             ticker: None,
         },
         texto_editado: false,
+        traduciendo: None,
     }));
+
+    // Los nombres de los idiomas y de los tonos se piden al modelo **antes** de crear los
+    // desplegables: un `DropDown` recibe sus elementos al construirse. La lista de idiomas es la
+    // misma que usa el botón de idioma, con sus nombres nativos, para no mantener dos listas que
+    // un día digan cosas distintas.
+    let textos_iniciales = ui.borrow().document.texts();
+    let idioma_destino = ui.borrow().document.idioma_destino();
+    let idiomas = Document::languages();
+    let posicion_del_idioma = idiomas
+        .iter()
+        .position(|idioma| idioma.tag() == idioma_destino);
+    let posicion_del_tono = {
+        let tono = ui.borrow().document.traduccion().tono;
+        ultra_core::Tono::TODOS
+            .iter()
+            .position(|suyo| *suyo == tono)
+    };
+
+    let nombres_de_idiomas: Vec<&str> = idiomas.iter().map(|idioma| idioma.native_name()).collect();
+    let selector_idioma = DropDown::from_strings(&nombres_de_idiomas);
+    if let Some(posicion) = posicion_del_idioma {
+        selector_idioma.set_selected(u32::try_from(posicion).unwrap_or(0));
+    }
+
+    let tonos_iniciales: Vec<&str> = textos_iniciales
+        .translation_tones
+        .iter()
+        .map(String::as_str)
+        .collect();
+    let selector_tono = DropDown::from_strings(&tonos_iniciales);
+    if let Some(posicion) = posicion_del_tono {
+        selector_tono.set_selected(u32::try_from(posicion).unwrap_or(0));
+    }
 
     let widgets = Widgets {
         open: Button::new(),
@@ -308,7 +412,17 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         heading_frame: Label::new(None),
         heading_edit: Label::new(None),
         heading_translation: Label::new(None),
-        translation_note: Label::new(None),
+        label_idioma: Label::new(None),
+        label_tono: Label::new(None),
+        label_glosario: Label::new(None),
+        label_requisitos: Label::new(None),
+        selector_idioma,
+        selector_tono,
+        glosario: TextView::new(),
+        requisitos: TextView::new(),
+        traducir: Button::new(),
+        progreso: ProgressBar::new(),
+        texto_progreso: Label::new(None),
         timeline: gtk::Scale::builder().build(),
         position: Label::new(None),
         status: Label::new(None),
@@ -387,17 +501,45 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let settings_row = gtk::Box::new(Orientation::Horizontal, 8);
     settings_row.append(&widgets.settings_save);
 
-    // El aviso de la sección de traducción, enfocable para que el atajo tenga dónde llegar.
+    // ── La sección de traducción: los controles ─────────────────────────────────
     //
-    // **Seleccionable además de enfocable**, y no es un extra: en GTK, un `Label` con
-    // `set_focusable` aparece como enfocable en el árbol de accesibilidad pero **no entra en el
-    // orden de tabulación ni lo alcanza `grab_focus`**, así que `Ctrl+4` no llegaba a ningún
-    // sitio. Lo que sí lo hace enfocable de verdad es poder seleccionar su texto, que es la
-    // función para la que GTK lo admite: se llega con el tabulador y se puede copiar.
-    widgets.translation_note.set_wrap(true);
-    widgets.translation_note.set_xalign(0.0);
-    widgets.translation_note.set_selectable(true);
-    widgets.translation_note.set_focusable(true);
+    // Seis controles en el orden del trabajo —primero a dónde va, luego cómo, y por último el
+    // botón—, que es también el orden de tabulación. Cada uno con su rótulo **visible**: quien
+    // mira la pantalla tiene que ver qué pide, y quien escucha tiene que oír lo mismo.
+    for rotulo in [
+        &widgets.label_idioma,
+        &widgets.label_tono,
+        &widgets.label_glosario,
+        &widgets.label_requisitos,
+    ] {
+        rotulo.set_xalign(0.0);
+    }
+
+    // Los dos campos de texto libre son de varias líneas: el glosario se pega como una lista y
+    // los requisitos se escriben en dos frases.
+    let campo_glosario = campo_multilinea(&widgets.glosario);
+    let campo_requisitos = campo_multilinea(&widgets.requisitos);
+    {
+        let ui = ui.borrow();
+        widgets
+            .glosario
+            .buffer()
+            .set_text(ui.document.traduccion().glosario.as_str());
+        widgets
+            .requisitos
+            .buffer()
+            .set_text(ui.document.traduccion().requisitos.as_str());
+    }
+
+    widgets.progreso.set_show_text(false);
+    widgets.progreso.set_width_request(240);
+    widgets.progreso.set_hexpand(false);
+    widgets.progreso.set_valign(gtk::Align::Center);
+    widgets.texto_progreso.set_xalign(0.0);
+
+    // El botón solo se puede pulsar si hay algo que traducir; la sensibilidad la pone
+    // `after_change`, que es donde cambia el número de líneas.
+    widgets.traducir.set_sensitive(false);
 
     // ── Las secciones ───────────────────────────────────────────────────────────
     //
@@ -417,8 +559,133 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     edicion.append(&settings_row);
     edicion.append(&scroller);
 
+    // Dos columnas y no una lista de campos: con seis controles en vertical la sección no cabe
+    // en la ventana. Emparejados —idioma con tono, glosario con requisitos— cabe, y el orden de
+    // tabulación sigue siendo el mismo de izquierda a derecha y de arriba abajo.
+    let fila_idioma = gtk::Box::new(Orientation::Horizontal, 8);
+    fila_idioma.append(&campo(&widgets.label_idioma, &widgets.selector_idioma));
+    fila_idioma.append(&campo(&widgets.label_tono, &widgets.selector_tono));
+
+    let fila_textos = gtk::Box::new(Orientation::Horizontal, 8);
+    fila_textos.append(&campo(&widgets.label_glosario, &campo_glosario));
+    fila_textos.append(&campo(&widgets.label_requisitos, &campo_requisitos));
+
+    let fila_accion = gtk::Box::new(Orientation::Horizontal, 8);
+    fila_accion.append(&widgets.traducir);
+    fila_accion.append(&widgets.progreso);
+
+    // El nombre accesible de los desplegables se da con la relación `LabelledBy` a su rótulo
+    // visible, y **no** con `update_property(Label)`: medido en GTK 4.22, el desplegable sigue
+    // anunciándose con el elemento elegido —«Español», sin decir de qué es— y la relación sí
+    // llega al árbol. Es la misma vía que usa la ventana de ajustes para los botones.
+    for (control, rotulo) in [
+        (
+            widgets.selector_idioma.clone().upcast::<gtk::Widget>(),
+            &widgets.label_idioma,
+        ),
+        (
+            widgets.selector_tono.clone().upcast::<gtk::Widget>(),
+            &widgets.label_tono,
+        ),
+    ] {
+        control.update_relation(&[accessible::Relation::LabelledBy(&[rotulo.upcast_ref()])]);
+    }
+
     let traduccion = seccion(&widgets.heading_translation);
-    traduccion.append(&widgets.translation_note);
+    traduccion.append(&fila_idioma);
+    traduccion.append(&fila_textos);
+    traduccion.append(&fila_accion);
+    traduccion.append(&widgets.texto_progreso);
+
+    // ── La sección de traducción: lo que se elige y lo que se escribe ──────────
+    //
+    // Los desplegables cambian el modelo y reponen **solo** los textos que llevan su valor
+    // dentro. No se vuelve a refrescar la ventana entera desde aquí: eso volvería a llenar el
+    // desplegable, y llenarlo dispara esta misma señal.
+    {
+        let ui_idioma = Rc::clone(&ui);
+        let widgets_idioma = widgets.clone();
+        widgets
+            .selector_idioma
+            .clone()
+            .connect_selected_notify(move |selector| {
+                let indice = usize::try_from(selector.selected()).unwrap_or(usize::MAX);
+                let Some(idioma) = Document::languages().get(indice).cloned() else {
+                    return;
+                };
+                // Se compara con el guardado y no con el resuelto: elegir el mismo idioma que
+                // el de la interfaz es una elección explícita y tiene que quedar guardada.
+                if ui_idioma.borrow().document.traduccion().idioma_destino == idioma.tag() {
+                    return;
+                }
+                ui_idioma
+                    .borrow_mut()
+                    .document
+                    .set_idioma_destino(idioma.tag());
+                let textos = ui_idioma.borrow().document.texts();
+                widgets_idioma
+                    .label_idioma
+                    .set_text(&textos.translation_language);
+                widgets_idioma
+                    .selector_idioma
+                    .update_property(&[accessible::Property::Label(&textos.translation_language)]);
+                widgets_idioma
+                    .traducir
+                    .set_label(&textos.translation_button);
+                widgets_idioma
+                    .traducir
+                    .update_property(&[accessible::Property::Label(&textos.translation_button)]);
+            });
+    }
+    {
+        let ui_tono = Rc::clone(&ui);
+        let widgets_tono = widgets.clone();
+        widgets
+            .selector_tono
+            .clone()
+            .connect_selected_notify(move |selector| {
+                let indice = usize::try_from(selector.selected()).unwrap_or(usize::MAX);
+                let Some(tono) = ultra_core::Tono::TODOS.get(indice).copied() else {
+                    return;
+                };
+                if ui_tono.borrow().document.traduccion().tono == tono {
+                    return;
+                }
+                ui_tono.borrow_mut().document.set_tono(tono);
+                let textos = ui_tono.borrow().document.texts();
+                widgets_tono.label_tono.set_text(&textos.translation_tone);
+                widgets_tono
+                    .selector_tono
+                    .update_property(&[accessible::Property::Label(&textos.translation_tone)]);
+            });
+    }
+    // Los dos campos de texto libre escriben en el modelo en cada cambio, y el modelo guarda el
+    // texto tal cual: analizarlo en cada tecla para volver a escribirlo sería trabajo perdido.
+    {
+        let ui_glosario = Rc::clone(&ui);
+        widgets.glosario.buffer().connect_changed(move |buffer| {
+            let texto = buffer
+                .text(&buffer.start_iter(), &buffer.end_iter(), false)
+                .to_string();
+            ui_glosario.borrow_mut().document.set_glosario(&texto);
+        });
+    }
+    {
+        let ui_requisitos = Rc::clone(&ui);
+        widgets.requisitos.buffer().connect_changed(move |buffer| {
+            let texto = buffer
+                .text(&buffer.start_iter(), &buffer.end_iter(), false)
+                .to_string();
+            ui_requisitos.borrow_mut().document.set_requisitos(&texto);
+        });
+    }
+    {
+        let ui_traducir = Rc::clone(&ui);
+        let widgets_traducir = widgets.clone();
+        widgets.traducir.clone().connect_clicked(move |_| {
+            lanzar_traduccion(&ui_traducir, &widgets_traducir);
+        });
+    }
 
     let content = gtk::Box::new(Orientation::Vertical, 12);
     content.append(&medio);
@@ -628,7 +895,7 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             (
                 gdk::Key::_4,
                 gdk::ModifierType::CONTROL_MASK,
-                widgets.translation_note.clone().upcast(),
+                widgets.selector_idioma.clone().upcast(),
             ),
         ];
 
@@ -1580,7 +1847,8 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
         let widgets_salir = widgets.clone();
         let salir: Rc<dyn Fn(bool)> = Rc::new(move |adelante: bool| {
             if adelante {
-                widgets_salir.translation_note.grab_focus();
+                // La primera parada de la sección de traducción, que es el idioma de destino.
+                widgets_salir.selector_idioma.grab_focus();
             } else {
                 widgets_salir.settings_save.grab_focus();
             }
@@ -1681,6 +1949,10 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
         widgets.line_text.set_text(&line_text);
     }
 
+    // El botón de traducir solo se puede pulsar si hay líneas. El aviso de que no hay nada que
+    // traducir lo da el modelo si alguien llega igualmente.
+    widgets.traducir.set_sensitive(!rows.is_empty());
+
     announce(ui, &widgets.status);
 }
 
@@ -1705,6 +1977,151 @@ fn confirmar_la_edicion(ui: &Shared, widgets: &Widgets) {
     if editado {
         announce(ui, &widgets.status);
     }
+}
+
+/// Lanza la traducción de todo el documento y deja su latido armado.
+///
+/// Traduce en un hilo aparte: son tantas peticiones como lotes, y en el de la interfaz la
+/// ventana se quedaría congelada hasta la última. El hilo **no toca ni un control**: deja lo que
+/// salió en la caja compartida y el latido lo aplica ya en el hilo de la interfaz.
+fn lanzar_traduccion(ui: &Shared, widgets: &Widgets) {
+    if ui.borrow().traduciendo.is_some() {
+        // Dos a la vez escribirían el mismo documento con dos respuestas distintas: la segunda
+        // en llegar ganaría, sin que nadie sepa por qué.
+        return;
+    }
+    if ui.borrow().document.captions().is_empty() {
+        ui.borrow_mut()
+            .document
+            .announce_status("translation-empty");
+        after_change(ui, widgets);
+        return;
+    }
+
+    // Antes de gastar nada: si no hay cadena de traducción, se dice y no se intenta. Es el
+    // mismo criterio que la visión y la transcripción, y evita doce peticiones que van a
+    // contestar lo mismo.
+    if ultra_ai_bus::inferencia::hay_traduccion("ultra-captions") == Some(false) {
+        ui.borrow_mut()
+            .document
+            .announce_urgent("status-no-translation-route");
+        after_change(ui, widgets);
+        return;
+    }
+
+    let (encargo, mut lineas, total) = {
+        let ui = ui.borrow();
+        let estado = ui.document.traduccion().clone();
+        let encargo = ultra_core::EncargoDeTraduccion {
+            idioma_destino: ui.document.idioma_destino(),
+            tono: estado.tono,
+            glosario: ultra_core::Glosario::parsear(&estado.glosario),
+            requisitos: estado.requisitos.clone(),
+            ..ultra_core::EncargoDeTraduccion::default()
+        };
+        let total =
+            ultra_core::agrupar_lotes(ui.document.captions(), ultra_core::LOTE_POR_DEFECTO).len();
+        (encargo, ui.document.captions().to_vec(), total)
+    };
+
+    {
+        let mut ui = ui.borrow_mut();
+        ui.document.empezar_traduccion(total);
+        ui.document.announce_status("status-translating");
+        ui.traduciendo = Some(Arc::new(Mutex::new(AvanceDeTraduccion::default())));
+    }
+    after_change(ui, widgets);
+    mostrar_progreso(ui, widgets);
+
+    let Some(caja) = ui.borrow().traduciendo.clone() else {
+        return;
+    };
+    let compartida = Arc::clone(&caja);
+    std::thread::spawn(move || {
+        let resultado = ultra_ai_bus::inferencia::traducir_documento_a_cambios(
+            "ultra-captions",
+            &mut lineas,
+            &encargo,
+            |numero, _| {
+                if let Ok(mut avance) = compartida.lock() {
+                    avance.hechos = numero;
+                }
+            },
+        );
+        if let Ok(mut avance) = compartida.lock() {
+            avance.resultado = Some(resultado);
+        }
+    });
+
+    let ui_latido = Rc::clone(ui);
+    let widgets_latido = widgets.clone();
+    glib::timeout_add_local(TICK, move || {
+        let Some(caja) = ui_latido.borrow().traduciendo.clone() else {
+            return glib::ControlFlow::Break;
+        };
+        let (hechos, resultado) = {
+            let Ok(mut avance) = caja.lock() else {
+                return glib::ControlFlow::Break;
+            };
+            (avance.hechos, avance.resultado.take())
+        };
+
+        // El contador puede haberse saltado varios lotes entre dos latidos: se avanza hasta
+        // donde diga, y no un paso por latido.
+        {
+            let mut ui = ui_latido.borrow_mut();
+            while ui.document.traduccion().progreso.0 < hechos {
+                ui.document.avanzar_traduccion();
+            }
+        }
+
+        let Some(resultado) = resultado else {
+            mostrar_progreso(&ui_latido, &widgets_latido);
+            return glib::ControlFlow::Continue;
+        };
+
+        // Lo que el hilo tradujo se escribe aquí, en el hilo de la interfaz, y solo en las
+        // líneas que de verdad cambiaron: una línea borrada mientras tanto se descarta sola.
+        {
+            let mut ui = ui_latido.borrow_mut();
+            for (indice, texto) in &resultado.cambios {
+                ui.document.escribir_texto(*indice, texto);
+            }
+            match &resultado.motivo {
+                Some(motivo) => ui.document.fallar_traduccion(&resultado.resumen, motivo),
+                None => ui.document.terminar_traduccion(&resultado.resumen),
+            }
+            ui.traduciendo = None;
+        }
+        after_change(&ui_latido, &widgets_latido);
+        mostrar_progreso(&ui_latido, &widgets_latido);
+        glib::ControlFlow::Break
+    });
+}
+
+/// Pone la barra y su texto, que es lo que ve quien no puede escuchar el anuncio.
+///
+/// El progreso no se anuncia en cada lote: un lector que dijera «lote 3 de 12» doce veces
+/// mientras traduce es peor que no decir nada. Se anuncia al empezar y al terminar, y este
+/// texto se lee al llegar a él.
+fn mostrar_progreso(ui: &Shared, widgets: &Widgets) {
+    let (hechos, total, texto) = {
+        let ui = ui.borrow();
+        let progreso = ui.document.traduccion().progreso;
+        let texto = if ui.document.traduccion().traduciendo {
+            ui.document.texts().translation_progress_text
+        } else {
+            String::new()
+        };
+        (progreso.0, progreso.1, texto)
+    };
+
+    let total = total.max(1);
+    let hechos = hechos.min(total);
+    let fraccion = f64::from(u32::try_from(hechos).unwrap_or(0))
+        / f64::from(u32::try_from(total).unwrap_or(1));
+    widgets.progreso.set_fraction(fraccion);
+    widgets.texto_progreso.set_text(&texto);
 }
 
 /// Deja que el lector de pantalla diga lo que la política haya decidido.
@@ -1741,9 +2158,61 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     widgets
         .heading_translation
         .set_text(&texts.section_translation);
+
+    // La sección de traducción: el rótulo visible y el nombre accesible llevan la **misma**
+    // cadena, igual que los botones y el campo de la línea. Los dos que llevan su valor dentro
+    // —idioma y tono— se rehacen solos al cambiarlos, para no refrescar la ventana entera desde
+    // su propia señal.
+    widgets.label_idioma.set_text(&texts.translation_language);
     widgets
-        .translation_note
-        .set_text(&texts.translation_placeholder);
+        .selector_idioma
+        .update_property(&[accessible::Property::Label(&texts.translation_language)]);
+    widgets.label_tono.set_text(&texts.translation_tone);
+    widgets
+        .selector_tono
+        .update_property(&[accessible::Property::Label(&texts.translation_tone)]);
+    widgets.label_glosario.set_text(&texts.translation_glossary);
+    widgets
+        .glosario
+        .update_property(&[accessible::Property::Label(&texts.translation_glossary)]);
+    widgets
+        .label_requisitos
+        .set_text(&texts.translation_requirements);
+    widgets
+        .requisitos
+        .update_property(&[accessible::Property::Label(&texts.translation_requirements)]);
+    widgets.traducir.set_label(&texts.translation_button);
+    widgets
+        .traducir
+        .update_property(&[accessible::Property::Label(&texts.translation_button)]);
+    widgets
+        .progreso
+        .update_property(&[accessible::Property::Label(&texts.translation_progress)]);
+    widgets
+        .texto_progreso
+        .update_property(&[accessible::Property::Label(&texts.translation_progress)]);
+
+    // Los nombres de los tonos dependen del idioma de la interfaz, así que el desplegable se
+    // vuelve a llenar; se conserva el índice elegido para que cambiar de idioma no cambie el
+    // tono sin que nadie lo haya tocado. La señal lo repone si el índice quedara fuera.
+    let elegido = widgets.selector_tono.selected();
+    let tonos: Vec<&str> = texts.translation_tones.iter().map(String::as_str).collect();
+    widgets
+        .selector_tono
+        .set_model(Some(&gtk::StringList::new(&tonos)));
+    widgets.selector_tono.set_selected(elegido);
+
+    // Y el destino sigue al de la interfaz mientras nadie haya elegido otro: si el idioma de la
+    // interfaz cambia, el desplegable no puede quedarse enseñando el viejo.
+    let destino = ui.borrow().document.idioma_destino();
+    if let Some(indice) = Document::languages()
+        .iter()
+        .position(|idioma| idioma.tag() == destino)
+        && let Ok(indice) = u32::try_from(indice)
+        && widgets.selector_idioma.selected() != indice
+    {
+        widgets.selector_idioma.set_selected(indice);
+    }
 
     let pairs = [
         (&widgets.open, &texts.open_media, &texts.open_media_help),

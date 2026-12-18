@@ -204,6 +204,19 @@ podía perder cambiándolo por un `Entry`.
 **La regla, para no volver a tropezar:** en GTK 4.22, el nombre accesible de un `Button` con etiqueta
 visible **se controla con `LabelledBy`, no con `Label`**. En `Entry`, `Label` sí funciona.
 
+**Y lo mismo vale para un `DropDown`** (medido el 18 de diciembre de 2026, en la sección de
+traducción de `ultra-captions`): con `update_property(Label)` el árbol seguía anunciándolo con el
+elemento elegido —`combo box name='Español'`, sin decir de qué era—, y solo la relación con su
+rótulo visible lo arregló:
+
+```rust
+control.update_relation(&[accessible::Relation::LabelledBy(&[rotulo.upcast_ref()])]);
+// el árbol pasa a decir: combo box name='Idioma de destino: Español'
+```
+
+Como el rótulo visible ya lleva el valor dentro («Idioma de destino: Español»), el nombre y lo que
+se ve son la misma cadena, que es lo que pide WCAG 2.5.3.
+
 ### `text()` normaliza los huecos, y eso rompía la sustitución
 
 **Medido el 4 de diciembre de 2026.** El volcado mostraba un texto de estado así:

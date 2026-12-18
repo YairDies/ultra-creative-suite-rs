@@ -218,6 +218,15 @@ const NECESITAN_ARGUMENTOS: &[&str] = &[
     // El nombre accesible del fotograma: lleva dentro el número y el tiempo, y detrás lo que se
     // puede hacer con él —las flechas y la tecla de describir—.
     "frame-hint",
+    // La sección de traducción: los cuatro textos que llevan un dato dentro —el idioma de
+    // destino, el tono— y los recuentos del final.
+    "translation-language",
+    "translation-tone",
+    "translation-button",
+    "translation-progress-text",
+    "status-translation-done",
+    "status-translation-failed",
+    "list-row-translation-failed",
     // El timeline: la posición con su duración, la posición sola cuando no hay duración, y el
     // nombre accesible del control.
     "timeline-position",

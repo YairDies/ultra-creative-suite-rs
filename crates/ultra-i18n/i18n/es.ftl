@@ -98,7 +98,26 @@ section-media = Medio
 section-frame = Fotograma
 section-edit = Edición
 section-translation = Traducción
-translation-placeholder = Todavía no hay traducción. Los proveedores de IA se configuran en Ajustes; el idioma de destino se elegirá aquí.
+
+# ── La sección de traducción ────────────────────────────────────────────────
+translation-language = Idioma de destino: { $language }
+translation-tone = Tono: { $tone }
+translation-tone-formal = Formal
+translation-tone-informal = Informal
+translation-tone-neutral = Neutro
+translation-tone-tecnico = Técnico
+translation-tone-literario = Literario
+translation-glossary = Glosario de términos, uno por línea, con formato término: traducción
+translation-requirements = Requisitos personalizados para la traducción
+translation-button = Traducir todas las líneas al { $language }
+translation-progress = Progreso de la traducción
+translation-progress-text = Traduciendo, lote { $done } de { $total }
+translation-empty = Todavía no hay líneas que traducir.
+status-translating = Traduciendo...
+status-translation-done = Traducción terminada: { $translated } líneas traducidas, { $failed } fallidas.
+status-translation-failed = La traducción falló: { $error }
+status-no-translation-route = No hay modelos de traducción configurados. Configúralos en Ajustes, sección 3.
+list-row-translation-failed = { $text } (sin traducir)
 frame-hint = { $frame }. Flechas: mover un fotograma. Control D: describirlo.
 frame-no-vision = No hay proveedor de visión configurado.
 status-focus-failed = No se pudo llevar el foco a esa sección.

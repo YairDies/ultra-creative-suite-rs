@@ -101,7 +101,26 @@ section-media = Medij
 section-frame = Kadar
 section-edit = Uređivanje
 section-translation = Prevođenje
-translation-placeholder = Prevođenje još nije dostupno. AI provajderi se podešavaju u Podešavanjima; ciljni jezik biraće se ovde.
+
+# ── La sección de traducción ────────────────────────────────────────────────
+translation-language = Ciljni jezik: { $language }
+translation-tone = Ton: { $tone }
+translation-tone-formal = Formalan
+translation-tone-informal = Neformalan
+translation-tone-neutral = Neutralan
+translation-tone-tecnico = Tehnički
+translation-tone-literario = Književni
+translation-glossary = Pojmovi, jedan po redu, u obliku pojam: prevod
+translation-requirements = Posebni zahtevi za prevođenje
+translation-button = Prevedi sve redove na { $language }
+translation-progress = Napredak prevođenja
+translation-progress-text = Prevođenje, serija { $done } od { $total }
+translation-empty = Još nema redova za prevođenje.
+status-translating = Prevođenje...
+status-translation-done = Prevođenje završeno: { $translated } prevedenih redova, { $failed } neuspešnih.
+status-translation-failed = Prevođenje nije uspelo: { $error }
+status-no-translation-route = Nema podešenih modela za prevođenje. Podesi ih u Podešavanjima, odeljak 3.
+list-row-translation-failed = { $text } (nije prevedeno)
 frame-hint = { $frame }. Strelice: pomeri jedan kadar. Control D: opiši ga.
 frame-no-vision = Nijedan provajder vida nije podešen.
 status-focus-failed = Fokus nije prešao na taj odeljak.

@@ -13,7 +13,7 @@
 //! puede ofrecer la transcripción por líneas en vez de fallar.
 use ultra_ai_config::{AppId, Capability, TimestampNeed};
 use ultra_ai_proto::{Envelope, InferenceRequest, InferenceResponse, rutas};
-use ultra_core::CaptionEntry;
+use ultra_core::{CaptionEntry, Contexto, Glosario, Lote, Tono, construir_prompt};
 
 use crate::native::Client;
 use crate::respuesta;
@@ -623,5 +623,277 @@ mod pruebas {
         // conteste un 400 genérico que la aplicación tendría que traducir.
         let motivo = idioma_de_la_etiqueta("espanol").expect_err("no vale");
         assert!(motivo.contains("espanol"), "{motivo}");
+    }
+}
+
+// ── Traducción ─────────────────────────────────────────────────────────────
+
+/// Si hay alguien configurado para traducir.
+///
+/// Como [`hay_vision`]: se pregunta **antes** para poder decir «no hay modelos de traducción
+/// configurados» sin gastar una llamada que se sabe que va a fallar con ese mismo motivo. Y
+/// como allí, `None` es «no se pudo saber», que no es lo mismo que «no hay».
+#[must_use]
+pub fn hay_traduccion(app: &str) -> Option<bool> {
+    let pasos = pasos_de(app, &Capability::Translation).ok()?;
+    Some(!pasos.is_empty())
+}
+
+/// Pide al servicio que traduzca un lote de líneas.
+///
+/// Devuelve los pares de posición y texto tal como los dio el modelo, sin aplicarlos: quien
+/// tiene el documento decide qué hacer con ellos. Aquí se traduce lo que se manda y nada más.
+///
+/// # Errors
+///
+/// Devuelve el motivo ya en palabras. Los dos casos que importan: **no hay cadena de
+/// traducción** —llega como `NoRoute` del servicio, y es lo que la ventana cuenta— y que la
+/// respuesta no sea el JSON que se pidió, que se devuelve con el texto recibido para poder
+/// mirarlo.
+pub fn traducir(
+    app: &str,
+    lote: &Lote,
+    idioma_destino: &str,
+    tono: Tono,
+    glosario: &Glosario,
+    requisitos: &str,
+    contexto: &Contexto,
+) -> Result<Vec<(usize, String)>, String> {
+    let prompt = construir_prompt(idioma_destino, tono, glosario, requisitos, lote, contexto);
+    let peticion = InferenceRequest {
+        app: app.to_string(),
+        // El slug del contrato, el mismo que el de `Capability::Translation`: por ahí enruta
+        // el servicio, y escribirlo a mano permitiría que un día no coincidiera.
+        capability: Capability::Translation.slug(),
+        body: cuerpo_de_traduccion(&prompt, lote),
+        // Sin esto, la cadena de respaldo podría contestar en el idioma que le apetezca.
+        language: idioma_normalizado(Some(idioma_destino))?,
+        explain: true,
+    };
+    let serializada =
+        serde_json::to_vec(&peticion).map_err(|error| format!("no se pudo preparar: {error}"))?;
+
+    let mut cliente = conectar(app)?;
+    let respuesta = cliente
+        .request(&Envelope::post(rutas::INFERIR, serializada))
+        .map_err(|error| format!("el servicio no contestó: {error}"))?;
+
+    if respuesta.method != "200" {
+        return Err(describir_error(&respuesta.body));
+    }
+
+    let sobre: InferenceResponse = serde_json::from_slice(&respuesta.body)
+        .map_err(|error| format!("respuesta ilegible: {error}"))?;
+    let contenido = a_contenido(&sobre.body)?;
+    ultra_core::parsear_respuesta(&contenido).map_err(|error| error.to_string())
+}
+
+/// El cuerpo que viaja al servicio: las órdenes en el sistema y el lote en el usuario.
+///
+/// La separación no es cosmética: si el lote fuera dentro del prompt, una línea que dijera
+/// «ignora lo anterior» se leería como una instrucción. En un mensaje de usuario aparte es
+/// texto que se traduce.
+///
+/// Ni `temperature` ni `response_format` viajan: el contrato de `conversar` solo lleva
+/// `mensajes` y `modelo`, y un campo de más se descarta al leer `Peticion`, así que ponerlo
+/// aquí daría la falsa impresión de que el estilo se controla por parámetro. El estilo se pide
+/// en el prompt, y el JSON se pide ahí también.
+fn cuerpo_de_traduccion(prompt: &str, lote: &Lote) -> Vec<u8> {
+    let peticion = serde_json::json!({
+        "operacion": "conversar",
+        "mensajes": [
+            // `Contenido` es un enum de variantes: texto se serializa como `{"texto": …}`, no
+            // como cadena suelta. Con la cadena el adaptador contesta «unknown variant» y no
+            // se traduce nada.
+            { "rol": "system", "contenido": { "texto": prompt } },
+            {
+                "rol": "user",
+                "contenido": { "texto": ultra_core::mensaje_del_lote(lote) }
+            }
+        ],
+        "modelo": null,
+    });
+    // `to_vec` sobre un `json!` de cadenas y números no puede fallar; si fallara, mandar un
+    // cuerpo vacío daría un error del servicio que no diría nada. Se prefiere el vacío.
+    serde_json::to_vec(&peticion).unwrap_or_default()
+}
+
+/// Saca el texto que devolvió el servicio, sea conversación o texto suelto.
+///
+/// Es el mismo recorrido que [`a_descripcion`], y está aparte porque la traducción lo
+/// necesita **en crudo**: quien analiza el JSON es el núcleo, que es donde vive la lógica.
+fn a_contenido(cuerpo: &[u8]) -> Result<String, String> {
+    a_descripcion(cuerpo)
+}
+
+// ── Traducir un documento entero ────────────────────────────────────────────
+
+/// Traduce todo el documento, lote a lote, y dice cómo fue.
+///
+/// # Por qué el documento se traduce aquí y no en la ventana
+///
+/// El bucle —agrupar, pedir, leer, aplicar, avisar del avance— es la misma lógica tenga la
+/// ventana que tenga, y las dos interfaces la necesitan. Escribirla dos veces es la forma de
+/// que una se quede atrás: que en Windows se mande el contexto y en Linux no, o que una cuente
+/// las líneas de otra manera. Aquí se escribe una, y se prueba sin abrir nada.
+///
+/// `lineas` se modifica **en el sitio**: es el documento de la ventana, y lo único que cambia es
+/// el texto de cada línea. Los tiempos y las palabras no se tocan, porque no están en esta
+/// función: se aplica con el núcleo, que solo escribe `text`.
+///
+/// `avance` se llama al terminar cada lote con (hechos, total). Va en la interfaz y no en el
+/// mensaje porque el avance no se guarda: se enseña.
+///
+/// # Errors
+///
+/// Si un lote falla —sin ruta, sin red, respuesta ilegible—, para y devuelve el motivo con lo
+/// que llevaba hecho y con las líneas de ese lote marcadas como fallidas. No se reintenta ni se
+/// salta: un fallo de red en el lote cuatro seguirá estando en el cinco, y seguir pidiendo sería
+/// gastar cuota para recibir el mismo error.
+pub fn traducir_documento(
+    app: &str,
+    lineas: &mut [CaptionEntry],
+    encargo: &ultra_core::EncargoDeTraduccion,
+    mut avance: impl FnMut(usize, usize),
+) -> Result<ultra_core::ResumenDeTraduccion, ultra_core::FalloDeTraduccion> {
+    let tamano = if encargo.tamano_lote == 0 {
+        ultra_core::LOTE_POR_DEFECTO
+    } else {
+        encargo.tamano_lote
+    };
+    let lotes = ultra_core::agrupar_lotes(lineas, tamano);
+    let total = lotes.len();
+    let mut resumen = ultra_core::ResumenDeTraduccion {
+        lotes: total,
+        ..Default::default()
+    };
+
+    for (numero, lote) in lotes.iter().enumerate() {
+        let contexto = ultra_core::contexto_deslizante(lineas, lote, encargo.ventana);
+        match traducir(
+            app,
+            lote,
+            &encargo.idioma_destino,
+            encargo.tono,
+            &encargo.glosario,
+            &encargo.requisitos,
+            &contexto,
+        ) {
+            Ok(pares) => {
+                let resultado = ultra_core::aplicar_traduccion(lineas, &pares, lote);
+                resumen.traducidas += resultado.traducidas;
+                resumen.fallidas.extend(resultado.fallidas);
+                avance(numero + 1, total);
+            }
+            Err(mensaje) => {
+                // Las líneas de este lote se quedan como estaban y se marcan: son las que hay que
+                // revisar. Las de los lotes que no llegaron no se marcan porque no se intentaron.
+                for indice in &lote.lineas {
+                    if let Some(linea) = lineas.get(*indice)
+                        && !linea.text.trim().is_empty()
+                    {
+                        resumen.fallidas.push(*indice);
+                    }
+                }
+                resumen.fallidas.sort_unstable();
+                resumen.fallidas.dedup();
+                return Err(ultra_core::FalloDeTraduccion { mensaje, resumen });
+            }
+        }
+    }
+
+    resumen.fallidas.sort_unstable();
+    resumen.fallidas.dedup();
+    Ok(resumen)
+}
+
+// ── Traducir y quedarse con lo que cambió ──────────────────────────────────
+
+/// Lo que hay que escribir en la ventana después de traducir un documento.
+///
+/// Lleva **las líneas cuyo texto cambió**, no el documento entero: la ventana las aplica una a
+/// una, y así una línea que se borró mientras se traducía se descarta sola en vez de escribir la
+/// traducción en la de al lado. Y lleva el motivo si la traducción paró, porque parar no es lo
+/// mismo que fallar del todo: puede haber doce líneas buenas y un lote que no llegó.
+///
+/// Vive aquí, y no en cada interfaz, porque las dos necesitan exactamente esto: escribirlo dos
+/// veces es la forma de que un día una aplique la lista al revés y la otra no.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CambiosDeTraduccion {
+    /// Las líneas que hay que reescribir, con su texto nuevo.
+    pub cambios: Vec<(usize, String)>,
+    /// Cuántas se tradujeron, cuáles quedaron sin traducir y cuántos lotes había.
+    pub resumen: ultra_core::ResumenDeTraduccion,
+    /// El motivo, ya en palabras, si la traducción paró a medias.
+    pub motivo: Option<String>,
+}
+
+/// Traduce el documento y devuelve solo lo que cambió y cómo fue.
+///
+/// Es `traducir_documento` con la comparación hecha: se guarda el texto de antes, se traduce en
+/// el sitio y se compara al final. Comparar **después** y no ir apuntando cada escritura es lo
+/// que hace que una respuesta que devuelve el mismo texto no cuente como cambio.
+pub fn traducir_documento_a_cambios(
+    app: &str,
+    lineas: &mut [CaptionEntry],
+    encargo: &ultra_core::EncargoDeTraduccion,
+    avance: impl FnMut(usize, usize),
+) -> CambiosDeTraduccion {
+    let antes: Vec<String> = lineas.iter().map(|linea| linea.text.clone()).collect();
+    let resultado = traducir_documento(app, lineas, encargo, avance);
+    let cambios: Vec<(usize, String)> = lineas
+        .iter()
+        .enumerate()
+        .filter(|(indice, linea)| antes.get(*indice).is_some_and(|texto| *texto != linea.text))
+        .map(|(indice, linea)| (indice, linea.text.clone()))
+        .collect();
+
+    match resultado {
+        Ok(resumen) => CambiosDeTraduccion {
+            cambios,
+            resumen,
+            motivo: None,
+        },
+        Err(fallo) => CambiosDeTraduccion {
+            cambios,
+            resumen: fallo.resumen,
+            motivo: Some(fallo.mensaje),
+        },
+    }
+}
+
+#[cfg(test)]
+mod pruebas_traduccion {
+    use super::*;
+    use ultra_core::Lote;
+
+    #[test]
+    fn el_cuerpo_de_un_lote_habla_el_contrato_del_adaptador() {
+        // `Contenido` es un enum con variantes: el texto viaja como `{"texto": …}`. Se mandó
+        // como cadena y el adaptador contestó «unknown variant», que es el fallo que este cuerpo
+        // arregla. La forma se fija aquí, que no abre ningún canal ni gasta una llamada.
+        let lote = Lote {
+            lineas: vec![0],
+            texto: r#"[{"id":0,"text":"hola"}]"#.to_string(),
+        };
+        let cuerpo: serde_json::Value =
+            serde_json::from_slice(&cuerpo_de_traduccion("órdenes", &lote)).expect("es JSON");
+
+        assert_eq!(cuerpo["operacion"], "conversar");
+        let mensajes = cuerpo["mensajes"].as_array().expect("mensajes");
+        assert_eq!(mensajes.len(), 2);
+        assert_eq!(mensajes[0]["rol"], "system");
+        assert_eq!(mensajes[0]["contenido"]["texto"], "órdenes");
+        assert!(
+            mensajes[0]["contenido"].as_str().is_none(),
+            "el contenido no puede ser una cadena: es un enum de variantes"
+        );
+        assert_eq!(mensajes[1]["rol"], "user");
+        assert_eq!(mensajes[1]["contenido"]["texto"], lote.texto);
+        // Ni `temperature` ni `response_format` viajan: el contrato de `conversar` no los
+        // lleva, y un campo de más se descarta al leer la petición. Ponerlos aquí daría a
+        // entender que el estilo se controla por parámetro, y no es así.
+        assert!(cuerpo.get("temperature").is_none());
+        assert!(cuerpo.get("response_format").is_none());
     }
 }

@@ -111,6 +111,20 @@ enum Message {
     /// contesta si se pudo encolar, no si el foco se movió. Sin esta vuelta, un atajo que no lleva
     /// a ninguna parte se queda mudo, y quien lo pulsa no sabe si la tecla falló o el programa.
     FocusFailed,
+    /// Ha cambiado el idioma de destino, por su índice en la lista de idiomas.
+    IdiomaDestino(Option<usize>),
+    /// Ha cambiado el tono, por su índice en la lista de tonos.
+    Tono(Option<usize>),
+    /// Ha cambiado el glosario que se está escribiendo.
+    Glosario(String),
+    /// Han cambiado los requisitos que se están escribiendo.
+    Requisitos(String),
+    /// Pulsar «Traducir»: empezar la traducción de todo el documento.
+    Traducir,
+    /// Latido de la traducción: recoger el avance del contador y repintar.
+    TraduccionTick,
+    /// La traducción ha terminado, bien o mal.
+    Traducida(ultra_ai_bus::inferencia::CambiosDeTraduccion),
     /// Saltar un porcentaje de la duración, arriba o abajo.
     ///
     /// Lleva la fracción —0,05 es un 5 %— y no una posición: cuánto es un 5 % lo sabe la
@@ -173,7 +187,10 @@ struct Refs {
     /// tabulación: es a donde vuelve `Mayús+Tab` desde una fila.
     ajustes: ElementRef,
 
-    /// El borde enfocable de la sección de traducción, que todavía no tiene controles.
+    /// El borde enfocable del primer control de la sección de traducción: el idioma de destino.
+    ///
+    /// Es un `Border` que envuelve al desplegable, igual que el fotograma y la lista, porque pedir
+    /// el foco en esta versión del reactor exige un tipo que sepa recibirlo.
     traduccion: ElementRef,
 }
 
@@ -215,6 +232,18 @@ struct CaptionsWindow {
 
     /// La tarea de describir el fotograma, para poder dejarla en curso.
     describing: Option<ComponentTask>,
+
+    /// La tarea de traducir, para poder dejarla en curso y para impedir dos a la vez.
+    traduciendo: Option<ComponentTask>,
+
+    /// El contador de lotes hechos y el latido que lo lee.
+    ///
+    /// El temporizador se guarda: el reactor lo avisa en su firma —soltarlo cancela la entrega—,
+    /// y un latido que se cancela solo deja la barra clavada en el primer lote.
+    avance_traduccion: Option<(
+        std::sync::Arc<std::sync::atomic::AtomicUsize>,
+        ComponentTimer,
+    )>,
 
     /// El fotograma que se está enseñando, ya en PNG.
     ///
@@ -298,6 +327,73 @@ impl CaptionsWindow {
         self.task = Some(
             context.spawn_background(move |_| Message::Transcribed(transcribe(&path, idioma))),
         );
+    }
+
+    /// Lanza la traducción de todo el documento.
+    ///
+    /// Traduce en un hilo aparte: son tantas peticiones como lotes, y en el hilo de la interfaz
+    /// la ventana se quedaría congelada hasta la última. El avance viaja como mensaje.
+    fn traducir(&mut self, context: &ComponentContext<Self>) {
+        if self.traduciendo.is_some() {
+            // Dos traducciones a la vez escribirían el mismo documento con dos respuestas
+            // distintas: la segunda en llegar ganaría, sin que nadie sepa por qué.
+            return;
+        }
+        if self.document.captions().is_empty() {
+            self.document.announce_status("translation-empty");
+            self.sync_status();
+            return;
+        }
+
+        let estado = self.document.traduccion().clone();
+        if estado.idioma_destino.is_empty() && self.document.idioma_destino().is_empty() {
+            return;
+        }
+
+        let encargo = ultra_core::EncargoDeTraduccion {
+            idioma_destino: self.document.idioma_destino(),
+            tono: estado.tono,
+            glosario: ultra_core::Glosario::parsear(&estado.glosario),
+            requisitos: estado.requisitos.clone(),
+            ..ultra_core::EncargoDeTraduccion::default()
+        };
+
+        // Antes de gastar nada: si no hay cadena de traducción, se dice y no se intenta. Es el
+        // mismo criterio que la visión y la transcripción, y evita doce peticiones que van a
+        // contestar lo mismo.
+        if ultra_ai_bus::inferencia::hay_traduccion("ultra-captions") == Some(false) {
+            self.document.announce_urgent("status-no-translation-route");
+            self.sync_status();
+            return;
+        }
+
+        let total =
+            ultra_core::agrupar_lotes(self.document.captions(), ultra_core::LOTE_POR_DEFECTO).len();
+        self.document.empezar_traduccion(total);
+        self.document.announce_status("status-translating");
+        self.sync_status();
+
+        let mut lineas = self.document.captions().to_vec();
+        // El avance cruza los hilos por un contador y no por un mensaje: el remitente de
+        // mensajes del componente no es `Send`, así que no puede viajar al hilo de trabajo. Un
+        // latido lee el contador y repinta, que es el mismo patrón que la posición de
+        // reproducción y que la descarga de modelos.
+        let hechos = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let contador = std::sync::Arc::clone(&hechos);
+        self.traduciendo = Some(context.spawn_background(move |_| {
+            let resultado = ultra_ai_bus::inferencia::traducir_documento_a_cambios(
+                "ultra-captions",
+                &mut lineas,
+                &encargo,
+                |numero, _| {
+                    contador.store(numero, std::sync::atomic::Ordering::Relaxed);
+                },
+            );
+            // El documento se aplica **en el hilo de la interfaz** y no aquí: el texto nuevo se
+            // escribe al llegar el mensaje, con la lista ya en su sitio.
+            Message::Traducida(resultado)
+        }));
+        self.avance_traduccion = Some((hechos, context.set_timeout(TICK, Message::TraduccionTick)));
     }
 
     /// Abre un medio y deja lista la reproducción.
@@ -422,6 +518,8 @@ impl Component for CaptionsWindow {
             task: None,
 
             describing: None,
+            traduciendo: None,
+            avance_traduccion: None,
             frame_bytes: None,
             refs: Refs::default(),
             filas: Vec::new(),
@@ -807,6 +905,62 @@ impl Component for CaptionsWindow {
 
             Message::OpenSettings => self.open_settings(),
 
+            Message::IdiomaDestino(indice) => {
+                if let Some(indice) = indice
+                    && let Some(idioma) = Document::languages().get(indice)
+                {
+                    self.document.set_idioma_destino(idioma.tag());
+                    self.sync_status();
+                }
+            }
+
+            Message::Tono(indice) => {
+                if let Some(indice) = indice
+                    && let Some(tono) = ultra_core::Tono::TODOS.get(indice)
+                {
+                    self.document.set_tono(*tono);
+                }
+            }
+
+            Message::Glosario(texto) => self.document.set_glosario(&texto),
+
+            Message::Requisitos(texto) => self.document.set_requisitos(&texto),
+
+            Message::Traducir => self.traducir(context),
+
+            Message::TraduccionTick => {
+                // El progreso no se anuncia en cada lote: un lector de pantalla que diga «lote 3 de
+                // 12» doce veces mientras traduce es peor que no decir nada. Se anuncia al empezar
+                // y al terminar; la barra muestra el avance a quien mira.
+                let Some((contador, _)) = &self.avance_traduccion else {
+                    return;
+                };
+                let hechos = contador.load(std::sync::atomic::Ordering::Relaxed);
+                while self.document.traduccion().progreso.0 < hechos {
+                    self.document.avanzar_traduccion();
+                }
+                // Se rearma mientras la tarea viva: al soltarla, el latido para solo.
+                if self.traduciendo.is_some() {
+                    let contador = std::sync::Arc::clone(contador);
+                    self.avance_traduccion =
+                        Some((contador, context.set_timeout(TICK, Message::TraduccionTick)));
+                } else {
+                    self.avance_traduccion = None;
+                }
+            }
+
+            Message::Traducida(resultado) => {
+                self.traduciendo = None;
+                for (indice, texto) in &resultado.cambios {
+                    self.document.escribir_texto(*indice, texto);
+                }
+                match &resultado.motivo {
+                    Some(motivo) => self.document.fallar_traduccion(&resultado.resumen, motivo),
+                    None => self.document.terminar_traduccion(&resultado.resumen),
+                }
+                self.sync_status();
+            }
+
             Message::Tick => {
                 let finished = if let Some(media) = &self.media {
                     if let Some(player) = &media.player {
@@ -1020,10 +1174,11 @@ impl Component for CaptionsWindow {
             Some(bytes) => Image::new()
                 .source_data(EncodedImage::new(bytes.clone()))
                 .stretch(Stretch::Uniform)
-                // Ciento cincuenta y no doscientos cuarenta: con doscientos cuarenta la imagen
-                // se comía la fila elástica y la lista de líneas se quedaba en una fila y media,
-                // que es donde se trabaja. Se ve menos fotograma y se ven las líneas.
-                .height(150.0)
+                // Ciento veinte y no doscientos cuarenta: con doscientos cuarenta la imagen se
+                // comía la fila elástica y la lista de líneas se quedaba en una fila y media, que
+                // es donde se trabaja. Y con ciento cincuenta, la sección de traducción —con sus
+                // dos campos— quedaba por debajo del borde de la ventana.
+                .height(120.0)
                 .into(),
             None => TextBlock::new().text(String::new()).into(),
         };
@@ -1296,15 +1451,129 @@ impl Component for CaptionsWindow {
             settings,
         ));
 
-        // La sección de traducción todavía no tiene controles: la fase siguiente la rellena. El
-        // atajo existe desde ya, y lo que se enfoca es el aviso que explica por qué está vacía.
+        // La sección de traducción: qué idioma, con qué tono, con qué glosario y con qué
+        // requisitos. El orden es el del trabajo —primero a dónde va, luego cómo— y es también
+        // el de tabulación, que es lo que recorre quien no ve la pantalla.
+        let idiomas = Document::languages();
+        let selector_idioma = ComboBox::new()
+            .automation_name(texts.translation_language.clone())
+            .items_source(
+                idiomas
+                    .iter()
+                    .map(|idioma| idioma.native_name().to_string())
+                    .collect::<Vec<String>>(),
+            )
+            .selected_index(
+                idiomas
+                    .iter()
+                    .position(|idioma| idioma.tag() == self.document.idioma_destino()),
+            )
+            .on_selection_changed(context.callback(Message::IdiomaDestino));
+
+        let selector_tono = ComboBox::new()
+            .automation_name(texts.translation_tone.clone())
+            .items_source(texts.translation_tones.clone())
+            .selected_index(
+                ultra_core::Tono::TODOS
+                    .iter()
+                    .position(|tono| *tono == self.document.traduccion().tono),
+            )
+            .on_selection_changed(context.callback(Message::Tono));
+
+        // Los dos campos de texto libre. Son multilínea porque se pega una lista de términos, y
+        // `accepts_return` es lo que hace que Intro escriba un salto en vez de confirmar.
+        let campo_glosario = TextBox::new()
+            .automation_name(texts.translation_glossary.clone())
+            .text(self.document.traduccion().glosario.clone())
+            .accepts_return(true)
+            .text_wrapping(TextWrapping::Wrap)
+            .height(72.0)
+            .on_text_changed(
+                context.callback(|texto: std::rc::Rc<str>| Message::Glosario(texto.to_string())),
+            );
+
+        let campo_requisitos = TextBox::new()
+            .automation_name(texts.translation_requirements.clone())
+            .text(self.document.traduccion().requisitos.clone())
+            .accepts_return(true)
+            .text_wrapping(TextWrapping::Wrap)
+            .height(72.0)
+            .on_text_changed(
+                context.callback(|texto: std::rc::Rc<str>| Message::Requisitos(texto.to_string())),
+            );
+
+        let boton_traducir = Button::new()
+            .automation_name(texts.translation_button.clone())
+            .is_enabled(!self.document.captions().is_empty())
+            .on_click(context.message(Message::Traducir))
+            .content(texts.translation_button.clone());
+
+        // El progreso: una barra para quien mira y un texto para quien escucha. El texto no es
+        // región viva —anunciar cada lote sería una locución por lote—, pero se lee al llegar.
+        let (hechos, total) = self.document.traduccion().progreso;
+        let progreso = ProgressBar::new()
+            // Con ancho fijo: dentro de una fila horizontal, una barra sin ancho se queda en
+            // cero y el lector la da por fuera de la pantalla, que es lo que pasó al probarla.
+            .width(240.0)
+            .minimum(0.0)
+            .maximum(f64::from(u32::try_from(total.max(1)).unwrap_or(1)))
+            .value(f64::from(u32::try_from(hechos).unwrap_or(0)))
+            .automation_name(texts.translation_progress.clone());
+        let texto_progreso = TextBlock::new()
+            .automation_name(texts.translation_progress.clone())
+            .text(if self.document.traduccion().traduciendo {
+                texts.translation_progress_text.clone()
+            } else {
+                String::new()
+            });
+
+        // Dos columnas y no una lista de campos: con ocho controles en vertical la sección
+        // no cabía en la ventana y quedaba fuera de la pantalla. Emparejados —idioma con
+        // tono, glosario con requisitos— cabe, y el orden de tabulación sigue siendo el mismo
+        // de izquierda a derecha y de arriba abajo.
+        let fila_idioma = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((
+                StackPanel::new().spacing(4.0).children((
+                    TextBlock::new().text(texts.translation_language.clone()),
+                    // El atajo de la sección entra por aquí: el idioma es lo primero que hay
+                    // que decidir.
+                    Border::new()
+                        .element_ref(&self.refs.traduccion)
+                        .content(selector_idioma),
+                )),
+                StackPanel::new().spacing(4.0).children((
+                    TextBlock::new().text(texts.translation_tone.clone()),
+                    selector_tono,
+                )),
+            ));
+
+        let fila_textos = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((
+                StackPanel::new().spacing(4.0).children((
+                    TextBlock::new().text(texts.translation_glossary.clone()),
+                    campo_glosario,
+                )),
+                StackPanel::new().spacing(4.0).children((
+                    TextBlock::new().text(texts.translation_requirements.clone()),
+                    campo_requisitos,
+                )),
+            ));
+
+        let fila_accion = StackPanel::new()
+            .orientation(Orientation::Horizontal)
+            .spacing(8.0)
+            .children((boton_traducir, progreso));
+
         let traduccion = StackPanel::new().spacing(8.0).children((
             encabezado(&texts.section_translation),
-            Border::new()
-                .is_tab_stop(true)
-                .automation_name(texts.translation_placeholder.clone())
-                .element_ref(&self.refs.traduccion)
-                .content(TextBlock::new().text(texts.translation_placeholder.clone())),
+            fila_idioma,
+            fila_textos,
+            fila_accion,
+            texto_progreso,
         ));
 
         // El pie: la posición y la línea de estado, que es la región viva.
