@@ -217,6 +217,29 @@ control.update_relation(&[accessible::Relation::LabelledBy(&[rotulo.upcast_ref()
 Como el rótulo visible ya lleva el valor dentro («Idioma de destino: Español»), el nombre y lo que
 se ve son la misma cadena, que es lo que pide WCAG 2.5.3.
 
+### Resuelto: con un menú de GTK, ni `GtkModelButton` ni el popover sirven; un panel sí
+
+**Medido el 18 de diciembre de 2026, en GTK 4.22.4**, montando el menú de configuración de
+`ultra-captions`:
+
+1. **`GtkPopoverMenuBar` con `GMenuModel`** (la barra de menús «de verdad»): el árbol de AT-SPI
+   da `menu bar → menu item 'Configuración'` con su nombre, pero **los elementos del desplegable
+   salen sin nombre**: `menu item ''` con dos `panel ''` vacíos y sin `label` hijo. Es
+   `GtkModelButton`, que no publica su etiqueta. `Alt+C` sí abre el menú.
+2. **`GtkPopover` con `GtkButton` reales** (lo que propone el arreglo evidente): los botones no
+   aparecen en el árbol mientras el popover tiene el foco, y el foco no llega: el volcado da
+   `button 'Configuración' → panel → panel` y ningún `FOCUSED`. Se probó a pedir el foco en
+   `show`, en un `idle`, con `child_focus` y 50 ms después: igual. En una aplicación mínima
+   (python-gtk4) pasa lo mismo, así que **no es de esta ventana**: las superficies de los popover
+   no se exponen de forma fiable cuando toman el foco.
+3. **Un panel dentro de la ventana** (un `GtkBox` que se muestra y se oculta): los botones salen
+   con su nombre (`button 'Idioma de la interfaz: Español'`), el foco entra al abrirlo y el
+   teclado lo recorre. Es lo que quedó en `ultra-captions`, con `Alt+C` y `Esc`.
+
+**La regla:** en GTK 4.22, para un menú que un lector tenga que **leer**, el contenido tiene que
+estar en la superficie de la ventana. Un popover vale para lo que se ve y se pulsa con el ratón,
+no para lo que hay que recorrer con el teclado y oír.
+
 ### `text()` normaliza los huecos, y eso rompía la sustitución
 
 **Medido el 4 de diciembre de 2026.** El volcado mostraba un texto de estado así:

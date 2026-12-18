@@ -32,8 +32,8 @@ use gtk::prelude::*;
 use gtk::{
     AccessibleAnnouncementPriority, Application, ApplicationWindow, Button, CallbackAction,
     DropDown, Entry, EventControllerFocus, EventControllerKey, KeyvalTrigger, Label, ListBox,
-    ListBoxRow, Orientation, Popover, ProgressBar, ScrolledWindow, Shortcut, ShortcutController,
-    TextView, accessible, gdk, glib,
+    ListBoxRow, Orientation, ProgressBar, ScrolledWindow, Shortcut, ShortcutController, TextView,
+    accessible, gdk, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -139,15 +139,30 @@ struct Widgets {
     delete_line: Button,
     import: Button,
     export: Button,
-    language: Button,
+    /// El botón de la barra de menús, que abre el popover de «Configuración».
+    ///
+    /// **No es una parada de tabulación**: al menú se llega con `Alt+C`, como a cualquier barra
+    /// de menús. Un botón más en el recorrido del tabulador sería una parada de más para lo que
+    /// se usa casi nunca.
+    menu_button: Button,
+    /// La caja de la barra: el botón y, debajo, el panel del menú cuando está abierto.
+    menu_area: gtk::Box,
+    /// El panel del menú: los dos elementos de «Configuración».
+    ///
+    /// Es un panel **dentro de la ventana** y no un desplegable emergente, y no por gusto: en
+    /// GTK 4.22 los contenidos de un `GtkPopover` no llegan al árbol de accesibilidad cuando el
+    /// popover toma el foco —se midió con el volcado de AT-SPI y con una aplicación mínima—, así
+    /// que Orca no leería los elementos. Un panel normal es parte de la ventana y se lee entero.
+    menu_panel: gtk::Box,
+    /// El primer elemento del menú, que es donde entra el foco al abrirlo con `Alt+C`.
+    menu_idioma: Button,
+    /// El segundo: abre la ventana de los proveedores.
+    menu_proveedores: Button,
+    /// El panel con los idiomas, dentro del menú y oculto hasta que se pide.
+    menu_idiomas_panel: gtk::Box,
     list: ListBox,
     detail_label: Label,
     line_text: Entry,
-    /// El botón que abre la configuración del servicio central.
-    ///
-    /// La configuración de proveedores ya no se edita aquí: es del servicio, que la
-    /// comparte con toda la suite. Por eso no hay campos de dirección, modelo ni clave.
-    settings_save: Button,
     /// El control que enseña el fotograma, con su nombre accesible y el foco.
     ///
     /// Es un `Picture` y no un `Video`: la reproducción de vídeo continuo necesita GStreamer,
@@ -319,6 +334,165 @@ fn seccion(titulo: &Label) -> gtk::Box {
     caja
 }
 
+/// Monta la lista de idiomas dentro del menú: una casilla de radio por idioma.
+///
+/// Se usa `CheckButton` en grupo y no una lista de botones: lo que hay que decir no es solo
+/// «Español», sino **cuál está puesto**, y una casilla marcada lo dice sin adornos. El grupo hace
+/// que marcar una desmarque la anterior, y el lector anuncia «seleccionado» en la que toca.
+fn montar_lista_de_idiomas(ui: &Shared, widgets: &Widgets) {
+    let actual = ui.borrow().document.language();
+    let caja = gtk::Box::new(Orientation::Vertical, 2);
+    let mut primera: Option<gtk::CheckButton> = None;
+    let mut la_de_ahora: Option<gtk::CheckButton> = None;
+
+    for idioma in Document::languages() {
+        let casilla = gtk::CheckButton::with_label(idioma.native_name());
+        casilla.set_halign(gtk::Align::Fill);
+        if let Some(primera) = &primera {
+            casilla.set_group(Some(primera));
+        } else {
+            primera = Some(casilla.clone());
+        }
+        casilla.set_active(idioma == actual);
+        if idioma == actual {
+            la_de_ahora = Some(casilla.clone());
+        }
+
+        let ui_idioma = Rc::clone(ui);
+        let widgets_idioma = widgets.clone();
+        casilla.connect_toggled(move |casilla| {
+            // Solo se atiende el marcado: el desmarcado de la anterior es cosa del grupo y no
+            // pide cambiar nada.
+            if !casilla.is_active() {
+                return;
+            }
+            if ui_idioma.borrow().document.language() == idioma {
+                return;
+            }
+            ui_idioma.borrow_mut().document.set_language(idioma);
+            // Se recuerda la elección; si no se pudiera escribir, el idioma queda puesto
+            // igualmente en esta sesión.
+            let _ = ultra_i18n::save_language(idioma);
+            refresh_texts(&ui_idioma, &widgets_idioma);
+            after_change(&ui_idioma, &widgets_idioma);
+            // Elegir cierra el menú: ya se hizo lo que se venía a hacer.
+            widgets_idioma.menu_idiomas_panel.set_visible(false);
+            widgets_idioma.menu_panel.set_visible(false);
+        });
+
+        caja.append(&casilla);
+    }
+
+    // Con setenta y seis idiomas hace falta poder desplazarse.
+    let marco = ScrolledWindow::builder()
+        .child(&caja)
+        .propagate_natural_height(true)
+        .max_content_height(260)
+        .build();
+    widgets.menu_idiomas_panel.append(&marco);
+    widgets.menu_idiomas_panel.set_margin_start(18);
+    widgets.menu_idiomas_panel.set_visible(false);
+
+    // Al pulsar «Idioma de la interfaz», su lista: se despliega en el mismo panel y el foco entra
+    // en el idioma que está puesto, que es el que se quiere oír.
+    {
+        let panel = widgets.menu_idiomas_panel.clone();
+        let ahora = la_de_ahora.clone();
+        widgets.menu_idioma.clone().connect_clicked(move |_| {
+            let abrir = !panel.is_visible();
+            panel.set_visible(abrir);
+            if abrir && let Some(ahora) = &ahora {
+                ahora.grab_focus();
+            }
+        });
+    }
+}
+
+/// Monta el menú de configuración: el botón de la barra y su panel.
+///
+/// # Por qué un panel dentro de la ventana y no un desplegable
+///
+/// En GTK 4.22 los contenidos de un `GtkPopover` **no llegan al árbol de accesibilidad** cuando
+/// el popover toma el foco: el volcado de AT-SPI devuelve el popover con dos paneles vacíos y sin
+/// los botones, con lo que Orca no leería los elementos del menú. Se comprobó también con una
+/// aplicación mínima, así que no es de esta ventana.
+///
+/// # La forma
+///
+/// «Configuración» lleva dos elementos: el idioma de la interfaz —que despliega su lista, con una
+/// casilla de radio por idioma— y los proveedores de IA. El panel es parte de la ventana, así que
+/// se lee y se recorre con el tabulador como cualquier otro control, y `Esc` lo cierra y devuelve
+/// el foco a la ventana.
+fn montar_menu(ui: &Shared, widgets: &Widgets, ventana: &ApplicationWindow) {
+    let textos = ui.borrow().document.texts();
+
+    // El botón del menú: se ve como el rótulo de una barra de menús y **no es una parada de
+    // tabulación**. Al menú se llega con `Alt+C`; para el ratón, el botón sigue respondiendo.
+    widgets.menu_button.set_has_frame(false);
+    widgets.menu_button.set_focusable(false);
+    widgets.menu_button.set_can_focus(false);
+    widgets.menu_button.set_label(&textos.menu_settings);
+
+    widgets
+        .menu_idioma
+        .set_label(&textos.menu_interface_language);
+    widgets.menu_idioma.set_halign(gtk::Align::Fill);
+    widgets.menu_proveedores.set_label(&textos.settings_title);
+    widgets.menu_proveedores.set_halign(gtk::Align::Fill);
+
+    widgets.menu_panel.add_css_class("menu");
+    widgets.menu_panel.set_margin_start(12);
+    widgets.menu_panel.set_margin_end(12);
+    widgets.menu_panel.set_visible(false);
+    widgets.menu_panel.append(&widgets.menu_idioma);
+    widgets.menu_panel.append(&widgets.menu_proveedores);
+    montar_lista_de_idiomas(ui, widgets);
+    widgets.menu_panel.append(&widgets.menu_idiomas_panel);
+
+    // La barra: el botón arriba y el panel debajo, en la misma caja.
+    widgets.menu_area.append(&widgets.menu_button);
+    widgets.menu_area.append(&widgets.menu_panel);
+
+    // Abrir y cerrar. El botón alterna; al abrir, el foco entra en el primer elemento.
+    {
+        let panel = widgets.menu_panel.clone();
+        let primero = widgets.menu_idioma.clone();
+        let area = widgets.menu_area.clone();
+        widgets.menu_button.clone().connect_clicked(move |_| {
+            let abrir = !panel.is_visible();
+            panel.set_visible(abrir);
+            if abrir {
+                primero.grab_focus();
+            }
+            // El panel cambia de tamaño: se le dice a la ventana para que se reacomode.
+            area.queue_resize();
+        });
+    }
+
+    // `Esc` cierra el menú y devuelve el foco a la ventana: quien lo abrió con el teclado tiene
+    // que poder seguir sin el ratón.
+    {
+        let panel = widgets.menu_panel.clone();
+        let idiomas = widgets.menu_idiomas_panel.clone();
+        let primero = widgets.open.clone();
+        let controlador = EventControllerKey::new();
+        controlador.connect_key_pressed(move |_, tecla, _, _| {
+            if tecla != gdk::Key::Escape {
+                return glib::Propagation::Proceed;
+            }
+            idiomas.set_visible(false);
+            panel.set_visible(false);
+            primero.grab_focus();
+            glib::Propagation::Stop
+        });
+        widgets.menu_panel.add_controller(controlador);
+    }
+
+    // La ventana no guarda nada del menú: el panel vive en el árbol y no hay popovers que
+    // desenganchar al cerrar.
+    let _ = ventana;
+}
+
 /// Un campo con su rótulo visible encima.
 ///
 /// El rótulo va visible **y** repetido en el nombre accesible del control: quien mira la
@@ -402,11 +576,15 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         delete_line: Button::new(),
         import: Button::new(),
         export: Button::new(),
-        language: Button::new(),
+        menu_button: Button::new(),
+        menu_area: gtk::Box::new(Orientation::Vertical, 2),
+        menu_panel: gtk::Box::new(Orientation::Vertical, 2),
+        menu_idioma: Button::new(),
+        menu_proveedores: Button::new(),
+        menu_idiomas_panel: gtk::Box::new(Orientation::Vertical, 2),
         list: ListBox::new(),
         detail_label: Label::new(None),
         line_text: Entry::new(),
-        settings_save: Button::new(),
         frame: gtk::Picture::new(),
         heading_media: Label::new(None),
         heading_frame: Label::new(None),
@@ -482,24 +660,11 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     edit_row.append(&widgets.delete_line);
     edit_row.append(&widgets.import);
     edit_row.append(&widgets.export);
-    edit_row.append(&widgets.language);
 
     let detail_row = gtk::Box::new(Orientation::Horizontal, 8);
     detail_row.append(&widgets.detail_label);
     widgets.line_text.set_hexpand(true);
     detail_row.append(&widgets.line_text);
-
-    // Cada campo lleva su rótulo **visible**, con el mismo texto que su nombre
-    // accesible.
-    //
-    // Antes había un único «Proveedores de IA» delante de tres cajas vacías: el
-    // nombre accesible estaba puesto —el lector de pantalla lo leía—, pero en la
-    // pantalla no había nada que dijera qué iba en cada caja. Se descubrió
-    // ejecutando la interfaz de GTK desde Windows y mirando la ventana.
-    // La configuración de proveedores ya no se edita aquí: la ventana es del servicio
-    // central. Lo que queda es el botón que la abre, con su nombre accesible propio.
-    let settings_row = gtk::Box::new(Orientation::Horizontal, 8);
-    settings_row.append(&widgets.settings_save);
 
     // ── La sección de traducción: los controles ─────────────────────────────────
     //
@@ -556,7 +721,6 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
     let edicion = seccion(&widgets.heading_edit);
     edicion.append(&detail_row);
     edicion.append(&edit_row);
-    edicion.append(&settings_row);
     edicion.append(&scroller);
 
     // Dos columnas y no una lista de campos: con seis controles en vertical la sección no cabe
@@ -687,7 +851,10 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         });
     }
 
+    // La barra de menús va arriba del todo, como en cualquier ventana: es la puerta de la
+    // ventana, no un control de una sección. Debajo, las cuatro secciones de siempre.
     let content = gtk::Box::new(Orientation::Vertical, 12);
+    content.append(&widgets.menu_area);
     content.append(&medio);
     content.append(&fotograma);
     content.append(&edicion);
@@ -899,6 +1066,30 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
             ),
         ];
 
+        // Alt+C: el menú de configuración. Es el sustituto de lo que en Windows es la tecla de
+        // acceso del menú: GTK no la deduce del rótulo de un botón, así que se registra a mano.
+        // El foco entra en el primer elemento, que es el idioma.
+        {
+            let widgets = widgets.clone();
+            let atajo = Shortcut::builder()
+                .trigger(&KeyvalTrigger::new(
+                    gdk::Key::c,
+                    gdk::ModifierType::ALT_MASK,
+                ))
+                .action(&CallbackAction::new(move |_, _| {
+                    // Alt+C abre el menú (o lo cierra si ya estaba abierto) y deja el foco en su
+                    // primer elemento.
+                    let abrir = !widgets.menu_panel.is_visible();
+                    widgets.menu_panel.set_visible(abrir);
+                    if abrir {
+                        widgets.menu_idioma.grab_focus();
+                    }
+                    glib::Propagation::Stop
+                }))
+                .build();
+            controller.add_shortcut(atajo);
+        }
+
         // Ctrl+Alt+L: la lista, y si no hay ninguna línea elegida, la primera. Una lista sin
         // fila elegida deja al lector sin nada que leer, que es justo lo que pasaba.
         {
@@ -1095,119 +1286,28 @@ fn build_ui(app: &Application, initial: Option<std::path::PathBuf>) {
         campo.add_controller(foco);
     }
 
-    // ── Elegir idioma ───────────────────────────────────────────────────────
+    // ── El menú de configuración ─────────────────────────────────────────────
     //
-    // Un botón con su popover y una lista, y no un `DropDown`: el desplegable de GTK4
-    // declara el papel de combo, pero su interfaz de selección para AT-SPI está sin
-    // terminar y el foco no aterriza en el elemento activo, así que con el teclado no se
-    // llegaba a él. Con un botón y una lista de verdad, el lector anuncia un botón, el
-    // tabulador llega, y las flechas y el Intro funcionan porque la lista es una lista.
+    // Con botones de verdad y no con un `GMenuModel`: los elementos de un menú de GTK se dibujan
+    // con `GtkModelButton`, que no publica su etiqueta en AT-SPI, y el lector los leería como
+    // «elemento de menú» sin nombre. Los botones sí dicen el suyo, que es lo que hace falta.
+    montar_menu(&ui, &widgets, &window);
+
     {
-        // La lista lleva los idiomas que hablan **hoy**, cada uno con su nombre en su
-        // idioma: es lo que se busca al oírlo.
-        let lista = ListBox::new();
-        lista.set_selection_mode(gtk::SelectionMode::Single);
-
-        for idioma in Document::languages() {
-            let etiqueta = Label::new(Some(idioma.native_name()));
-            etiqueta.set_xalign(0.0);
-            let fila = ListBoxRow::new();
-            fila.set_child(Some(&etiqueta));
-            lista.append(&fila);
-        }
-
-        // Con scroller y una altura máxima: con 76 idiomas una lista suelta se saldría
-        // de la pantalla.
-        let lista_con_marco = ScrolledWindow::builder()
-            .child(&lista)
-            .propagate_natural_height(true)
-            .max_content_height(320)
-            .build();
-
-        let popover = Popover::new();
-        popover.set_child(Some(&lista_con_marco));
-
-        // El popover se cuelga del botón a mano: `GtkButton` no trae el atajo de
-        // `MenuButton`, y el atajo no vale aquí —su accesible sale como *toggle-button* y
-        // pierde el nombre, que es justo lo que hay que oír—. Con el botón normal, el
-        // volcado lo anuncia como `button` con su nombre.
-        popover.set_parent(&widgets.language);
-        {
-            let popover = popover.clone();
-            widgets.language.clone().connect_clicked(move |_| {
-                popover.popup();
-            });
-        }
-        // Y se desengancha al cerrar la ventana: un popover con padre y sin desenganchar
-        // deja avisos al salir.
-        {
-            let popover = popover.clone();
-            window.connect_close_request(move |_| {
-                popover.unparent();
-                glib::Propagation::Proceed
-            });
-        }
-
-        // Al abrirse, el foco entra en la lista y queda marcada la fila del idioma
-        // actual: las flechas mueven desde ahí y el Intro elige, sin tocar el ratón.
-        {
-            let ui = Rc::clone(&ui);
-            let lista = lista.clone();
-            popover.connect_show(move |_| {
-                let actual = ui.borrow().document.language();
-                if let Some(indice) = Document::languages()
-                    .iter()
-                    .position(|idioma| *idioma == actual)
-                    && let Ok(indice) = i32::try_from(indice)
-                    && let Some(fila) = lista.row_at_index(indice)
-                {
-                    lista.select_row(Some(&fila));
-                }
-                lista.grab_focus();
-            });
-        }
-
-        // Y al elegir una fila, el cambio de idioma de verdad.
-        {
-            let ui = Rc::clone(&ui);
-            let widgets = widgets.clone();
-            let popover = popover.clone();
-            lista.connect_row_activated(move |_, fila| {
-                let Ok(indice) = usize::try_from(fila.index()) else {
-                    return;
-                };
-                let Some(idioma) = Document::languages().get(indice).copied() else {
-                    return;
-                };
-
-                // Si es el que ya está, no hay nada que cambiar ni que anunciar.
-                if ui.borrow().document.language() != idioma {
-                    ui.borrow_mut().document.set_language(idioma);
-                    // Se recuerda la elección; si no se pudiera escribir, el idioma
-                    // queda puesto igualmente en esta sesión.
-                    let _ = ultra_i18n::save_language(idioma);
-                    refresh_texts(&ui, &widgets);
-                    after_change(&ui, &widgets);
-                }
-                popover.popdown();
-            });
-        }
-    }
-
-    // ── Guardar los ajustes ─────────────────────────────────────────────────
-    {
-        let ui = Rc::clone(&ui);
-        let widgets = widgets.clone();
-        widgets.settings_save.clone().connect_clicked(move |_| {
-            // Pide al servicio central que abra su ventana de configuración. Al abrirse
-            // bien no se anuncia nada: la ventana es la respuesta. El anuncio es para lo
-            // que el usuario NO puede ver, que es el fallo.
+        let ui_ajustes = Rc::clone(&ui);
+        let widgets_ajustes = widgets.clone();
+        widgets.menu_proveedores.clone().connect_clicked(move |_| {
+            // Pide al servicio central que abra su ventana de configuración. Al abrirse bien no
+            // se anuncia nada: la ventana es la respuesta. El anuncio es para lo que el usuario
+            // NO puede ver, que es el fallo.
             if let Err(detalle) = ultra_ai_bus::servicio::abrir_ventana_de_ajustes() {
-                ui.borrow_mut()
+                ui_ajustes
+                    .borrow_mut()
                     .document
                     .announce_failure("error-settings", &detalle);
             }
-            announce(&ui, &widgets.status);
+            widgets_ajustes.menu_panel.set_visible(false);
+            announce(&ui_ajustes, &widgets_ajustes.status);
         });
     }
 
@@ -1850,7 +1950,7 @@ fn after_change(ui: &Shared, widgets: &Widgets) {
                 // La primera parada de la sección de traducción, que es el idioma de destino.
                 widgets_salir.selector_idioma.grab_focus();
             } else {
-                widgets_salir.settings_save.grab_focus();
+                widgets_salir.export.grab_focus();
             }
         });
 
@@ -2261,14 +2361,6 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
         .timeline
         .update_property(&[accessible::Property::Label(&texts.timeline_label)]);
 
-    // El botón enseña el idioma **actual**, en su idioma, y se anuncia con la palabra
-    // delante: quien llega con el tabulador oye «Idioma: Español» y sabe dónde está, que
-    // es lo que un control de idioma tiene que decir al enfocarse.
-    widgets.language.set_label(&texts.language_current);
-    widgets
-        .language
-        .update_property(&[accessible::Property::Label(&texts.language_announce)]);
-
     widgets
         .list
         .update_property(&[accessible::Property::Label(&texts.list_captions)]);
@@ -2288,13 +2380,19 @@ fn refresh_texts(ui: &Shared, widgets: &Widgets) {
     // El nombre del fotograma lo recompone «after_change» con el número, el tiempo y su
     // estado, que es lo único que dice dónde está y si el vídeo corre a quien no ve la imagen.
 
-    // El botón que abre la configuración del servicio: el rótulo visible y el nombre
-    // accesible llevan **la misma** cadena, que es lo que pide WCAG 2.5.3 («label in
-    // name») y evita que quien mira la pantalla y quien usa un lector oigan cosas
-    // distintas.
-    widgets.settings_save.set_label(&texts.settings_title);
+    // El menú: el rótulo del idioma lleva dentro el que está puesto, y los demás rótulos son de
+    // este idioma. No se vuelve a montar la lista de idiomas —cambiar el idioma desde el propio
+    // menú volvería a entrar aquí—: sus casillas se marcan solas al elegirlas.
+    widgets.menu_button.set_label(&texts.menu_settings);
     widgets
-        .settings_save
+        .menu_button
+        .update_property(&[accessible::Property::Label(&texts.menu_settings)]);
+    widgets
+        .menu_idioma
+        .set_label(&texts.menu_interface_language);
+    widgets.menu_proveedores.set_label(&texts.settings_title);
+    widgets
+        .menu_proveedores
         .update_property(&[accessible::Property::Label(&texts.settings_title)]);
 }
 
