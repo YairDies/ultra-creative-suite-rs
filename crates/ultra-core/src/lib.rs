@@ -22,6 +22,7 @@ mod json;
 // defecto: no se duplica el analizador ni se mueve su prueba de paridad con el original.
 pub(crate) mod srt;
 mod subtitulos;
+mod traduccion;
 mod vtt;
 
 pub use agrupar::en_lineas;
@@ -29,4 +30,9 @@ pub use caption::{CaptionEntry, CaptionWord, format_hhmmss, format_mmss_ff};
 pub use srt::{export, format_timestamp, import, parse, write};
 pub use subtitulos::{
     ErrorFormato, Formato, detectar_formato, exportacion_pierde_palabras, exportar, importar,
+};
+pub use traduccion::{
+    Contexto, ErrorDeTraduccion, Glosario, LOTE_POR_DEFECTO, Lote, ResultadoTraduccion, Tono,
+    VENTANA_POR_DEFECTO, agrupar_lotes, aplicar_traduccion, construir_prompt, contexto_deslizante,
+    mensaje_del_lote, parsear_respuesta,
 };
