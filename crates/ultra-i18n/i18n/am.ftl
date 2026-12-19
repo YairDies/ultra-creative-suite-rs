@@ -142,6 +142,7 @@ language-announce = ቋንቋ: { $language }
 language-switch = ገጽታውን ወደ { $language } ቀይር
 menu-settings = ቅንብሮች
 menu-interface-language = የበይነገጽ ቋንቋ፡ { $language }
+menu-bar-name = የቅንብሮች ምናሌ
 status-label = ሁኔታ
 
 settings-title = የAI አቅራቢዎች

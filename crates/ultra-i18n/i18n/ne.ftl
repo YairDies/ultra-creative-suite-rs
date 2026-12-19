@@ -143,6 +143,7 @@ language-announce = भाषा: { $language }
 language-switch = इन्टरफेस { $language } मा बदल्नुहोस्
 menu-settings = सेटिङहरू
 menu-interface-language = इन्टरफेस भाषा: { $language }
+menu-bar-name = सेटिङ मेनु
 status-label = स्थिति
 
 settings-title = AI आपूर्तिकर्ता

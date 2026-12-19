@@ -147,6 +147,7 @@ language-announce = Мова: { $language }
 language-switch = Перемкнути інтерфейс на { $language }
 menu-settings = Налаштування
 menu-interface-language = Мова інтерфейсу: { $language }
+menu-bar-name = Меню налаштувань
 status-label = Стан
 
 settings-title = Постачальники ШІ

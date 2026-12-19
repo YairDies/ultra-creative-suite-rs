@@ -142,6 +142,7 @@ language-announce = Tungumál: { $language }
 language-switch = Skipta viðmótinu yfir í { $language }
 menu-settings = Stillingar
 menu-interface-language = Tungumál viðmóts: { $language }
+menu-bar-name = Stillingarvalmynd
 status-label = Staða
 
 settings-title = AI-þjónustuaðilar

@@ -143,6 +143,7 @@ language-announce = Hizkuntza: { $language }
 language-switch = Aldatu interfazea { $language } hizkuntzara
 menu-settings = Ezarpenak
 menu-interface-language = Interfaze hizkuntza: { $language }
+menu-bar-name = Ezarpenen menua
 status-label = Egoera
 
 settings-title = AI hornitzaileak

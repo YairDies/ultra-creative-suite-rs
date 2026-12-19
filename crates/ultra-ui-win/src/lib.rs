@@ -45,6 +45,13 @@ use windows_reactor::*;
 /// línea de tiempo parezca continua sin que el refresco se note en el consumo.
 const TICK: Duration = Duration::from_millis(200);
 
+/// Cuánto se espera tras pulsar `Alt` a que llegue una tecla de acceso.
+///
+/// Si no llega ninguna, el `Alt` iba solo y el foco va al menú. Es corto a propósito: una
+/// persona tarda bastante más en soltar `Alt` y pulsar una letra, y lo que se quiere es que el
+/// menú responda a la primera pulsación.
+const ALT_A_SOLAS: Duration = Duration::from_millis(50);
+
 /// Lo que la ventana se dice a sí misma.
 #[derive(Debug, Clone)]
 enum Message {
@@ -77,14 +84,21 @@ enum Message {
     NewLine,
     /// Borrar la línea seleccionada.
     DeleteLine,
-    /// Llevar el foco al último control del recorrido —«Traducir»—: es a donde vuelve
-    /// `Mayús+Tab` desde el primero, para que la vuelta del tabulador no pase por el menú.
-    FocusUltimo,
+    /// Llevar el foco a un control concreto, por su zona.
+    ///
+    /// Es lo que usa la vuelta del tabulador cuando «Traducir» no está disponible: entonces el
+    /// último control es «Requisitos» y no hay una referencia aparte para él en el atajo.
+    FocusZona(Zona),
     /// Llevar el foco a la barra de menús (`Alt` a solas o `F10`).
     ///
     /// El `MenuBar` de WinUI no se queda el `Alt` a solas (el mismo fallo del Bloc de notas): sin
-    /// esto, `Alt` no lleva a ninguna parte y la barra solo se abre con `Alt+letra`.
+    /// esto, `Alt` no lleva a ninguna parte y la barra solo se abre con `Alt+letra`. Si el foco
+    /// ya está en la barra, devuelve el foco al control que lo tenía.
     FocusMenu,
+    /// Se ha pulsado `Alt`: arranca el temporizador del `Alt` a solas.
+    AltPulsado,
+    /// Venció el temporizador del `Alt` a solas sin que llegara otra tecla.
+    AltSuelto,
     /// Un elemento del menú de configuración, por su clave.
     ///
     /// La clave viaja como `String` y no como la del reactor: la del reactor lleva `Rc` dentro y
@@ -189,12 +203,22 @@ enum Message {
 struct Refs {
     /// El botón que abre el medio, que es el primero de la sección de medio.
     medio: ElementRef,
+    /// Los otros botones de la sección de medio y la barra de posición. Hacen falta para
+    /// devolverles el foco al salir del menú con `F10`/`Alt`, no para un atajo.
+    transcribir: ElementRef,
+    reproducir: ElementRef,
+    marcar_inicio: ElementRef,
+    marcar_fin: ElementRef,
+    linea: ElementRef,
     /// El borde enfocable que envuelve el fotograma.
     fotograma: ElementRef,
     /// La caja de texto de la línea elegida.
     edicion: ElementRef,
-    /// El último botón de la sección de edición —hoy «Exportar»—, que es el control **anterior**
-    /// a la lista en el orden de tabulación: es a donde vuelve `Mayús+Tab` desde una fila.
+    /// Los botones de la sección de edición. `ajustes` es «Exportar», el control **anterior** a
+    /// la lista en el orden de tabulación: es a donde vuelve `Mayús+Tab` desde una fila.
+    nueva_linea: ElementRef,
+    borrar_linea: ElementRef,
+    importar: ElementRef,
     ajustes: ElementRef,
 
     /// El borde enfocable del primer control de la sección de traducción: el idioma de destino.
@@ -202,6 +226,9 @@ struct Refs {
     /// Es un `Border` que envuelve al desplegable, igual que el fotograma y la lista, porque pedir
     /// el foco en esta versión del reactor exige un tipo que sepa recibirlo.
     traduccion: ElementRef,
+    tono: ElementRef,
+    glosario: ElementRef,
+    requisitos: ElementRef,
 
     /// La barra de menús: es lo que enfoca `Alt` o `F10` (ver el interceptor de la ventana).
     ///
@@ -212,6 +239,34 @@ struct Refs {
     /// El último control del recorrido de tabulación —«Traducir»—, al que vuelve `Mayús+Tab`
     /// desde el primero para que el menú no entre en la vuelta.
     ultimo: ElementRef,
+}
+
+/// Dónde estaba el foco antes de irse al menú, para poder volver a él con `F10`/`Alt`.
+///
+/// Se guarda **qué**, no una referencia al control: las referencias de las filas cambian de
+/// tamaño cuando se añaden o se borran líneas, y una referencia guardada podría quedarse
+/// apuntando a una fila que ya no existe.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Zona {
+    Medio,
+    Transcribir,
+    Reproducir,
+    MarcarInicio,
+    MarcarFin,
+    Linea,
+    Fotograma,
+    Edicion,
+    NuevaLinea,
+    BorrarLinea,
+    Importar,
+    Ajustes,
+    /// Una fila de la lista de líneas, por su índice.
+    Lista(usize),
+    IdiomaDestino,
+    Tono,
+    Glosario,
+    Requisitos,
+    Ultimo,
 }
 
 /// El medio que está abierto.
@@ -301,6 +356,25 @@ struct CaptionsWindow {
     /// Hace falta porque el modelo no publica nada al escribir: sin esta cuenta no se sabría si
     /// al salir del campo hay algo nuevo que anunciar o si se sale sin haber tocado nada.
     text_dirty: bool,
+
+    /// El último control que tuvo el foco —salvo el menú—, para devolvérselo con `F10`/`Alt`.
+    ///
+    /// Lo apuntan los `GotFocus` de los bordes que envuelven cada control. Se guarda la **zona**
+    /// y no una referencia: las de las filas se reasignan al añadir o borrar líneas.
+    zona_actual: std::rc::Rc<std::cell::RefCell<Option<Zona>>>,
+
+    /// Si el foco está ahora en la barra de menús.
+    menu_con_foco: std::rc::Rc<std::cell::Cell<bool>>,
+
+    /// Si el `Alt` está pulsado sin que haya llegado ninguna tecla de acceso después.
+    ///
+    /// Lo comparten la bajada de tecla (que lo pone en falso en cuanto llega otra tecla) y el
+    /// temporizador del `Alt` a solas (que lo consulta al vencer).
+    alt_pendiente: std::rc::Rc<std::cell::Cell<bool>>,
+
+    /// El temporizador del `Alt` a solas. Se guarda en el campo y no se descarta: soltarlo
+    /// cancela la entrega (trampa 12 del AGENTS.md) y el `Alt` no haría nada.
+    alt_a_solas: Option<ComponentTimer>,
 }
 
 impl CaptionsWindow {
@@ -312,6 +386,59 @@ impl CaptionsWindow {
         if let Some((text, priority)) = self.document.take_announcement() {
             self.status = text;
             self.status_priority = priority;
+        }
+    }
+
+    /// La referencia del control de una zona, si sigue existiendo.
+    ///
+    /// Las filas se buscan por índice: la lista puede haber cambiado mientras el foco estaba en
+    /// el menú, y una que ya no está se descarta en vez de llevar el foco a la de al lado.
+    fn referencia_de(&self, zona: Zona) -> Option<&ElementRef> {
+        match zona {
+            Zona::Medio => Some(&self.refs.medio),
+            Zona::Transcribir => Some(&self.refs.transcribir),
+            Zona::Reproducir => Some(&self.refs.reproducir),
+            Zona::MarcarInicio => Some(&self.refs.marcar_inicio),
+            Zona::MarcarFin => Some(&self.refs.marcar_fin),
+            Zona::Linea => Some(&self.refs.linea),
+            Zona::Fotograma => Some(&self.refs.fotograma),
+            Zona::Edicion => Some(&self.refs.edicion),
+            Zona::NuevaLinea => Some(&self.refs.nueva_linea),
+            Zona::BorrarLinea => Some(&self.refs.borrar_linea),
+            Zona::Importar => Some(&self.refs.importar),
+            Zona::Ajustes => Some(&self.refs.ajustes),
+            Zona::Lista(indice) => self.filas.get(indice),
+            Zona::IdiomaDestino => Some(&self.refs.traduccion),
+            Zona::Tono => Some(&self.refs.tono),
+            Zona::Glosario => Some(&self.refs.glosario),
+            Zona::Requisitos => Some(&self.refs.requisitos),
+            Zona::Ultimo => Some(&self.refs.ultimo),
+        }
+    }
+
+    /// Lleva el foco a la zona que se pida y avisa si no llega.
+    fn foco_a_zona(&self, zona: Zona, context: &ComponentContext<Self>) {
+        if let Some(referencia) = self.referencia_de(zona) {
+            avisar_si_no_llega_el_foco(referencia, context);
+        }
+    }
+
+    /// `F10` o `Alt`: al menú si el foco no estaba allí, y al control de antes si ya estaba.
+    ///
+    /// El `MenuBar` de WinUI no se queda el `Alt` a solas (el mismo fallo del Bloc de notas): sin
+    /// esto, `Alt` no lleva a ninguna parte y la barra solo se abre con `Alt+letra`. Y ir y
+    /// volver con la misma tecla es lo que hace que el menú no sea una trampa: `F10` entra y
+    /// `F10` sale al control que tenía el foco.
+    fn alternar_menu(&mut self, context: &ComponentContext<Self>) {
+        if self.menu_con_foco.get() {
+            self.menu_con_foco.set(false);
+            // Sin zona guardada no hay a dónde volver: se deja el foco donde está en vez de
+            // mandarlo a un control que nadie pidió.
+            if let Some(zona) = *self.zona_actual.borrow() {
+                self.foco_a_zona(zona, context);
+            }
+        } else {
+            avisar_si_no_llega_el_foco(&self.refs.menu, context);
         }
     }
 
@@ -548,6 +675,10 @@ impl Component for CaptionsWindow {
             // suposición y la que menos veces hay que cambiar.
             audio_language: 0,
             text_dirty: false,
+            zona_actual: std::rc::Rc::new(std::cell::RefCell::new(None)),
+            menu_con_foco: std::rc::Rc::new(std::cell::Cell::new(false)),
+            alt_pendiente: std::rc::Rc::new(std::cell::Cell::new(false)),
+            alt_a_solas: None,
         };
 
         if let Some(path) = input {
@@ -729,20 +860,24 @@ impl Component for CaptionsWindow {
                 self.sync_status();
             }
 
-            Message::FocusUltimo => {
-                avisar_si_no_llega_el_foco(&self.refs.ultimo, context);
+            Message::FocusMenu => self.alternar_menu(context),
+
+            Message::FocusZona(zona) => self.foco_a_zona(zona, context),
+
+            Message::AltPulsado => {
+                // Un temporizador corto: si en 50 ms no llega ninguna tecla de acceso, el `Alt`
+                // iba solo y el foco va al menú. Si llega una letra, la bajada de tecla deja
+                // `alt_pendiente` en falso y esto no hace nada.
+                if self.alt_a_solas.is_none() {
+                    self.alt_a_solas = Some(context.set_timeout(ALT_A_SOLAS, Message::AltSuelto));
+                }
             }
 
-            Message::FocusMenu => {
-                let referencia = self.refs.menu.clone();
-                // `request_focus` solo dice si se encoló; el resultado llega después y es lo que
-                // distingue «el foco se movió» de «no se pudo».
-                let sender = context.sender();
-                let _ = referencia.request_focus_result(move |resultado| {
-                    if !matches!(resultado, Ok(true)) {
-                        let _ = sender.send(Message::FocusFailed);
-                    }
-                });
+            Message::AltSuelto => {
+                self.alt_a_solas = None;
+                if self.alt_pendiente.get() {
+                    self.alternar_menu(context);
+                }
             }
 
             Message::Menu(clave) => {
@@ -1080,6 +1215,10 @@ impl Component for CaptionsWindow {
         // Y el grupo entero es **una sola** parada de tabulación, que es justo lo que hace falta:
         // `Tab` entra en la fila activa y sale al control siguiente, `Mayús+Tab` vuelve al
         // anterior, y las flechas recorren las filas. Nada de eso hay que programarlo.
+        // La zona que tiene el foco, compartida con todos los envoltorios de la vista: es lo que
+        // `F10`/`Alt` devuelven cuando el foco está en el menú.
+        let zona_actual = std::rc::Rc::clone(&self.zona_actual);
+
         let mut filas: Vec<View> = Vec::with_capacity(total);
         for (index, row) in self.document.rows().into_iter().enumerate() {
             let activa = elegida == Some(index);
@@ -1136,7 +1275,11 @@ impl Component for CaptionsWindow {
 
             // El borde es quien escucha las teclas antes que el botón de opción: en esta versión
             // del reactor los eventos de teclado solo los expone `Border`.
+            let zona_de_la_fila = std::rc::Rc::clone(&zona_actual);
             let fila = Border::new()
+                .on_got_focus(move |_: FocusEventInfo| {
+                    *zona_de_la_fila.borrow_mut() = Some(Zona::Lista(index));
+                })
                 .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
                     match info.key {
                         // `Tab` y `Mayús+Tab` **salen** de la lista al control de al lado. Sin esto, el
@@ -1226,10 +1369,14 @@ impl Component for CaptionsWindow {
 
         let fotograma = {
             let sender = context.sender();
+            let zona_del_fotograma = std::rc::Rc::clone(&zona_actual);
             Border::new()
                 .is_tab_stop(true)
                 .automation_name(frame_label.clone())
                 .element_ref(&self.refs.fotograma)
+                .on_got_focus(move |_: FocusEventInfo| {
+                    *zona_del_fotograma.borrow_mut() = Some(Zona::Fotograma);
+                })
                 .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
                     match info.key {
                         VirtualKey::LEFT => sender.send(Message::StepFrame(false)),
@@ -1266,6 +1413,7 @@ impl Component for CaptionsWindow {
             // El nombre accesible lleva el valor dentro —«Posición de reproducción: 00:00:05 de
             // 00:03:20»—, que es lo que se oye al enfocarlo y lo que dice dónde está.
             .automation_name(format!("{}: {timeline_texto}", texts.timeline_label))
+            .element_ref(&self.refs.linea)
             .on_value_changed(context.callback(Message::Timeline));
 
         // Y el deslizador va dentro de un borde que **no** es parada de tabulación: no se enfoca,
@@ -1274,7 +1422,11 @@ impl Component for CaptionsWindow {
         // paso fino, que es lo que hace cualquier barra de posición.
         let brincar = {
             let sender = context.sender();
+            let zona_del_timeline = std::rc::Rc::clone(&zona_actual);
             Border::new()
+                .on_got_focus(move |_: FocusEventInfo| {
+                    *zona_del_timeline.borrow_mut() = Some(Zona::Linea);
+                })
                 .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
                     match info.key {
                         VirtualKey::UP => {
@@ -1296,54 +1448,63 @@ impl Component for CaptionsWindow {
         // manejador de teclas de la ventana y se salta al otro extremo. Para saber cuándo
         // ocurre, los dos extremos avisan al recibir el foco (GotFocus se propaga hacia arriba,
         // así que basta el `Border` que los envuelve).
-        let en_primero: std::rc::Rc<std::cell::Cell<bool>> =
-            std::rc::Rc::new(std::cell::Cell::new(false));
-        let en_ultimo: std::rc::Rc<std::cell::Cell<bool>> =
-            std::rc::Rc::new(std::cell::Cell::new(false));
-
         // ── Sección 1: medio ─────────────────────────────────────────────────────────
         //
         // Abrir, transcribir, reproducir, marcar los dos extremos y la barra de posición. Los
         // botones de marcar se quedan aquí y no en edición porque marcar es parte del flujo de
         // escuchar el medio: se marca donde suena, no donde se escribe.
-        let abrir = Button::new()
-            .automation_name(texts.open_media_help)
-            .on_click(context.message(Message::OpenMedia))
-            .content(texts.open_media)
-            .element_ref(&self.refs.medio);
-        let primero_del_recorrido = {
-            let marca = std::rc::Rc::clone(&en_primero);
-            let suelta = std::rc::Rc::clone(&en_primero);
-            Border::new()
-                .on_got_focus(move |info: FocusEventInfo| {
-                    if !info.is_direct {
-                        marca.set(true);
-                    }
-                })
-                .on_lost_focus(move |_: FocusEventInfo| suelta.set(false))
-                .content(abrir)
-        };
+        //
+        // Cada botón va envuelto en un borde que apunta su zona: es lo que permite que `F10` o
+        // `Alt` devuelvan el foco **a ese** botón y no al principio de la sección.
         let media_row = StackPanel::new()
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
             .children((
-                primero_del_recorrido,
-                Button::new()
-                    .automation_name(texts.transcribe_help)
-                    .on_click(context.message(Message::Transcribe))
-                    .content(texts.transcribe),
-                Button::new()
-                    .automation_name(texts.play_pause_help)
-                    .on_click(context.message(Message::TogglePlay))
-                    .content(texts.play_pause),
-                Button::new()
-                    .automation_name(texts.mark_start_help)
-                    .on_click(context.message(Message::MarkStart))
-                    .content(texts.mark_start),
-                Button::new()
-                    .automation_name(texts.mark_end_help)
-                    .on_click(context.message(Message::MarkEnd))
-                    .content(texts.mark_end),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.open_media_help)
+                        .on_click(context.message(Message::OpenMedia))
+                        .content(texts.open_media)
+                        .element_ref(&self.refs.medio),
+                    &zona_actual,
+                    Zona::Medio,
+                ),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.transcribe_help)
+                        .on_click(context.message(Message::Transcribe))
+                        .content(texts.transcribe)
+                        .element_ref(&self.refs.transcribir),
+                    &zona_actual,
+                    Zona::Transcribir,
+                ),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.play_pause_help)
+                        .on_click(context.message(Message::TogglePlay))
+                        .content(texts.play_pause)
+                        .element_ref(&self.refs.reproducir),
+                    &zona_actual,
+                    Zona::Reproducir,
+                ),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.mark_start_help)
+                        .on_click(context.message(Message::MarkStart))
+                        .content(texts.mark_start)
+                        .element_ref(&self.refs.marcar_inicio),
+                    &zona_actual,
+                    Zona::MarcarInicio,
+                ),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.mark_end_help)
+                        .on_click(context.message(Message::MarkEnd))
+                        .content(texts.mark_end)
+                        .element_ref(&self.refs.marcar_fin),
+                    &zona_actual,
+                    Zona::MarcarFin,
+                ),
             ));
 
         // ── Sección 3: edición ───────────────────────────────────────────────────────
@@ -1363,19 +1524,34 @@ impl Component for CaptionsWindow {
             .orientation(Orientation::Horizontal)
             .spacing(8.0)
             .children((
-                Button::new()
-                    .automation_name(texts.new_line_help)
-                    .on_click(context.message(Message::NewLine))
-                    .content(texts.new_line),
-                Button::new()
-                    .automation_name(texts.delete_line_help)
-                    .on_click(context.message(Message::DeleteLine))
-                    .content(texts.delete_line),
-                Button::new()
-                    .automation_name(texts.import_subtitles_help)
-                    .on_click(context.message(Message::ImportSrt))
-                    .content(texts.import_subtitles),
-                boton_exportar,
+                envolver(
+                    Button::new()
+                        .automation_name(texts.new_line_help)
+                        .on_click(context.message(Message::NewLine))
+                        .content(texts.new_line)
+                        .element_ref(&self.refs.nueva_linea),
+                    &zona_actual,
+                    Zona::NuevaLinea,
+                ),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.delete_line_help)
+                        .on_click(context.message(Message::DeleteLine))
+                        .content(texts.delete_line)
+                        .element_ref(&self.refs.borrar_linea),
+                    &zona_actual,
+                    Zona::BorrarLinea,
+                ),
+                envolver(
+                    Button::new()
+                        .automation_name(texts.import_subtitles_help)
+                        .on_click(context.message(Message::ImportSrt))
+                        .content(texts.import_subtitles)
+                        .element_ref(&self.refs.importar),
+                    &zona_actual,
+                    Zona::Importar,
+                ),
+                envolver(boton_exportar, &zona_actual, Zona::Ajustes),
             ));
 
         // La caja de detalle permite corregir la línea sin soltar el teclado. Los atajos cuelgan
@@ -1405,6 +1581,12 @@ impl Component for CaptionsWindow {
                 }
             }))
             .on_lost_focus(context.callback(|_: FocusEventInfo| Message::ConfirmText))
+            .on_got_focus({
+                let zona = std::rc::Rc::clone(&zona_actual);
+                move |_: FocusEventInfo| {
+                    *zona.borrow_mut() = Some(Zona::Edicion);
+                }
+            })
             .content(
                 TextBox::new()
                     .automation_name(nombre_del_campo)
@@ -1518,7 +1700,8 @@ impl Component for CaptionsWindow {
                     .iter()
                     .position(|tono| *tono == self.document.traduccion().tono),
             )
-            .on_selection_changed(context.callback(Message::Tono));
+            .on_selection_changed(context.callback(Message::Tono))
+            .element_ref(&self.refs.tono);
 
         // Los dos campos de texto libre. Son multilínea porque se pega una lista de términos, y
         // `accepts_return` es lo que hace que Intro escriba un salto en vez de confirmar.
@@ -1528,6 +1711,7 @@ impl Component for CaptionsWindow {
             .accepts_return(true)
             .text_wrapping(TextWrapping::Wrap)
             .height(72.0)
+            .element_ref(&self.refs.glosario)
             .on_text_changed(
                 context.callback(|texto: std::rc::Rc<str>| Message::Glosario(texto.to_string())),
             );
@@ -1538,6 +1722,7 @@ impl Component for CaptionsWindow {
             .accepts_return(true)
             .text_wrapping(TextWrapping::Wrap)
             .height(72.0)
+            .element_ref(&self.refs.requisitos)
             .on_text_changed(
                 context.callback(|texto: std::rc::Rc<str>| Message::Requisitos(texto.to_string())),
             );
@@ -1548,18 +1733,7 @@ impl Component for CaptionsWindow {
             .on_click(context.message(Message::Traducir))
             .content(texts.translation_button.clone())
             .element_ref(&self.refs.ultimo);
-        let ultimo_del_recorrido = {
-            let marca = std::rc::Rc::clone(&en_ultimo);
-            let suelta = std::rc::Rc::clone(&en_ultimo);
-            Border::new()
-                .on_got_focus(move |info: FocusEventInfo| {
-                    if !info.is_direct {
-                        marca.set(true);
-                    }
-                })
-                .on_lost_focus(move |_: FocusEventInfo| suelta.set(false))
-                .content(boton_traducir)
-        };
+        let ultimo_del_recorrido = envolver(boton_traducir, &zona_actual, Zona::Ultimo);
 
         // El progreso: una barra para quien mira y un texto para quien escucha. El texto no es
         // región viva —anunciar cada lote sería una locución por lote—, pero se lee al llegar.
@@ -1594,11 +1768,17 @@ impl Component for CaptionsWindow {
                     // que decidir.
                     Border::new()
                         .element_ref(&self.refs.traduccion)
+                        .on_got_focus({
+                            let zona = std::rc::Rc::clone(&zona_actual);
+                            move |_: FocusEventInfo| {
+                                *zona.borrow_mut() = Some(Zona::IdiomaDestino);
+                            }
+                        })
                         .content(selector_idioma),
                 )),
                 StackPanel::new().spacing(4.0).children((
                     TextBlock::new().text(texts.translation_tone.clone()),
-                    selector_tono,
+                    envolver(selector_tono, &zona_actual, Zona::Tono),
                 )),
             ));
 
@@ -1608,11 +1788,11 @@ impl Component for CaptionsWindow {
             .children((
                 StackPanel::new().spacing(4.0).children((
                     TextBlock::new().text(texts.translation_glossary.clone()),
-                    campo_glosario,
+                    envolver(campo_glosario, &zona_actual, Zona::Glosario),
                 )),
                 StackPanel::new().spacing(4.0).children((
                     TextBlock::new().text(texts.translation_requirements.clone()),
-                    campo_requisitos,
+                    envolver(campo_requisitos, &zona_actual, Zona::Requisitos),
                 )),
             ));
 
@@ -1709,11 +1889,26 @@ impl Component for CaptionsWindow {
         // tabulador se intercepta en el manejador de teclas: ver los dos extremos del recorrido
         // más abajo.
         let barra_de_menus = MenuBar::new()
+            // Nombre accesible: la barra de WinUI no tiene uno propio, y si el foco cae en ella
+            // el lector se queda en silencio. Con esto dice qué es.
+            .automation_name(texts.menu_bar_name.clone())
             .element_ref(&self.refs.menu)
             .items([MenuBarItem::new()
                 .title(texts.menu_settings.clone())
                 .access_key("C")
                 .menu(menu_configuracion)]);
+
+        // El foco en la barra se sigue con un borde: es lo que distingue «F10 para entrar» de
+        // «F10 para volver». El `GotFocus` sube del elemento de menú al borde; el `LostFocus`,
+        // al revés, deja de marcar que el menú lo tiene.
+        let barra_de_menus = {
+            let con_foco = std::rc::Rc::clone(&self.menu_con_foco);
+            let sin_foco = std::rc::Rc::clone(&self.menu_con_foco);
+            Border::new()
+                .on_got_focus(move |_: FocusEventInfo| con_foco.set(true))
+                .on_lost_focus(move |_: FocusEventInfo| sin_foco.set(false))
+                .content(barra_de_menus)
+        };
 
         let content = Grid::new()
             .rows([
@@ -1744,16 +1939,13 @@ impl Component for CaptionsWindow {
         // eventos de teclado, y no lleva is_tab_stop: no es una parada de tabulación, es el
         // atajo.
         let sender_atajos = context.sender();
-        let primero_para_teclas = std::rc::Rc::clone(&en_primero);
-        let ultimo_para_teclas = std::rc::Rc::clone(&en_ultimo);
-        // El estado del interceptor de la barra de menús: si se pulsó `Alt` y no vino ninguna
-        // tecla detrás. Se guarda en un `Rc<Cell>` porque lo comparten la bajada y la subida de
-        // tecla, que son dos cierres distintos.
-        let alt_a_solas: std::rc::Rc<std::cell::Cell<bool>> =
-            std::rc::Rc::new(std::cell::Cell::new(false));
-        let alt_en_bajada = std::rc::Rc::clone(&alt_a_solas);
-        let alt_en_subida = std::rc::Rc::clone(&alt_a_solas);
-        let sender_subida = context.sender();
+        let zona_para_teclas = std::rc::Rc::clone(&zona_actual);
+        let alt_para_teclas = std::rc::Rc::clone(&self.alt_pendiente);
+        // El último control del recorrido depende de si «Traducir» está disponible: con el
+        // documento vacío el botón está deshabilitado y el último que se enfoca es «Requisitos».
+        // La vuelta del tabulador se ancla al último **enfocable**, para no dejar ningún control
+        // fuera del recorrido.
+        let traducir_disponible = !self.document.captions().is_empty();
         let raiz = Border::new()
             .on_preview_key_down(RoutedCallback::new(move |info: KeyEventInfo| {
                 // La vuelta del tabulador: desde el último control WinUI iría al menú y desde el
@@ -1762,30 +1954,38 @@ impl Component for CaptionsWindow {
                 // mueva el foco.
                 if info.key == VirtualKey::TAB {
                     let retrocede = info.modifiers.contains(InputModifiers::SHIFT);
-                    if !retrocede && ultimo_para_teclas.get() {
+                    let zona = *zona_para_teclas.borrow();
+                    let ultima = if traducir_disponible {
+                        Zona::Ultimo
+                    } else {
+                        Zona::Requisitos
+                    };
+                    if !retrocede && zona == Some(ultima) {
                         let _ = sender_atajos.send(Message::FocusSection(1));
                         return true;
                     }
-                    if retrocede && primero_para_teclas.get() {
-                        let _ = sender_atajos.send(Message::FocusUltimo);
+                    if retrocede && zona == Some(Zona::Medio) {
+                        let _ = sender_atajos.send(Message::FocusZona(ultima));
                         return true;
                     }
                 }
                 // F10 y `Alt`: llevar el foco a la barra de menús. El `MenuBar` de WinUI no se
                 // queda el `Alt` a solas —es el mismo fallo que el Bloc de notas de Windows 11—,
-                // así que se le pide el foco a mano. `Alt` se atiende **al soltarlo** y solo si
-                // entre medias no se pulsó otra tecla: si se atendiera al pulsarlo, `Alt+C` y
-                // `Alt+P` llegarían a WinUI sin el `Alt` y las teclas de acceso no se abrirían.
+                // así que se le pide el foco a mano. El `Alt` se atiende **al pulsarlo**, con un
+                // temporizador corto: si en 50 ms no llega ninguna tecla de acceso, iba solo y el
+                // foco va al menú; si llega una letra, la combinación es de WinUI y el
+                // temporizador se desactiva sin hacer nada.
                 if info.key == VirtualKey::F10 {
                     let _ = sender_atajos.send(Message::FocusMenu);
                     return true;
                 }
                 if info.key == VirtualKey::MENU {
-                    alt_en_bajada.set(true);
+                    alt_para_teclas.set(true);
+                    let _ = sender_atajos.send(Message::AltPulsado);
                     return false;
                 }
                 // Cualquier otra tecla desmiente que el `Alt` fuera a solas.
-                alt_en_bajada.set(false);
+                alt_para_teclas.set(false);
                 // Alt+P: abrir los proveedores sin pasar por el menú. Es el mismo atajo que sería
                 // la tecla de acceso de esa entrada, y aquí hay que atenderlo a mano: el reactor
                 // no expone `AccessKey` en los elementos de un menú, así que WinUI no tiene
@@ -1817,14 +2017,6 @@ impl Component for CaptionsWindow {
                 // lleva al árbol de secciones.
                 if info.key == VirtualKey::L && info.modifiers.contains(InputModifiers::ALT) {
                     let _ = sender_atajos.send(Message::FocusList);
-                    return true;
-                }
-                false
-            }))
-            // La subida de `Alt`: si llegó a solas, el foco va a la barra de menús.
-            .on_key_up(RoutedCallback::new(move |info: KeyEventInfo| {
-                if info.key == VirtualKey::MENU && alt_en_subida.replace(false) {
-                    let _ = sender_subida.send(Message::FocusMenu);
                     return true;
                 }
                 false
@@ -1928,6 +2120,26 @@ fn avisar_si_no_llega_el_foco(referencia: &ElementRef, context: &ComponentContex
             let _ = sender.send(Message::FocusFailed);
         }
     });
+}
+
+/// Envuelve un control en un borde que apunta **qué zona** tiene el foco al recibirlo.
+///
+/// El borde no es parada de tabulación: solo escucha el `GotFocus` que sube del control de
+/// dentro. Hace falta un envoltorio por control porque en esta versión del reactor los eventos de
+/// foco y de teclado los expone `Border`, no cada control. Así `F10`/`Alt` saben a dónde
+/// devolver el foco.
+fn envolver(
+    contenido: impl Into<View>,
+    zona_actual: &std::rc::Rc<std::cell::RefCell<Option<Zona>>>,
+    zona: Zona,
+) -> View {
+    let zona_actual = std::rc::Rc::clone(zona_actual);
+    Border::new()
+        .on_got_focus(move |_: FocusEventInfo| {
+            *zona_actual.borrow_mut() = Some(zona);
+        })
+        .content(contenido)
+        .into()
 }
 
 /// Avisa, si procede, de que las marcas por palabra no tienen respaldo.

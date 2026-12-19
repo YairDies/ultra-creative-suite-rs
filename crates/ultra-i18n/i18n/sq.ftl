@@ -142,6 +142,7 @@ language-announce = Gjuha: { $language }
 language-switch = Ndrysho ndërfaqen në { $language }
 menu-settings = Cilësimet
 menu-interface-language = Gjuha e ndërfaqes: { $language }
+menu-bar-name = Menuja e cilësimeve
 status-label = Statusi
 
 settings-title = Ofruesit e AI

@@ -148,6 +148,7 @@ language-announce = Kalba: { $language }
 language-switch = Perjungti sąsają į { $language }
 menu-settings = Nustatymai
 menu-interface-language = Sąsajos kalba: { $language }
+menu-bar-name = Nustatymų meniu
 status-label = Būsena
 
 settings-title = AI teikėjai

@@ -143,6 +143,7 @@ language-announce = भास: { $language }
 language-switch = इंटरफेस { $language } कडे बदलात
 menu-settings = सेटिंग्ज
 menu-interface-language = संवाद भास: { $language }
+menu-bar-name = सेटिंग्ज मेनू
 status-label = स्थिती
 
 settings-title = AI पुरवपी

@@ -143,6 +143,7 @@ language-announce = ენა: { $language }
 language-switch = ინტერფეისის გადართვა { $language }-ზე
 menu-settings = პარამეტრები
 menu-interface-language = ინტერფეისის ენა: { $language }
+menu-bar-name = პარამეტრების მენიუ
 status-label = მდგომარეობა
 
 settings-title = AI პროვაიდერები

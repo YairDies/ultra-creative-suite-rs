@@ -143,6 +143,7 @@ language-announce = ພາສາ: { $language }
 language-switch = ປ່ຽນອິນເຕີເຟສເປັນ { $language }
 menu-settings = ການຕັ້ງຄ່າ
 menu-interface-language = ພາສາໃນການໂຕ້ຕອບ: { $language }
+menu-bar-name = ເມນູການຕັ້ງຄ່າ
 status-label = ສະຖານະ
 
 settings-title = ຜູ້ໃຫ້ບໍລິການ AI

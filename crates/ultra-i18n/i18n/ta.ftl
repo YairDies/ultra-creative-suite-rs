@@ -143,6 +143,7 @@ language-announce = மொழி: { $language }
 language-switch = இடைமுகத்தை { $language } க்கு மாற்று
 menu-settings = அமைப்புகள்
 menu-interface-language = இடைமுக மொழி: { $language }
+menu-bar-name = அமைப்புகள் மெனு
 status-label = நிலை
 
 settings-title = AI வழங்குநர்கள்

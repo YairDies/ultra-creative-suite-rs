@@ -145,6 +145,7 @@ language-announce = Sprache: { $language }
 language-switch = Oberfläche auf { $language } umstellen
 menu-settings = Einstellungen
 menu-interface-language = Schnittstellensprache: { $language }
+menu-bar-name = Einstellungsmenü
 status-label = Status
 
 settings-title = KI-Anbieter

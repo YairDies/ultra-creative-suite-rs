@@ -144,6 +144,7 @@ language-announce = Dil: { $language }
 language-switch = İnterfeysi { $language } dilinə keçir
 menu-settings = Parametrlər
 menu-interface-language = İnterfeys dili: { $language }
+menu-bar-name = Parametrlər menyusu
 status-label = Vəziyyət
 
 settings-title = AI təchizatçıları

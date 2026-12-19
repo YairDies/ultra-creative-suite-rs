@@ -143,6 +143,7 @@ language-announce = Јазик: { $language }
 language-switch = Префрли го интерфејсот на { $language }
 menu-settings = Поставки
 menu-interface-language = Јазик на интерфејс: { $language }
+menu-bar-name = Мени за поставки
 status-label = Состојба
 
 settings-title = AI добавувачи

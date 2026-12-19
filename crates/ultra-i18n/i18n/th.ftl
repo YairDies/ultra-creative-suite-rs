@@ -143,6 +143,7 @@ language-announce = ภาษา: { $language }
 language-switch = เปลี่ยนอินเทอร์เฟซเป็น { $language }
 menu-settings = การตั้งค่า
 menu-interface-language = ภาษาอินเทอร์เฟซ: { $language }
+menu-bar-name = เมนูการตั้งค่า
 status-label = สถานะ
 
 settings-title = ผู้ให้บริการ AI

@@ -147,6 +147,7 @@ language-announce = Jazyk: { $language }
 language-switch = Prepnúť rozhranie do jazyka { $language }
 menu-settings = Nastavenia
 menu-interface-language = Jazyk rozhrania: { $language }
+menu-bar-name = Ponuka nastavení
 status-label = Stav
 
 settings-title = Poskytovatelia AI

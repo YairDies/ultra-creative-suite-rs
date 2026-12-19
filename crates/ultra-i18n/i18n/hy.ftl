@@ -144,6 +144,7 @@ language-announce = Լեզու՝ { $language }
 language-switch = Փոխել ինտերֆեյսը { $language }-ի
 menu-settings = Կարգավորումներ
 menu-interface-language = Ինտերֆեյսի լեզուն՝ { $language }
+menu-bar-name = Կարգավորումների ընտրացանկ
 status-label = Կարգավիճակ
 
 settings-title = AI մատակարարներ

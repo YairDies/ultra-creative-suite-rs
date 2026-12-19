@@ -153,6 +153,7 @@ language-announce = Cànan: { $language }
 language-switch = Atharraich an eadar-aghaidh gu { $language }
 menu-settings = Suidhichidhean
 menu-interface-language = Cànan eadar-aghaidh: { $language }
+menu-bar-name = Clàr-taice roghainnean
 status-label = Inbhe
 
 settings-title = Solaraichean AI

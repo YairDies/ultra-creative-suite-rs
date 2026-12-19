@@ -153,6 +153,7 @@ language-announce = Lingwa: { $language }
 language-switch = Ibdel l-interfaċċa għal { $language }
 menu-settings = Settings
 menu-interface-language = Lingwa tal-interface: { $language }
+menu-bar-name = Menu tas-settings
 status-label = Status
 
 settings-title = Fornituri tal-AI

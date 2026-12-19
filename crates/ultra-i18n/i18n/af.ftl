@@ -142,6 +142,7 @@ language-announce = Taal: { $language }
 language-switch = Verander die koppelvlak na { $language }
 menu-settings = Instellings
 menu-interface-language = Interface taal: { $language }
+menu-bar-name = Instellings-kieslys
 status-label = Status
 
 settings-title = KI-verskaffers

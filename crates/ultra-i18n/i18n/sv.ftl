@@ -142,6 +142,7 @@ language-announce = Språk: { $language }
 language-switch = Byt gränssnitt till { $language }
 menu-settings = Inställningar
 menu-interface-language = Gränssnittsspråk: { $language }
+menu-bar-name = Inställningsmeny
 status-label = Status
 
 settings-title = AI-leverantörer

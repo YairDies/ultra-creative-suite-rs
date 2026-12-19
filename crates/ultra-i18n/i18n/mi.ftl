@@ -143,6 +143,7 @@ language-announce = Reo: { $language }
 language-switch = Hurihia te atanga ki { $language }
 menu-settings = Tautuhinga
 menu-interface-language = Reo atanga: { $language }
+menu-bar-name = Tahua Tautuhinga
 status-label = Tūnga
 
 settings-title = Ngā kaiwhakarato AI

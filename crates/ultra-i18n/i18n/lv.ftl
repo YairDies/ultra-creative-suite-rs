@@ -148,6 +148,7 @@ language-announce = Valoda: { $language }
 language-switch = Pārslēgt saskarni uz { $language }
 menu-settings = Iestatījumi
 menu-interface-language = Interfeisa valoda: { $language }
+menu-bar-name = Iestatījumu izvēlne
 status-label = Statuss
 
 settings-title = AI pakalpojumu sniedzēji

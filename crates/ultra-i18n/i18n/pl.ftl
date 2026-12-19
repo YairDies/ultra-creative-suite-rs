@@ -147,6 +147,7 @@ language-announce = Język: { $language }
 language-switch = Przełącz interfejs na { $language }
 menu-settings = Ustawienia
 menu-interface-language = Język interfejsu: { $language }
+menu-bar-name = Ustawienia
 status-label = Stan
 
 settings-title = Dostawcy AI

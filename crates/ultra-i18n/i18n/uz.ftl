@@ -143,6 +143,7 @@ language-announce = Til: { $language }
 language-switch = Interfeysni { $language } tiliga o'zgartirish
 menu-settings = Sozlamalar
 menu-interface-language = Interfeys tili: { $language }
+menu-bar-name = Sozlamalar menyusi
 status-label = Holat
 
 settings-title = AI ta'minotchilari

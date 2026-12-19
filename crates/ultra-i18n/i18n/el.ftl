@@ -142,6 +142,7 @@ language-announce = Γλώσσα: { $language }
 language-switch = Αλλαγή διεπαφής σε { $language }
 menu-settings = Ρυθμίσεις
 menu-interface-language = Γλώσσα διεπαφής: { $language }
+menu-bar-name = Μενού ρυθμίσεων
 status-label = Κατάσταση
 
 settings-title = Πάροχοι AI

@@ -142,6 +142,7 @@ language-announce = Sprog: { $language }
 language-switch = Skift grænsefladen til { $language }
 menu-settings = Indstillinger
 menu-interface-language = Interface sprog: { $language }
+menu-bar-name = Indstillinger menu
 status-label = Status
 
 settings-title = AI-udbydere

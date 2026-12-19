@@ -143,6 +143,7 @@ language-announce = Ngôn ngữ: { $language }
 language-switch = Chuyển giao diện sang { $language }
 menu-settings = Cài đặt
 menu-interface-language = Ngôn ngữ giao diện: { $language }
+menu-bar-name = Trình đơn cài đặt
 status-label = Trạng thái
 
 settings-title = Nhà cung cấp AI

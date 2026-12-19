@@ -143,6 +143,7 @@ language-announce = 언어: { $language }
 language-switch = 인터페이스를 { $language }(으)로 변경
 menu-settings = 설정
 menu-interface-language = 인터페이스 언어: { $language }
+menu-bar-name = 설정 메뉴
 status-label = 상태
 
 settings-title = AI 제공자

@@ -143,6 +143,7 @@ language-announce = Wika: { $language }
 language-switch = Ilipat ang interface sa { $language }
 menu-settings = Mga setting
 menu-interface-language = Wika ng interface: { $language }
+menu-bar-name = Menu ng mga setting
 status-label = Katayuan
 
 settings-title = Mga provider ng AI

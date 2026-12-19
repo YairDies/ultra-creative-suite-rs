@@ -147,6 +147,7 @@ language-announce = Jezik: { $language }
 language-switch = Prebaci interfejs na { $language }
 menu-settings = Postavke
 menu-interface-language = Jezik interfejsa: { $language }
+menu-bar-name = Meni postavki
 status-label = Stanje
 
 settings-title = AI provajderi

@@ -144,6 +144,7 @@ language-announce = Keel: { $language }
 language-switch = Vaheta liides keelele { $language }
 menu-settings = Seaded
 menu-interface-language = Liidese keel: { $language }
+menu-bar-name = Seadete menüü
 status-label = Olek
 
 settings-title = AI-teenusepakkujad

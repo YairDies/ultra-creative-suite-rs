@@ -144,6 +144,7 @@ language-announce = Nyelv: { $language }
 language-switch = A felület átváltása erre: { $language }
 menu-settings = Beállítások elemre
 menu-interface-language = Interfész nyelve: { $language }
+menu-bar-name = Beállítások menü
 status-label = Állapot
 
 settings-title = AI-szolgáltatók

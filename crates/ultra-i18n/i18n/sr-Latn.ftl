@@ -158,6 +158,7 @@ language-announce = Jezik: { $language }
 language-switch = Prebaci interfejs na { $language }
 menu-settings = Podešavanja
 menu-interface-language = Jezik interfejsa: { $language }
+menu-bar-name = Meni podešavanja
 status-label = Stanje
 
 # ── Pružaoci veštačke inteligencije (Faza 4) ─────────────────────────────────

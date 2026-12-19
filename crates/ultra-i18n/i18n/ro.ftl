@@ -148,6 +148,7 @@ language-announce = Limbă: { $language }
 language-switch = Schimbă interfața în { $language }
 menu-settings = Setări
 menu-interface-language = Limba interfeței: { $language }
+menu-bar-name = meniul de setări
 status-label = Stare
 
 settings-title = Furnizori AI

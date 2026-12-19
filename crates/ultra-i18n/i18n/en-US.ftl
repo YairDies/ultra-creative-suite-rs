@@ -159,6 +159,7 @@ language-announce = Language: { $language }
 language-switch = Switch the interface to { $language }
 menu-settings = Settings
 menu-interface-language = Interface language: { $language }
+menu-bar-name = Settings menu
 status-label = Status
 
 # ── Proveedores de IA (Fase 4) ───────────────────────────────────────────────

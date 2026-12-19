@@ -152,6 +152,7 @@ language-announce = Jezik: { $language }
 language-switch = Preklopi vmesnik na { $language }
 menu-settings = nastavitve
 menu-interface-language = Jezik vmesnika: { $language }
+menu-bar-name = Meni z nastavitvami
 status-label = Stanje
 
 settings-title = Ponudniki AI

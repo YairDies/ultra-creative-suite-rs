@@ -142,6 +142,7 @@ language-announce = Taal: { $language }
 language-switch = De interface omzetten naar { $language }
 menu-settings = Instellingen
 menu-interface-language = Interfacetaal: { $language }
+menu-bar-name = Instellingenmenu
 status-label = Status
 
 settings-title = AI-aanbieders

@@ -240,6 +240,11 @@ pub struct Texts {
     pub language_switch: String,
     /// El rótulo del menú de la barra superior donde viven el idioma y los proveedores.
     pub menu_settings: String,
+    /// El nombre accesible de la **barra** de menús: «Menú de configuración».
+    ///
+    /// La barra de WinUI no tiene nombre propio, y si el foco cae en ella el lector se queda en
+    /// silencio. Con esto dice qué es.
+    pub menu_bar_name: String,
     /// El rótulo del submenú del idioma, con el actual dentro: «Idioma de la interfaz:
     /// Español».
     ///
@@ -1140,6 +1145,7 @@ impl Document {
             language_announce,
             language_switch: switch,
             menu_settings: self.text("menu-settings"),
+            menu_bar_name: self.text("menu-bar-name"),
             menu_interface_language: self.translator.format(
                 "menu-interface-language",
                 &[("language", Arg::Text(actual.native_name()))],

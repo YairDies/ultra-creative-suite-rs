@@ -161,6 +161,7 @@ language-announce = Iaith: { $language }
 language-switch = Newid y rhyngwyneb i { $language }
 menu-settings = Gosodiadau
 menu-interface-language = Iaith rhyngwyneb: { $language }
+menu-bar-name = Dewislen gosodiadau
 status-label = Statws
 
 settings-title = Darparwyr AI
